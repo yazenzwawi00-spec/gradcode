@@ -28,7 +28,7 @@ export default function Stadium2D(p: StadiumProps) {
       <ellipse cx="0" cy="0" rx={S.stands.rx + S.stands.depth} ry={S.stands.rz + S.stands.depth} fill="#c4bdac" />
       <ellipse cx="0" cy="0" rx={S.stands.rx} ry={S.stands.rz} fill="#a8553f" />
       <rect x={S.field.x} y={S.field.z} width={S.field.w} height={S.field.h} fill="#2a7d44" rx="2" />
-      <rect x={S.stage.x} y={S.stage.z} width={S.stage.w} height={S.stage.h} fill="#c9a227" rx="1" />
+      <rect x={S.stage.x} y={S.stage.z} width={S.stage.w} height={S.stage.h} fill="#d4af37" rx="1" />
       <text x={S.stage.x + S.stage.w / 2} y={S.stage.z - 2} fontSize="4" textAnchor="middle" fill="#fff">{p.labels.stage}</text>
       {p.zones.map((z) => {
         const mine = p.highlightZone === z.code, myCol = p.highlightCollege === z.college;
@@ -36,7 +36,7 @@ export default function Stadium2D(p: StadiumProps) {
           opacity={active && !mine && !myCol ? 0.25 : 1} stroke={mine ? '#fff' : 'none'} strokeWidth={mine ? 0.8 : 0} rx="0.6" />;
       })}
       {S.gates.map((g) => (
-        <g key={g.id}><circle cx={g.x} cy={g.z} r="2.6" fill="#0b5d3b" stroke="#fff" strokeWidth="0.5" />
+        <g key={g.id}><circle cx={g.x} cy={g.z} r="2.6" fill="#15386a" stroke="#fff" strokeWidth="0.5" />
           <text x={g.x} y={g.z + 1.2} fontSize="3" textAnchor="middle" fill="#fff">{g.id}</text></g>
       ))}
       {S.buildings.map((b) => (
@@ -44,7 +44,7 @@ export default function Stadium2D(p: StadiumProps) {
           <text x={b.x} y={b.z + 1.5} fontSize="4" textAnchor="middle" fill="#14211b">{b.id}</text></g>
       ))}
       {visiblePath.length > 1 && <path d={d(visiblePath)} fill="none" stroke={p.mode === 'march' ? '#f5d36b' : '#fff'} strokeWidth="1.2" strokeLinecap="round" strokeDasharray="2.5 1.5" />}
-      {walker && <circle cx={walker[0]} cy={walker[1]} r="2" fill="#fff" stroke="#c9a227" strokeWidth="0.8" />}
+      {walker && <circle cx={walker[0]} cy={walker[1]} r="2" fill="#fff" stroke="#d4af37" strokeWidth="0.8" />}
       {p.seat && p.mode !== 'march' && <g><circle cx={p.seat[0]} cy={p.seat[1]} r="2.2" fill="#f5d36b" stroke="#fff" strokeWidth="0.6" />
         <text x={p.seat[0]} y={p.seat[1] - 3.5} fontSize="3.6" textAnchor="middle" fill="#fff" fontWeight="700">{p.labels.seat}</text></g>}
       <text x={S.gates[0]?.x ?? 0} y={-(S.stands.rz + S.stands.depth)} fontSize="3" fill="#8a978f">{tx(S.march.start, p.lang)}</text>

@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { applyLive, EMPTY_LIVE } from '../lib/live';
+import { marchQueue, myTurn } from '../lib/march';
+import { colleges } from '../server/data/files';
+import * as portal from '../server/services/portal';
+import { getLive, updateLive } from '../server/services/live';
+import { organizers } from '../server/data/files';
+
+describe('live state', () => {
+  it('reducer: broadcast, stage, crowd, counter', () => {
+    let s = applyLive(EMPTY_LIVE, { type: 'broadcast', text: ' Gate 1 full ', level: 'warn' });
+    expect(s.broadcast?.text).toBe('Gate 1 full');
+    s = applyLive(s, { type: 'crowd', place: 'g1', level: 'busy' });
+    s = applyLive(s, { type: 'checkin', delta: -5 });
+    expect(s.checked_in).toBe(0);
+    s = applyLive(s, { type: 'checkin', delta: 12 });
+    expect([s.crowd.g1, s.checked_in, s.version]).toEqual(['busy', 12, 4]);
+    expect(applyLive(s, { type: 'reset' }).broadcast).toBeNull();
+  });
+
+  it('march queue: men first, largest college first; countdown to my turn', () => {
+    const q = marchQueue(colleges());
+    expect(q[0].group).toBe('M');
+    expect(q.findIndex((x) => x.group === 'FB')).toBeGreaterThan(q.findLastIndex((x) => x.group === 'M'));
+    const start = new Date('2027-04-15T18:00:00Z');
+    const live = applyLive(EMPTY_LIVE, { type: 'on_stage', college: q[0].key }, start);
+    const mine = q[2];
+    const t = myTurn(q, live, `${mine.college}-MB`, mine.college, start);
+    expect(t.state).toBe('soon');
+    expect(t.ahead).toBe(2);
+    expect(myTurn(q, live, `${q[0].college}-MB`, q[0].college, start).state).toBe('now');
+  });
+
+  it('only organizers change the shared state, and updates are not lost', async () => {
+    const oid = organizers()[2].student_id;
+    await portal.signup({ role: 'ORGANIZER', student_id: oid, phone: '0550000001', first_name: 'a', last_name: 'b', password: 'password123', team_id: 'org-2' });
+    const { account } = await portal.login('ORGANIZER', oid, 'password123');
+    const before = (await getLive()).checked_in;
+    await Promise.all(Array.from({ length: 8 }, () => updateLive(account, { type: 'checkin', delta: 1 })));
+    expect((await getLive()).checked_in).toBe(before + 8);
+    await expect(updateLive({ ...account, role: 'GRAD' }, { type: 'reset' })).rejects.toThrow();
+  });
+});

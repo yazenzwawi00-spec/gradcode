@@ -4,6 +4,7 @@
  */
 import orgsDoc from '@/data/organizers.json';
 import teamsDoc from '@/data/teams.json';
+import { applyLive, EMPTY_LIVE, type LiveAction, type LiveState } from '@/lib/live';
 
 type Acc = { id: string; role: 'GRAD' | 'ORGANIZER'; student_id: string; phone: string; first_name: string; last_name: string; team_id: string | null; pw: string };
 type Db = { accounts: Acc[]; session: string | null; msgs: Record<string, { id: number; body: string; at: string; acc: string; name: string }[]>; done: Record<string, Record<string, string>>; seq: number };
@@ -69,4 +70,18 @@ export function mockPortal(path: string, method: string, body: Record<string, un
       save(d); return json({ ok: true });
   }
   return err(404, 'NOT_FOUND', 'Not found');
+}
+
+/** /api/live in the preview: same reducer as the server, state in localStorage so two tabs stay in sync. */
+export function mockLive(method: string, body: LiveAction | null) {
+  const KEY_LIVE = 'gc-mock-live';
+  let cur: LiveState = EMPTY_LIVE;
+  try { cur = { ...EMPTY_LIVE, ...JSON.parse(localStorage.getItem(KEY_LIVE) ?? '{}') }; } catch { /* empty */ }
+  if (method === 'GET') return json(cur);
+  const d = read();
+  const me = d.accounts.find((a) => a.id === d.session);
+  if (!me || me.role !== 'ORGANIZER') return err(403, 'FORBIDDEN', 'Organizers only');
+  const next = applyLive(cur, body!);
+  localStorage.setItem(KEY_LIVE, JSON.stringify(next));
+  return json(next);
 }

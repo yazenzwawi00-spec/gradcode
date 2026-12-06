@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-900: #06311f;
-  --color-brand-800: #0a432b;
-  --color-brand-700: #0b5d3b;
-  --color-brand-600: #0f7a4e;
-  --color-brand-100: #e3f1e9;
-  --color-brand-50: #f2f8f4;
-  --color-gold-500: #c9a227;
-  --color-gold-400: #d9b84a;
-  --color-gold-100: #f7efd6;
-  --color-sand-50: #faf8f3;
-  --color-sand-100: #f3efe6;
-  --color-ink-900: #14211b;
-  --color-ink-600: #4e5d55;
-  --color-ink-400: #8a978f;
+  --color-brand-900: #0b1f3a;
+  --color-brand-800: #102a4c;
+  --color-brand-700: #15386a;
+  --color-brand-600: #1d4b8a;
+  --color-brand-100: #dfe7f3;
+  --color-brand-50: #eef3fa;
+  --color-gold-500: #d4af37;
+  --color-gold-400: #e0c25e;
+  --color-gold-100: #f8f0d4;
+  --color-sand-50: #f8fafc;
+  --color-sand-100: #eef2f7;
+  --color-ink-900: #0f1b2d;
+  --color-ink-600: #4a5a70;
+  --color-ink-400: #8a96a8;
   --font-sans: var(--font-plex-arabic), var(--font-inter), system-ui, sans-serif;
   --ease-out-soft: cubic-bezier(.2, .8, .2, 1);
 }
@@ -25,7 +25,7 @@ body { background: var(--color-sand-50); color: var(--color-ink-900); font-famil
 button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
-.label-3d { font: 600 12px/1.2 var(--font-sans); color: #fff; background: rgb(6 49 31 / .82); padding: 3px 8px; border-radius: 999px; white-space: nowrap; pointer-events: none; }
+.label-3d { font: 600 12px/1.2 var(--font-sans); color: #fff; background: rgb(11 31 58 / .85); padding: 3px 8px; border-radius: 999px; white-space: nowrap; pointer-events: none; }
 .label-3d.gold { background: var(--color-gold-500); color: #1d1606; }
 .label-3d.big { font-size: 13px; padding: 5px 10px; box-shadow: 0 4px 14px rgb(0 0 0 / .25); }
 .no-scrollbar::-webkit-scrollbar { display: none; }

@@ -9,6 +9,10 @@ import Journey from '../journey/Journey';
 import AuthFlow from './AuthFlow';
 import TeamSpace from './TeamSpace';
 import VisitorGuide, { VisitorPicker } from './VisitorGuide';
+import { useLive } from '../live/useLive';
+import { LiveBanner, LiveStatus } from '../live/LiveBanner';
+import type { PlacesDoc } from '../live/LiveControl';
+import type { BookletEntry } from '../live/Booklet';
 import { api, mkT, Shell, type Account, type TeamsDoc, type VisitorsDoc } from './shared';
 
 type View = 'home' | 'grad' | 'org' | 'visitor' | 'family' | 'vip' | 'journey' | 'team';
@@ -17,6 +21,7 @@ const VIEWS: View[] = ['home', 'grad', 'org', 'visitor', 'family', 'vip', 'journ
 export interface PortalProps {
   stations: JStation[]; colleges: CollegesDoc; stadium: StadiumDoc; teams: TeamsDoc; visitors: VisitorsDoc;
   demo: { grad: string; notGrad: string; org: string; notOrg: string }; serverNow: string;
+  places: PlacesDoc; booklet: BookletEntry[];
 }
 
 /** Home page: "Graduation ceremony 57" with three doors: graduate, visitor, organizer. */
@@ -26,6 +31,8 @@ export default function Portal(p: PortalProps) {
   const [me, setMe] = useState<{ account: Account; graduate: Grad | null } | null>(null);
   const [ready, setReady] = useState(false);
   const t = mkT(lang);
+  const { live, act } = useLive();
+  const banner = <LiveBanner live={live} lang={lang} />;
   const now = new Date(p.serverNow) > new Date() ? new Date(p.serverNow) : new Date();
 
   const go = useCallback((v: View) => {
@@ -61,14 +68,14 @@ export default function Portal(p: PortalProps) {
   // Logged-in graduate → the journey page (the main product).
   if (view === 'journey' && me?.account.role === 'GRAD' && me.graduate) {
     return <Journey stations={p.stations} colleges={p.colleges} stadium={p.stadium} samples={[]} initialDate={null} initialGrad={null}
-      serverNow={p.serverNow} grad={me.graduate} onExit={logout} />;
+      serverNow={p.serverNow} grad={me.graduate} onExit={logout} live={live} onHome={() => go('home')} />;
   }
   const logoutBtn = me && <button onClick={logout} className="rounded-full border border-black/10 px-3 py-1.5 text-xs font-medium text-ink-600 hover:bg-white">{t('تسجيل خروج', 'Log out')}</button>;
-  const shell = { lang, setLang, onBack: () => go(view === 'family' || view === 'vip' ? 'visitor' : 'home') };
+  const shell = { lang, setLang, banner, onBack: () => go(view === 'family' || view === 'vip' ? 'visitor' : 'home') };
 
   if (view === 'team' && me?.account.role === 'ORGANIZER') {
-    return <Shell lang={lang} setLang={setLang} title={t('صفحة الفريق', 'Team page')} subtitle={`${me.account.first_name} ${me.account.last_name}`} right={logoutBtn}>
-      <TeamSpace lang={lang} account={me.account} doc={p.teams} now={now} /></Shell>;
+    return <Shell lang={lang} setLang={setLang} banner={banner} onBack={() => go('home')} title={t('صفحة الفريق', 'Team page')} subtitle={`${me.account.first_name} ${me.account.last_name}`} right={logoutBtn}>
+      <TeamSpace lang={lang} account={me.account} doc={p.teams} now={now} live={live} act={act} colleges={p.colleges} places={p.places} /></Shell>;
   }
   if (view === 'grad' || view === 'org' || view === 'journey' || view === 'team') {
     const role = view === 'grad' || view === 'journey' ? 'GRAD' : 'ORGANIZER';
@@ -79,21 +86,22 @@ export default function Portal(p: PortalProps) {
   if (view === 'visitor') return <Shell {...shell} title={t('بوابة الزوار', 'Visitors')}><VisitorPicker lang={lang} doc={p.visitors} onPick={(id) => go(id as View)} /></Shell>;
   if (view === 'family' || view === 'vip') {
     return <Shell {...shell} title={view === 'family' ? t('دليل أهالي الخريجين', "Families' guide") : t('دليل ضيوف الشرف', 'Guests of honor guide')} subtitle={t('حفل تخرج الدفعة ٥٧', 'Batch 57 graduation')}>
-      <VisitorGuide lang={lang} doc={p.visitors} type={view} stadium={p.stadium} colleges={p.colleges} now={now} /></Shell>;
+      <VisitorGuide lang={lang} doc={p.visitors} type={view} stadium={p.stadium} colleges={p.colleges} now={now} live={live} places={p.places} booklet={p.booklet} /></Shell>;
   }
-  return <Home lang={lang} setLang={setLang} go={go} me={me} />;
+  return <Home lang={lang} setLang={setLang} go={go} me={me} live={live} colleges={p.colleges} />;
 }
 
-function Home({ lang, setLang, go, me }: { lang: Lang; setLang: (l: Lang) => void; go: (v: View) => void; me: { account: Account } | null }) {
+function Home({ lang, setLang, go, me, live, colleges }: { lang: Lang; setLang: (l: Lang) => void; go: (v: View) => void; me: { account: Account } | null; live: import('@/lib/live').LiveState; colleges: CollegesDoc }) {
   const t = mkT(lang);
   const doors: { v: View; icon: string; title: string; body: string }[] = [
     { v: me?.account.role === 'GRAD' ? 'journey' : 'grad', icon: '🎓', title: t('أنا خريج', "I'm a graduate"), body: t('رحلتك من الرداء حتى المنصة، خطوة بخطوة', 'Your journey from gown to stage, step by step') },
-    { v: 'visitor', icon: '👨‍👩‍👧', title: t('أنا زائر', "I'm a visitor"), body: t('الأهالي وضيوف الشرف: المواقف والبوابات والأجندة', 'Families and guests of honor: parking, gates, agenda') },
-    { v: me?.account.role === 'ORGANIZER' ? 'team' : 'org', icon: '🧭', title: t('أنا منظم', "I'm an organizer"), body: t('فريقك ومهامك والشات والخطة', 'Your team, tasks, chat and plan') },
+    { v: 'visitor', icon: '👨‍👩‍👧', title: t('أنا زائر / ولي أمر', "I'm a visitor / family"), body: t('الأهالي وضيوف الشرف: المواقف والبوابات والأجندة', 'Families and guests of honor: parking, gates, agenda') },
+    { v: me?.account.role === 'ORGANIZER' ? 'team' : 'org', icon: '🧭', title: t('أنا منظم', "I'm an organizer"), body: t('فريقك ومهامك، والتحكم المباشر بالحفل', 'Your team, tasks and live ceremony control') },
   ];
   return (
     <div className="relative min-h-dvh overflow-hidden bg-brand-900 text-white">
-      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ background: 'radial-gradient(60% 40% at 50% 0%, #0f7a4e 0%, transparent 70%), radial-gradient(40% 30% at 90% 100%, #c9a22755 0%, transparent 70%)' }} />
+      <div className="relative z-10"><LiveBanner live={live} lang={lang} /></div>
+      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ background: 'radial-gradient(60% 40% at 50% 0%, #1d4b8a 0%, transparent 70%), radial-gradient(40% 30% at 90% 100%, #d4af3755 0%, transparent 70%)' }} />
       <div className="relative mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-10 pt-6">
         <div className="flex justify-end"><button onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/20">{lang === 'ar' ? 'English' : 'العربية'}</button></div>
         <div className="mt-10 text-center">
@@ -101,6 +109,7 @@ function Home({ lang, setLang, go, me }: { lang: Lang; setLang: (l: Lang) => voi
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="text-sm tracking-wide text-gold-400">{t('جامعة الملك فهد للبترول والمعادن', 'KFUPM')}</motion.p>
           <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mt-1 text-4xl font-bold">{t('حفل تخرج ٥٧', 'Graduation 57')}</motion.h1>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="mt-2 text-brand-100">{t('الخميس ١٥ أبريل ٢٠٢٧ · ٨:٠٠ مساءً', 'Thursday 15 April 2027 · 8:00 PM')}</motion.p>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="mt-4"><LiveStatus live={live} lang={lang} colleges={colleges} /></motion.div>
         </div>
         <p className="mt-10 mb-3 text-center font-semibold">{t('مين أنت؟', 'Who are you?')}</p>
         <div className="space-y-3">

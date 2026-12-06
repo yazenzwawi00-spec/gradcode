@@ -77,3 +77,4 @@ export const organizers = () => load('organizers.json', OrganizersDoc).organizer
 export const teams = () => load('teams.json', TeamsDoc);
 export const visitors = () => load('visitors.json', z.any());
 export const isOrganizer = (id: string) => organizers().some((o) => normId(o.student_id) === normId(id));
+export const places = () => load('places.json', z.any());

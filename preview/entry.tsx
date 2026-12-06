@@ -5,7 +5,8 @@
 import { createRoot } from 'react-dom/client';
 import Journey from '@/components/journey/Journey';
 import Portal from '@/components/portal/Portal';
-import { mockPortal } from './mock-portal';
+import { mockLive, mockPortal } from './mock-portal';
+import placesDoc from '@/data/places.json';
 import teamsDoc from '@/data/teams.json';
 import visitorsDoc from '@/data/visitors.json';
 import orgsDoc from '@/data/organizers.json';
@@ -29,6 +30,7 @@ function findGrad(raw: string) {
 const realFetch = window.fetch.bind(window);
 window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  if (/\/api\/live(\?|$)/.test(url)) return mockLive(init?.method ?? 'GET', init?.body ? JSON.parse(String(init.body)) : null);
   const pm = url.match(/\/api\/portal\/(.+)$/);
   if (pm) return mockPortal(pm[1], init?.method ?? 'GET', init?.body ? JSON.parse(String(init.body)) : {}, findGrad);
   const m = url.match(/\/api\/journey\/graduate\/([^/?#]+)/);
@@ -52,5 +54,6 @@ createRoot(document.getElementById('root')!).render(shared
     initialDate={null} initialGrad={shared} serverNow={new Date().toISOString()} />
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   : <Portal stations={(stationsDoc as any).stations} colleges={colleges as any} stadium={stadium as any} teams={teamsDoc as any} visitors={visitorsDoc as any}
-    demo={demo} serverNow={new Date().toISOString()} />,
+    demo={demo} serverNow={new Date().toISOString()} places={placesDoc as any}
+    booklet={grads.map((g) => ({ name: String(g.name), college_code: String(g.college_code), major: String(g.major), major_en: g.major_en as string, degree: String(g.degree), degree_en: g.degree_en as string }))} />,
 );

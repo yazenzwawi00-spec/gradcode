@@ -8,13 +8,16 @@ import { personalFacts, type Grad } from '@/lib/personalize';
 import StadiumView from '../stadium/StadiumView';
 import Welcome from './Welcome';
 import DatePreview from './DatePreview';
+import GradLiveCard from '../live/GradLiveCard';
+import { LiveBanner } from '../live/LiveBanner';
+import type { LiveState } from '@/lib/live';
 
 export interface JourneyProps {
   stations: JStation[]; colleges: CollegesDoc; stadium: StadiumDoc;
   samples: { id: string; name: string; label: string }[];
   initialDate: string | null; initialGrad: string | null; serverNow: string;
   /** Set by the portal for a logged-in graduate: skips the ID picker. */
-  grad?: Grad | null; onExit?: () => void;
+  grad?: Grad | null; onExit?: () => void; live?: LiveState; onHome?: () => void;
 }
 
 type Who = { kind: 'grad'; grad: Grad } | { kind: 'guest'; female: boolean } | null;
@@ -112,8 +115,10 @@ export default function Journey(p: JourneyProps) {
     <div className="flex min-h-dvh flex-col">
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-black/5 bg-sand-50/85 backdrop-blur">
+        {p.live && <LiveBanner live={p.live} lang={lang} />}
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
-          <div className="grid size-10 place-items-center rounded-2xl bg-brand-700 text-xl text-white shadow-sm" aria-hidden>🎓</div>
+          {p.onHome ? <button onClick={p.onHome} title={lang === 'ar' ? 'تغيير الصفة' : 'Switch role'} aria-label={lang === 'ar' ? 'تغيير الصفة' : 'Switch role'} className="grid size-10 place-items-center rounded-2xl bg-brand-700 text-xl text-white shadow-sm">🏠</button>
+            : <div className="grid size-10 place-items-center rounded-2xl bg-brand-700 text-xl text-white shadow-sm" aria-hidden>🎓</div>}
           <div className="min-w-0 flex-1">
             <p className="text-[15px] font-bold leading-tight">{ui('appName', lang)}</p>
             <p className="truncate text-xs text-ink-600">{grad ? `${grad.name} · ${grad.college_code}` : ui('batch', lang)}</p>
@@ -146,6 +151,7 @@ export default function Journey(p: JourneyProps) {
       </header>
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-36 pt-4">
+        {p.live && grad && <GradLiveCard grad={grad} live={p.live} colleges={p.colleges} lang={lang} stationTitle={tx(stations[today.index]?.title, lang)} />}
         {(today.phase === 'not-started' || today.phase === 'finished') && idx === today.index && (
           <p className="mb-3 rounded-2xl bg-gold-100 px-4 py-2.5 text-sm text-ink-900">
             {today.phase === 'not-started' ? `${ui('journeyNotStarted', lang)} · ${ui('opensIn', lang)} ${num(daysTo, lang)} ${ui('days', lang)}` : ui('journeyFinished', lang)}

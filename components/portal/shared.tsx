@@ -33,12 +33,13 @@ export async function api<R = unknown>(path: string, body?: unknown): Promise<{ 
   }
 }
 
-export function Shell({ lang, setLang, onBack, title, subtitle, children, right }: {
-  lang: Lang; setLang: (l: Lang) => void; onBack?: () => void; title: string; subtitle?: string; children: ReactNode; right?: ReactNode;
+export function Shell({ lang, setLang, onBack, title, subtitle, children, right, banner }: {
+  lang: Lang; setLang: (l: Lang) => void; onBack?: () => void; title: string; subtitle?: string; children: ReactNode; right?: ReactNode; banner?: ReactNode;
 }) {
   return (
     <div className="min-h-dvh">
       <header className="sticky top-0 z-30 border-b border-black/5 bg-sand-50/85 backdrop-blur">
+        {banner}
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
           {onBack ? <button onClick={onBack} aria-label={lang === 'ar' ? 'رجوع' : 'Back'} className="grid size-10 place-items-center rounded-2xl bg-white text-lg shadow-sm ring-1 ring-black/5">{lang === 'ar' ? '→' : '←'}</button>
             : <div className="grid size-10 place-items-center rounded-2xl bg-brand-700 text-xl text-white shadow-sm" aria-hidden>🎓</div>}

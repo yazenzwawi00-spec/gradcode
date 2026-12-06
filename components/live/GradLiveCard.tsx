@@ -1,0 +1,74 @@
+'use client';
+import { AnimatePresence, motion } from 'motion/react';
+import { useMemo, useState } from 'react';
+import { num, tx, type Lang, type Text } from '@/lib/i18n';
+import type { LiveState } from '@/lib/live';
+import { marchQueue, myTurn } from '@/lib/march';
+import type { CollegesDoc } from '@/lib/stadium';
+import type { Grad } from '@/lib/personalize';
+
+// Entry rules shown before the hall (sample content based on the ceremony-day description).
+const RULES: { icon: string; t: Text; ok: boolean }[] = [
+  { icon: '🎓', t: { ar: 'الرداء والقبعة كاملين', en: 'Full gown and cap' }, ok: true },
+  { icon: '👞', t: { ar: 'حذاء رسمي داكن', en: 'Dark formal shoes' }, ok: true },
+  { icon: '🪪', t: { ar: 'البطاقة الجامعية', en: 'University ID card' }, ok: true },
+  { icon: '➡️', t: { ar: 'الشرّابة على اليمين قبل المنصة', en: 'Tassel on the right before the stage' }, ok: true },
+  { icon: '🎒', t: { ar: 'لا حقائب كبيرة', en: 'No large bags' }, ok: false },
+  { icon: '🎈', t: { ar: 'لا بالونات أو أبواق', en: 'No balloons or horns' }, ok: false },
+  { icon: '🍔', t: { ar: 'لا طعام داخل الملعب', en: 'No food on the field' }, ok: false },
+  { icon: '🤳', t: { ar: 'لا عصا سيلفي في المسيرة', en: 'No selfie sticks in the march' }, ok: false },
+];
+const MAPS = 'https://www.google.com/maps/search/?api=1&query=KFUPM+Stadium+Dhahran';
+
+/** "Now / Next" hero for the logged-in graduate: follows the live stage queue set by organizers. */
+export default function GradLiveCard({ grad, live, colleges, lang, stationTitle }: { grad: Grad; live: LiveState; colleges: CollegesDoc; lang: Lang; stationTitle: string }) {
+  const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
+  const [rules, setRules] = useState(false);
+  const queue = useMemo(() => marchQueue(colleges), [colleges]);
+  const turn = myTurn(queue, live, grad.seat_zone, grad.college_code);
+  const cur = turn.cur >= 0 ? queue[turn.cur] : null;
+  const curName = cur ? tx(colleges.colleges.find((c) => c.code === cur.college)?.name, lang) : '';
+  const card = turn.state === 'now'
+    ? { tone: 'from-gold-500 to-amber-600 text-ink-900', icon: '🎉', title: t('دورك الآن! توجّه للمنصة', "It's your turn! Head to the stage"), body: t('الشرّابة على اليمين، وابتسم للكاميرا 📸', 'Tassel on the right, smile for the camera 📸') }
+    : turn.state === 'soon'
+      ? { tone: 'from-emerald-600 to-emerald-800 text-white', icon: '⏱️', title: t(`كليتك تمشي بعد ~${num(turn.minutes, 'ar')} دقيقة`, `Your college walks in ~${turn.minutes} min`), body: t(`على المنصة الآن: ${curName} · ${num(turn.ahead, 'ar')} قبلكم`, `On stage now: ${curName} · ${turn.ahead} ahead of you`) }
+      : turn.state === 'done'
+        ? { tone: 'from-brand-600 to-brand-800 text-white', icon: '📸', title: t('مبروك! توجّه لساحة اللقاء والتصوير', 'Congratulations! Go to the meet & photo plaza'), body: t('بين مبنيي ٥٤ و٦٠، أهلك بانتظارك', 'Between buildings 54 and 60, your family is waiting') }
+        : { tone: 'from-brand-600 to-brand-900 text-white', icon: '🧭', title: t(`الآن: ${stationTitle}`, `Now: ${stationTitle}`), body: t(`يوم الحفل: تجمّع في ${grad.female ? 'مبنى ٦٠' : 'مبنى ٥٤'} قبل ٥:٠٠ م ثم البوابة الشرقية (٣)`, `Ceremony day: gather in ${grad.female ? 'Building 60' : 'Building 54'} before 5:00 PM, then the East gate (3)`) };
+  return (
+    <div className="mb-4 space-y-2">
+      <AnimatePresence mode="wait">
+        <motion.div key={turn.state + (cur?.key ?? '')} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
+          className={`relative overflow-hidden rounded-3xl bg-gradient-to-br p-4 shadow-lg ${card.tone}`} aria-live="polite">
+          <div className="flex items-start gap-3">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/20 text-2xl">{card.icon}</span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wide opacity-80">{turn.state === 'waiting' || turn.state === 'unknown' ? t('الآن / التالي', 'Now / Next') : t('مباشر من المنصة', 'Live from the stage')}</p>
+              <p className="text-lg font-bold leading-snug">{card.title}</p>
+              <p className="text-sm opacity-90">{card.body}</p>
+            </div>
+          </div>
+          <div className="mt-3 flex gap-2">
+            <a href={MAPS} target="_blank" rel="noopener noreferrer" className="flex h-10 items-center gap-1.5 rounded-xl bg-white/90 px-3 text-sm font-semibold text-ink-900">📍 {t('افتح في خرائط Google', 'Open in Google Maps')}</a>
+            <button onClick={() => setRules(!rules)} aria-expanded={rules} className="h-10 rounded-xl bg-white/20 px-3 text-sm font-semibold">🧾 {t('قواعد الدخول', 'Entry rules')}</button>
+          </div>
+          {live.checked_in > 0 && <p className="mt-2 text-xs opacity-80">👥 {t(`${num(live.checked_in, 'ar')} خريج وصلوا منطقة الاصطفاف`, `${live.checked_in} graduates already in line-up`)}</p>}
+        </motion.div>
+      </AnimatePresence>
+      <AnimatePresence>
+        {rules && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+            <div className="grid grid-cols-2 gap-2 rounded-3xl bg-white p-3 ring-1 ring-black/5 sm:grid-cols-4">
+              {RULES.map((r, i) => (
+                <div key={i} className={`flex items-center gap-2 rounded-2xl p-2.5 text-xs font-medium ${r.ok ? 'bg-emerald-50 text-emerald-900' : 'bg-red-50 text-red-900'}`}>
+                  <span className="relative text-xl">{r.icon}{!r.ok && <span className="absolute inset-0 grid place-items-center text-2xl text-red-600">⃠</span>}</span>
+                  <span>{r.ok ? '✓ ' : '✕ '}{tx(r.t, lang)}</span>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

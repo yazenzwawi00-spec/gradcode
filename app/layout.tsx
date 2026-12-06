@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: 'رحلة الخريج · Graduate Journey',
   description: 'كل ما يحتاجه الخريج ليوم تخرجه، خطوة بخطوة',
 };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0b5d3b' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#15386a' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

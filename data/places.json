@@ -1,0 +1,355 @@
+{
+ "_note": "Schematic sample places around the stadium (same coordinates as stadium.json, x east, z south). Gates and lots 54/59/60 follow the track guide; other spots are fictional samples.",
+ "types": {
+  "gate": {
+   "ar": "البوابات",
+   "en": "Gates"
+  },
+  "parking": {
+   "ar": "المواقف",
+   "en": "Parking"
+  },
+  "bus": {
+   "ar": "الحافلات",
+   "en": "Buses"
+  },
+  "photo": {
+   "ar": "التصوير",
+   "en": "Photo spots"
+  },
+  "restroom": {
+   "ar": "دورات المياه",
+   "en": "Restrooms"
+  },
+  "cafe": {
+   "ar": "المقاهي",
+   "en": "Cafes"
+  },
+  "access": {
+   "ar": "كبار السن وذوو الإعاقة",
+   "en": "Accessibility"
+  }
+ },
+ "places": [
+  {
+   "id": "g1",
+   "type": "gate",
+   "x": -68,
+   "z": -30,
+   "name": {
+    "ar": "البوابة الغربية (١)",
+    "en": "West Gate (1)"
+   },
+   "note": {
+    "ar": "العوائل",
+    "en": "Families"
+   },
+   "walk_min": 3,
+   "crowd": "moderate"
+  },
+  {
+   "id": "g2",
+   "type": "gate",
+   "x": 44,
+   "z": -50,
+   "name": {
+    "ar": "البوابة الشمالية (٢)",
+    "en": "North Gate (2)"
+   },
+   "note": {
+    "ar": "الضيوف الأفراد",
+    "en": "Individual guests"
+   },
+   "walk_min": 3,
+   "crowd": "quiet"
+  },
+  {
+   "id": "g3",
+   "type": "gate",
+   "x": 68,
+   "z": 30,
+   "name": {
+    "ar": "البوابة الشرقية (٣)",
+    "en": "East Gate (3)"
+   },
+   "note": {
+    "ar": "الخريجون والخريجات",
+    "en": "Graduates"
+   },
+   "walk_min": 2,
+   "crowd": "quiet"
+  },
+  {
+   "id": "g4",
+   "type": "gate",
+   "x": 0,
+   "z": 55,
+   "name": {
+    "ar": "البوابة الجنوبية (٤)",
+    "en": "South Gate (4)"
+   },
+   "note": {
+    "ar": "ذوو الإعاقة",
+    "en": "Guests with disabilities"
+   },
+   "walk_min": 2,
+   "crowd": "quiet"
+  },
+  {
+   "id": "vip",
+   "type": "parking",
+   "x": -112,
+   "z": -8,
+   "name": {
+    "ar": "مواقف VIP وVVIP",
+    "en": "VIP and VVIP lots"
+   },
+   "note": {
+    "ar": "ضيوف الشرف وذوو الهمم",
+    "en": "Guests of honor"
+   },
+   "walk_min": 2,
+   "crowd": "quiet"
+  },
+  {
+   "id": "p59",
+   "type": "parking",
+   "x": -40,
+   "z": 92,
+   "name": {
+    "ar": "موقف ٥٩",
+    "en": "Lot 59"
+   },
+   "note": {
+    "ar": "من أقرب المواقف",
+    "en": "One of the closest lots"
+   },
+   "walk_min": 5,
+   "crowd": "busy"
+  },
+  {
+   "id": "p60",
+   "type": "parking",
+   "x": 22,
+   "z": 92,
+   "name": {
+    "ar": "موقف ٦٠",
+    "en": "Lot 60"
+   },
+   "note": {
+    "ar": "مقابل البوابة الجنوبية",
+    "en": "Opposite the South gate"
+   },
+   "walk_min": 4,
+   "crowd": "busy"
+  },
+  {
+   "id": "p54",
+   "type": "parking",
+   "x": 130,
+   "z": 60,
+   "name": {
+    "ar": "موقف ٥٤",
+    "en": "Lot 54"
+   },
+   "note": {
+    "ar": "قرب مبنى ٥٤",
+    "en": "Next to Building 54"
+   },
+   "walk_min": 6,
+   "crowd": "moderate"
+  },
+  {
+   "id": "bus",
+   "type": "bus",
+   "x": 122,
+   "z": -8,
+   "name": {
+    "ar": "نزول الحافلات",
+    "en": "Bus drop-off"
+   },
+   "note": {
+    "ar": "حافلات مواقف الضيوف P2-2 وP8 وP9…",
+    "en": "Shuttles from guest lots P2-2, P8, P9…"
+   },
+   "walk_min": 4,
+   "crowd": "moderate"
+  },
+  {
+   "id": "ph1",
+   "type": "photo",
+   "x": 112,
+   "z": 28,
+   "name": {
+    "ar": "ساحة اللقاء والتصوير",
+    "en": "Meet and photo plaza"
+   },
+   "note": {
+    "ar": "بين مبنيي ٥٤ و٦٠، بعد الحفل",
+    "en": "Between buildings 54 and 60, after the ceremony"
+   },
+   "walk_min": 5,
+   "crowd": "busy"
+  },
+  {
+   "id": "ph2",
+   "type": "photo",
+   "x": -100,
+   "z": -48,
+   "name": {
+    "ar": "جدار الدفعة ٥٧",
+    "en": "Batch 57 photo wall"
+   },
+   "note": {
+    "ar": "قرب البوابة الغربية",
+    "en": "Near the West gate"
+   },
+   "walk_min": 2,
+   "crowd": "moderate"
+  },
+  {
+   "id": "ph3",
+   "type": "photo",
+   "x": -6,
+   "z": -78,
+   "name": {
+    "ar": "منصة التصوير الشمالية",
+    "en": "North photo deck"
+   },
+   "note": {
+    "ar": "إطلالة على الملعب",
+    "en": "Overlooks the field"
+   },
+   "walk_min": 3,
+   "crowd": "quiet"
+  },
+  {
+   "id": "wc1",
+   "type": "restroom",
+   "x": -86,
+   "z": 14,
+   "name": {
+    "ar": "دورات مياه غرب",
+    "en": "Restrooms west"
+   },
+   "note": {
+    "ar": "رجال ونساء",
+    "en": "Men and women"
+   },
+   "walk_min": 2,
+   "crowd": "quiet"
+  },
+  {
+   "id": "wc2",
+   "type": "restroom",
+   "x": 62,
+   "z": -70,
+   "name": {
+    "ar": "دورات مياه شمال",
+    "en": "Restrooms north"
+   },
+   "note": {
+    "ar": "رجال ونساء",
+    "en": "Men and women"
+   },
+   "walk_min": 2,
+   "crowd": "quiet"
+  },
+  {
+   "id": "wc3",
+   "type": "restroom",
+   "x": 36,
+   "z": 74,
+   "name": {
+    "ar": "دورات مياه جنوب",
+    "en": "Restrooms south"
+   },
+   "note": {
+    "ar": "مهيأة لذوي الإعاقة",
+    "en": "Accessible"
+   },
+   "walk_min": 2,
+   "crowd": "quiet"
+  },
+  {
+   "id": "cf1",
+   "type": "cafe",
+   "x": -92,
+   "z": -66,
+   "name": {
+    "ar": "قهوة وماء",
+    "en": "Coffee and water"
+   },
+   "note": {
+    "ar": "قرب البوابة الغربية",
+    "en": "Near the West gate"
+   },
+   "walk_min": 3,
+   "crowd": "moderate"
+  },
+  {
+   "id": "cf2",
+   "type": "cafe",
+   "x": 84,
+   "z": -56,
+   "name": {
+    "ar": "ركن الضيافة",
+    "en": "Refreshments"
+   },
+   "note": {
+    "ar": "قرب البوابة الشمالية",
+    "en": "Near the North gate"
+   },
+   "walk_min": 3,
+   "crowd": "quiet"
+  },
+  {
+   "id": "ac1",
+   "type": "access",
+   "x": 14,
+   "z": 66,
+   "name": {
+    "ar": "عربات كبار السن والكراسي",
+    "en": "Carts and wheelchairs"
+   },
+   "note": {
+    "ar": "عند البوابة الجنوبية",
+    "en": "At the South gate"
+   },
+   "walk_min": 1,
+   "crowd": "quiet"
+  },
+  {
+   "id": "ac2",
+   "type": "access",
+   "x": 0,
+   "z": 44,
+   "name": {
+    "ar": "مقاعد ذوي الإعاقة",
+    "en": "Accessible seating"
+   },
+   "note": {
+    "ar": "المدرج الجنوبي، بدون درج",
+    "en": "South stand, step-free"
+   },
+   "walk_min": 2,
+   "crowd": "quiet"
+  },
+  {
+   "id": "ac3",
+   "type": "access",
+   "x": 104,
+   "z": -18,
+   "name": {
+    "ar": "عربات من الحافلات",
+    "en": "Carts from the buses"
+   },
+   "note": {
+    "ar": "لكبار السن من نقطة النزول",
+    "en": "For elderly guests from the drop-off"
+   },
+   "walk_min": 1,
+   "crowd": "quiet"
+  }
+ ]
+}

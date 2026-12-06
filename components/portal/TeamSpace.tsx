@@ -3,14 +3,19 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { num, tx, type Lang } from '@/lib/i18n';
 import { api, day, fmt, mkT, time, type Account, type TeamsDoc } from './shared';
+import LiveControl, { type PlacesDoc } from '../live/LiveControl';
+import type { LiveAction, LiveState } from '@/lib/live';
+import type { CollegesDoc } from '@/lib/stadium';
 
-type Tab = 'tasks' | 'chat' | 'plan' | 'notes';
+type Tab = 'live' | 'tasks' | 'chat' | 'plan' | 'notes';
 interface Msg { id: string; body: string; at: string; name: string; mine: boolean }
 
-export default function TeamSpace({ lang, account, doc, now }: { lang: Lang; account: Account; doc: TeamsDoc; now: Date }) {
+export default function TeamSpace({ lang, account, doc, now, live, act, colleges, places }: {
+  lang: Lang; account: Account; doc: TeamsDoc; now: Date; live: LiveState; act: (a: LiveAction) => Promise<boolean>; colleges: CollegesDoc; places: PlacesDoc;
+}) {
   const t = mkT(lang);
   const team = doc.teams.find((x) => x.id === account.team_id);
-  const [tab, setTab] = useState<Tab>('tasks');
+  const [tab, setTab] = useState<Tab>('live');
   const [done, setDone] = useState<Record<string, string>>({});
   const [members, setMembers] = useState<string[]>([]);
   const load = useCallback(async () => {
@@ -28,11 +33,11 @@ export default function TeamSpace({ lang, account, doc, now }: { lang: Lang; acc
   const plan = doc.schedule.filter((s) => s.teams.includes(team.id)).sort((a, b) => a.at.localeCompare(b.at));
   const nextPlan = plan.find((p) => new Date(p.at) > now);
   const doneCount = team.tasks.filter((x) => done[x.id]).length;
-  const tabs: [Tab, string, string][] = [['tasks', '✅', t('المهام', 'Tasks')], ['chat', '💬', t('الشات', 'Chat')], ['plan', '📅', t('الخطة', 'Plan')], ['notes', '📝', t('ملاحظات', 'Notes')]];
+  const tabs: [Tab, string, string][] = [['live', '⚡', t('مباشر', 'Live')], ['tasks', '✅', t('المهام', 'Tasks')], ['chat', '💬', t('الشات', 'Chat')], ['plan', '📅', t('الخطة', 'Plan')], ['notes', '📝', t('ملاحظات', 'Notes')]];
 
   return (
     <div className="space-y-5">
-      <div className="overflow-hidden rounded-3xl p-5 text-white shadow-lg" style={{ background: `linear-gradient(135deg, ${team.color}, #06311f)` }}>
+      <div className="overflow-hidden rounded-3xl p-5 text-white shadow-lg" style={{ background: `linear-gradient(135deg, ${team.color}, #0b1f3a)` }}>
         <p className="text-sm text-white/80">{t('أهلاً', 'Hi')} {account.first_name} 👋</p>
         <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold"><span aria-hidden>{team.icon}</span>{tx(team.name, lang)}</h1>
         <p className="mt-1 text-sm text-white/85">{tx(team.about, lang)}</p>
@@ -44,17 +49,18 @@ export default function TeamSpace({ lang, account, doc, now }: { lang: Lang; acc
         {nextPlan && <p className="mt-3 rounded-2xl bg-black/20 px-3 py-2 text-sm">📅 {t('التدريب الجاي', 'Next session')}: <b>{tx(nextPlan.title, lang)}</b> · {day(nextPlan.at, lang)} {time(nextPlan.at, lang)}</p>}
       </div>
 
-      <div role="tablist" className="sticky top-[65px] z-20 grid grid-cols-4 gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-black/5">
+      <div role="tablist" className="grid grid-cols-5 gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-black/5">
         {tabs.map(([id, icon, label]) => (
-          <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`relative h-11 rounded-xl text-sm font-semibold transition ${tab === id ? 'text-white' : 'text-ink-600'}`}>
+          <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`relative h-12 rounded-xl text-xs font-semibold transition sm:text-sm ${tab === id ? 'text-white' : 'text-ink-600'}`}>
             {tab === id && <motion.span layoutId="tab" className="absolute inset-0 rounded-xl bg-brand-700" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
-            <span className="relative">{icon} {label}</span>
+            <span className="relative block leading-tight">{icon}<br />{label}</span>
           </button>
         ))}
       </div>
 
       <AnimatePresence mode="wait">
         <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+          {tab === 'live' && <LiveControl lang={lang} live={live} act={act} colleges={colleges} places={places} />}
           {tab === 'tasks' && (
             <ul className="space-y-3">
               {team.tasks.map((x) => (

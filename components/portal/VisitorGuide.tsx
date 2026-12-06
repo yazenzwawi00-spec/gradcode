@@ -1,6 +1,11 @@
 'use client';
-import { motion } from 'motion/react';
-import { useMemo } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useMemo, useState } from 'react';
+import type { LiveState } from '@/lib/live';
+import CrowdMap from '../live/CrowdMap';
+import FindGraduate from '../live/FindGraduate';
+import Booklet, { type BookletEntry } from '../live/Booklet';
+import type { PlacesDoc } from '../live/LiveControl';
 import { tx, type Lang } from '@/lib/i18n';
 import { buildZones, type CollegesDoc, type StadiumDoc } from '@/lib/stadium';
 import StadiumView from '../stadium/StadiumView';
@@ -28,9 +33,40 @@ export function VisitorPicker({ lang, doc, onPick }: { lang: Lang; doc: Visitors
   );
 }
 
-export default function VisitorGuide({ lang, doc, type, stadium, colleges, now }: {
-  lang: Lang; doc: VisitorsDoc; type: string; stadium: StadiumDoc; colleges: CollegesDoc; now: Date;
+type VTab = 'guide' | 'find' | 'map' | 'live';
+
+export default function VisitorGuide(p: {
+  lang: Lang; doc: VisitorsDoc; type: string; stadium: StadiumDoc; colleges: CollegesDoc; now: Date; live: LiveState; places: PlacesDoc; booklet: BookletEntry[];
 }) {
+  const { lang } = p;
+  const t = mkT(lang);
+  const [tab, setTab] = useState<VTab>('guide');
+  const tabs: [VTab, string, string][] = p.type === 'family'
+    ? [['guide', '🧭', t('الدليل', 'Guide')], ['find', '🎓', t('وين خريجي؟', 'Find my grad')], ['map', '🗺️', t('الخريطة الحية', 'Live map')], ['live', '📺', t('البث والكتيب', 'Stream')]]
+    : [['guide', '🧭', t('الدليل', 'Guide')], ['map', '🗺️', t('الخريطة الحية', 'Live map')], ['live', '📺', t('البث والكتيب', 'Stream')]];
+  return (
+    <div className="space-y-5">
+      <div role="tablist" className={`grid gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-black/5 ${tabs.length === 4 ? 'grid-cols-4' : 'grid-cols-3'}`}>
+        {tabs.map(([id, icon, label]) => (
+          <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`relative h-12 rounded-xl text-xs font-semibold transition sm:text-sm ${tab === id ? 'text-white' : 'text-ink-600'}`}>
+            {tab === id && <motion.span layoutId="vtab" className="absolute inset-0 rounded-xl bg-brand-700" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
+            <span className="relative block leading-tight">{icon}<br />{label}</span>
+          </button>
+        ))}
+      </div>
+      <AnimatePresence mode="wait">
+        <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+          {tab === 'guide' && <Guide {...p} />}
+          {tab === 'find' && <FindGraduate lang={lang} colleges={p.colleges} stadium={p.stadium} live={p.live} />}
+          {tab === 'map' && <CrowdMap lang={lang} live={p.live} places={p.places} stadium={p.stadium} />}
+          {tab === 'live' && <Booklet lang={lang} list={p.booklet} colleges={p.colleges} live={p.live} />}
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function Guide({ lang, doc, type, stadium, colleges, now }: { lang: Lang; doc: VisitorsDoc; type: string; stadium: StadiumDoc; colleges: CollegesDoc; now: Date }) {
   const t = mkT(lang);
   const v = doc.types.find((x) => x.id === type) ?? doc.types[0];
   const zones = useMemo(() => buildZones(colleges, stadium), [colleges, stadium]);
