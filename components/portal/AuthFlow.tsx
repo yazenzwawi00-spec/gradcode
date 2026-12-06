@@ -6,7 +6,7 @@ import { friendly } from '@/lib/messages';
 import { Alert, api, Btn, digits, Field, mkT, type Account, type Team } from './shared';
 
 type Role = 'GRAD' | 'ORGANIZER';
-type Step = 'id' | 'no' | 'signup' | 'login';
+type Step = 'id' | 'no' | 'signup' | 'login' | 'reset';
 
 /**
  * One flow for graduates and organizers:
@@ -71,9 +71,23 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
     setBusy(true);
     const r = await api<{ account: Account; graduate: unknown }>('login', { role, id: clean, password: pw });
     setBusy(false);
-    if (!r.ok) { fail(r.data.error?.code); return; }
+    if (!r.ok) { setNote(''); fail(r.data.error?.code); return; }
     try { localStorage.setItem(memo, clean); } catch { /* blocked */ }
     onIn(r.data);
+  };
+
+  const [rs, setRs] = useState({ phone: '', pw: '' });
+  const reset = async (e: React.FormEvent) => {
+    e.preventDefault(); setErr('');
+    const clean = digits(id);
+    if (!validId(clean)) { setErr(idHint); return; }
+    if (rs.pw.length < 8) { fail('WEAK_PASSWORD'); return; }
+    setBusy(true);
+    const r = await api('reset', { role, id: clean, phone: digits(rs.phone), password: rs.pw });
+    setBusy(false);
+    if (!r.ok) { fail(r.data.error?.code); return; }
+    setNote(t('تم تغيير كلمة المرور ✅ سجّل دخولك بالكلمة الجديدة', 'Password changed ✅ Log in with the new one'));
+    setPw(''); setRs({ phone: '', pw: '' }); setStep('login');
   };
 
   return (
@@ -153,7 +167,25 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
             <Field label={t('كلمة المرور', 'Password')} type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} required autoFocus={!!id} />
             {err && <Alert tone="warn">{err}</Alert>}
             <Btn disabled={busy}>{busy ? '…' : t('دخول', 'Log in')}</Btn>
-            <button type="button" onClick={() => { setErr(''); setNote(''); setStep('id'); }} className="w-full text-sm font-semibold text-brand-700">{t('ما عندي حساب، إنشاء حساب', 'No account yet, sign up')}</button>
+            <div className="flex items-center justify-between gap-3 text-sm font-semibold">
+              <button type="button" onClick={() => { setErr(''); setNote(''); setStep('reset'); }} className="text-brand-700 underline-offset-4 hover:underline">{t('نسيت كلمة المرور؟', 'Forgot password?')}</button>
+              <button type="button" onClick={() => { setErr(''); setNote(''); setStep('id'); }} className="text-brand-700 underline-offset-4 hover:underline">{t('ما عندي حساب، إنشاء حساب', 'No account yet, sign up')}</button>
+            </div>
+          </form>
+        )}
+
+        {step === 'reset' && (
+          <form onSubmit={reset} className="space-y-4">
+            <div>
+              <h1 className="text-2xl font-bold">{t('نسيت كلمة المرور', 'Forgot password')}</h1>
+              <p className="mt-1 text-ink-600">{t('اكتب رقمك الجامعي والجوال اللي سجلت فيه، واختر كلمة مرور جديدة', 'Enter your ID and the mobile you signed up with, then pick a new password')}</p>
+            </div>
+            <Field label={t('الرقم الجامعي', 'Student ID')} inputMode="numeric" maxLength={9} dir="ltr" value={id} onChange={(e) => setId(digits(e.target.value).slice(0, 9))} required />
+            <Field label={t('رقم الجوال', 'Mobile')} inputMode="tel" dir="ltr" placeholder="05xxxxxxxx" value={rs.phone} onChange={(e) => setRs({ ...rs, phone: e.target.value })} required />
+            <Field label={t('كلمة المرور الجديدة', 'New password')} type="password" autoComplete="new-password" value={rs.pw} onChange={(e) => setRs({ ...rs, pw: e.target.value })} required />
+            {err && <Alert tone="warn">{err}</Alert>}
+            <Btn disabled={busy}>{busy ? '…' : t('غيّر كلمة المرور', 'Change password')}</Btn>
+            <button type="button" onClick={() => { setErr(''); setStep('login'); }} className="w-full text-sm font-semibold text-brand-700">{t('رجوع لتسجيل الدخول', 'Back to log in')}</button>
           </form>
         )}
       </motion.div>

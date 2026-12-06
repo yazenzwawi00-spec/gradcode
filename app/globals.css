@@ -50,6 +50,6 @@ button { cursor: pointer; }
 .dark .ring-black\/5, .dark .ring-black\/10 { --tw-ring-color: rgb(255 255 255 / .08); }
 .dark .border-black\/5, .dark .border-black\/10 { border-color: rgb(255 255 255 / .08); }
 .dark input, .dark select, .dark textarea { color: var(--color-ink-900); }
-.dark .bg-emerald-50 { background: #0f3b2a; } .dark .text-emerald-800, .dark .text-emerald-900 { color: #a7f3d0; }
+.dark .bg-emerald-50 { background: #0f3b2a; } .dark .ring-emerald-200 { --tw-ring-color: #1f6b4c; } .dark .ring-amber-200 { --tw-ring-color: #6b5316; } .dark .text-brand-800 { color: #dbe6f7; } .dark .text-brand-700, .dark .text-brand-600 { color: #9dbcf0; } .dark .text-emerald-800, .dark .text-emerald-900 { color: #a7f3d0; }
 .dark .bg-amber-50 { background: #3d2f0c; } .dark .text-amber-800, .dark .text-amber-900 { color: #fde68a; }
 .dark .bg-red-50 { background: #431414; } .dark .text-red-800, .dark .text-red-900 { color: #fecaca; }

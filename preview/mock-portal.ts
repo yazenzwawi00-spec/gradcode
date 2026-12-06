@@ -48,6 +48,13 @@ export function mockPortal(path: string, method: string, body: Record<string, un
       if (!a) return err(401, 'BAD_LOGIN', 'Wrong ID or password');
       d.session = a.id; save(d); return json(profile(a));
     }
+    case 'POST reset': {
+      const tail = (x: unknown) => String(x ?? '').replace(/\D/g, '').slice(-9);
+      const a = d.accounts.find((x) => x.role === body.role && x.student_id === body.id && tail(x.phone) === tail(body.phone));
+      if (String(body.password ?? '').length < 8) return err(400, 'WEAK_PASSWORD', 'Password too short');
+      if (!a) return err(401, 'BAD_RESET', 'ID and mobile do not match');
+      a.pw = String(body.password); save(d); return json({ ok: true });
+    }
     case 'POST logout': d.session = null; save(d); return json({ ok: true });
     case 'GET me': return json(me ? profile(me) : { account: null, graduate: null });
   }

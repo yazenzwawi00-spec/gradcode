@@ -75,7 +75,7 @@ export const Btn = ({ className = '', ...p }: React.ButtonHTMLAttributes<HTMLBut
 
 export const Alert = ({ tone = 'info', children }: { tone?: 'info' | 'warn' | 'ok'; children: ReactNode }) => (
   <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} role="status"
-    className={`rounded-2xl px-4 py-3 text-sm ${tone === 'warn' ? 'bg-amber-50 text-amber-900 ring-1 ring-amber-200' : tone === 'ok' ? 'bg-brand-50 text-brand-800 ring-1 ring-brand-100' : 'bg-card text-ink-600 ring-1 ring-black/5'}`}>{children}</motion.div>
+    className={`rounded-2xl px-4 py-3 text-sm ${tone === 'warn' ? 'bg-amber-50 text-amber-900 ring-1 ring-amber-200' : tone === 'ok' ? 'bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200' : 'bg-card text-ink-600 ring-1 ring-black/5'}`}>{children}</motion.div>
 );
 
 export const txt = tx;

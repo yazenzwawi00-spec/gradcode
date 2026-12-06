@@ -116,3 +116,15 @@ function strip(r: Account & { password_hash?: string }): Account {
   delete (rest as { created_at?: string }).created_at;
   return rest;
 }
+
+/** Forgot password: the ID and the mobile used at signup must match, then the password is replaced and old sessions end. */
+export async function resetPassword(role: PortalRole, rawId: string, rawPhone: string, password: string) {
+  const id = normId(rawId);
+  const phone = normMobile(rawPhone);
+  if (password.length < 8) throw bad('WEAK_PASSWORD', 'Password must be at least 8 characters');
+  const row = await one<{ id: string }>(pool, `SELECT id FROM portal_accounts WHERE role=$1 AND student_id=$2 AND phone=$3`, [role, id, phone]);
+  if (!row) throw new AppError(401, 'BAD_RESET', 'ID and mobile do not match an account');
+  await q(pool, `UPDATE portal_accounts SET password_hash=$2 WHERE id=$1`, [row.id, await hashPassword(password)]);
+  await q(pool, `DELETE FROM portal_sessions WHERE account_id=$1`, [row.id]);
+  return { ok: true };
+}

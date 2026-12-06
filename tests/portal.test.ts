@@ -29,6 +29,16 @@ describe('portal accounts', () => {
     expect(await portal.accountFromToken(token)).toBeNull();
   });
 
+  it('resets a forgotten password only with the signup mobile', async () => {
+    const { token } = await portal.login('GRAD', gid, 'password123');
+    expect(await err(portal.resetPassword('GRAD', gid, '0559999999', 'newpass123'))).toBe('BAD_RESET');
+    expect(await err(portal.resetPassword('GRAD', gid, '0551234567', 'short'))).toBe('WEAK_PASSWORD');
+    await portal.resetPassword('GRAD', gid, '0551234567', 'newpass123');
+    expect(await portal.accountFromToken(token)).toBeNull();
+    expect(await err(portal.login('GRAD', gid, 'password123'))).toBe('BAD_LOGIN');
+    expect((await portal.login('GRAD', gid, 'newpass123')).account.student_id).toBe(gid);
+  });
+
   it('refuses people who are not on the list', async () => {
     expect(await err(portal.signup({ role: 'GRAD', student_id: '202499999', ...base }))).toBe('NOT_ELIGIBLE');
     expect(await err(portal.signup({ role: 'ORGANIZER', student_id: gid, ...base, team_id: 'photo' }))).toBe('NOT_ELIGIBLE');
