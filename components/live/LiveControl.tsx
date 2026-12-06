@@ -39,7 +39,7 @@ export default function LiveControl({ lang, live, act, colleges, places }: {
     <div className="space-y-5">
       <p className="rounded-2xl bg-brand-50 px-4 py-3 text-sm text-brand-800">⚡ {t('أي تغيير هنا يظهر فوراً عند الخريجين والزوار.', 'Every change here shows up on graduate and visitor screens right away.')}</p>
 
-      <section className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+      <section className="rounded-3xl bg-card p-4 shadow-sm ring-1 ring-black/5">
         <h3 className="mb-3 font-bold">📢 {t('تنبيه عاجل / تأخير', 'Alert / delay broadcast')}</h3>
         <div className="mb-3 flex flex-wrap gap-2">
           {presets.map(([p, lv]) => <button key={p} onClick={() => send(p, lv)} className="rounded-full bg-sand-100 px-3 py-2 text-xs font-medium ring-1 ring-black/5 active:scale-95">{p}</button>)}
@@ -59,12 +59,12 @@ export default function LiveControl({ lang, live, act, colleges, places }: {
         {live.broadcast && (
           <div className="mt-3 flex items-center gap-2 rounded-2xl bg-gold-100 px-3 py-2 text-sm">
             <span className="flex-1">{t('المعروض الآن', 'Showing now')}: <b>{live.broadcast.text}</b></span>
-            <button onClick={() => act({ type: 'clear_broadcast' })} className="rounded-lg bg-white px-3 py-1 text-xs font-semibold ring-1 ring-black/10">{t('إيقاف', 'Clear')}</button>
+            <button onClick={() => act({ type: 'clear_broadcast' })} className="rounded-lg bg-card px-3 py-1 text-xs font-semibold ring-1 ring-black/10">{t('إيقاف', 'Clear')}</button>
           </div>
         )}
       </section>
 
-      <section className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+      <section className="rounded-3xl bg-card p-4 shadow-sm ring-1 ring-black/5">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="font-bold">🎓 {t('من على المنصة الآن؟', 'Who is on stage now?')}</h3>
           <div className="flex gap-2">
@@ -76,7 +76,7 @@ export default function LiveControl({ lang, live, act, colleges, places }: {
           {queue.map((q, i) => { const n = name(q.key); return (
             <li key={q.key}>
               <button onClick={() => act({ type: 'on_stage', college: q.key })} aria-current={i === cur}
-                className={`w-36 shrink-0 rounded-2xl p-3 text-start text-xs ring-1 transition ${i === cur ? 'bg-gold-500 ring-gold-500' : i < cur ? 'bg-sand-100 text-ink-400 ring-transparent' : 'bg-white ring-black/10'}`}>
+                className={`w-36 shrink-0 rounded-2xl p-3 text-start text-xs ring-1 transition ${i === cur ? 'bg-gold-500 ring-gold-500' : i < cur ? 'bg-sand-100 text-ink-400 ring-transparent' : 'bg-card ring-black/10'}`}>
                 <span className="block font-bold">{num(i + 1, lang)}. {q.college}</span>
                 <span className="block truncate">{n.col}</span>
                 <span className="block truncate opacity-70">{n.grp} · {num(q.count, lang)}</span>
@@ -86,7 +86,7 @@ export default function LiveControl({ lang, live, act, colleges, places }: {
         {cur >= 0 && <button onClick={() => act({ type: 'on_stage', college: null })} className="mt-2 text-xs font-semibold text-ink-600 underline">{t('إنهاء / إعادة ضبط المسيرة', 'End / reset the march')}</button>}
       </section>
 
-      <section className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+      <section className="rounded-3xl bg-card p-4 shadow-sm ring-1 ring-black/5">
         <h3 className="mb-3 font-bold">🚦 {t('حالة الزحام', 'Crowd levels')}</h3>
         <ul className="space-y-2">
           {watched.map((p) => { const c = crowdOf(live, p); return (
@@ -102,7 +102,7 @@ export default function LiveControl({ lang, live, act, colleges, places }: {
         </ul>
       </section>
 
-      <section className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+      <section className="rounded-3xl bg-card p-4 shadow-sm ring-1 ring-black/5">
         <h3 className="mb-3 font-bold">🧮 {t('عدد الخريجين في منطقة الاصطفاف', 'Graduates checked into line-up')}</h3>
         <div className="flex items-center justify-center gap-4">
           <button onClick={() => act({ type: 'checkin', delta: -1 })} className="size-14 rounded-2xl bg-sand-100 text-2xl font-bold ring-1 ring-black/10 active:scale-95" aria-label="-1">−</button>

@@ -10,13 +10,20 @@ import AuthFlow from './AuthFlow';
 import TeamSpace from './TeamSpace';
 import VisitorGuide, { VisitorPicker } from './VisitorGuide';
 import { useLive } from '../live/useLive';
+import ThemeButton from '../ui/ThemeButton';
+import Intro from './Intro';
+import About from './About';
+import { todaysStation } from '@/lib/journey';
+import { tx } from '@/lib/i18n';
+import { AnimatePresence } from 'motion/react';
+import { ArrowLeft, ArrowRight, Compass, GraduationCap, Sparkles, Users, type LucideIcon } from 'lucide-react';
 import { LiveBanner, LiveStatus } from '../live/LiveBanner';
 import type { PlacesDoc } from '../live/LiveControl';
 import type { BookletEntry } from '../live/Booklet';
 import { api, mkT, Shell, type Account, type TeamsDoc, type VisitorsDoc } from './shared';
 
-type View = 'home' | 'grad' | 'org' | 'visitor' | 'family' | 'vip' | 'journey' | 'team';
-const VIEWS: View[] = ['home', 'grad', 'org', 'visitor', 'family', 'vip', 'journey', 'team'];
+type View = 'home' | 'grad' | 'org' | 'visitor' | 'family' | 'vip' | 'journey' | 'team' | 'about';
+const VIEWS: View[] = ['home', 'grad', 'org', 'visitor', 'family', 'vip', 'journey', 'team', 'about'];
 
 export interface PortalProps {
   stations: JStation[]; colleges: CollegesDoc; stadium: StadiumDoc; teams: TeamsDoc; visitors: VisitorsDoc;
@@ -30,6 +37,8 @@ export default function Portal(p: PortalProps) {
   const [view, setView] = useState<View>('home');
   const [me, setMe] = useState<{ account: Account; graduate: Grad | null } | null>(null);
   const [ready, setReady] = useState(false);
+  const [intro, setIntro] = useState(false);
+  const [role, setRole] = useState<string | null>(null);
   const t = mkT(lang);
   const { live, act } = useLive();
   const banner = <LiveBanner live={live} lang={lang} />;
@@ -37,6 +46,7 @@ export default function Portal(p: PortalProps) {
 
   const go = useCallback((v: View) => {
     setView(v);
+    if (['grad', 'org', 'family', 'vip', 'visitor'].includes(v)) { setRole(v); try { localStorage.setItem('gc-role', v); } catch { /* blocked */ } }
     try { history.pushState(null, '', v === 'home' ? window.location.pathname + window.location.search : `#${v}`); } catch { /* sandboxed */ }
     window.scrollTo({ top: 0 });
   }, []);
@@ -45,6 +55,8 @@ export default function Portal(p: PortalProps) {
   useEffect(() => {
     const l = new URLSearchParams(window.location.search).get('lang') ?? localStorage.getItem('gc-lang');
     setLangState(l === 'en' ? 'en' : 'ar');
+    setRole(localStorage.getItem('gc-role'));
+    if (!localStorage.getItem('gc-intro') && !window.location.hash) setIntro(true);
     const fromHash = () => { const h = window.location.hash.slice(1) as View; setView(VIEWS.includes(h) ? h : 'home'); };
     fromHash();
     window.addEventListener('popstate', fromHash);
@@ -63,14 +75,16 @@ export default function Portal(p: PortalProps) {
   const logout = async () => { await api('logout', {}); setMe(null); go('home'); };
   const signedIn = (r: { account: Account; graduate: unknown }) => { setMe(r as { account: Account; graduate: Grad | null }); go(r.account.role === 'GRAD' ? 'journey' : 'team'); };
 
-  if (!ready) return <div className="grid min-h-dvh place-items-center"><div className="size-10 animate-spin rounded-full border-4 border-brand-100 border-t-brand-700" /></div>;
+  if (!ready) return <Skeleton />;
+  const doneIntro = () => { setIntro(false); try { localStorage.setItem('gc-intro', '1'); } catch { /* blocked */ } };
+  const introEl = <AnimatePresence>{intro && <Intro lang={lang} onDone={doneIntro} />}</AnimatePresence>;
 
   // Logged-in graduate → the journey page (the main product).
   if (view === 'journey' && me?.account.role === 'GRAD' && me.graduate) {
     return <Journey stations={p.stations} colleges={p.colleges} stadium={p.stadium} samples={[]} initialDate={null} initialGrad={null}
       serverNow={p.serverNow} grad={me.graduate} onExit={logout} live={live} onHome={() => go('home')} />;
   }
-  const logoutBtn = me && <button onClick={logout} className="rounded-full border border-black/10 px-3 py-1.5 text-xs font-medium text-ink-600 hover:bg-white">{t('تسجيل خروج', 'Log out')}</button>;
+  const logoutBtn = me && <button onClick={logout} className="rounded-full border border-black/10 px-3 py-1.5 text-xs font-medium text-ink-600 hover:bg-card">{t('تسجيل خروج', 'Log out')}</button>;
   const shell = { lang, setLang, banner, onBack: () => go(view === 'family' || view === 'vip' ? 'visitor' : 'home') };
 
   if (view === 'team' && me?.account.role === 'ORGANIZER') {
@@ -83,49 +97,80 @@ export default function Portal(p: PortalProps) {
       <div className="mx-auto max-w-md"><AuthFlow key={role} role={role} lang={lang} teams={p.teams.teams} onIn={signedIn}
         demo={role === 'GRAD' ? { yes: p.demo.grad, no: p.demo.notGrad } : { yes: p.demo.org, no: p.demo.notOrg }} /></div></Shell>;
   }
+  if (view === 'about') return <Shell {...shell} title={t('عن المشروع', 'About the project')} subtitle="GradCode · GradXthon"><About lang={lang} /></Shell>;
   if (view === 'visitor') return <Shell {...shell} title={t('بوابة الزوار', 'Visitors')}><VisitorPicker lang={lang} doc={p.visitors} onPick={(id) => go(id as View)} /></Shell>;
   if (view === 'family' || view === 'vip') {
     return <Shell {...shell} title={view === 'family' ? t('دليل أهالي الخريجين', "Families' guide") : t('دليل ضيوف الشرف', 'Guests of honor guide')} subtitle={t('حفل تخرج الدفعة ٥٧', 'Batch 57 graduation')}>
       <VisitorGuide lang={lang} doc={p.visitors} type={view} stadium={p.stadium} colleges={p.colleges} now={now} live={live} places={p.places} booklet={p.booklet} /></Shell>;
   }
-  return <Home lang={lang} setLang={setLang} go={go} me={me} live={live} colleges={p.colleges} />;
+  const sorted = [...p.stations].sort((a, b) => a.order - b.order);
+  const todayIdx = todaysStation(sorted, now).index;
+  const today = { station: sorted[Math.max(0, todayIdx)] };
+  const next: { label: string; v: View } | null = me?.account.role === 'GRAD' ? { label: t(`رحلتك اليوم: ${tx(today.station.title, 'ar')}`, `Today: ${tx(today.station.title, 'en')}`), v: 'journey' }
+    : me?.account.role === 'ORGANIZER' ? { label: t('افتح لوحة التحكم المباشر', 'Open the live control panel'), v: 'team' }
+    : role === 'family' || role === 'vip' ? { label: role === 'family' ? t('تابع دليل الأهالي', "Continue the families' guide") : t('تابع دليل ضيوف الشرف', 'Continue the guests guide'), v: role }
+    : role === 'grad' || role === 'org' ? { label: role === 'grad' ? t('أكمل دخولك كخريج', 'Continue as a graduate') : t('أكمل دخولك كمنظم', 'Continue as an organizer'), v: role }
+    : null;
+  return <>{introEl}<Home lang={lang} setLang={setLang} go={go} me={me} live={live} colleges={p.colleges} next={next} /></>;
 }
 
-function Home({ lang, setLang, go, me, live, colleges }: { lang: Lang; setLang: (l: Lang) => void; go: (v: View) => void; me: { account: Account } | null; live: import('@/lib/live').LiveState; colleges: CollegesDoc }) {
+function Home({ lang, setLang, go, me, live, colleges, next }: { lang: Lang; setLang: (l: Lang) => void; go: (v: View) => void; me: { account: Account } | null; live: import('@/lib/live').LiveState; colleges: CollegesDoc; next: { label: string; v: View } | null }) {
   const t = mkT(lang);
-  const doors: { v: View; icon: string; title: string; body: string }[] = [
-    { v: me?.account.role === 'GRAD' ? 'journey' : 'grad', icon: '🎓', title: t('أنا خريج', "I'm a graduate"), body: t('رحلتك من الرداء حتى المنصة، خطوة بخطوة', 'Your journey from gown to stage, step by step') },
-    { v: 'visitor', icon: '👨‍👩‍👧', title: t('أنا زائر / ولي أمر', "I'm a visitor / family"), body: t('الأهالي وضيوف الشرف: المواقف والبوابات والأجندة', 'Families and guests of honor: parking, gates, agenda') },
-    { v: me?.account.role === 'ORGANIZER' ? 'team' : 'org', icon: '🧭', title: t('أنا منظم', "I'm an organizer"), body: t('فريقك ومهامك، والتحكم المباشر بالحفل', 'Your team, tasks and live ceremony control') },
+  const doors: { v: View; icon: LucideIcon; title: string; body: string }[] = [
+    { v: me?.account.role === 'GRAD' ? 'journey' : 'grad', icon: GraduationCap, title: t('أنا خريج', "I'm a graduate"), body: t('رحلتك من الرداء حتى المنصة، خطوة بخطوة', 'Your journey from gown to stage, step by step') },
+    { v: 'visitor', icon: Users, title: t('أنا زائر / ولي أمر', "I'm a visitor / family"), body: t('الأهالي وضيوف الشرف: المواقف والبوابات والأجندة', 'Families and guests of honor: parking, gates, agenda') },
+    { v: me?.account.role === 'ORGANIZER' ? 'team' : 'org', icon: Compass, title: t('أنا منظم', "I'm an organizer"), body: t('فريقك ومهامك، والتحكم المباشر بالحفل', 'Your team, tasks and live ceremony control') },
   ];
   return (
     <div className="relative min-h-dvh overflow-hidden bg-brand-900 text-white">
       <div className="relative z-10"><LiveBanner live={live} lang={lang} /></div>
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ background: 'radial-gradient(60% 40% at 50% 0%, #1d4b8a 0%, transparent 70%), radial-gradient(40% 30% at 90% 100%, #d4af3755 0%, transparent 70%)' }} />
       <div className="relative mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-10 pt-6">
-        <div className="flex justify-end"><button onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/20">{lang === 'ar' ? 'English' : 'العربية'}</button></div>
+        <div className="flex justify-end gap-2"><ThemeButton lang={lang} onDark /><button onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/20">{lang === 'ar' ? 'English' : 'العربية'}</button></div>
         <div className="mt-10 text-center">
           <motion.div initial={{ y: -30, rotate: -25, opacity: 0 }} animate={{ y: 0, rotate: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 12 }} className="mx-auto mb-4 grid size-24 place-items-center rounded-[28px] bg-gold-500 text-5xl shadow-2xl shadow-gold-500/30">🎓</motion.div>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="text-sm tracking-wide text-gold-400">{t('جامعة الملك فهد للبترول والمعادن', 'KFUPM')}</motion.p>
           <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mt-1 text-4xl font-bold">{t('حفل تخرج ٥٧', 'Graduation 57')}</motion.h1>
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="mt-2 text-brand-100">{t('الخميس ١٥ أبريل ٢٠٢٧ · ٨:٠٠ مساءً', 'Thursday 15 April 2027 · 8:00 PM')}</motion.p>
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="mt-2 text-white/75">{t('الخميس ١٥ أبريل ٢٠٢٧ · ٨:٠٠ مساءً', 'Thursday 15 April 2027 · 8:00 PM')}</motion.p>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="mt-4"><LiveStatus live={live} lang={lang} colleges={colleges} /></motion.div>
         </div>
-        <p className="mt-10 mb-3 text-center font-semibold">{t('مين أنت؟', 'Who are you?')}</p>
+        {next && (
+          <motion.button onClick={() => go(next.v)} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 }} whileTap={{ scale: 0.98 }}
+            className="mt-8 flex w-full items-center gap-3 rounded-3xl bg-gold-500 p-4 text-start text-brand-900 shadow-xl shadow-gold-500/20">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-900/10"><Sparkles className="size-6" /></span>
+            <span className="min-w-0 flex-1"><span className="block text-xs font-semibold opacity-75">{t('وش أسوي الحين؟', 'What do I do now?')}</span><span className="block truncate text-lg font-bold">{next.label}</span></span>
+            {lang === 'ar' ? <ArrowLeft className="size-6" /> : <ArrowRight className="size-6" />}
+          </motion.button>
+        )}
+        <p className="mt-8 mb-3 text-center font-semibold">{next ? t('أو اختر صفتك', 'Or choose your role') : t('مين أنت؟', 'Who are you?')}</p>
         <div className="space-y-3">
           {doors.map((d, i) => (
             <motion.button key={d.v} onClick={() => go(d.v)} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 + i * 0.08, ease: [0.2, 0.8, 0.2, 1] }}
               whileHover={{ scale: 1.015 }} whileTap={{ scale: 0.98 }}
-              className="flex w-full items-center gap-4 rounded-3xl bg-white p-4 text-start text-ink-900 shadow-xl">
-              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-50 text-3xl">{d.icon}</span>
+              className="flex w-full items-center gap-4 rounded-3xl bg-card p-4 text-start text-ink-900 shadow-xl">
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700"><d.icon className="size-7" strokeWidth={1.8} /></span>
               <span className="min-w-0 flex-1"><span className="block text-lg font-bold">{d.title}</span><span className="block text-sm text-ink-600">{d.body}</span></span>
-              <span aria-hidden className="text-xl text-brand-700">{lang === 'ar' ? '←' : '→'}</span>
+              {lang === 'ar' ? <ArrowLeft className="size-5 text-brand-700" /> : <ArrowRight className="size-5 text-brand-700" />}
             </motion.button>
           ))}
         </div>
-        {me && <p className="mt-6 text-center text-sm text-brand-100">{t('مسجّل دخول باسم', 'Signed in as')} {me.account.first_name} {me.account.last_name}</p>}
-        <p className="mt-auto pt-10 text-center text-xs text-white/50">GradCode · GradXthon 2026 · {t('بيانات تجريبية وهمية', 'Fictional demo data')}</p>
+        {me && <p className="mt-6 text-center text-sm text-white/75">{t('مسجّل دخول باسم', 'Signed in as')} {me.account.first_name} {me.account.last_name}</p>}
+        <div className="mt-auto pt-10 text-center text-xs text-white/50">
+          <button onClick={() => go('about')} className="mb-2 rounded-full px-4 py-2 text-sm font-semibold text-gold-400 ring-1 ring-gold-400/40">{t('عن المشروع (للحكام)', 'About the project (for judges)')}</button>
+          <p>GradCode · GradXthon 2026 · {t('بيانات تجريبية وهمية', 'Fictional demo data')}</p>
+        </div>
       </div>
+    </div>
+  );
+}
+
+function Skeleton() {
+  return (
+    <div className="mx-auto max-w-md animate-pulse space-y-4 px-5 pt-24" aria-busy="true" aria-label="Loading">
+      <div className="mx-auto size-24 rounded-[28px] bg-sand-100" />
+      <div className="mx-auto h-8 w-48 rounded-full bg-sand-100" />
+      <div className="mx-auto h-4 w-64 rounded-full bg-sand-100" />
+      {[0, 1, 2].map((i) => <div key={i} className="h-24 rounded-3xl bg-sand-100" />)}
     </div>
   );
 }

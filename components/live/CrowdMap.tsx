@@ -60,7 +60,7 @@ export default function CrowdMap({ lang, live, places, stadium }: { lang: Lang; 
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="tablist">
         {FILTERS.map((x) => (
           <button key={x.id} role="tab" aria-selected={f === x.id} onClick={() => { setF(x.id); setSel(null); }}
-            className={`h-10 shrink-0 rounded-full px-4 text-sm font-semibold ring-1 transition ${f === x.id ? 'bg-brand-700 text-white ring-brand-700' : 'bg-white ring-black/10'}`}>{x[lang]}</button>
+            className={`h-10 shrink-0 rounded-full px-4 text-sm font-semibold ring-1 transition ${f === x.id ? 'bg-brand-700 text-white ring-brand-700' : 'bg-card ring-black/10'}`}>{x[lang]}</button>
         ))}
       </div>
       <AnimatePresence mode="wait">
@@ -79,7 +79,7 @@ export default function CrowdMap({ lang, live, places, stadium }: { lang: Lang; 
 function PlaceRow({ p, lang, live }: { p: Place; lang: Lang; live: LiveState }) {
   const c = crowdOf(live, p);
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-black/5">
+    <div className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-sm ring-1 ring-black/5">
       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sand-100 text-xl">{ICON[p.type]}</span>
       <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{tx(p.name, lang)}</span><span className="block truncate text-xs text-ink-600">{tx(p.note, lang)}</span></span>
       <span className="text-end text-xs">

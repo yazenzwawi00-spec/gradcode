@@ -4,7 +4,7 @@ import { num, tx, type Lang } from '@/lib/i18n';
 import type { LiveState } from '@/lib/live';
 import type { CollegesDoc } from '@/lib/stadium';
 
-export interface BookletEntry { name: string; college_code: string; major: string; major_en?: string; degree: string; degree_en?: string }
+export interface BookletEntry { name: string; college_code: string; major: string; major_en?: string; degree: string; degree_en?: string; seat_zone?: string; student_id?: string }
 
 /** Live broadcast placeholder for overflow guests + the digital graduates booklet. */
 export default function Booklet({ lang, list, colleges, live }: { lang: Lang; list: BookletEntry[]; colleges: CollegesDoc; live: LiveState }) {
@@ -25,7 +25,7 @@ export default function Booklet({ lang, list, colleges, live }: { lang: Lang; li
               <p className="text-sm text-white/70">{t('يبدأ الخميس ٨:٠٠ مساءً · لضيوف القاعات الإضافية', 'Starts Thursday 8:00 PM · for overflow guests')}</p>
             </div>
           </div>
-          <span className="absolute start-3 top-3 flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-1 text-xs font-bold text-white"><span className="size-2 animate-pulse rounded-full bg-white" />LIVE</span>
+          <span className="absolute start-3 top-3 flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-1 text-xs font-bold text-white"><span className="size-2 animate-pulse rounded-full bg-card" />LIVE</span>
           {onStage && <span className="absolute bottom-3 start-3 rounded-full bg-black/50 px-3 py-1 text-xs text-white">{t('على المنصة', 'On stage')}: {tx(colleges.colleges.find((c) => c.code === onStage)?.name, lang)}</span>}
         </div>
       </section>
@@ -33,13 +33,13 @@ export default function Booklet({ lang, list, colleges, live }: { lang: Lang; li
         <h2 className="text-lg font-bold">📖 {t('كتيّب الخريجين', 'Graduates booklet')} <span className="text-sm font-normal text-ink-600">({num(rows.length, lang)})</span></h2>
         <div className="flex gap-2">
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('ابحث بالاسم أو التخصص…', 'Search name or major…')} aria-label={t('بحث', 'Search')}
-            className="h-12 min-w-0 flex-1 rounded-2xl border border-black/10 bg-white px-4 outline-none focus:ring-2 focus:ring-brand-600" />
-          <select value={col} onChange={(e) => setCol(e.target.value)} aria-label={t('الكلية', 'College')} className="h-12 w-28 rounded-2xl border border-black/10 bg-white px-2 text-sm">
+            className="h-12 min-w-0 flex-1 rounded-2xl border border-black/10 bg-card px-4 outline-none focus:ring-2 focus:ring-brand-600" />
+          <select value={col} onChange={(e) => setCol(e.target.value)} aria-label={t('الكلية', 'College')} className="h-12 w-28 rounded-2xl border border-black/10 bg-card px-2 text-sm">
             <option value="">{t('كل الكليات', 'All')}</option>
             {colleges.colleges.map((c) => <option key={c.code} value={c.code}>{c.code}</option>)}
           </select>
         </div>
-        <ul className="divide-y divide-black/5 overflow-hidden rounded-2xl bg-white ring-1 ring-black/5">
+        <ul className="divide-y divide-black/5 overflow-hidden rounded-2xl bg-card ring-1 ring-black/5">
           {rows.slice(0, 60).map((g, i) => {
             const c = colleges.colleges.find((x) => x.code === g.college_code);
             return (

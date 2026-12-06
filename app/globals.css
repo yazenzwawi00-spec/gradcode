@@ -15,6 +15,7 @@
   --color-ink-900: #0f1b2d;
   --color-ink-600: #4a5a70;
   --color-ink-400: #8a96a8;
+  --color-card: #ffffff;
   --font-sans: var(--font-plex-arabic), var(--font-inter), system-ui, sans-serif;
   --ease-out-soft: cubic-bezier(.2, .8, .2, 1);
 }
@@ -30,3 +31,25 @@ button { cursor: pointer; }
 .label-3d.big { font-size: 13px; padding: 5px 10px; box-shadow: 0 4px 14px rgb(0 0 0 / .25); }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
+
+/* Night mode: same tokens, darker values; every component follows automatically. */
+.dark {
+  color-scheme: dark;
+  --color-card: #13233d;
+  --color-sand-50: #08142a;
+  --color-sand-100: #1a2b47;
+  --color-ink-900: #e8eef7;
+  --color-ink-600: #a9b6c9;
+  --color-ink-400: #7d8aa0;
+  --color-brand-50: #142a4a;
+  --color-brand-100: #1f3a63;
+  --color-brand-700: #2a5bab;
+  --color-brand-600: #3a6fc4;
+  --color-gold-100: #3a3218;
+}
+.dark .ring-black\/5, .dark .ring-black\/10 { --tw-ring-color: rgb(255 255 255 / .08); }
+.dark .border-black\/5, .dark .border-black\/10 { border-color: rgb(255 255 255 / .08); }
+.dark input, .dark select, .dark textarea { color: var(--color-ink-900); }
+.dark .bg-emerald-50 { background: #0f3b2a; } .dark .text-emerald-800, .dark .text-emerald-900 { color: #a7f3d0; }
+.dark .bg-amber-50 { background: #3d2f0c; } .dark .text-amber-800, .dark .text-amber-900 { color: #fde68a; }
+.dark .bg-red-50 { background: #431414; } .dark .text-red-800, .dark .text-red-900 { color: #fecaca; }

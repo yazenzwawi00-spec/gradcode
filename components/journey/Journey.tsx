@@ -8,6 +8,7 @@ import { personalFacts, type Grad } from '@/lib/personalize';
 import StadiumView from '../stadium/StadiumView';
 import Welcome from './Welcome';
 import DatePreview from './DatePreview';
+import ThemeButton from '../ui/ThemeButton';
 import GradLiveCard from '../live/GradLiveCard';
 import { LiveBanner } from '../live/LiveBanner';
 import type { LiveState } from '@/lib/live';
@@ -17,7 +18,7 @@ export interface JourneyProps {
   samples: { id: string; name: string; label: string }[];
   initialDate: string | null; initialGrad: string | null; serverNow: string;
   /** Set by the portal for a logged-in graduate: skips the ID picker. */
-  grad?: Grad | null; onExit?: () => void; live?: LiveState; onHome?: () => void;
+  grad?: Grad | null; onExit?: () => void; live?: LiveState; onHome?: () => void; family?: boolean;
 }
 
 type Who = { kind: 'grad'; grad: Grad } | { kind: 'guest'; female: boolean } | null;
@@ -123,10 +124,11 @@ export default function Journey(p: JourneyProps) {
             <p className="text-[15px] font-bold leading-tight">{ui('appName', lang)}</p>
             <p className="truncate text-xs text-ink-600">{grad ? `${grad.name} · ${grad.college_code}` : ui('batch', lang)}</p>
           </div>
-          {p.onExit ? <button onClick={p.onExit} className="rounded-full border border-black/10 px-3 py-1.5 text-xs font-medium text-ink-600 hover:bg-white">{lang === 'ar' ? 'تسجيل خروج' : 'Log out'}</button>
+          {p.onExit ? <button onClick={p.onExit} className="rounded-full border border-black/10 px-3 py-1.5 text-xs font-medium text-ink-600 hover:bg-card">{lang === 'ar' ? 'تسجيل خروج' : 'Log out'}</button>
             : who && <button onClick={() => { localStorage.removeItem('gc-grad'); localStorage.removeItem('gc-guest'); setWho(null); }}
-            className="rounded-full border border-black/10 px-3 py-1.5 text-xs font-medium text-ink-600 hover:bg-white">{ui('change', lang)}</button>}
-          <button onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-sm ring-1 ring-black/5" aria-label="Language">
+            className="rounded-full border border-black/10 px-3 py-1.5 text-xs font-medium text-ink-600 hover:bg-card">{ui('change', lang)}</button>}
+          <ThemeButton lang={lang} />
+          <button onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} className="rounded-full bg-card px-3 py-1.5 text-xs font-semibold shadow-sm ring-1 ring-black/5" aria-label="Language">
             {lang === 'ar' ? 'EN' : 'ع'}
           </button>
         </div>
@@ -137,7 +139,7 @@ export default function Journey(p: JourneyProps) {
             const cur = i === idx, isToday = i === today.index;
             return (
               <button key={st.id} onClick={() => go(i)} ref={cur ? (el) => el?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) : undefined} aria-current={cur ? 'step' : undefined} title={tx(st.title, lang)}
-                className={`group relative flex min-w-[44px] flex-1 flex-col items-center gap-1 rounded-xl px-1 py-1.5 transition ${cur ? 'bg-white shadow-sm ring-1 ring-black/5' : 'hover:bg-white/60'}`}>
+                className={`group relative flex min-w-[44px] flex-1 flex-col items-center gap-1 rounded-xl px-1 py-1.5 transition ${cur ? 'bg-card shadow-sm ring-1 ring-black/5' : 'hover:bg-white/60'}`}>
                 <span className={`grid size-7 place-items-center rounded-full text-xs font-bold transition
                   ${cur ? 'bg-brand-700 text-white' : stt === 'done' ? 'bg-brand-100 text-brand-700' : stt === 'open' ? 'bg-gold-100 text-ink-900' : 'bg-black/5 text-ink-400'}`}>
                   {stt === 'done' && !cur ? '✓' : num(i + 1, lang)}
@@ -151,7 +153,7 @@ export default function Journey(p: JourneyProps) {
       </header>
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-36 pt-4">
-        {p.live && grad && <GradLiveCard grad={grad} live={p.live} colleges={p.colleges} lang={lang} stationTitle={tx(stations[today.index]?.title, lang)} />}
+        {p.live && grad && <GradLiveCard grad={grad} live={p.live} colleges={p.colleges} lang={lang} stationTitle={tx(stations[today.index]?.title, lang)} family={p.family} />}
         {(today.phase === 'not-started' || today.phase === 'finished') && idx === today.index && (
           <p className="mb-3 rounded-2xl bg-gold-100 px-4 py-2.5 text-sm text-ink-900">
             {today.phase === 'not-started' ? `${ui('journeyNotStarted', lang)} · ${ui('opensIn', lang)} ${num(daysTo, lang)} ${ui('days', lang)}` : ui('journeyFinished', lang)}
@@ -169,7 +171,7 @@ export default function Journey(p: JourneyProps) {
               <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
                 <span className="rounded-full bg-brand-100 px-2.5 py-1 font-semibold text-brand-700">{tx(s.phase, lang)}</span>
                 <span className="text-ink-400">{ui('station', lang)} {num(idx + 1, lang)} {ui('of', lang)} {num(stations.length, lang)}</span>
-                <span className={`rounded-full px-2.5 py-1 font-semibold ${state === 'open' ? 'bg-gold-500 text-ink-900' : state === 'done' ? 'bg-black/5 text-ink-600' : 'bg-white text-ink-600 ring-1 ring-black/10'}`}>
+                <span className={`rounded-full px-2.5 py-1 font-semibold ${state === 'open' ? 'bg-gold-500 text-brand-900' : state === 'done' ? 'bg-black/5 text-ink-600' : 'bg-card text-ink-600 ring-1 ring-black/10'}`}>
                   {state === 'open' ? ui('open', lang) : state === 'done' ? ui('done', lang) : `${ui('opensIn', lang)} ${num(Math.max(daysTo, 0), lang)} ${ui('days', lang)}`}
                 </span>
               </div>
@@ -219,7 +221,7 @@ export default function Journey(p: JourneyProps) {
 
             {/* Steps */}
             {s.steps.length > 0 && (
-              <section className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+              <section className="rounded-3xl bg-card p-4 shadow-sm ring-1 ring-black/5">
                 <h2 className="mb-2 text-sm font-semibold text-ink-600">{ui('steps', lang)}</h2>
                 <Checklist id={s.id} items={s.steps.map((x) => tx(x, lang))} />
               </section>
@@ -227,7 +229,7 @@ export default function Journey(p: JourneyProps) {
             {/* Bring + deadline + actions */}
             <div className="grid gap-3 sm:grid-cols-2">
               {s.bring && s.bring.length > 0 && (
-                <section className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+                <section className="rounded-3xl bg-card p-4 shadow-sm ring-1 ring-black/5">
                   <h2 className="mb-2 text-sm font-semibold text-ink-600">🎒 {ui('bring', lang)}</h2>
                   <div className="flex flex-wrap gap-2">{s.bring.map((b, i) => <span key={i} className="rounded-full bg-sand-100 px-3 py-1.5 text-sm">{tx(b, lang)}</span>)}</div>
                 </section>
@@ -240,8 +242,8 @@ export default function Journey(p: JourneyProps) {
               )}
             </div>
             <div className="flex flex-wrap gap-2">
-              {(s.view === 'calendar' || s.id === 'gown-appointment') && <button onClick={calendar} className="rounded-full bg-white px-4 py-2.5 text-sm font-semibold shadow-sm ring-1 ring-black/10">📅 {ui('addCal', lang)}</button>}
-              {grad && <button onClick={share} className="rounded-full bg-white px-4 py-2.5 text-sm font-semibold shadow-sm ring-1 ring-black/10">💌 {ui('share', lang)}</button>}
+              {(s.view === 'calendar' || s.id === 'gown-appointment') && <button onClick={calendar} className="rounded-full bg-card px-4 py-2.5 text-sm font-semibold shadow-sm ring-1 ring-black/10">📅 {ui('addCal', lang)}</button>}
+              {grad && <button onClick={share} className="rounded-full bg-card px-4 py-2.5 text-sm font-semibold shadow-sm ring-1 ring-black/10">💌 {ui('share', lang)}</button>}
             </div>
             {s.source && <p className="text-xs text-ink-400">{lang === 'ar' ? 'المصدر' : 'Source'}: {s.source} · {ui('sampleNote', lang)}</p>}
           </motion.article>
@@ -249,7 +251,7 @@ export default function Journey(p: JourneyProps) {
       </main>
 
       {/* Bottom navigation */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/5 bg-white/90 backdrop-blur" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/5 bg-card/90 backdrop-blur" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-3">
           <button onClick={() => go(idx - 1)} disabled={idx === 0} className="h-12 rounded-2xl px-4 text-sm font-semibold text-ink-600 ring-1 ring-black/10 disabled:opacity-30">
             {rtl ? '→' : '←'} {ui('prev', lang)}
@@ -297,7 +299,7 @@ function Legend({ colleges, lang, mine }: { colleges: CollegesDoc; lang: Lang; m
   return (
     <div className="flex flex-wrap gap-1.5">
       {colleges.colleges.map((c) => (
-        <span key={c.code} className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs ${mine === c.code ? 'bg-ink-900 font-semibold text-white' : 'bg-white text-ink-600 ring-1 ring-black/5'}`}>
+        <span key={c.code} className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs ${mine === c.code ? 'bg-ink-900 font-semibold text-white' : 'bg-card text-ink-600 ring-1 ring-black/5'}`}>
           <span className="size-2.5 rounded-full" style={{ background: c.color }} />{tx(c.name, lang).replace(/^كلية |^College of /, '')}
         </span>
       ))}
@@ -309,11 +311,11 @@ function MarchOrder({ grad, colleges, lang }: { grad: Grad; colleges: CollegesDo
   const groups = grad.female ? (/عليا|post/i.test(grad.march_group) ? ['FG'] : ['FB']) : ['MB', 'MG'];
   const order = [...colleges.colleges].sort((a, b) => groups.reduce((t, g) => t + b.counts[g as 'MB'], 0) - groups.reduce((t, g) => t + a.counts[g as 'MB'], 0));
   return (
-    <div className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+    <div className="rounded-3xl bg-card p-4 shadow-sm ring-1 ring-black/5">
       <h3 className="mb-3 text-sm font-semibold text-ink-600">🚩 {ui('marchOrder', lang)} · {grad.march_group}</h3>
       <ol className="flex flex-wrap items-center gap-1.5">
         {order.map((c, i) => (
-          <li key={c.code} className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ${c.code === grad.college_code ? 'bg-gold-500 font-bold text-ink-900 shadow' : 'bg-sand-100 text-ink-600'}`}>
+          <li key={c.code} className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ${c.code === grad.college_code ? 'bg-gold-500 font-bold text-brand-900 shadow' : 'bg-sand-100 text-ink-600'}`}>
             <span className="text-xs opacity-70">{num(i + 1, lang)}</span>{c.code}
           </li>
         ))}

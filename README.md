@@ -1,4 +1,32 @@
-# GradCode · رحلة الخريج
+# GradCode · حفل تخرج ٥٧
+
+**[العربية](#بالعربي) · [English](#in-english)**
+
+## بالعربي
+
+موقع واحد لحفل تخرج الدفعة ٥٧ في جامعة الملك فهد للبترول والمعادن، له ثلاثة أبواب:
+
+- **الخريج:** يدخل برقمه الجامعي (٩ أرقام). إذا كان في قائمة الخريجين يقول له "ألف مبروك" وينشئ حساب، ثم يشوف رحلته في **١١ محطة** تفتح على محطة اليوم، مع **استاد ثلاثي الأبعاد** فيه مقعده وطريقه والمسيرة، وبطاقة "الآن / التالي" تعدّ له الدقائق لين دور كليته، وبطاقة تخرج يقدر يشاركها.
+- **الزائر:** الأهالي (المواقف، الحافلات، البوابات، "وين خريجي؟"، خريطة الزحام المباشرة، البث وكتيّب الخريجين) أو ضيوف الشرف (مواقفهم ومدخلهم ومقاعدهم).
+- **المنظم:** يدخل إذا رقمه في قائمة المنظمين، ويختار فريقه. صفحة الفريق فيها المهام والشات والخطة والملاحظات، ولوحة **مباشر** ترسل التنبيهات، وتحدد مين على المنصة، وتغيّر حالة الزحام، وتعدّ الخريجين. كل تغيير يظهر فوراً عند الجميع.
+
+**التشغيل:**
+
+```bash
+npm install
+sudo service postgresql start     # أو أي PostgreSQL، وحط الرابط في DATABASE_URL
+npm run db:migrate
+npm run dev                        # http://localhost:3000
+npm test                           # الاختبارات الآلية
+```
+
+**تغيير المحتوى بدون كود:** كل المحتوى في مجلد `data/`. غيّر تاريخ محطة في `stations.json`، أو أضف رقم منظم في `organizers.json`، أو عدّل دليل الزوار في `visitors.json`، والموقع يتحدث مباشرة.
+
+**مزايا إضافية:** الوضع الليلي، يشتغل بدون إنترنت بعد أول فتح (PWA)، عربي وإنجليزي، رسائل خطأ واضحة مع الحل، بديل 2D تلقائي للجوالات الضعيفة، وشاشة "عن المشروع" للحكام.
+
+كل الأسماء والأرقام وهمية للعرض.
+
+## In English
 
 A guided journey for graduates of batch 57: one page that leads each graduate through the **11 stations**, from checking graduation status to after the ceremony, opening on **today's station** (Riyadh time). Stations 8 to 10 show an interactive **3D stadium (Three.js)**: the graduate's college zone and seat, the walk from the gathering building to the East Gate and the seat, and the march past the stage. A light 2D map is the fallback on weak phones.
 

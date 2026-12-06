@@ -1,7 +1,8 @@
 'use client';
 import { AnimatePresence, motion } from 'motion/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { tx, type Lang } from '@/lib/i18n';
+import { friendly } from '@/lib/messages';
 import { Alert, api, Btn, digits, Field, mkT, type Account, type Team } from './shared';
 
 type Role = 'GRAD' | 'ORGANIZER';
@@ -20,10 +21,15 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
   const [step, setStep] = useState<Step>('id');
   const [id, setId] = useState('');
   const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState('');
+  const [err, setErrRaw] = useState('');
+  const setErr = setErrRaw;
+  const fail = (code?: string) => { const f = friendly(code, lang); setErrRaw(`${f.message}. ${f.fix}`); };
   const [note, setNote] = useState('');
   const [f, setF] = useState({ phone: '', id2: '', first: '', last: '', pw: '', team: '' });
   const [pw, setPw] = useState('');
+  const memo = `gc-last-${role}`;
+  // Quick return: remember the last ID on this device and open straight on the login step.
+  useEffect(() => { try { const v = localStorage.getItem(memo); if (v) { setId(v); setStep('login'); } } catch { /* blocked */ } }, [memo]);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
 
   const validId = (v: string) => /^2\d{8}$/.test(v);
@@ -36,7 +42,7 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
     setId(clean); setBusy(true);
     const r = await api<{ eligible: boolean; hasAccount: boolean }>('check', { role, id: clean });
     setBusy(false);
-    if (!r.ok) { setErr(r.status === 0 ? t('تعذر الاتصال، حاول مرة ثانية', 'Could not connect, try again') : r.data.error?.message ?? ''); return; }
+    if (!r.ok) { fail(r.data.error?.code); return; }
     if (!r.data.eligible) { setStep('no'); return; }
     if (r.data.hasAccount) { setNote(t('عندك حساب من قبل، سجّل دخولك', 'You already have an account, please log in')); setStep('login'); return; }
     setF((x) => ({ ...x, id2: '' })); setStep('signup');
@@ -51,7 +57,7 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
     setBusy(true);
     const r = await api('signup', { role, student_id: id, phone: digits(f.phone), first_name: f.first, last_name: f.last, password: f.pw, team_id: grad ? null : f.team });
     setBusy(false);
-    if (!r.ok) { setErr(r.data.error?.code === 'ACCOUNT_EXISTS' ? t('عندك حساب من قبل، سجّل دخولك', 'Account exists, please log in') : r.data.error?.message ?? t('صار خطأ', 'Something went wrong')); if (r.data.error?.code === 'ACCOUNT_EXISTS') setStep('login'); return; }
+    if (!r.ok) { fail(r.data.error?.code); if (r.data.error?.code === 'ACCOUNT_EXISTS') setStep('login'); return; }
     setNote(t('تم إنشاء حسابك ✅ الآن سجّل دخولك بالرقم الجامعي وكلمة المرور', 'Account created ✅ Now log in with your ID and password'));
     setPw(''); setStep('login');
   };
@@ -63,7 +69,8 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
     setBusy(true);
     const r = await api<{ account: Account; graduate: unknown }>('login', { role, id: clean, password: pw });
     setBusy(false);
-    if (!r.ok) { setErr(r.status === 401 ? t('الرقم الجامعي أو كلمة المرور غير صحيحة', 'Wrong ID or password') : r.data.error?.message ?? ''); return; }
+    if (!r.ok) { fail(r.data.error?.code); return; }
+    try { localStorage.setItem(memo, clean); } catch { /* blocked */ }
     onIn(r.data);
   };
 
@@ -92,7 +99,7 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
               ? t('رقمك مو موجود في قائمة الخريجين المتوقعين لحفل الدفعة ٥٧. إذا تتوقع إنك متخرج هالفصل، راجع عمادة القبول والتسجيل.', 'Your ID is not on the expected graduates list for batch 57. If you expect to graduate this term, contact the Registrar.')
               : t('أنت لست ضمن قائمة المنظمين لدينا. إذا تبغى تنضم، تواصل مع المجلس الطلابي.', 'You are not on our organizers list. To join, contact the Student Council.')}</p>
             <p className="text-sm text-ink-400" dir="ltr">{id}</p>
-            <Btn type="button" onClick={() => { setStep('id'); setId(''); }} className="bg-white !text-brand-700 ring-1 ring-black/10 hover:bg-sand-100">{t('جرّب رقم ثاني', 'Try another ID')}</Btn>
+            <Btn type="button" onClick={() => { setStep('id'); setId(''); }} className="bg-card !text-brand-700 ring-1 ring-black/10 hover:bg-sand-100">{t('جرّب رقم ثاني', 'Try another ID')}</Btn>
           </div>
         )}
 
@@ -112,7 +119,7 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
                 <legend className="mb-2 text-sm font-semibold">{t('مع أي فريق؟', 'Which team?')}</legend>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {teams.map((tm) => (
-                    <label key={tm.id} className={`flex cursor-pointer items-center gap-3 rounded-2xl bg-white p-3 ring-1 transition ${f.team === tm.id ? 'ring-2 ring-brand-600' : 'ring-black/10'}`}>
+                    <label key={tm.id} className={`flex cursor-pointer items-center gap-3 rounded-2xl bg-card p-3 ring-1 transition ${f.team === tm.id ? 'ring-2 ring-brand-600' : 'ring-black/10'}`}>
                       <input type="radio" name="team" value={tm.id} checked={f.team === tm.id} onChange={() => setF({ ...f, team: tm.id })} className="sr-only" />
                       <span className="grid size-10 shrink-0 place-items-center rounded-xl text-xl" style={{ background: `${tm.color}22` }}>{tm.icon}</span>
                       <span className="min-w-0"><span className="block truncate text-sm font-semibold">{tx(tm.name, lang)}</span>
@@ -158,7 +165,7 @@ function Congrats({ lang, grad }: { lang: Lang; grad: boolean }) {
       <motion.p initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 220, delay: 0.1 }} className="text-3xl font-bold">
         {grad ? t('ألف مبروك يا خريج! 🎓', 'Congratulations, graduate! 🎓') : t('أهلاً وسهلاً بالمنظم 👋', 'Welcome aboard, organizer 👋')}
       </motion.p>
-      <p className="mt-2 text-brand-100">{grad ? t('اسمك موجود في قائمة خريجي الدفعة ٥٧', 'You are on the batch 57 graduates list') : t('رقمك موجود في قائمة منظمي الحفل', 'You are on the ceremony organizers list')}</p>
+      <p className="mt-2 text-white/75">{grad ? t('اسمك موجود في قائمة خريجي الدفعة ٥٧', 'You are on the batch 57 graduates list') : t('رقمك موجود في قائمة منظمي الحفل', 'You are on the ceremony organizers list')}</p>
     </div>
   );
 }
@@ -168,7 +175,7 @@ function Demo({ lang, items, onPick }: { lang: Lang; items: [string, string][]; 
     <div className="rounded-2xl bg-sand-100 p-3 text-xs text-ink-600">
       <p className="mb-2 font-semibold">{lang === 'ar' ? 'أرقام للتجربة (بيانات وهمية):' : 'Try these (fictional data):'}</p>
       <div className="flex flex-wrap gap-2">{items.map(([v, l]) => (
-        <button key={v} type="button" onClick={() => onPick(v)} className="rounded-full bg-white px-3 py-1.5 ring-1 ring-black/10"><span dir="ltr" className="font-mono">{v}</span> · {l}</button>
+        <button key={v} type="button" onClick={() => onPick(v)} className="rounded-full bg-card px-3 py-1.5 ring-1 ring-black/10"><span dir="ltr" className="font-mono">{v}</span> · {l}</button>
       ))}</div>
     </div>
   );

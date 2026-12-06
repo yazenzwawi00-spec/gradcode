@@ -31,8 +31,8 @@ export default function StadiumView(props: StadiumProps & { lang: Lang; classNam
     <div className={`relative overflow-hidden rounded-3xl bg-brand-900 ${props.className ?? ''}`}>
       {mode3d === null ? null : mode3d ? <Stadium3D {...props} /> : <Stadium2D {...props} />}
       <div className="absolute top-3 end-3 z-10 flex rounded-full bg-black/40 p-1 text-xs font-semibold text-white backdrop-blur" role="group">
-        <button onClick={() => set(true)} aria-pressed={!!mode3d} className={`rounded-full px-3 py-1.5 ${mode3d ? 'bg-white text-brand-900' : ''}`}>{ui('view3d', props.lang)}</button>
-        <button onClick={() => set(false)} aria-pressed={mode3d === false} className={`rounded-full px-3 py-1.5 ${mode3d === false ? 'bg-white text-brand-900' : ''}`}>{ui('view2d', props.lang)}</button>
+        <button onClick={() => set(true)} aria-pressed={!!mode3d} className={`rounded-full px-3 py-1.5 ${mode3d ? 'bg-card text-brand-900' : ''}`}>{ui('view3d', props.lang)}</button>
+        <button onClick={() => set(false)} aria-pressed={mode3d === false} className={`rounded-full px-3 py-1.5 ${mode3d === false ? 'bg-card text-brand-900' : ''}`}>{ui('view2d', props.lang)}</button>
       </div>
     </div>
   );

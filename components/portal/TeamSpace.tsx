@@ -2,6 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { num, tx, type Lang } from '@/lib/i18n';
+import { CalendarDays, ListChecks, MessageCircle, StickyNote, Zap, type LucideIcon } from 'lucide-react';
 import { api, day, fmt, mkT, time, type Account, type TeamsDoc } from './shared';
 import LiveControl, { type PlacesDoc } from '../live/LiveControl';
 import type { LiveAction, LiveState } from '@/lib/live';
@@ -33,7 +34,7 @@ export default function TeamSpace({ lang, account, doc, now, live, act, colleges
   const plan = doc.schedule.filter((s) => s.teams.includes(team.id)).sort((a, b) => a.at.localeCompare(b.at));
   const nextPlan = plan.find((p) => new Date(p.at) > now);
   const doneCount = team.tasks.filter((x) => done[x.id]).length;
-  const tabs: [Tab, string, string][] = [['live', '⚡', t('مباشر', 'Live')], ['tasks', '✅', t('المهام', 'Tasks')], ['chat', '💬', t('الشات', 'Chat')], ['plan', '📅', t('الخطة', 'Plan')], ['notes', '📝', t('ملاحظات', 'Notes')]];
+  const tabs: [Tab, LucideIcon, string][] = [['live', Zap, t('مباشر', 'Live')], ['tasks', ListChecks, t('المهام', 'Tasks')], ['chat', MessageCircle, t('الشات', 'Chat')], ['plan', CalendarDays, t('الخطة', 'Plan')], ['notes', StickyNote, t('ملاحظات', 'Notes')]];
 
   return (
     <div className="space-y-5">
@@ -49,11 +50,11 @@ export default function TeamSpace({ lang, account, doc, now, live, act, colleges
         {nextPlan && <p className="mt-3 rounded-2xl bg-black/20 px-3 py-2 text-sm">📅 {t('التدريب الجاي', 'Next session')}: <b>{tx(nextPlan.title, lang)}</b> · {day(nextPlan.at, lang)} {time(nextPlan.at, lang)}</p>}
       </div>
 
-      <div role="tablist" className="grid grid-cols-5 gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-black/5">
-        {tabs.map(([id, icon, label]) => (
+      <div role="tablist" className="grid grid-cols-5 gap-1 rounded-2xl bg-card p-1 shadow-sm ring-1 ring-black/5">
+        {tabs.map(([id, Icon, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`relative h-12 rounded-xl text-xs font-semibold transition sm:text-sm ${tab === id ? 'text-white' : 'text-ink-600'}`}>
             {tab === id && <motion.span layoutId="tab" className="absolute inset-0 rounded-xl bg-brand-700" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
-            <span className="relative block leading-tight">{icon}<br />{label}</span>
+            <span className="relative flex flex-col items-center gap-0.5 leading-tight"><Icon className="size-5" />{label}</span>
           </button>
         ))}
       </div>
@@ -65,7 +66,7 @@ export default function TeamSpace({ lang, account, doc, now, live, act, colleges
             <ul className="space-y-3">
               {team.tasks.map((x) => (
                 <li key={x.id}>
-                  <button onClick={() => toggle(x.id)} aria-pressed={!!done[x.id]} className="flex w-full gap-3 rounded-2xl bg-white p-4 text-start shadow-sm ring-1 ring-black/5">
+                  <button onClick={() => toggle(x.id)} aria-pressed={!!done[x.id]} className="flex w-full gap-3 rounded-2xl bg-card p-4 text-start shadow-sm ring-1 ring-black/5">
                     <span className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg border-2 text-sm transition ${done[x.id] ? 'border-brand-600 bg-brand-600 text-white' : 'border-black/20'}`}>{done[x.id] ? '✓' : ''}</span>
                     <span className="min-w-0 flex-1">
                       <span className={`block font-semibold ${done[x.id] ? 'text-ink-400 line-through' : ''}`}>{tx(x.title, lang)}</span>
@@ -83,7 +84,7 @@ export default function TeamSpace({ lang, account, doc, now, live, act, colleges
               {plan.map((p, i) => {
                 const past = new Date(p.at) < now, d = Math.ceil((new Date(p.at).getTime() - now.getTime()) / 86400_000);
                 return (
-                  <li key={i} className={`flex gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ${p === nextPlan ? 'ring-2 ring-gold-500' : 'ring-black/5'} ${past ? 'opacity-60' : ''}`}>
+                  <li key={i} className={`flex gap-3 rounded-2xl bg-card p-4 shadow-sm ring-1 ${p === nextPlan ? 'ring-2 ring-gold-500' : 'ring-black/5'} ${past ? 'opacity-60' : ''}`}>
                     <div className="grid w-14 shrink-0 place-items-center rounded-xl bg-brand-50 py-2 text-center">
                       <span className="text-xl font-bold leading-none text-brand-700">{fmt(p.at, lang, { day: 'numeric' })}</span>
                       <span className="text-[11px] text-ink-600">{fmt(p.at, lang, { month: 'short' })}</span>
@@ -102,7 +103,7 @@ export default function TeamSpace({ lang, account, doc, now, live, act, colleges
             <div className="space-y-4">
               <ul className="space-y-2">{doc.notes.map((n, i) => <li key={i} className="rounded-2xl bg-gold-100 p-4 text-sm">📌 {tx(n, lang)}</li>)}</ul>
               <MyNotes lang={lang} id={account.id} />
-              {members.length > 0 && <div className="rounded-2xl bg-white p-4 ring-1 ring-black/5"><p className="mb-2 font-semibold">👥 {t('أعضاء الفريق', 'Team members')}</p><p className="text-sm text-ink-600">{members.join('، ')}</p></div>}
+              {members.length > 0 && <div className="rounded-2xl bg-card p-4 ring-1 ring-black/5"><p className="mb-2 font-semibold">👥 {t('أعضاء الفريق', 'Team members')}</p><p className="text-sm text-ink-600">{members.join('، ')}</p></div>}
             </div>
           )}
         </motion.div>
@@ -133,7 +134,7 @@ function Chat({ lang }: { lang: Lang }) {
     await api('team/messages', { body: b }); pull();
   };
   return (
-    <div className="flex h-[60dvh] flex-col rounded-3xl bg-white shadow-sm ring-1 ring-black/5">
+    <div className="flex h-[60dvh] flex-col rounded-3xl bg-card shadow-sm ring-1 ring-black/5">
       <div ref={box} className="flex-1 space-y-2 overflow-y-auto p-4" aria-live="polite">
         {msgs.length === 0 && <p className="mt-10 text-center text-sm text-ink-400">{t('ابدأ المحادثة مع فريقك 👋', 'Start the conversation with your team 👋')}</p>}
         {msgs.map((m) => (
@@ -159,7 +160,7 @@ function MyNotes({ lang, id }: { lang: Lang; id: string }) {
   const [v, setV] = useState('');
   useEffect(() => { setV(localStorage.getItem(`gc-notes-${id}`) ?? ''); }, [id]);
   return (
-    <label className="block rounded-2xl bg-white p-4 ring-1 ring-black/5">
+    <label className="block rounded-2xl bg-card p-4 ring-1 ring-black/5">
       <span className="mb-2 block font-semibold">✍️ {lang === 'ar' ? 'ملاحظاتي (تنحفظ على جهازك)' : 'My notes (saved on this device)'}</span>
       <textarea value={v} onChange={(e) => { setV(e.target.value); localStorage.setItem(`gc-notes-${id}`, e.target.value); }} rows={4}
         className="w-full rounded-xl bg-sand-100 p-3 text-sm outline-none focus:ring-2 focus:ring-brand-600" />

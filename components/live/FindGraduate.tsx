@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react';
 import { num, tx, type Lang } from '@/lib/i18n';
 import type { LiveState } from '@/lib/live';
 import { marchQueue, myTurn } from '@/lib/march';
+import type { BookletEntry } from './Booklet';
+import { Search } from 'lucide-react';
 import { buildZones, type CollegesDoc, type StadiumDoc, type Zone } from '@/lib/stadium';
 
 /** Stand sections A–H, clockwise from the west (stage) side. */
@@ -15,12 +17,17 @@ const SIDE: Record<string, { ar: string; en: string }> = {
 };
 
 /** "Find my graduate": pick the college and group, see where they sit and the best stand section to watch from. */
-export default function FindGraduate({ lang, colleges, stadium, live }: { lang: Lang; colleges: CollegesDoc; stadium: StadiumDoc; live: LiveState }) {
+export default function FindGraduate({ lang, colleges, stadium, live, list = [] }: { lang: Lang; colleges: CollegesDoc; stadium: StadiumDoc; live: LiveState; list?: BookletEntry[] }) {
   const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
   const zones = useMemo(() => buildZones(colleges, stadium), [colleges, stadium]);
   const queue = useMemo(() => marchQueue(colleges), [colleges]);
   const [col, setCol] = useState<string>('');
   const [grp, setGrp] = useState<'MB' | 'MG' | 'FB' | 'FG'>('MB');
+  const [q, setQ] = useState('');
+  const [who, setWho] = useState<string | null>(null);
+  const norm = (v: string) => v.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  const hits = q.trim().length >= 2 ? list.filter((g) => norm(g.name).includes(norm(q.trim())) || (g.student_id ?? '').startsWith(norm(q.trim()))).slice(0, 5) : [];
+  const pick = (g: BookletEntry) => { setCol(g.college_code); const z = g.seat_zone?.split('-').pop(); if (z === 'MB' || z === 'MG' || z === 'FB' || z === 'FG') setGrp(z); setWho(g.name); setQ(''); };
   const zone: Zone | undefined = zones.find((z) => z.college === col && z.group === grp);
   // Best view of the seat: the stand section straight out from the zone (north zones → north stand, etc.).
   const cx = zone ? zone.x + zone.w / 2 : 0, cz = zone ? zone.z + zone.h / 2 : 0;
@@ -37,14 +44,26 @@ export default function FindGraduate({ lang, colleges, stadium, live }: { lang: 
 
   return (
     <div className="space-y-4">
+      <div className="relative">
+        <label className="block"><span className="mb-1.5 block text-sm font-semibold">{t('ابحث باسم خريجك أو رقمه الجامعي', 'Search by name or student ID')}</span>
+          <span className="relative block"><Search className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-ink-400" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('مثال: محمد، أو 2021…', 'e.g. Mohammed, or 2021…')} className="h-12 w-full rounded-2xl border border-black/10 bg-card ps-10 pe-4 outline-none focus:ring-2 focus:ring-brand-600" /></span></label>
+        {hits.length > 0 && (
+          <ul className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-2xl bg-card shadow-xl ring-1 ring-black/10">
+            {hits.map((g) => <li key={`${g.name}${g.student_id}`}><button onClick={() => pick(g)} className="flex w-full items-center justify-between px-4 py-3 text-start hover:bg-sand-100"><span className="font-semibold">{g.name}</span><span className="text-xs text-ink-600">{g.college_code} · {tx(colleges.groups[g.seat_zone?.split('-').pop() ?? ''], lang)}</span></button></li>)}
+          </ul>
+        )}
+        {who && <p className="mt-2 text-sm text-brand-700">✓ {who}</p>}
+      </div>
+      <p className="text-center text-xs text-ink-400">{t('أو اختر يدوياً', 'or choose manually')}</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block"><span className="mb-1.5 block text-sm font-semibold">{t('كلية خريجك', "Your graduate's college")}</span>
-          <select value={col} onChange={(e) => setCol(e.target.value)} className="h-12 w-full rounded-2xl border border-black/10 bg-white px-3">
+          <select value={col} onChange={(e) => { setCol(e.target.value); setWho(null); }} className="h-12 w-full rounded-2xl border border-black/10 bg-card px-3">
             <option value="">{t('اختر الكلية…', 'Choose the college…')}</option>
             {colleges.colleges.map((c) => <option key={c.code} value={c.code}>{tx(c.name, lang)}</option>)}
           </select></label>
         <div><span className="mb-1.5 block text-sm font-semibold">{t('الفئة', 'Group')}</span>
-          <div className="grid grid-cols-4 gap-1 rounded-2xl bg-white p-1 ring-1 ring-black/10">
+          <div className="grid grid-cols-4 gap-1 rounded-2xl bg-card p-1 ring-1 ring-black/10">
             {(['MB', 'MG', 'FB', 'FG'] as const).map((g) => (
               <button key={g} onClick={() => setGrp(g)} aria-pressed={grp === g} className={`h-10 rounded-xl text-xs font-semibold ${grp === g ? 'bg-brand-700 text-white' : ''}`}>{tx(colleges.groups[g], lang)}</button>
             ))}
@@ -78,13 +97,13 @@ export default function FindGraduate({ lang, colleges, stadium, live }: { lang: 
             <p className="font-bold">💺 {t(`اجلس في القسم ${best}`, `Sit in Section ${best}`)} <span className="font-normal">({t('المدرج', 'the')} {SIDE[best][lang]}{lang === 'en' ? ' stand' : ''})</span></p>
             <p className="mt-1 text-sm text-ink-600">{t(`خريجك يجلس في ${zone.z + zone.h / 2 < 0 ? 'الجزء الشمالي' : zone.z + zone.h / 2 > 15 ? 'الجزء الجنوبي' : 'وسط'} أرض الملعب، وهذا القسم هو الأقرب لمقعده.`, `Your graduate sits in the ${cz < 0 ? 'northern' : cz > 15 ? 'southern' : 'middle'} part of the field; this section is closest to their seat.`)}</p>
           </div>
-          <div className="rounded-2xl bg-white p-4 ring-1 ring-black/5">
+          <div className="rounded-2xl bg-card p-4 ring-1 ring-black/5">
             <p className="font-bold">📸 {t('لأجمل صورة وقت استلام الشهادة: القسم A', 'Best certificate photo: Section A')}</p>
             <p className="mt-1 text-sm text-ink-600">{t('المدرج الغربي بجانب المنصة، وهو قريب من بوابة العوائل (١). المسيرة تمر من أمامه.', 'The west stand beside the stage, close to the family gate (1). The march passes right in front of it.')}</p>
           </div>
           {turn && (
             <div className="rounded-2xl bg-brand-700 p-4 text-white" aria-live="polite">
-              <p className="text-sm text-brand-100">{t('المسيرة مباشرة', 'Live march')}</p>
+              <p className="text-sm text-white/75">{t('المسيرة مباشرة', 'Live march')}</p>
               <p className="text-lg font-bold">{turn.state === 'now' ? t('🎉 كلية خريجك على المنصة الآن! جهّز الكاميرا', '🎉 Your graduate’s college is on stage now! Cameras ready')
                 : turn.state === 'soon' ? t(`دورهم بعد حوالي ${num(turn.minutes, 'ar')} دقيقة (${num(turn.ahead, 'ar')} كليات قبلهم)`, `Their turn in about ${turn.minutes} min (${turn.ahead} colleges ahead)`)
                 : turn.state === 'done' ? t('مرّت كليتهم على المنصة ✅ التقِ بهم بعد الحفل في ساحة اللقاء', 'Their college has crossed the stage ✅ Meet them at the plaza after the ceremony')

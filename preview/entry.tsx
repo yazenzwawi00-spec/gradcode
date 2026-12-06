@@ -3,7 +3,7 @@
  * and the graduate lookup answered in the browser. Used to publish a clickable preview without a server.
  */
 import { createRoot } from 'react-dom/client';
-import Journey from '@/components/journey/Journey';
+import FamilyJourney from '@/components/journey/FamilyJourney';
 import Portal from '@/components/portal/Portal';
 import { mockLive, mockPortal } from './mock-portal';
 import placesDoc from '@/data/places.json';
@@ -50,10 +50,10 @@ const shared = new URLSearchParams(location.search).get('g');
 const demo = { grad: String(grads[0].student_id), notGrad: '202499999', org: orgsDoc.organizers[0].student_id, notOrg: String(grads[1].student_id) };
 createRoot(document.getElementById('root')!).render(shared
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  ? <Journey stations={(stationsDoc as any).stations} colleges={colleges as any} stadium={stadium as any} samples={samples}
+  ? <FamilyJourney stations={(stationsDoc as any).stations} colleges={colleges as any} stadium={stadium as any} samples={samples}
     initialDate={null} initialGrad={shared} serverNow={new Date().toISOString()} />
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   : <Portal stations={(stationsDoc as any).stations} colleges={colleges as any} stadium={stadium as any} teams={teamsDoc as any} visitors={visitorsDoc as any}
     demo={demo} serverNow={new Date().toISOString()} places={placesDoc as any}
-    booklet={grads.map((g) => ({ name: String(g.name), college_code: String(g.college_code), major: String(g.major), major_en: g.major_en as string, degree: String(g.degree), degree_en: g.degree_en as string }))} />,
+    booklet={grads.map((g) => ({ name: String(g.name), college_code: String(g.college_code), major: String(g.major), major_en: g.major_en as string, degree: String(g.degree), degree_en: g.degree_en as string, seat_zone: String(g.seat_zone), student_id: String(g.student_id) }))} />,
 );

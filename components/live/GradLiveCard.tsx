@@ -6,6 +6,7 @@ import type { LiveState } from '@/lib/live';
 import { marchQueue, myTurn } from '@/lib/march';
 import type { CollegesDoc } from '@/lib/stadium';
 import type { Grad } from '@/lib/personalize';
+import GradCard from './GradCard';
 
 // Entry rules shown before the hall (sample content based on the ceremony-day description).
 const RULES: { icon: string; t: Text; ok: boolean }[] = [
@@ -21,15 +22,22 @@ const RULES: { icon: string; t: Text; ok: boolean }[] = [
 const MAPS = 'https://www.google.com/maps/search/?api=1&query=KFUPM+Stadium+Dhahran';
 
 /** "Now / Next" hero for the logged-in graduate: follows the live stage queue set by organizers. */
-export default function GradLiveCard({ grad, live, colleges, lang, stationTitle }: { grad: Grad; live: LiveState; colleges: CollegesDoc; lang: Lang; stationTitle: string }) {
+export default function GradLiveCard({ grad, live, colleges, lang, stationTitle, family = false }: { grad: Grad; live: LiveState; colleges: CollegesDoc; lang: Lang; stationTitle: string; family?: boolean }) {
   const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
   const [rules, setRules] = useState(false);
+  const [card2, setCard2] = useState(false);
   const queue = useMemo(() => marchQueue(colleges), [colleges]);
   const turn = myTurn(queue, live, grad.seat_zone, grad.college_code);
   const cur = turn.cur >= 0 ? queue[turn.cur] : null;
   const curName = cur ? tx(colleges.colleges.find((c) => c.code === cur.college)?.name, lang) : '';
-  const card = turn.state === 'now'
-    ? { tone: 'from-gold-500 to-amber-600 text-ink-900', icon: '🎉', title: t('دورك الآن! توجّه للمنصة', "It's your turn! Head to the stage"), body: t('الشرّابة على اليمين، وابتسم للكاميرا 📸', 'Tassel on the right, smile for the camera 📸') }
+  const first = grad.name.split(' ')[0];
+  const card = family ? (turn.state === 'now'
+    ? { tone: 'from-gold-500 to-amber-600 text-brand-900', icon: '🎉', title: t(`${first} على المنصة الآن!`, `${first} is on stage now!`), body: t('جهّز الكاميرا 📸 أفضل زاوية من المدرج الغربي قرب المنصة', 'Cameras ready 📸 best angle from the west stand by the stage') }
+    : turn.state === 'soon' ? { tone: 'from-emerald-600 to-emerald-800 text-white', icon: '⏱️', title: t(`دور ${first} بعد ~${num(turn.minutes, 'ar')} دقيقة`, `${first}'s turn in ~${turn.minutes} min`), body: t(`على المنصة الآن: ${curName}`, `On stage now: ${curName}`) }
+    : turn.state === 'done' ? { tone: 'from-brand-600 to-brand-800 text-white', icon: '🤝', title: t(`تخرّج ${first}! 🎓`, `${first} has graduated! 🎓`), body: t('التقوا في ساحة اللقاء بين مبنيي ٥٤ و٦٠', 'Meet at the plaza between buildings 54 and 60') }
+    : { tone: 'from-brand-600 to-brand-900 text-white', icon: '👀', title: t(`تتابع رحلة ${first}`, `Following ${first}'s journey`), body: t(`المرحلة الحالية: ${stationTitle}`, `Current step: ${stationTitle}`) })
+  : turn.state === 'now'
+    ? { tone: 'from-gold-500 to-amber-600 text-brand-900', icon: '🎉', title: t('دورك الآن! توجّه للمنصة', "It's your turn! Head to the stage"), body: t('الشرّابة على اليمين، وابتسم للكاميرا 📸', 'Tassel on the right, smile for the camera 📸') }
     : turn.state === 'soon'
       ? { tone: 'from-emerald-600 to-emerald-800 text-white', icon: '⏱️', title: t(`كليتك تمشي بعد ~${num(turn.minutes, 'ar')} دقيقة`, `Your college walks in ~${turn.minutes} min`), body: t(`على المنصة الآن: ${curName} · ${num(turn.ahead, 'ar')} قبلكم`, `On stage now: ${curName} · ${turn.ahead} ahead of you`) }
       : turn.state === 'done'
@@ -48,17 +56,19 @@ export default function GradLiveCard({ grad, live, colleges, lang, stationTitle 
               <p className="text-sm opacity-90">{card.body}</p>
             </div>
           </div>
-          <div className="mt-3 flex gap-2">
-            <a href={MAPS} target="_blank" rel="noopener noreferrer" className="flex h-10 items-center gap-1.5 rounded-xl bg-white/90 px-3 text-sm font-semibold text-ink-900">📍 {t('افتح في خرائط Google', 'Open in Google Maps')}</a>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <a href={MAPS} target="_blank" rel="noopener noreferrer" className="flex h-10 items-center gap-1.5 rounded-xl bg-white/90 px-3 text-sm font-semibold text-brand-900">📍 {t('افتح في خرائط Google', 'Open in Google Maps')}</a>
             <button onClick={() => setRules(!rules)} aria-expanded={rules} className="h-10 rounded-xl bg-white/20 px-3 text-sm font-semibold">🧾 {t('قواعد الدخول', 'Entry rules')}</button>
+            {!family && <button onClick={() => setCard2(true)} className="h-10 rounded-xl bg-white/20 px-3 text-sm font-semibold">🎓 {t('بطاقتي', 'My card')}</button>}
           </div>
           {live.checked_in > 0 && <p className="mt-2 text-xs opacity-80">👥 {t(`${num(live.checked_in, 'ar')} خريج وصلوا منطقة الاصطفاف`, `${live.checked_in} graduates already in line-up`)}</p>}
         </motion.div>
       </AnimatePresence>
+      {card2 && <GradCard grad={grad} lang={lang} onClose={() => setCard2(false)} />}
       <AnimatePresence>
         {rules && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-            <div className="grid grid-cols-2 gap-2 rounded-3xl bg-white p-3 ring-1 ring-black/5 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 rounded-3xl bg-card p-3 ring-1 ring-black/5 sm:grid-cols-4">
               {RULES.map((r, i) => (
                 <div key={i} className={`flex items-center gap-2 rounded-2xl p-2.5 text-xs font-medium ${r.ok ? 'bg-emerald-50 text-emerald-900' : 'bg-red-50 text-red-900'}`}>
                   <span className="relative text-xl">{r.icon}{!r.ok && <span className="absolute inset-0 grid place-items-center text-2xl text-red-600">⃠</span>}</span>

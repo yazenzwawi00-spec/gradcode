@@ -4,7 +4,7 @@ import { tx, type Lang } from '@/lib/i18n';
 import type { LiveState } from '@/lib/live';
 import type { CollegesDoc } from '@/lib/stadium';
 
-const TONE = { info: 'bg-brand-600 text-white', warn: 'bg-gold-500 text-ink-900', urgent: 'bg-red-600 text-white' } as const;
+const TONE = { info: 'bg-brand-600 text-white', warn: 'bg-gold-500 text-brand-900', urgent: 'bg-red-600 text-white' } as const;
 
 /** Organizer broadcast, shown at the top of every screen the moment it is sent. */
 export function LiveBanner({ live, lang }: { live: LiveState; lang: Lang }) {

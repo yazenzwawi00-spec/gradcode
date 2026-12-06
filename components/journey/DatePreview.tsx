@@ -21,7 +21,7 @@ export default function DatePreview({ lang, value, onChange, jumps, ceremony, no
         <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto pb-1">
           {jumps.map((j) => (
             <button key={j.at + j.label} onClick={() => { const t = new Date(Date.parse(j.at) + 60_000); onChange(t.toISOString()); setOpen(false); }}
-              className="shrink-0 rounded-full bg-white px-3 py-1.5 ring-1 ring-black/10">{j.label}</button>
+              className="shrink-0 rounded-full bg-card px-3 py-1.5 ring-1 ring-black/10">{j.label}</button>
           ))}
         </div>
       )}
