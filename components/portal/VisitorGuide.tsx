@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import type { LiveState } from '@/lib/live';
 import CrowdMap from '../live/CrowdMap';
-import CampusMap, { type CampusDoc } from '../live/CampusMap';
+import CampusMap from '../live/CampusMap';
 import FindGraduate from '../live/FindGraduate';
 import Booklet, { type BookletEntry } from '../live/Booklet';
 import type { PlacesDoc } from '../live/LiveControl';
@@ -38,7 +38,7 @@ export function VisitorPicker({ lang, doc, onPick }: { lang: Lang; doc: Visitors
 type VTab = 'guide' | 'find' | 'map' | 'live';
 
 export default function VisitorGuide(p: {
-  lang: Lang; doc: VisitorsDoc; type: string; stadium: StadiumDoc; colleges: CollegesDoc; now: Date; live: LiveState; places: PlacesDoc; booklet: BookletEntry[]; campus: CampusDoc;
+  lang: Lang; doc: VisitorsDoc; type: string; stadium: StadiumDoc; colleges: CollegesDoc; now: Date; live: LiveState; places: PlacesDoc; booklet: BookletEntry[];
 }) {
   const { lang } = p;
   const t = mkT(lang);
@@ -125,7 +125,7 @@ function Guide({ lang, doc, type, stadium, colleges, now }: { lang: Lang; doc: V
   );
 }
 
-function Maps(p: { lang: Lang; live: LiveState; places: PlacesDoc; stadium: StadiumDoc; campus: CampusDoc; type: string }) {
+function Maps(p: { lang: Lang; live: LiveState; places: PlacesDoc; stadium: StadiumDoc; type: string }) {
   const [which, setWhich] = useState<'campus' | 'stadium'>('campus');
   const t = mkT(p.lang);
   return (
@@ -136,7 +136,7 @@ function Maps(p: { lang: Lang; live: LiveState; places: PlacesDoc; stadium: Stad
             {w === 'campus' ? t('الجامعة والمواقف', 'Campus & parking') : t('حول الاستاد (زحام مباشر)', 'Stadium (live crowds)')}</button>
         ))}
       </div>
-      {which === 'campus' ? <CampusMap lang={p.lang} doc={p.campus} group={p.type === 'vip' ? 'vip' : p.type === 'family' ? 'fam' : undefined} /> : <CrowdMap lang={p.lang} live={p.live} places={p.places} stadium={p.stadium} />}
+      {which === 'campus' ? <CampusMap lang={p.lang} group={p.type === 'vip' ? 'vip' : p.type === 'family' ? 'fam' : undefined} /> : <CrowdMap lang={p.lang} live={p.live} places={p.places} stadium={p.stadium} />}
     </div>
   );
 }

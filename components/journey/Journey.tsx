@@ -10,7 +10,7 @@ import StadiumView from '../stadium/StadiumView';
 import Welcome from './Welcome';
 import DatePreview from './DatePreview';
 import ThemeButton from '../ui/ThemeButton';
-import CampusMap, { useMapLang, type CampusDoc } from '../live/CampusMap';
+import CampusMap, { useMapLang } from '../live/CampusMap';
 import GradLiveCard from '../live/GradLiveCard';
 import StagesPanel, { opensLabel } from './StagesPanel';
 import { ListChecks, Lock, LogOut, X } from 'lucide-react';
@@ -22,7 +22,7 @@ export interface JourneyProps {
   samples: { id: string; name: string; label: string }[];
   initialDate: string | null; initialGrad: string | null; serverNow: string;
   /** Set by the portal for a logged-in graduate: skips the ID picker. */
-  grad?: Grad | null; onExit?: () => void; live?: LiveState; onHome?: () => void; onLang?: (l: Lang) => void; family?: boolean; campus?: CampusDoc;
+  grad?: Grad | null; onExit?: () => void; live?: LiveState; onHome?: () => void; onLang?: (l: Lang) => void; family?: boolean;
 }
 
 type Who = { kind: 'grad'; grad: Grad } | { kind: 'guest'; female: boolean } | null;
@@ -194,7 +194,7 @@ export default function Journey(p: JourneyProps) {
             </div>
 
             {/* Visual for the station */}
-            {s.view === 'map' && p.campus && <CampusMap lang={lang} doc={p.campus} />}
+            {s.view === 'map' && <CampusMap lang={lang} />}
             {stadiumMode && (
               <section className="space-y-2">
                 <StadiumView className="h-[340px] sm:h-[420px]" stadium={p.stadium} zones={zones} lang={lang} mode={stadiumMode}

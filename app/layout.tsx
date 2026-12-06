@@ -10,7 +10,11 @@ export const metadata: Metadata = {
   title: 'حفل تخرج ٥٧ · GradCode',
   description: 'رحلة الخريج خطوة بخطوة، دليل الأهالي، ولوحة المنظمين المباشرة',
   manifest: '/manifest.webmanifest',
-  icons: { icon: '/icon-192.png', apple: '/icon-192.png' },
+  icons: { icon: [{ url: '/favicon.ico', sizes: 'any' }, { url: '/icon-192.png', type: 'image/png' }], apple: '/icon-192.png' },
+  // Link preview when the site is shared on WhatsApp, X, etc.
+  metadataBase: new URL(process.env.SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000')),
+  openGraph: { title: 'حفل تخرج ٥٧ · KFUPM', description: 'رحلة الخريج خطوة بخطوة، دليل الأهالي، والاستاد ثلاثي الأبعاد', images: [{ url: '/og.png', width: 1200, height: 630 }], locale: 'ar_SA', type: 'website' },
+  twitter: { card: 'summary_large_image', images: ['/og.png'] },
   appleWebApp: { capable: true, title: 'تخرج ٥٧', statusBarStyle: 'black-translucent' },
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#053d22' };

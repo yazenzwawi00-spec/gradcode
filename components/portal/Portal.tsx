@@ -14,7 +14,7 @@ import { useLive } from '../live/useLive';
 import ThemeButton from '../ui/ThemeButton';
 import Intro, { type FlowDoc } from './Intro';
 import Tour from './Tour';
-import CampusMap, { useMapLang, type CampusDoc } from '../live/CampusMap';
+import CampusMap, { useMapLang } from '../live/CampusMap';
 import About from './About';
 import { todaysStation } from '@/lib/journey';
 import { tx } from '@/lib/i18n';
@@ -31,7 +31,7 @@ const VIEWS: View[] = ['home', 'grad', 'org', 'visitor', 'family', 'vip', 'journ
 export interface PortalProps {
   stations: JStation[]; colleges: CollegesDoc; stadium: StadiumDoc; teams: TeamsDoc; visitors: VisitorsDoc;
   demo: { grad: string; notGrad: string; org: string; notOrg: string }; serverNow: string;
-  places: PlacesDoc; booklet: BookletEntry[]; flow: FlowDoc; campus: CampusDoc;
+  places: PlacesDoc; booklet: BookletEntry[]; flow: FlowDoc;
 }
 
 /** Home page: "Graduation ceremony 57" with three doors: graduate, visitor, organizer. */
@@ -89,7 +89,7 @@ export default function Portal(p: PortalProps) {
   // Logged-in graduate → the journey page (the main product).
   if (view === 'journey' && me?.account.role === 'GRAD' && me.graduate) {
     return <Journey stations={p.stations} colleges={p.colleges} stadium={p.stadium} samples={[]} initialGrad={null}
-      serverNow={p.serverNow} grad={me.graduate} onExit={logout} live={live} onHome={() => go('home')} onLang={setLang} campus={p.campus} initialDate={dateOverride} />;
+      serverNow={p.serverNow} grad={me.graduate} onExit={logout} live={live} onHome={() => go('home')} onLang={setLang} initialDate={dateOverride} />;
   }
   const logoutBtn = me && <button onClick={logout} className="rounded-full border border-black/10 px-3 py-1.5 text-xs font-medium text-ink-600 hover:bg-card">{t('تسجيل خروج', 'Log out')}</button>;
   const shell = { lang, setLang, banner, onBack: () => go(view === 'family' || view === 'vip' ? 'visitor' : 'home') };
@@ -104,12 +104,12 @@ export default function Portal(p: PortalProps) {
       <div className="mx-auto max-w-md"><AuthFlow key={role} role={role} lang={lang} teams={p.teams.teams} onIn={signedIn}
         demo={role === 'GRAD' ? { yes: p.demo.grad, no: p.demo.notGrad } : { yes: p.demo.org, no: p.demo.notOrg }} /></div></Shell>;
   }
-  if (view === 'map') return <Shell {...shell} title={t('خريطة الجامعة', 'Campus map')} subtitle={t('المواقف والبوابات والخدمات', 'Parking, gates and services')}><CampusMap lang={lang} doc={p.campus} /></Shell>;
+  if (view === 'map') return <Shell {...shell} title={t('خريطة الجامعة', 'Campus map')} subtitle={t('المواقف والبوابات والخدمات', 'Parking, gates and services')}><CampusMap lang={lang} /></Shell>;
   if (view === 'about') return <Shell {...shell} title={t('عن المشروع', 'About the project')} subtitle="GradCode · GradXthon"><About lang={lang} /></Shell>;
   if (view === 'visitor') return <Shell {...shell} title={t('بوابة الزوار', 'Visitors')}><VisitorPicker lang={lang} doc={p.visitors} onPick={(id) => go(id as View)} /></Shell>;
   if (view === 'family' || view === 'vip') {
     return <Shell {...shell} title={view === 'family' ? t('دليل أهالي الخريجين', "Families' guide") : t('دليل ضيوف الشرف', 'Guests of honor guide')} subtitle={t('حفل تخرج الدفعة ٥٧', 'Batch 57 graduation')}>
-      <VisitorGuide lang={lang} doc={p.visitors} type={view} stadium={p.stadium} colleges={p.colleges} now={now} live={live} places={p.places} booklet={p.booklet} campus={p.campus} /></Shell>;
+      <VisitorGuide lang={lang} doc={p.visitors} type={view} stadium={p.stadium} colleges={p.colleges} now={now} live={live} places={p.places} booklet={p.booklet} /></Shell>;
   }
   const sorted = [...p.stations].sort((a, b) => a.order - b.order);
   const todayIdx = todaysStation(sorted, now).index;

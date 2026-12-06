@@ -1,11 +1,7 @@
 'use client';
 import { Maximize2, Minimize2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import type { Lang, Text } from '@/lib/i18n';
-
-// Kept for the data file (data/campus.json) that other screens still read.
-export interface CampusPlace { id: string; kind: 'venue' | 'lot' | 'bus' | 'service' | 'ugate'; x: number; y: number; name: Text; note: Text }
-export interface CampusDoc { kinds: Record<string, Text>; places: CampusPlace[] }
+import type { Lang } from '@/lib/i18n';
 
 /** Where the 3D campus map lives (public/campus-3d, imported with scripts/import-campus3d.mjs). Relative so the preview works too. */
 const MAP_SRC = 'campus-3d/index.html';
@@ -24,7 +20,7 @@ export function useMapLang(setLang: (l: Lang) => void) {
  * entry and exit routes per visitor group, gates, parking lots, buildings and shuttles.
  * `group` pre-selects a route group, e.g. 'fam' for families or 'vip' for guests of honor.
  */
-export default function CampusMap({ lang, group }: { lang: Lang; doc?: CampusDoc; group?: 'fam' | 'sgl' | 'vip' | 'fem' | 'fac' }) {
+export default function CampusMap({ lang, group }: { lang: Lang; group?: 'fam' | 'sgl' | 'vip' | 'fem' | 'fac' }) {
   const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
   const frame = useRef<HTMLIFrameElement>(null);
   const [full, setFull] = useState(false);

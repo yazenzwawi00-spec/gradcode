@@ -1,4 +1,4 @@
--- Portal accounts for graduates and organizers (separate from staff users).
+-- Portal accounts for graduates and organizers.
 -- Who may sign up is decided by the data files (graduates.json, organizers.json).
 CREATE TABLE portal_accounts (
   id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
