@@ -12,6 +12,8 @@ import DatePreview from './DatePreview';
 import ThemeButton from '../ui/ThemeButton';
 import CampusMap, { useMapLang, type CampusDoc } from '../live/CampusMap';
 import GradLiveCard from '../live/GradLiveCard';
+import StagesPanel, { opensLabel } from './StagesPanel';
+import { ListChecks, Lock, LogOut, X } from 'lucide-react';
 import { LiveBanner } from '../live/LiveBanner';
 import type { LiveState } from '@/lib/live';
 
@@ -65,11 +67,18 @@ export default function Journey(p: JourneyProps) {
   useEffect(() => { const t = setInterval(() => setClock(new Date()), 30_000); return () => clearInterval(t); }, []);
   useEffect(() => { setIdx(today.index); }, [today.index]);
 
+  // A step that has not opened yet stays locked (you see when it opens, not its content).
+  const isLocked = useCallback((i: number) => i > today.index && stationState(stations[i], now) === 'upcoming', [stations, now, today.index]);
+  const [panel, setPanel] = useState(false);
   const go = useCallback((i: number) => {
     if (i < 0 || i >= stations.length || i === idx) return;
+    if (isLocked(i)) {
+      setToast(`🔒 ${tx(stations[i].title, lang)}: ${opensLabel(stations[i], now, lang)}`); setTimeout(() => setToast(null), 2600);
+      return;
+    }
     setDir(i > idx ? 1 : -1); setIdx(i); setPlayKey((k) => k + 1);
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
-  }, [idx, stations.length, reduce]);
+  }, [idx, stations, reduce, isLocked, now, lang]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
@@ -128,9 +137,11 @@ export default function Journey(p: JourneyProps) {
             <p className="text-[15px] font-bold leading-tight">{ui('appName', lang)}</p>
             <p className="truncate text-xs text-ink-600">{grad ? `${grad.name} · ${grad.college_code}` : ui('batch', lang)}</p>
           </div>
-          {p.onExit ? <button onClick={p.onExit} className="rounded-full border border-black/10 px-3 py-1.5 text-xs font-medium text-ink-600 hover:bg-card">{lang === 'ar' ? 'تسجيل خروج' : 'Log out'}</button>
+          {p.onExit ? <button onClick={p.onExit} aria-label={lang === 'ar' ? 'تسجيل خروج' : 'Log out'} title={lang === 'ar' ? 'تسجيل خروج' : 'Log out'} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-black/10 px-2.5 text-xs font-medium text-ink-600 hover:bg-card"><LogOut className="size-4 rtl:-scale-x-100" /><span className="hidden sm:inline">{lang === 'ar' ? 'تسجيل خروج' : 'Log out'}</span></button>
             : who && <button onClick={() => { localStorage.removeItem('gc-grad'); localStorage.removeItem('gc-guest'); setWho(null); }}
             className="rounded-full border border-black/10 px-3 py-1.5 text-xs font-medium text-ink-600 hover:bg-card">{ui('change', lang)}</button>}
+          <button onClick={() => setPanel(true)} aria-label={lang === 'ar' ? 'كل المراحل' : 'All steps'} title={lang === 'ar' ? 'كل المراحل' : 'All steps'}
+            className="grid size-9 place-items-center rounded-full bg-card shadow-sm ring-1 ring-black/5 xl:hidden"><ListChecks className="size-4" /></button>
           <ThemeButton lang={lang} />
           <LangButton lang={lang} setLang={setLang} />
         </div>
@@ -140,11 +151,11 @@ export default function Journey(p: JourneyProps) {
             const stt = stationState(st, now);
             const cur = i === idx, isToday = i === today.index;
             return (
-              <button key={st.id} onClick={() => go(i)} ref={cur ? (el) => el?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) : undefined} aria-current={cur ? 'step' : undefined} title={tx(st.title, lang)}
+              <button key={st.id} onClick={() => go(i)} ref={cur ? (el) => el?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) : undefined} aria-current={cur ? 'step' : undefined} aria-disabled={isLocked(i)} title={isLocked(i) ? `${tx(st.title, lang)} · ${opensLabel(st, now, lang)}` : tx(st.title, lang)}
                 className={`group relative flex min-w-[44px] flex-1 flex-col items-center gap-1 rounded-xl px-1 py-1.5 transition ${cur ? 'bg-card shadow-sm ring-1 ring-black/5' : 'hover:bg-white/60'}`}>
                 <span className={`grid size-7 place-items-center rounded-full text-xs font-bold transition
                   ${cur ? 'bg-brand-700 text-white' : stt === 'done' ? 'bg-brand-100 text-brand-700' : stt === 'open' ? 'bg-gold-100 text-ink-900' : 'bg-black/5 text-ink-400'}`}>
-                  {stt === 'done' && !cur ? '✓' : num(i + 1, lang)}
+                  {isLocked(i) ? <Lock className="size-3" /> : stt === 'done' && !cur ? '✓' : num(i + 1, lang)}
                 </span>
                 <span className={`hidden max-w-[72px] truncate text-[10px] sm:block ${cur ? 'font-semibold text-ink-900' : 'text-ink-400'}`}>{tx(st.title, lang)}</span>
                 {isToday && <span className="absolute -top-0.5 size-2 rounded-full bg-gold-500 ring-2 ring-sand-50" aria-label={ui('today', lang)} />}
@@ -262,8 +273,8 @@ export default function Journey(p: JourneyProps) {
           <button onClick={() => go(today.index)} disabled={idx === today.index} className="h-12 flex-1 truncate rounded-2xl px-3 text-sm font-semibold text-brand-700 disabled:opacity-40">
             ● {ui('backToToday', lang)}
           </button>
-          <button onClick={() => go(idx + 1)} disabled={idx === stations.length - 1} className="h-12 rounded-2xl bg-brand-700 px-5 text-sm font-semibold text-white shadow-sm disabled:opacity-30">
-            {ui('next', lang)} {rtl ? '←' : '→'}
+          <button onClick={() => go(idx + 1)} disabled={idx === stations.length - 1} className={`h-12 rounded-2xl px-5 text-sm font-semibold shadow-sm disabled:opacity-30 ${isLocked(idx + 1) ? 'bg-black/5 text-ink-400' : 'bg-brand-700 text-white'}`}>
+            {isLocked(idx + 1) && <Lock className="me-1 inline size-3.5" />}{ui('next', lang)} {rtl ? '←' : '→'}
           </button>
         </div>
         <DatePreview lang={lang} value={preview} onChange={(v) => { setPreview(v); try { const u = new URL(window.location.href); if (v) u.searchParams.set('date', v); else u.searchParams.delete('date'); history.replaceState(null, '', u); } catch { /* sandboxed preview */ } }}
@@ -275,6 +286,23 @@ export default function Journey(p: JourneyProps) {
           onGrad={(g) => { localStorage.setItem('gc-grad', g.graduate_id); setWho({ kind: 'grad', grad: g }); }}
           onGuest={(f) => { localStorage.setItem('gc-guest', f ? 'f' : 'm'); setWho({ kind: 'guest', female: f }); }} />
       )}
+      {/* Overview of all steps: always on the left on wide screens, a drawer from the left on phones and tablets. */}
+      {grad && (
+        <aside className="fixed bottom-32 left-4 top-40 z-20 hidden w-64 overflow-y-auto rounded-3xl bg-sand-100/60 p-3 ring-1 ring-black/5 xl:block" aria-label={lang === 'ar' ? 'كل المراحل' : 'All steps'}>
+          <StagesPanel stations={stations} now={now} lang={lang} current={idx} todayIndex={today.index} onPick={go} />
+        </aside>
+      )}
+      <AnimatePresence>
+        {panel && (
+          <motion.div className="fixed inset-0 z-50 bg-black/40 xl:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setPanel(false)} role="dialog" aria-modal="true">
+            <motion.div onClick={(e) => e.stopPropagation()} initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ duration: reduce ? 0 : 0.25 }}
+              className="absolute inset-y-0 left-0 w-[86%] max-w-sm overflow-y-auto bg-sand-50 p-4 shadow-2xl" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}>
+              <button onClick={() => setPanel(false)} aria-label={lang === 'ar' ? 'إغلاق' : 'Close'} className="float-end grid size-9 place-items-center rounded-full bg-card ring-1 ring-black/5"><X className="size-4" /></button>
+              <StagesPanel stations={stations} now={now} lang={lang} current={idx} todayIndex={today.index} onPick={(i) => { go(i); if (!isLocked(i)) setPanel(false); }} />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <AnimatePresence>{toast && <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="fixed bottom-28 start-1/2 z-50 -translate-x-1/2 rounded-full bg-ink-900 px-4 py-2 text-sm text-white rtl:translate-x-1/2">{toast}</motion.div>}</AnimatePresence>
     </div>
   );

@@ -31,6 +31,7 @@ const Station = z.object({
   opens_at: Iso, closes_at: Iso, summary: Text, steps: z.array(Text).default([]),
   male: Text.optional(), female: Text.optional(), bring: z.array(Text).optional().default([]), next_deadline: Text.optional(),
   source: z.string().optional(), view: z.string().optional(),
+  short: Text.optional(), check: Text.optional(),
 }).passthrough();
 const StationsDoc = z.union([z.array(Station), z.object({ stations: z.array(Station) }).passthrough()])
   .transform((d) => (Array.isArray(d) ? d : d.stations))

@@ -81,6 +81,8 @@ export interface JStation {
   male?: Text; female?: Text;
   bring?: Text[]; next_deadline?: Text;
   source?: string; view?: string;
+  /** One line for the overview panel: what you do here, and a note to confirm it is done. */
+  short?: Text; check?: Text;
 }
 
 /**
