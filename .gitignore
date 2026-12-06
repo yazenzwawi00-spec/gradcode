@@ -5,3 +5,4 @@ preview/dist
 .env
 .env.local
 next-env.d.ts
+AGENTS.md

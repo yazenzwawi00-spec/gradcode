@@ -15,6 +15,16 @@ That is all the journey needs: it reads its content from `data/*.json`, no datab
 
 Useful URLs: `/?g=G57-0001` (open a sample graduate), `/?date=2027-04-15T19:30:00%2B03:00` (preview any day), `/?lang=en`.
 
+## Home page: three roles
+
+`/` opens **حفل تخرج ٥٧** with three doors:
+
+- **Graduate**: enter the 9-digit student ID (2 + entry year, e.g. `202180810`). On the list (`data/graduates.json`) → congratulations → create account (mobile, ID again, first and last name, password) → log in → your journey. Not on the list → "your graduation is not this year yet".
+- **Visitor**: families (parking, buses, gates, seating, after the ceremony, agenda, stadium map) or guests of honor (reserved parking, entrance, official seats, hospitality). Content in `data/visitors.json`.
+- **Organizer**: ID must be in `data/organizers.json`; sign up with a team from `data/teams.json`; the team page has tasks (ticked for the whole team), team chat, practice plan and notes.
+
+Accounts, sessions, chat and task ticks are in Postgres (`db/migrations/003_portal.sql`, `server/services/portal.ts`, `/api/portal/*`). A shared family link `/?g=<graduate id>` still opens one graduate's journey without an account.
+
 ## Change the content, not the code
 
 Everything the graduate sees comes from [`data/`](data/README.md):
