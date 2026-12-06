@@ -1,0 +1,29 @@
+{
+  "_note": "Schematic, not to scale. x grows to the east, z grows to the south, units ≈ meters. From the track guide: stage at the west end, female graduates in the north, males by college north→south, graduates enter from the East gate.",
+  "field": { "x": -52, "z": -34, "w": 104, "h": 68 },
+  "seating": { "x": -34, "z": -27, "w": 72, "h": 54, "female_share": 0.21, "postgrad_share_west": true },
+  "stage": { "x": -50, "z": -12, "w": 9, "h": 24, "label": { "ar": "المنصة", "en": "Stage" } },
+  "official_seats": { "x": -40, "z": -10, "w": 4, "h": 20, "label": { "ar": "الضيوف الرسميون", "en": "Official guests" } },
+  "screens": [ { "x": 0, "z": -33, "label": { "ar": "شاشة", "en": "Screen" } }, { "x": 0, "z": 33, "label": { "ar": "شاشة", "en": "Screen" } } ],
+  "stands": { "rx": 74, "rz": 54, "depth": 14, "height": 14 },
+  "gates": [
+    { "id": "3", "kind": "gate", "x": 68, "z": 30, "name": { "ar": "البوابة الشرقية (٣)", "en": "East Gate (3)" }, "for": { "ar": "الخريجون والخريجات بعد التجمع", "en": "Graduates, after gathering" } },
+    { "id": "1", "kind": "gate", "x": -68, "z": -30, "name": { "ar": "البوابة الغربية (١)", "en": "West Gate (1)" }, "for": { "ar": "الضيوف العوائل", "en": "Family guests" } },
+    { "id": "2", "kind": "gate", "x": 44, "z": -50, "name": { "ar": "البوابة الشمالية (٢)", "en": "North Gate (2)" }, "for": { "ar": "الضيوف الأفراد", "en": "Individual guests" } },
+    { "id": "4", "kind": "gate", "x": 0, "z": 55, "name": { "ar": "البوابة الجنوبية (٤)", "en": "South Gate (4)" }, "for": { "ar": "الضيوف من ذوي الإعاقة", "en": "Guests with disabilities" } }
+  ],
+  "exits": [
+    { "id": "exit-m", "gender": "male", "x": -44, "z": 52, "name": { "ar": "مخرج الخريجين", "en": "Male graduates exit" } },
+    { "id": "exit-f", "gender": "female", "x": 44, "z": 52, "name": { "ar": "مخرج الخريجات", "en": "Female graduates exit" } }
+  ],
+  "buildings": [
+    { "id": "54", "x": 92, "z": 44, "w": 14, "h": 12, "name": { "ar": "مبنى ٥٤ (تجمع الخريجين)", "en": "Building 54 (men gather)" } },
+    { "id": "60", "x": 92, "z": 12, "w": 14, "h": 12, "name": { "ar": "مبنى ٦٠ (تجمع الخريجات)", "en": "Building 60 (women gather)" } }
+  ],
+  "march": {
+    "start": { "ar": "الركن الجنوبي الشرقي", "en": "South-east corner" },
+    "path": [[40, 29], [43, 29], [43, -30], [0, -30], [-43, -30], [-43, 0], [-43, 30], [40, 31], [44, 50]],
+    "stage_point": [-43, 0],
+    "march_gate": [0, -31]
+  }
+}

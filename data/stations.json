@@ -1,0 +1,599 @@
+{
+ "_note": "PLACEHOLDER in the organizers' stations.json format (fields id/order/phase/title/question/opens_at/closes_at/summary/steps/male/female/bring/next_deadline/source). Content from the track guide and the ceremony-day description; replace with the organizers' file when available. 'view' is our addition: which visual the station shows.",
+ "timezone": "Asia/Riyadh",
+ "stations": [
+  {
+   "id": "status",
+   "order": 1,
+   "phase": {
+    "ar": "قبل الحفل",
+    "en": "Before the ceremony"
+   },
+   "title": {
+    "ar": "حالة التخرج",
+    "en": "Graduation status"
+   },
+   "question": {
+    "ar": "هل أنا خريج؟",
+    "en": "Am I graduating?"
+   },
+   "opens_at": "2027-03-21T08:00:00+03:00",
+   "closes_at": "2027-03-27T23:59:00+03:00",
+   "summary": {
+    "ar": "تأكد أن اسمك في قائمة الخريجين، ثم أكّد حضورك واملأ استبيان المقاس.",
+    "en": "Check that you are on the graduation list, then confirm attendance and fill in the size survey."
+   },
+   "steps": [
+    {
+     "ar": "تحقق من إدراجك في قائمة خريجي الدفعة ٥٧",
+     "en": "Check you are listed in batch 57"
+    },
+    {
+     "ar": "أكّد حضورك للحفل",
+     "en": "Confirm you will attend"
+    },
+    {
+     "ar": "املأ استبيان مقاس الزي",
+     "en": "Fill in the gown size survey"
+    },
+    {
+     "ar": "سجّل أسماء ضيوفك المبدئية",
+     "en": "Enter your guests' names"
+    }
+   ],
+   "male": {
+    "ar": "",
+    "en": ""
+   },
+   "female": {
+    "ar": "",
+    "en": ""
+   },
+   "bring": [
+    {
+     "ar": "الرقم الجامعي",
+     "en": "Student ID"
+    }
+   ],
+   "next_deadline": {
+    "ar": "آخر موعد لتأكيد الحضور ٢٧ مارس",
+    "en": "Confirm attendance by 27 March"
+   },
+   "source": "تعليمات حفلي الدفعتين ٥٥ و٥٦",
+   "view": "card"
+  },
+  {
+   "id": "gown-appointment",
+   "order": 2,
+   "phase": {
+    "ar": "قبل الحفل",
+    "en": "Before the ceremony"
+   },
+   "title": {
+    "ar": "موعد الزي",
+    "en": "Gown appointment"
+   },
+   "question": {
+    "ar": "متى أستلم زيي؟",
+    "en": "When do I collect my gown?"
+   },
+   "opens_at": "2027-03-28T08:00:00+03:00",
+   "closes_at": "2027-04-03T23:59:00+03:00",
+   "summary": {
+    "ar": "لكل خريج يوم محدد لاستلام الزي خلال فترة ٤ إلى ٨ أبريل. يومك يظهر هنا.",
+    "en": "Each graduate has a set day between 4 and 8 April. Yours is shown here."
+   },
+   "steps": [
+    {
+     "ar": "اعرف يومك المحدد",
+     "en": "See your assigned day"
+    },
+    {
+     "ar": "أضف الموعد إلى تقويمك",
+     "en": "Add it to your calendar"
+    },
+    {
+     "ar": "إذا لم يناسبك اليوم تواصل مع العمادة قبل ٣ أبريل",
+     "en": "If the day doesn't suit you, contact the Deanship before 3 April"
+    }
+   ],
+   "male": {
+    "ar": "",
+    "en": ""
+   },
+   "female": {
+    "ar": "",
+    "en": ""
+   },
+   "bring": [],
+   "next_deadline": {
+    "ar": "فترة الاستلام تبدأ ٤ أبريل",
+    "en": "Pickup starts 4 April"
+   },
+   "source": "تعليمات حفل الدفعة ٥٦",
+   "view": "card"
+  },
+  {
+   "id": "gown-pickup",
+   "order": 3,
+   "phase": {
+    "ar": "قبل الحفل",
+    "en": "Before the ceremony"
+   },
+   "title": {
+    "ar": "استلام الزي",
+    "en": "Gown pickup"
+   },
+   "question": {
+    "ar": "أين أستلمه، وما موقعه؟",
+    "en": "Where do I pick it up?"
+   },
+   "opens_at": "2027-04-04T08:00:00+03:00",
+   "closes_at": "2027-04-08T23:59:00+03:00",
+   "summary": {
+    "ar": "استلم الروب والقبعة في يومك المحدد. الزي المعتمد فقط، وأي تعديل عليه مخالفة.",
+    "en": "Collect the gown and cap on your day. Only the approved gown is allowed; altering it is a violation."
+   },
+   "steps": [
+    {
+     "ar": "اذهب في يومك المحدد",
+     "en": "Go on your assigned day"
+    },
+    {
+     "ar": "أحضر بطاقتك الجامعية",
+     "en": "Bring your university ID"
+    },
+    {
+     "ar": "جرّب المقاس قبل المغادرة",
+     "en": "Try it on before you leave"
+    }
+   ],
+   "male": {
+    "ar": "الخريجون: مبنى ٦٨، غرفة ١-٠٠٢",
+    "en": "Men: Building 68, room 1-002"
+   },
+   "female": {
+    "ar": "الخريجات: مبنى ٦٠، القاعة الرئيسية",
+    "en": "Women: Building 60, main hall"
+   },
+   "bring": [
+    {
+     "ar": "البطاقة الجامعية",
+     "en": "University ID"
+    }
+   ],
+   "next_deadline": {
+    "ar": "آخر يوم استلام ٨ أبريل",
+    "en": "Last pickup day 8 April"
+   },
+   "source": "تعليمات حفل الدفعة ٥٦",
+   "view": "card"
+  },
+  {
+   "id": "invitations",
+   "order": 4,
+   "phase": {
+    "ar": "قبل الحفل",
+    "en": "Before the ceremony"
+   },
+   "title": {
+    "ar": "الدعوات",
+    "en": "Invitations"
+   },
+   "question": {
+    "ar": "من أدعو، وكيف؟",
+    "en": "Who can I invite, and how?"
+   },
+   "opens_at": "2027-04-01T08:00:00+03:00",
+   "closes_at": "2027-04-10T23:59:00+03:00",
+   "summary": {
+    "ar": "لكل خريج دعوتان للضيوف. كل دعوة لشخص واحد وتُمسح عند البوابة مرة واحدة.",
+    "en": "Each graduate gets two guest invitations. Each is for one person and is scanned once at the gate."
+   },
+   "steps": [
+    {
+     "ar": "أرسل الدعوة لكل ضيف برابطه الخاص",
+     "en": "Send each guest their own link"
+    },
+    {
+     "ar": "العوائل تدخل من البوابة الغربية (١)، والأفراد من الشمالية (٢)",
+     "en": "Families use the West Gate (1), individuals the North Gate (2)"
+    },
+    {
+     "ar": "ذوو الإعاقة يدخلون من البوابة الجنوبية (٤)",
+     "en": "Guests with disabilities use the South Gate (4)"
+    },
+    {
+     "ar": "الدعوات الإضافية حسب المتاح بعد ١٠ أبريل",
+     "en": "Extra invitations depend on availability after 10 April"
+    }
+   ],
+   "male": {
+    "ar": "",
+    "en": ""
+   },
+   "female": {
+    "ar": "",
+    "en": ""
+   },
+   "bring": [],
+   "next_deadline": {
+    "ar": "آخر موعد لتسجيل الضيوف ١٠ أبريل",
+    "en": "Register guests by 10 April"
+   },
+   "source": "تعليمات حفل الدفعة ٥٦",
+   "view": "invitations"
+  },
+  {
+   "id": "rehearsal",
+   "order": 5,
+   "phase": {
+    "ar": "البروفة والوصول",
+    "en": "Rehearsal and arrival"
+   },
+   "title": {
+    "ar": "البروفة",
+    "en": "Rehearsal"
+   },
+   "question": {
+    "ar": "متى وأين البروفة؟",
+    "en": "When and where is the rehearsal?"
+   },
+   "opens_at": "2027-04-11T08:00:00+03:00",
+   "closes_at": "2027-04-14T22:30:00+03:00",
+   "summary": {
+    "ar": "البروفة الأربعاء ١٤ أبريل من ٨:٣٠ إلى ١٠:٣٠ مساءً في الاستاد. حضورها يجعل يوم الحفل أسهل.",
+    "en": "The rehearsal is Wednesday 14 April, 8:30 to 10:30 PM in the stadium. It makes ceremony day much easier."
+   },
+   "steps": [
+    {
+     "ar": "تجمّع في موقعك قبل ٨:٣٠ م",
+     "en": "Gather at your point before 8:30 PM"
+    },
+    {
+     "ar": "ستتعرف على صفك ومقعدك وترتيب المسيرة",
+     "en": "Learn your row, seat and march order"
+    },
+    {
+     "ar": "لا حاجة للروب في البروفة",
+     "en": "No gown needed for the rehearsal"
+    }
+   ],
+   "male": {
+    "ar": "التجمع في مبنى ٥٤",
+    "en": "Men gather at Building 54"
+   },
+   "female": {
+    "ar": "التجمع في مبنى ٦٠",
+    "en": "Women gather at Building 60"
+   },
+   "bring": [
+    {
+     "ar": "البطاقة الجامعية",
+     "en": "University ID"
+    }
+   ],
+   "next_deadline": {
+    "ar": "الحفل الخميس ١٥ أبريل ٨:٠٠ م",
+    "en": "Ceremony Thursday 15 April, 8:00 PM"
+   },
+   "source": "تعليمات حفلي الدفعتين ٥٥ و٥٦",
+   "view": "calendar"
+  },
+  {
+   "id": "parking",
+   "order": 6,
+   "phase": {
+    "ar": "البروفة والوصول",
+    "en": "Rehearsal and arrival"
+   },
+   "title": {
+    "ar": "المواقف",
+    "en": "Parking"
+   },
+   "question": {
+    "ar": "أين أوقف سيارتي؟",
+    "en": "Where do I park?"
+   },
+   "opens_at": "2027-04-14T22:30:00+03:00",
+   "closes_at": "2027-04-15T14:59:00+03:00",
+   "summary": {
+    "ar": "أمن الجامعة يوجه كل فئة إلى مواقفها. أقرب المواقف للاستاد ٥٤ و٥٩ و٦٠.",
+    "en": "Security guides each group to its lots. The closest to the stadium are 54, 59 and 60."
+   },
+   "steps": [
+    {
+     "ar": "ادخل الجامعة من البوابة المخصصة في خطة المركبات",
+     "en": "Enter campus through the gate in the vehicle plan"
+    },
+    {
+     "ar": "المواقف لذوي الإعاقة: VIP قرب الاستاد",
+     "en": "Accessible parking: VIP lots near the stadium"
+    },
+    {
+     "ar": "عربات لكبار السن من المواقف",
+     "en": "Carts for elderly guests from the lots"
+    }
+   ],
+   "male": {
+    "ar": "الطلاب الساكنون خارج الجامعة: موقف P71",
+    "en": "Men living off campus: lot P71"
+   },
+   "female": {
+    "ar": "الطالبات الساكنات خارج الجامعة: موقف P1",
+    "en": "Women living off campus: lot P1"
+   },
+   "bring": [],
+   "next_deadline": {
+    "ar": "الحافلات تبدأ ٣:٠٠ م",
+    "en": "Buses start at 3:00 PM"
+   },
+   "source": "خطة دخول المركبات للدفعة ٥٦",
+   "view": "map"
+  },
+  {
+   "id": "buses",
+   "order": 7,
+   "phase": {
+    "ar": "البروفة والوصول",
+    "en": "Rehearsal and arrival"
+   },
+   "title": {
+    "ar": "الحافلات",
+    "en": "Buses"
+   },
+   "question": {
+    "ar": "أين أركب الحافلة؟",
+    "en": "Where do I take the bus?"
+   },
+   "opens_at": "2027-04-15T15:00:00+03:00",
+   "closes_at": "2027-04-15T16:59:00+03:00",
+   "summary": {
+    "ar": "حافلات ترددية من السكن ومن المواقف من ٣:٠٠ إلى ٥:٠٠ مساءً.",
+    "en": "Shuttle buses from housing and the lots, 3:00 to 5:00 PM."
+   },
+   "steps": [
+    {
+     "ar": "حافلات الطلاب من محطة ٣٠٣",
+     "en": "Student buses from stop 303"
+    },
+    {
+     "ar": "حافلات الطالبات من مواقف مدارس الجامعة",
+     "en": "Female students' buses from the university schools lot"
+    },
+    {
+     "ar": "النزول بجوار مبنى ٦٠",
+     "en": "Drop-off next to Building 60"
+    }
+   ],
+   "male": {
+    "ar": "",
+    "en": ""
+   },
+   "female": {
+    "ar": "",
+    "en": ""
+   },
+   "bring": [],
+   "next_deadline": {
+    "ar": "التجمع قبل ٥:٠٠ م",
+    "en": "Gather before 5:00 PM"
+   },
+   "source": "خطة النقل للدفعة ٥٦",
+   "view": "map"
+  },
+  {
+   "id": "route-to-gate",
+   "order": 8,
+   "phase": {
+    "ar": "البروفة والوصول",
+    "en": "Rehearsal and arrival"
+   },
+   "title": {
+    "ar": "الطريق إلى البوابة",
+    "en": "Route to the gate"
+   },
+   "question": {
+    "ar": "من أين أمشي؟",
+    "en": "Which way do I walk?"
+   },
+   "opens_at": "2027-04-15T17:00:00+03:00",
+   "closes_at": "2027-04-15T18:59:00+03:00",
+   "summary": {
+    "ar": "تجمّع قبل ٥:٠٠ مساءً، ثم قرابة ٧:٠٠ تتجه مع كليتك إلى الاستاد عبر البوابة الشرقية (٣).",
+    "en": "Gather before 5:00 PM. Around 7:00 PM you walk with your college to the stadium through the East Gate (3)."
+   },
+   "steps": [
+    {
+     "ar": "ابقَ داخل مبنى التجمع حتى موعد التفويج",
+     "en": "Stay inside the gathering building until called"
+    },
+    {
+     "ar": "التفتيش الأمني عند بوابة المبنى",
+     "en": "Security check at the building door"
+    },
+    {
+     "ar": "ادخل من البوابة الشرقية (٣)",
+     "en": "Enter through the East Gate (3)"
+    }
+   ],
+   "male": {
+    "ar": "التجمع في مبنى ٥٤",
+    "en": "Gather at Building 54"
+   },
+   "female": {
+    "ar": "التجمع في مبنى ٦٠",
+    "en": "Gather at Building 60"
+   },
+   "bring": [
+    {
+     "ar": "الروب والقبعة",
+     "en": "Gown and cap"
+    },
+    {
+     "ar": "البطاقة الجامعية",
+     "en": "University ID"
+    }
+   ],
+   "next_deadline": {
+    "ar": "الجلوس قبل ٨:٠٠ م",
+    "en": "Seated before 8:00 PM"
+   },
+   "source": "وصف يوم الحفل",
+   "view": "stadium-route"
+  },
+  {
+   "id": "seating",
+   "order": 9,
+   "phase": {
+    "ar": "داخل الاستاد وبعده",
+    "en": "In the stadium and after"
+   },
+   "title": {
+    "ar": "الجلوس",
+    "en": "Seating"
+   },
+   "question": {
+    "ar": "أين أجلس حسب كليتي؟",
+    "en": "Where do I sit?"
+   },
+   "opens_at": "2027-04-15T19:00:00+03:00",
+   "closes_at": "2027-04-15T19:59:00+03:00",
+   "summary": {
+    "ar": "مقاعد كل كلية محددة مسبقًا. منطقتك وصفك ومقعدك هنا.",
+    "en": "Each college's seats are set in advance. Your zone, row and seat are here."
+   },
+   "steps": [
+    {
+     "ar": "اتبع الممر من المدخل الشرقي",
+     "en": "Follow the aisle from the east entrance"
+    },
+    {
+     "ar": "ابحث عن لوحة منطقتك",
+     "en": "Look for your zone sign"
+    },
+    {
+     "ar": "الشاشات في الطرفين الشمالي والجنوبي",
+     "en": "Screens are on the north and south ends"
+    }
+   ],
+   "male": {
+    "ar": "",
+    "en": ""
+   },
+   "female": {
+    "ar": "الخريجات في الجزء الشمالي من الملعب",
+    "en": "Women sit in the northern part of the field"
+   },
+   "bring": [],
+   "next_deadline": {
+    "ar": "الحفل يبدأ ٨:٠٠ م بالسلام الملكي",
+    "en": "Ceremony starts 8:00 PM with the national anthem"
+   },
+   "source": "مخطط التجليس V5",
+   "view": "stadium-seat"
+  },
+  {
+   "id": "certificate",
+   "order": 10,
+   "phase": {
+    "ar": "داخل الاستاد وبعده",
+    "en": "In the stadium and after"
+   },
+   "title": {
+    "ar": "الشهادة",
+    "en": "Certificate"
+   },
+   "question": {
+    "ar": "كيف أصل للمنصة وأستلمها؟",
+    "en": "How do I reach the stage?"
+   },
+   "opens_at": "2027-04-15T20:00:00+03:00",
+   "closes_at": "2027-04-15T22:29:00+03:00",
+   "summary": {
+    "ar": "تبدأ المسيرة من الركن الجنوبي الشرقي وتدور عكس عقارب الساعة حتى تمر أمام المنصة. تابع موقع كليتك في الترتيب.",
+    "en": "The march starts at the south-east corner and goes counter-clockwise past the stage. See where your college walks."
+   },
+   "steps": [
+    {
+     "ar": "انتظر دور كليتك",
+     "en": "Wait for your college's turn"
+    },
+    {
+     "ar": "سر خلف علم كليتك",
+     "en": "Walk behind your college flag"
+    },
+    {
+     "ar": "استلم شهادتك أمام المنصة ثم أكمل للمخرج",
+     "en": "Receive your certificate at the stage, then continue to the exit"
+    }
+   ],
+   "male": {
+    "ar": "الخريجون يخرجون مباشرة بعد مسيرتهم نحو مواقف مبنى ٦٠",
+    "en": "Men leave right after their march toward the Building 60 lots"
+   },
+   "female": {
+    "ar": "الخريجات يخرجن بعد مسيرتهن نحو المواقف القريبة من مبنى ٥٤",
+    "en": "Women leave after their march toward the lots near Building 54"
+   },
+   "bring": [],
+   "next_deadline": {
+    "ar": "",
+    "en": ""
+   },
+   "source": "حركة المسيرة",
+   "view": "stadium-march"
+  },
+  {
+   "id": "after",
+   "order": 11,
+   "phase": {
+    "ar": "داخل الاستاد وبعده",
+    "en": "In the stadium and after"
+   },
+   "title": {
+    "ar": "بعد الحفل",
+    "en": "After the ceremony"
+   },
+   "question": {
+    "ar": "كيف أخرج، وما التالي؟",
+    "en": "How do I leave, and what's next?"
+   },
+   "opens_at": "2027-04-15T22:30:00+03:00",
+   "closes_at": "2027-05-15T23:59:00+03:00",
+   "summary": {
+    "ar": "مبروك! التقِ بأهلك في الساحات قرب مبنيي ٥٤ و٦٠ للتصوير. المغادرة قد تأخذ ساعتين، فلا تستعجل.",
+    "en": "Congratulations! Meet your family near buildings 54 and 60 for photos. Leaving can take two hours, take your time."
+   },
+   "steps": [
+    {
+     "ar": "اخرج من مخرجك المخصص",
+     "en": "Leave through your assigned exit"
+    },
+    {
+     "ar": "حدد مع أهلك نقطة لقاء",
+     "en": "Agree a meeting point with your family"
+    },
+    {
+     "ar": "أعد الزي حسب التعليمات",
+     "en": "Return the gown as instructed"
+    }
+   ],
+   "male": {
+    "ar": "مخرج الخريجين",
+    "en": "Male graduates exit"
+   },
+   "female": {
+    "ar": "مخرج الخريجات",
+    "en": "Female graduates exit"
+   },
+   "bring": [],
+   "next_deadline": {
+    "ar": "",
+    "en": ""
+   },
+   "source": "وصف يوم الحفل، ورسالة رئيس الجامعة",
+   "view": "after"
+  }
+ ]
+}

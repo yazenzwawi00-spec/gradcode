@@ -1,0 +1,329 @@
+'use client';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { buildICS, stationState, todaysStation, type JStation } from '@/lib/journey';
+import { num, tx, ui, type Lang } from '@/lib/i18n';
+import { buildZones, routeToSeat, seatPoint, type CollegesDoc, type StadiumDoc } from '@/lib/stadium';
+import { personalFacts, type Grad } from '@/lib/personalize';
+import StadiumView from '../stadium/StadiumView';
+import Welcome from './Welcome';
+import DatePreview from './DatePreview';
+
+export interface JourneyProps {
+  stations: JStation[]; colleges: CollegesDoc; stadium: StadiumDoc;
+  samples: { id: string; name: string; label: string }[];
+  initialDate: string | null; initialGrad: string | null; serverNow: string;
+}
+
+type Who = { kind: 'grad'; grad: Grad } | { kind: 'guest'; female: boolean } | null;
+
+export default function Journey(p: JourneyProps) {
+  const reduce = useReducedMotion();
+  const [lang, setLang] = useState<Lang>('ar');
+  const [who, setWho] = useState<Who>(null);
+  const [ready, setReady] = useState(false);
+  const [preview, setPreview] = useState<string | null>(p.initialDate);
+  const [clock, setClock] = useState(() => new Date(p.serverNow));
+  const now = useMemo(() => (preview ? new Date(preview) : clock), [preview, clock]);
+  const stations = useMemo(() => [...p.stations].sort((a, b) => a.order - b.order), [p.stations]);
+  const today = useMemo(() => todaysStation(stations, now), [stations, now]);
+  const [idx, setIdx] = useState(today.index);
+  const [dir, setDir] = useState(1);
+  const [playKey, setPlayKey] = useState(0);
+  const [toast, setToast] = useState<string | null>(null);
+  const restored = useRef(false);
+
+  // Restore language and identity; a shared family link (?g=) opens that graduate's journey.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('lang');
+    const l = (q === 'en' || q === 'ar' ? q : localStorage.getItem('gc-lang')) as Lang | null;
+    setLang(l === 'en' ? 'en' : 'ar');
+    restored.current = true;
+    const id = p.initialGrad || localStorage.getItem('gc-grad');
+    const g = localStorage.getItem('gc-guest');
+    if (id) fetch(`/api/journey/graduate/${encodeURIComponent(id)}`).then((r) => (r.ok ? r.json() : null)).then((grad) => {
+      if (grad) setWho({ kind: 'grad', grad }); setReady(true);
+    }).catch(() => setReady(true));
+    else { if (g) setWho({ kind: 'guest', female: g === 'f' }); setReady(true); }
+  }, [p.initialGrad]);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    if (restored.current) localStorage.setItem('gc-lang', lang);
+  }, [lang]);
+  useEffect(() => { const t = setInterval(() => setClock(new Date()), 30_000); return () => clearInterval(t); }, []);
+  useEffect(() => { setIdx(today.index); }, [today.index]);
+
+  const go = useCallback((i: number) => {
+    if (i < 0 || i >= stations.length || i === idx) return;
+    setDir(i > idx ? 1 : -1); setIdx(i); setPlayKey((k) => k + 1);
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  }, [idx, stations.length, reduce]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+      const fwd = lang === 'ar' ? 'ArrowLeft' : 'ArrowRight', back = lang === 'ar' ? 'ArrowRight' : 'ArrowLeft';
+      if (e.key === fwd) go(idx + 1); if (e.key === back) go(idx - 1);
+    };
+    window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
+  }, [go, idx, lang]);
+
+  const grad = who?.kind === 'grad' ? who.grad : null;
+  const female = who?.kind === 'grad' ? who.grad.female : who?.kind === 'guest' ? who.female : null;
+  const zones = useMemo(() => buildZones(p.colleges, p.stadium), [p.colleges, p.stadium]);
+  const myZone = grad ? zones.find((z) => z.code === grad.seat_zone) ?? null : null;
+  const seat = myZone && grad ? seatPoint(myZone, grad.seat_row, grad.seat_number) : null;
+  const route = seat ? routeToSeat(p.stadium, seat, !!female) : null;
+
+  const s = stations[idx];
+  if (!s) return null;
+  const state = stationState(s, now);
+  const daysTo = Math.ceil((Date.parse(s.opens_at) - now.getTime()) / 86_400_000);
+  const ceremony = stations.find((x) => x.view === 'stadium-march')?.opens_at ?? stations[stations.length - 1].opens_at;
+  const facts = personalFacts(s.id, grad, lang);
+  const rawNote = female === null ? '' : tx(female ? s.female : s.male, lang);
+  // Skip the gender note when a personal fact already says the same thing.
+  const genderNote = facts.some((f) => rawNote.includes(f.value)) ? '' : rawNote;
+  const rtl = lang === 'ar';
+  const slide = reduce ? 0 : 60 * dir * (rtl ? -1 : 1);
+
+  const share = async () => {
+    const url = new URL(window.location.origin);
+    if (grad) url.searchParams.set('g', grad.graduate_id);
+    const title = lang === 'ar' ? `رحلة تخرج ${grad?.name ?? ''}` : `${grad?.name ?? 'Graduation'} journey`;
+    try {
+      if (navigator.share) await navigator.share({ title, url: url.toString() });
+      else { await navigator.clipboard.writeText(url.toString()); setToast(ui('copied', lang)); setTimeout(() => setToast(null), 2000); }
+    } catch { /* user cancelled */ }
+  };
+  const calendar = () => {
+    const start = new Date(s.view === 'calendar' && grad ? `${grad.rehearsal_date}T20:30:00+03:00` : s.opens_at);
+    const ics = buildICS({ uid: `${s.id}-${grad?.graduate_id ?? 'all'}`, title: `${tx(s.title, lang)} · ${ui('batch', lang)}`, location: tx(s.summary, lang).slice(0, 80), start, end: new Date(start.getTime() + 2 * 3600_000) });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = `${s.id}.ics`; a.click();
+  };
+
+  const stadiumMode = s.view === 'stadium-route' ? 'route' : s.view === 'stadium-seat' ? 'seat' : s.view === 'stadium-march' ? 'march' : null;
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      {/* Header */}
+      <header className="sticky top-0 z-30 border-b border-black/5 bg-sand-50/85 backdrop-blur">
+        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
+          <div className="grid size-10 place-items-center rounded-2xl bg-brand-700 text-xl text-white shadow-sm" aria-hidden>🎓</div>
+          <div className="min-w-0 flex-1">
+            <p className="text-[15px] font-bold leading-tight">{ui('appName', lang)}</p>
+            <p className="truncate text-xs text-ink-600">{grad ? `${grad.name} · ${grad.college_code}` : ui('batch', lang)}</p>
+          </div>
+          {who && <button onClick={() => { localStorage.removeItem('gc-grad'); localStorage.removeItem('gc-guest'); setWho(null); }}
+            className="rounded-full border border-black/10 px-3 py-1.5 text-xs font-medium text-ink-600 hover:bg-white">{ui('change', lang)}</button>}
+          <button onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-sm ring-1 ring-black/5" aria-label="Language">
+            {lang === 'ar' ? 'EN' : 'ع'}
+          </button>
+        </div>
+        {/* Progress rail */}
+        <nav aria-label={ui('station', lang)} className="no-scrollbar mx-auto flex max-w-3xl gap-1.5 overflow-x-auto px-4 pb-3">
+          {stations.map((st, i) => {
+            const stt = stationState(st, now);
+            const cur = i === idx, isToday = i === today.index;
+            return (
+              <button key={st.id} onClick={() => go(i)} ref={cur ? (el) => el?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) : undefined} aria-current={cur ? 'step' : undefined} title={tx(st.title, lang)}
+                className={`group relative flex min-w-[44px] flex-1 flex-col items-center gap-1 rounded-xl px-1 py-1.5 transition ${cur ? 'bg-white shadow-sm ring-1 ring-black/5' : 'hover:bg-white/60'}`}>
+                <span className={`grid size-7 place-items-center rounded-full text-xs font-bold transition
+                  ${cur ? 'bg-brand-700 text-white' : stt === 'done' ? 'bg-brand-100 text-brand-700' : stt === 'open' ? 'bg-gold-100 text-ink-900' : 'bg-black/5 text-ink-400'}`}>
+                  {stt === 'done' && !cur ? '✓' : num(i + 1, lang)}
+                </span>
+                <span className={`hidden max-w-[72px] truncate text-[10px] sm:block ${cur ? 'font-semibold text-ink-900' : 'text-ink-400'}`}>{tx(st.title, lang)}</span>
+                {isToday && <span className="absolute -top-0.5 size-2 rounded-full bg-gold-500 ring-2 ring-sand-50" aria-label={ui('today', lang)} />}
+              </button>
+            );
+          })}
+        </nav>
+      </header>
+
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-36 pt-4">
+        {(today.phase === 'not-started' || today.phase === 'finished') && idx === today.index && (
+          <p className="mb-3 rounded-2xl bg-gold-100 px-4 py-2.5 text-sm text-ink-900">
+            {today.phase === 'not-started' ? `${ui('journeyNotStarted', lang)} · ${ui('opensIn', lang)} ${num(daysTo, lang)} ${ui('days', lang)}` : ui('journeyFinished', lang)}
+          </p>
+        )}
+        <AnimatePresence mode="wait" initial={false} custom={slide}>
+          <motion.article key={s.id} custom={slide}
+            initial={{ opacity: 0, x: slide }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -slide }}
+            transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
+            drag={reduce ? false : 'x'} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.18}
+            onDragEnd={(_, info) => { const fwd = rtl ? info.offset.x > 80 : info.offset.x < -80; const back = rtl ? info.offset.x < -80 : info.offset.x > 80; if (fwd) go(idx + 1); else if (back) go(idx - 1); }}
+            className="space-y-4">
+            {/* Title block */}
+            <div>
+              <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+                <span className="rounded-full bg-brand-100 px-2.5 py-1 font-semibold text-brand-700">{tx(s.phase, lang)}</span>
+                <span className="text-ink-400">{ui('station', lang)} {num(idx + 1, lang)} {ui('of', lang)} {num(stations.length, lang)}</span>
+                <span className={`rounded-full px-2.5 py-1 font-semibold ${state === 'open' ? 'bg-gold-500 text-ink-900' : state === 'done' ? 'bg-black/5 text-ink-600' : 'bg-white text-ink-600 ring-1 ring-black/10'}`}>
+                  {state === 'open' ? ui('open', lang) : state === 'done' ? ui('done', lang) : `${ui('opensIn', lang)} ${num(Math.max(daysTo, 0), lang)} ${ui('days', lang)}`}
+                </span>
+              </div>
+              <p className="text-sm font-semibold text-gold-500">{tx(s.title, lang)}</p>
+              <h1 className="mt-0.5 text-[28px] font-bold leading-tight tracking-tight sm:text-4xl">{tx(s.question, lang)}</h1>
+              <p className="mt-2 text-[17px] leading-relaxed text-ink-600">{tx(s.summary, lang)}</p>
+            </div>
+
+            {/* Visual for the station */}
+            {stadiumMode && (
+              <section className="space-y-2">
+                <StadiumView className="h-[340px] sm:h-[420px]" stadium={p.stadium} zones={zones} lang={lang} mode={stadiumMode}
+                  highlightZone={myZone?.code ?? null} highlightCollege={grad?.college_code ?? null} seat={seat} route={route} playKey={playKey}
+                  labels={{ seat: ui('yourSeat', lang), stage: ui('stage', lang), you: lang === 'ar' ? 'أنت' : 'You', certificate: lang === 'ar' ? '🎓 هنا تستلم شهادتك' : '🎓 Receive your certificate' }} />
+                <div className="flex flex-wrap items-center gap-2">
+                  {(stadiumMode === 'route' || stadiumMode === 'march') && (
+                    <button onClick={() => setPlayKey((k) => k + 1)} className="rounded-full bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm active:scale-[.98]">
+                      ▶ {stadiumMode === 'march' ? ui('playMarch', lang) : ui('playRoute', lang)}
+                    </button>
+                  )}
+                  {!grad && <span className="text-xs text-ink-400">{lang === 'ar' ? 'أدخل رقمك الجامعي لترى مقعدك وطريقك' : 'Enter your ID to see your own seat and route'}</span>}
+                </div>
+                {stadiumMode === 'march' && grad && <MarchOrder grad={grad} colleges={p.colleges} lang={lang} />}
+                {stadiumMode === 'seat' && <Legend colleges={p.colleges} lang={lang} mine={grad?.college_code} />}
+              </section>
+            )}
+            {/* Personal block */}
+            {(facts.length > 0 || genderNote) && (
+              <motion.section initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12, duration: 0.3 }}
+                className="rounded-3xl bg-brand-700 p-4 text-white shadow-[0_10px_30px_-12px_rgb(11_93_59/.6)]">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gold-400">{ui('forYou', lang)}</p>
+                {facts.length > 0 && (
+                  <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {facts.map((f) => (
+                      <div key={f.label} className="rounded-2xl bg-white/10 px-3 py-2.5">
+                        <dt className="text-xs text-white/70">{f.icon} {f.label}</dt>
+                        <dd className="mt-0.5 text-[15px] font-semibold leading-snug">{f.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {genderNote && <p className={`${facts.length ? 'mt-3' : ''} text-[15px] leading-relaxed text-white/90`}>{genderNote}</p>}
+              </motion.section>
+            )}
+
+            {s.view === 'invitations' && <Invitations count={grad?.guest_tickets ?? 2} lang={lang} />}
+
+            {/* Steps */}
+            {s.steps.length > 0 && (
+              <section className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+                <h2 className="mb-2 text-sm font-semibold text-ink-600">{ui('steps', lang)}</h2>
+                <Checklist id={s.id} items={s.steps.map((x) => tx(x, lang))} />
+              </section>
+            )}
+            {/* Bring + deadline + actions */}
+            <div className="grid gap-3 sm:grid-cols-2">
+              {s.bring && s.bring.length > 0 && (
+                <section className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+                  <h2 className="mb-2 text-sm font-semibold text-ink-600">🎒 {ui('bring', lang)}</h2>
+                  <div className="flex flex-wrap gap-2">{s.bring.map((b, i) => <span key={i} className="rounded-full bg-sand-100 px-3 py-1.5 text-sm">{tx(b, lang)}</span>)}</div>
+                </section>
+              )}
+              {tx(s.next_deadline, lang) && (
+                <section className="rounded-3xl bg-gold-100 p-4">
+                  <h2 className="mb-1 text-sm font-semibold text-ink-600">⏰ {ui('nextDeadline', lang)}</h2>
+                  <p className="text-[15px] font-semibold">{tx(s.next_deadline, lang)}</p>
+                </section>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {(s.view === 'calendar' || s.id === 'gown-appointment') && <button onClick={calendar} className="rounded-full bg-white px-4 py-2.5 text-sm font-semibold shadow-sm ring-1 ring-black/10">📅 {ui('addCal', lang)}</button>}
+              {grad && <button onClick={share} className="rounded-full bg-white px-4 py-2.5 text-sm font-semibold shadow-sm ring-1 ring-black/10">💌 {ui('share', lang)}</button>}
+            </div>
+            {s.source && <p className="text-xs text-ink-400">{lang === 'ar' ? 'المصدر' : 'Source'}: {s.source} · {ui('sampleNote', lang)}</p>}
+          </motion.article>
+        </AnimatePresence>
+      </main>
+
+      {/* Bottom navigation */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/5 bg-white/90 backdrop-blur" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-3">
+          <button onClick={() => go(idx - 1)} disabled={idx === 0} className="h-12 rounded-2xl px-4 text-sm font-semibold text-ink-600 ring-1 ring-black/10 disabled:opacity-30">
+            {rtl ? '→' : '←'} {ui('prev', lang)}
+          </button>
+          <button onClick={() => go(today.index)} disabled={idx === today.index} className="h-12 flex-1 truncate rounded-2xl px-3 text-sm font-semibold text-brand-700 disabled:opacity-40">
+            ● {ui('backToToday', lang)}
+          </button>
+          <button onClick={() => go(idx + 1)} disabled={idx === stations.length - 1} className="h-12 rounded-2xl bg-brand-700 px-5 text-sm font-semibold text-white shadow-sm disabled:opacity-30">
+            {ui('next', lang)} {rtl ? '←' : '→'}
+          </button>
+        </div>
+        <DatePreview lang={lang} value={preview} onChange={(v) => { setPreview(v); try { const u = new URL(window.location.href); if (v) u.searchParams.set('date', v); else u.searchParams.delete('date'); history.replaceState(null, '', u); } catch { /* sandboxed preview */ } }}
+          jumps={stations.map((st, i) => ({ label: `${num(i + 1, lang)}. ${tx(st.title, lang)}`, at: st.opens_at }))} ceremony={ceremony} now={now} />
+      </div>
+
+      {ready && !who && (
+        <Welcome lang={lang} setLang={setLang} samples={p.samples}
+          onGrad={(g) => { localStorage.setItem('gc-grad', g.graduate_id); setWho({ kind: 'grad', grad: g }); }}
+          onGuest={(f) => { localStorage.setItem('gc-guest', f ? 'f' : 'm'); setWho({ kind: 'guest', female: f }); }} />
+      )}
+      <AnimatePresence>{toast && <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="fixed bottom-28 start-1/2 z-50 -translate-x-1/2 rounded-full bg-ink-900 px-4 py-2 text-sm text-white rtl:translate-x-1/2">{toast}</motion.div>}</AnimatePresence>
+    </div>
+  );
+}
+
+function Checklist({ id, items }: { id: string; items: string[] }) {
+  const [done, setDone] = useState<number[]>([]);
+  useEffect(() => { setDone(JSON.parse(localStorage.getItem(`gc-steps-${id}`) ?? '[]')); }, [id]);
+  const toggle = (i: number) => { const n = done.includes(i) ? done.filter((x) => x !== i) : [...done, i]; setDone(n); localStorage.setItem(`gc-steps-${id}`, JSON.stringify(n)); };
+  return (
+    <ol className="space-y-1">
+      {items.map((t, i) => (
+        <li key={i}>
+          <button onClick={() => toggle(i)} className="flex w-full items-start gap-3 rounded-xl px-1 py-2 text-start hover:bg-sand-50">
+            <span className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold transition ${done.includes(i) ? 'bg-brand-700 text-white' : 'ring-2 ring-black/10 text-ink-400'}`}>{done.includes(i) ? '✓' : i + 1}</span>
+            <span className={`text-[15px] leading-relaxed ${done.includes(i) ? 'text-ink-400 line-through' : ''}`}>{t}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Legend({ colleges, lang, mine }: { colleges: CollegesDoc; lang: Lang; mine?: string }) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {colleges.colleges.map((c) => (
+        <span key={c.code} className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs ${mine === c.code ? 'bg-ink-900 font-semibold text-white' : 'bg-white text-ink-600 ring-1 ring-black/5'}`}>
+          <span className="size-2.5 rounded-full" style={{ background: c.color }} />{tx(c.name, lang).replace(/^كلية |^College of /, '')}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function MarchOrder({ grad, colleges, lang }: { grad: Grad; colleges: CollegesDoc; lang: Lang }) {
+  const groups = grad.female ? (/عليا|post/i.test(grad.march_group) ? ['FG'] : ['FB']) : ['MB', 'MG'];
+  const order = [...colleges.colleges].sort((a, b) => groups.reduce((t, g) => t + b.counts[g as 'MB'], 0) - groups.reduce((t, g) => t + a.counts[g as 'MB'], 0));
+  return (
+    <div className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+      <h3 className="mb-3 text-sm font-semibold text-ink-600">🚩 {ui('marchOrder', lang)} · {grad.march_group}</h3>
+      <ol className="flex flex-wrap items-center gap-1.5">
+        {order.map((c, i) => (
+          <li key={c.code} className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ${c.code === grad.college_code ? 'bg-gold-500 font-bold text-ink-900 shadow' : 'bg-sand-100 text-ink-600'}`}>
+            <span className="text-xs opacity-70">{num(i + 1, lang)}</span>{c.code}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function Invitations({ count, lang }: { count: number; lang: Lang }) {
+  return (
+    <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+      {Array.from({ length: count }, (_, i) => (
+        <motion.div key={i} initial={{ opacity: 0, rotate: -3, y: 10 }} animate={{ opacity: 1, rotate: 0, y: 0 }} transition={{ delay: 0.1 + i * 0.1 }}
+          className="relative w-56 shrink-0 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 to-brand-900 p-4 text-white shadow-lg">
+          <p className="text-xs text-gold-400">{lang === 'ar' ? 'دعوة ضيف' : 'Guest invitation'} {num(i + 1, lang)}</p>
+          <p className="mt-6 text-lg font-bold">{ui('batch', lang)}</p>
+          <p className="text-xs text-white/70">{lang === 'ar' ? 'تُمسح عند البوابة مرة واحدة' : 'Scanned once at the gate'}</p>
+          <div className="absolute -end-6 -top-6 size-20 rounded-full border-8 border-gold-500/40" />
+        </motion.div>
+      ))}
+    </div>
+  );
+}
