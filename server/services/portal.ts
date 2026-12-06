@@ -18,15 +18,19 @@ export async function check(role: PortalRole, rawId: string) {
   const id = normId(rawId);
   if (!/^2\d{8}$/.test(id)) throw bad('BAD_ID', 'Student ID is 9 digits and starts with 2');
   const eligible = role === 'GRAD' ? !!findGraduate(id) : isOrganizer(id);
-  if (!eligible) return { id, eligible: false, hasAccount: false };
+  if (!eligible) return { id, eligible: false, hasAccount: false, first_name: null, last_name: null };
   const acc = await one(pool, `SELECT 1 FROM portal_accounts WHERE role=$1 AND student_id=$2`, [role, id]);
-  return { id, eligible: true, hasAccount: !!acc };
+  // Graduates: the name comes from the list, so sign-up does not ask for it again.
+  const parts = role === 'GRAD' ? (findGraduate(id)?.name ?? '').trim().split(/\s+/) : [];
+  return { id, eligible: true, hasAccount: !!acc, first_name: parts[0] || null, last_name: parts.length > 1 ? parts[parts.length - 1] : null };
 }
 
 export async function signup(input: { role: PortalRole; student_id: string; phone: string; first_name: string; last_name: string; password: string; team_id?: string | null }) {
   const id = normId(input.student_id);
   const c = await check(input.role, id);
   if (!c.eligible) throw new AppError(403, 'NOT_ELIGIBLE', input.role === 'GRAD' ? 'Not on the graduates list' : 'Not on the organizers list');
+  if (input.role === 'GRAD' && c.first_name) { input = { ...input, first_name: c.first_name, last_name: c.last_name ?? input.last_name }; }
+  if (!input.first_name.trim() || !input.last_name.trim()) throw bad('NAME_REQUIRED', 'First and last name are required');
   const phone = normMobile(input.phone);
   if (!/^9665\d{8}$/.test(phone)) throw bad('BAD_PHONE', 'Mobile number must be a Saudi number like 05xxxxxxxx');
   if (input.password.length < 8) throw bad('WEAK_PASSWORD', 'Password must be at least 8 characters');

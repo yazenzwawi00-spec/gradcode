@@ -7,6 +7,8 @@ import { marchQueue, myTurn } from '@/lib/march';
 import type { CollegesDoc } from '@/lib/stadium';
 import type { Grad } from '@/lib/personalize';
 import GradCard from './GradCard';
+import LockButton from '../ui/LockButton';
+import { FileCheck2, IdCard, MapPin } from 'lucide-react';
 
 // Entry rules shown before the hall (sample content based on the ceremony-day description).
 const RULES: { icon: string; t: Text; ok: boolean }[] = [
@@ -22,12 +24,12 @@ const RULES: { icon: string; t: Text; ok: boolean }[] = [
 const MAPS = 'https://www.google.com/maps/search/?api=1&query=KFUPM+Stadium+Dhahran';
 
 /** "Now / Next" hero for the logged-in graduate: follows the live stage queue set by organizers. */
-export default function GradLiveCard({ grad, live, colleges, lang, stationTitle, family = false }: { grad: Grad; live: LiveState; colleges: CollegesDoc; lang: Lang; stationTitle: string; family?: boolean }) {
+export default function GradLiveCard({ grad, live, colleges, lang, stationTitle, family = false, now = new Date() }: { grad: Grad; live: LiveState; colleges: CollegesDoc; lang: Lang; stationTitle: string; family?: boolean; now?: Date }) {
   const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
   const [rules, setRules] = useState(false);
   const [card2, setCard2] = useState(false);
   const queue = useMemo(() => marchQueue(colleges), [colleges]);
-  const turn = myTurn(queue, live, grad.seat_zone, grad.college_code);
+  const turn = myTurn(queue, live, grad.seat_zone, grad.college_code, now);
   const cur = turn.cur >= 0 ? queue[turn.cur] : null;
   const curName = cur ? tx(colleges.colleges.find((c) => c.code === cur.college)?.name, lang) : '';
   const first = grad.name.split(' ')[0];
@@ -56,10 +58,10 @@ export default function GradLiveCard({ grad, live, colleges, lang, stationTitle,
               <p className="text-sm opacity-90">{card.body}</p>
             </div>
           </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <a href={MAPS} target="_blank" rel="noopener noreferrer" className="flex h-10 items-center gap-1.5 rounded-xl bg-white/90 px-3 text-sm font-semibold text-brand-900">📍 {t('افتح في خرائط Google', 'Open in Google Maps')}</a>
-            <button onClick={() => setRules(!rules)} aria-expanded={rules} className="h-10 rounded-xl bg-white/20 px-3 text-sm font-semibold">🧾 {t('قواعد الدخول', 'Entry rules')}</button>
-            {!family && <button onClick={() => setCard2(true)} className="h-10 rounded-xl bg-white/20 px-3 text-sm font-semibold">🎓 {t('بطاقتي', 'My card')}</button>}
+          <div className="mt-3 grid grid-cols-3 gap-2 text-xs font-semibold">
+            <LockButton lang={lang} now={now} opensAt="2027-04-14T00:00:00+03:00" onClick={() => window.open(MAPS, '_blank', 'noopener')} className="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl bg-white/90 px-2 py-1.5 text-brand-900"><MapPin className="size-4" />{t('الخريطة', 'Maps')}</LockButton>
+            <button onClick={() => setRules(!rules)} aria-expanded={rules} className="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl bg-white/20 px-2 py-1.5"><FileCheck2 className="size-4" />{t('قواعد الدخول', 'Entry rules')}</button>
+            {!family && <LockButton lang={lang} now={now} opensAt="2027-04-15T21:00:00+03:00" onClick={() => setCard2(true)} className="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl bg-white/20 px-2 py-1.5"><IdCard className="size-4" />{t('بطاقة تخرجي', 'My card')}</LockButton>}
           </div>
           {live.checked_in > 0 && <p className="mt-2 text-xs opacity-80">👥 {t(`${num(live.checked_in, 'ar')} خريج وصلوا منطقة الاصطفاف`, `${live.checked_in} graduates already in line-up`)}</p>}
         </motion.div>

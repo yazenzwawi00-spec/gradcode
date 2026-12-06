@@ -7,6 +7,7 @@ const M: Record<string, [string, string, string, string]> = {
   BAD_ID: ['الرقم الجامعي غير صحيح', 'اكتب ٩ أرقام تبدأ بـ ٢ ثم سنة دخولك، مثل 202180810', 'That student ID is not valid', 'Use 9 digits: 2, then your entry year, e.g. 202180810'],
   BAD_PHONE: ['رقم الجوال غير صحيح', 'اكتبه بهذا الشكل: 05xxxxxxxx', 'That mobile number is not valid', 'Write it like 05xxxxxxxx'],
   WEAK_PASSWORD: ['كلمة المرور قصيرة', 'استخدم ٨ خانات أو أكثر', 'Password is too short', 'Use 8 characters or more'],
+  NAME_REQUIRED: ['الاسم ناقص', 'اكتب اسمك الأول واسم العائلة', 'Name is missing', 'Enter your first and last name'],
   BAD_TEAM: ['ما اخترت فريقك', 'اختر واحد من الفرق تحت', 'No team chosen', 'Pick one of the teams below'],
   NOT_ELIGIBLE: ['رقمك مو موجود في القائمة', 'تأكد من الرقم أو راجع الجهة المسؤولة', 'Your ID is not on the list', 'Check the number or contact the organizers'],
   ACCOUNT_EXISTS: ['عندك حساب من قبل', 'سجّل دخولك بالرقم الجامعي وكلمة المرور', 'You already have an account', 'Log in with your ID and password'],

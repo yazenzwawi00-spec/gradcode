@@ -27,6 +27,7 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
   const [note, setNote] = useState('');
   const [f, setF] = useState({ phone: '', id2: '', first: '', last: '', pw: '', team: '' });
   const [pw, setPw] = useState('');
+  const [known, setKnown] = useState<{ first: string; last: string } | null>(null);
   const memo = `gc-last-${role}`;
   // Quick return: remember the last ID on this device and open straight on the login step.
   useEffect(() => { try { const v = localStorage.getItem(memo); if (v) { setId(v); setStep('login'); } } catch { /* blocked */ } }, [memo]);
@@ -40,17 +41,18 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
     setErr(''); setNote('');
     if (!validId(clean)) { setErr(idHint); return; }
     setId(clean); setBusy(true);
-    const r = await api<{ eligible: boolean; hasAccount: boolean }>('check', { role, id: clean });
+    const r = await api<{ eligible: boolean; hasAccount: boolean; first_name: string | null; last_name: string | null }>('check', { role, id: clean });
     setBusy(false);
     if (!r.ok) { fail(r.data.error?.code); return; }
     if (!r.data.eligible) { setStep('no'); return; }
     if (r.data.hasAccount) { setNote(t('عندك حساب من قبل، سجّل دخولك', 'You already have an account, please log in')); setStep('login'); return; }
-    setF((x) => ({ ...x, id2: '' })); setStep('signup');
+    setKnown(r.data.first_name ? { first: r.data.first_name, last: r.data.last_name ?? '' } : null);
+    setF((x) => ({ ...x, id2: clean, first: r.data.first_name ?? x.first, last: r.data.last_name ?? x.last })); setStep('signup');
   };
 
   const signup = async (e: React.FormEvent) => {
     e.preventDefault(); setErr('');
-    if (digits(f.id2) !== id) { setErr(t('الرقم الجامعي غير مطابق للرقم اللي كتبته أول', 'The ID does not match the one you entered first')); return; }
+    if (!known && (!f.first.trim() || !f.last.trim())) { fail('NAME_REQUIRED'); return; }
     if (!/^(05\d{8}|9665\d{8}|5\d{8})$/.test(digits(f.phone))) { setErr(t('اكتب رقم جوال سعودي مثل 0551234567', 'Enter a Saudi mobile like 0551234567')); return; }
     if (f.pw.length < 8) { setErr(t('كلمة المرور ٨ خانات على الأقل', 'Password must be at least 8 characters')); return; }
     if (!grad && !f.team) { setErr(t('اختر فريقك', 'Choose your team')); return; }
@@ -105,14 +107,20 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
 
         {step === 'signup' && (
           <form onSubmit={signup} className="space-y-4">
-            <Congrats lang={lang} grad={grad} />
+            <Congrats lang={lang} grad={grad} name={known?.first} />
             <h2 className="pt-2 text-lg font-bold">{t('الآن أنشئ حسابك', 'Now create your account')}</h2>
-            <Field label={t('رقم الجوال', 'Mobile number')} inputMode="tel" autoComplete="tel" placeholder="05xxxxxxxx" dir="ltr" value={f.phone} onChange={set('phone')} required />
-            <Field label={t('الرقم الجامعي مرة ثانية', 'Student ID again')} inputMode="numeric" maxLength={9} dir="ltr" value={f.id2} onChange={(e) => setF({ ...f, id2: digits(e.target.value).slice(0, 9) })} required />
-            <div className="grid grid-cols-2 gap-3">
-              <Field label={t('الاسم الأول', 'First name')} autoComplete="given-name" value={f.first} onChange={set('first')} required maxLength={40} />
-              <Field label={t('اسم العائلة', 'Last name')} autoComplete="family-name" value={f.last} onChange={set('last')} required maxLength={40} />
+            <div className="flex flex-wrap gap-2 rounded-2xl bg-card p-3 text-sm ring-1 ring-black/5">
+              {known && <span className="rounded-full bg-brand-50 px-3 py-1.5 font-semibold text-brand-700">👤 {known.first} {known.last}</span>}
+              <span className="rounded-full bg-brand-50 px-3 py-1.5 font-semibold text-brand-700" dir="ltr">🎓 {id}</span>
+              <button type="button" onClick={() => { setStep('id'); setKnown(null); }} className="text-xs text-ink-600 underline">{t('مو أنا؟', 'Not me?')}</button>
             </div>
+            {!known && (
+              <div className="grid grid-cols-2 gap-3">
+                <Field label={t('الاسم الأول', 'First name')} autoComplete="given-name" value={f.first} onChange={set('first')} required maxLength={40} />
+                <Field label={t('اسم العائلة', 'Last name')} autoComplete="family-name" value={f.last} onChange={set('last')} required maxLength={40} />
+              </div>
+            )}
+            <Field label={t('رقم الجوال', 'Mobile number')} inputMode="tel" autoComplete="tel" placeholder="05xxxxxxxx" dir="ltr" value={f.phone} onChange={set('phone')} required />
             <Field label={t('كلمة المرور', 'Password')} type="password" autoComplete="new-password" value={f.pw} onChange={set('pw')} required minLength={8} hint={t('٨ خانات على الأقل', 'At least 8 characters')} />
             {!grad && (
               <fieldset>
@@ -153,7 +161,7 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
   );
 }
 
-function Congrats({ lang, grad }: { lang: Lang; grad: boolean }) {
+function Congrats({ lang, grad, name }: { lang: Lang; grad: boolean; name?: string }) {
   const t = mkT(lang);
   const bits = ['🎉', '🎓', '✨', '🎊', '⭐', '🎉', '✨', '🎊'];
   return (
@@ -163,7 +171,7 @@ function Congrats({ lang, grad }: { lang: Lang; grad: boolean }) {
           initial={{ y: 0, opacity: 0 }} animate={{ y: [-10, -90 - (i % 3) * 20], opacity: [0, 1, 0], rotate: (i % 2 ? 1 : -1) * 40 }} transition={{ duration: 1.6, delay: i * 0.08, ease: 'easeOut' }}>{b}</motion.span>
       ))}
       <motion.p initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 220, delay: 0.1 }} className="text-3xl font-bold">
-        {grad ? t('ألف مبروك يا خريج! 🎓', 'Congratulations, graduate! 🎓') : t('أهلاً وسهلاً بالمنظم 👋', 'Welcome aboard, organizer 👋')}
+        {grad ? t(`ألف مبروك يا ${name ?? 'خريج'}! 🎓`, `Congratulations, ${name ?? 'graduate'}! 🎓`) : t('أهلاً وسهلاً بالمنظم 👋', 'Welcome aboard, organizer 👋')}
       </motion.p>
       <p className="mt-2 text-white/75">{grad ? t('اسمك موجود في قائمة خريجي الدفعة ٥٧', 'You are on the batch 57 graduates list') : t('رقمك موجود في قائمة منظمي الحفل', 'You are on the ceremony organizers list')}</p>
     </div>

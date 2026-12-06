@@ -11,24 +11,26 @@ import TeamSpace from './TeamSpace';
 import VisitorGuide, { VisitorPicker } from './VisitorGuide';
 import { useLive } from '../live/useLive';
 import ThemeButton from '../ui/ThemeButton';
-import Intro from './Intro';
+import Intro, { type FlowDoc } from './Intro';
+import Tour from './Tour';
+import CampusMap, { type CampusDoc } from '../live/CampusMap';
 import About from './About';
 import { todaysStation } from '@/lib/journey';
 import { tx } from '@/lib/i18n';
 import { AnimatePresence } from 'motion/react';
-import { ArrowLeft, ArrowRight, Compass, GraduationCap, Sparkles, Users, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Compass, GraduationCap, ListOrdered, Map as MapIcon, PlayCircle, Sparkles, Users, type LucideIcon } from 'lucide-react';
 import { LiveBanner, LiveStatus } from '../live/LiveBanner';
 import type { PlacesDoc } from '../live/LiveControl';
 import type { BookletEntry } from '../live/Booklet';
 import { api, mkT, Shell, type Account, type TeamsDoc, type VisitorsDoc } from './shared';
 
-type View = 'home' | 'grad' | 'org' | 'visitor' | 'family' | 'vip' | 'journey' | 'team' | 'about';
-const VIEWS: View[] = ['home', 'grad', 'org', 'visitor', 'family', 'vip', 'journey', 'team', 'about'];
+type View = 'home' | 'grad' | 'org' | 'visitor' | 'family' | 'vip' | 'journey' | 'team' | 'about' | 'map';
+const VIEWS: View[] = ['home', 'grad', 'org', 'visitor', 'family', 'vip', 'journey', 'team', 'about', 'map'];
 
 export interface PortalProps {
   stations: JStation[]; colleges: CollegesDoc; stadium: StadiumDoc; teams: TeamsDoc; visitors: VisitorsDoc;
   demo: { grad: string; notGrad: string; org: string; notOrg: string }; serverNow: string;
-  places: PlacesDoc; booklet: BookletEntry[];
+  places: PlacesDoc; booklet: BookletEntry[]; flow: FlowDoc; campus: CampusDoc;
 }
 
 /** Home page: "Graduation ceremony 57" with three doors: graduate, visitor, organizer. */
@@ -38,11 +40,13 @@ export default function Portal(p: PortalProps) {
   const [me, setMe] = useState<{ account: Account; graduate: Grad | null } | null>(null);
   const [ready, setReady] = useState(false);
   const [intro, setIntro] = useState(false);
+  const [tour, setTour] = useState(false);
   const [role, setRole] = useState<string | null>(null);
   const t = mkT(lang);
   const { live, act } = useLive();
   const banner = <LiveBanner live={live} lang={lang} />;
-  const now = new Date(p.serverNow) > new Date() ? new Date(p.serverNow) : new Date();
+  const [dateOverride, setDateOverride] = useState<string | null>(null);
+  const now = dateOverride ? new Date(dateOverride) : new Date();
 
   const go = useCallback((v: View) => {
     setView(v);
@@ -56,6 +60,7 @@ export default function Portal(p: PortalProps) {
     const l = new URLSearchParams(window.location.search).get('lang') ?? localStorage.getItem('gc-lang');
     setLangState(l === 'en' ? 'en' : 'ar');
     setRole(localStorage.getItem('gc-role'));
+    const d = new URLSearchParams(window.location.search).get('date'); if (d && !Number.isNaN(Date.parse(d))) setDateOverride(d);
     if (!localStorage.getItem('gc-intro') && !window.location.hash) setIntro(true);
     const fromHash = () => { const h = window.location.hash.slice(1) as View; setView(VIEWS.includes(h) ? h : 'home'); };
     fromHash();
@@ -77,12 +82,12 @@ export default function Portal(p: PortalProps) {
 
   if (!ready) return <Skeleton />;
   const doneIntro = () => { setIntro(false); try { localStorage.setItem('gc-intro', '1'); } catch { /* blocked */ } };
-  const introEl = <AnimatePresence>{intro && <Intro lang={lang} onDone={doneIntro} />}</AnimatePresence>;
+  const introEl = <><AnimatePresence>{intro && <Intro lang={lang} onDone={doneIntro} doc={p.flow} />}</AnimatePresence>{tour && <Tour lang={lang} onClose={() => setTour(false)} />}</>;
 
   // Logged-in graduate → the journey page (the main product).
   if (view === 'journey' && me?.account.role === 'GRAD' && me.graduate) {
-    return <Journey stations={p.stations} colleges={p.colleges} stadium={p.stadium} samples={[]} initialDate={null} initialGrad={null}
-      serverNow={p.serverNow} grad={me.graduate} onExit={logout} live={live} onHome={() => go('home')} />;
+    return <Journey stations={p.stations} colleges={p.colleges} stadium={p.stadium} samples={[]} initialGrad={null}
+      serverNow={p.serverNow} grad={me.graduate} onExit={logout} live={live} onHome={() => go('home')} campus={p.campus} initialDate={dateOverride} />;
   }
   const logoutBtn = me && <button onClick={logout} className="rounded-full border border-black/10 px-3 py-1.5 text-xs font-medium text-ink-600 hover:bg-card">{t('تسجيل خروج', 'Log out')}</button>;
   const shell = { lang, setLang, banner, onBack: () => go(view === 'family' || view === 'vip' ? 'visitor' : 'home') };
@@ -97,11 +102,12 @@ export default function Portal(p: PortalProps) {
       <div className="mx-auto max-w-md"><AuthFlow key={role} role={role} lang={lang} teams={p.teams.teams} onIn={signedIn}
         demo={role === 'GRAD' ? { yes: p.demo.grad, no: p.demo.notGrad } : { yes: p.demo.org, no: p.demo.notOrg }} /></div></Shell>;
   }
+  if (view === 'map') return <Shell {...shell} title={t('خريطة الجامعة', 'Campus map')} subtitle={t('المواقف والبوابات والخدمات', 'Parking, gates and services')}><CampusMap lang={lang} doc={p.campus} /></Shell>;
   if (view === 'about') return <Shell {...shell} title={t('عن المشروع', 'About the project')} subtitle="GradCode · GradXthon"><About lang={lang} /></Shell>;
   if (view === 'visitor') return <Shell {...shell} title={t('بوابة الزوار', 'Visitors')}><VisitorPicker lang={lang} doc={p.visitors} onPick={(id) => go(id as View)} /></Shell>;
   if (view === 'family' || view === 'vip') {
     return <Shell {...shell} title={view === 'family' ? t('دليل أهالي الخريجين', "Families' guide") : t('دليل ضيوف الشرف', 'Guests of honor guide')} subtitle={t('حفل تخرج الدفعة ٥٧', 'Batch 57 graduation')}>
-      <VisitorGuide lang={lang} doc={p.visitors} type={view} stadium={p.stadium} colleges={p.colleges} now={now} live={live} places={p.places} booklet={p.booklet} /></Shell>;
+      <VisitorGuide lang={lang} doc={p.visitors} type={view} stadium={p.stadium} colleges={p.colleges} now={now} live={live} places={p.places} booklet={p.booklet} campus={p.campus} /></Shell>;
   }
   const sorted = [...p.stations].sort((a, b) => a.order - b.order);
   const todayIdx = todaysStation(sorted, now).index;
@@ -111,10 +117,10 @@ export default function Portal(p: PortalProps) {
     : role === 'family' || role === 'vip' ? { label: role === 'family' ? t('تابع دليل الأهالي', "Continue the families' guide") : t('تابع دليل ضيوف الشرف', 'Continue the guests guide'), v: role }
     : role === 'grad' || role === 'org' ? { label: role === 'grad' ? t('أكمل دخولك كخريج', 'Continue as a graduate') : t('أكمل دخولك كمنظم', 'Continue as an organizer'), v: role }
     : null;
-  return <>{introEl}<Home lang={lang} setLang={setLang} go={go} me={me} live={live} colleges={p.colleges} next={next} /></>;
+  return <>{introEl}<Home lang={lang} setLang={setLang} go={go} me={me} live={live} colleges={p.colleges} next={next} openFlow={() => setIntro(true)} openTour={() => setTour(true)} /></>;
 }
 
-function Home({ lang, setLang, go, me, live, colleges, next }: { lang: Lang; setLang: (l: Lang) => void; go: (v: View) => void; me: { account: Account } | null; live: import('@/lib/live').LiveState; colleges: CollegesDoc; next: { label: string; v: View } | null }) {
+function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour }: { openFlow: () => void; openTour: () => void; lang: Lang; setLang: (l: Lang) => void; go: (v: View) => void; me: { account: Account } | null; live: import('@/lib/live').LiveState; colleges: CollegesDoc; next: { label: string; v: View } | null }) {
   const t = mkT(lang);
   const doors: { v: View; icon: LucideIcon; title: string; body: string }[] = [
     { v: me?.account.role === 'GRAD' ? 'journey' : 'grad', icon: GraduationCap, title: t('أنا خريج', "I'm a graduate"), body: t('رحلتك من الرداء حتى المنصة، خطوة بخطوة', 'Your journey from gown to stage, step by step') },
@@ -155,8 +161,13 @@ function Home({ lang, setLang, go, me, live, colleges, next }: { lang: Lang; set
           ))}
         </div>
         {me && <p className="mt-6 text-center text-sm text-white/75">{t('مسجّل دخول باسم', 'Signed in as')} {me.account.first_name} {me.account.last_name}</p>}
-        <div className="mt-auto pt-10 text-center text-xs text-white/50">
-          <button onClick={() => go('about')} className="mb-2 rounded-full px-4 py-2 text-sm font-semibold text-gold-400 ring-1 ring-gold-400/40">{t('عن المشروع (للحكام)', 'About the project (for judges)')}</button>
+        <div className="mt-6 grid grid-cols-3 gap-2">
+          {([[MapIcon, t('خريطة الجامعة', 'Campus map'), () => go('map')], [ListOrdered, t('مجريات الحفل', 'Ceremony flow'), openFlow], [PlayCircle, t('جولة توضيحية', 'Walkthrough'), openTour]] as const).map(([I, label, fn]) => (
+            <button key={label} onClick={fn} className="flex flex-col items-center gap-1.5 rounded-2xl bg-white/[.07] px-2 py-3 text-xs font-semibold ring-1 ring-white/10 active:scale-95"><I className="size-5 text-gold-400" />{label}</button>
+          ))}
+        </div>
+        <div className="mt-auto pt-8 text-center text-xs text-white/50">
+          <button onClick={() => go('about')} className="mb-1 px-3 py-2 underline underline-offset-4">{t('عن المشروع (للحكام)', 'About the project (for judges)')}</button>
           <p>GradCode · GradXthon 2026 · {t('بيانات تجريبية وهمية', 'Fictional demo data')}</p>
         </div>
       </div>

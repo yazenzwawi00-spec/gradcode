@@ -32,13 +32,15 @@ export function mockPortal(path: string, method: string, body: Record<string, un
       const id = String(body.id ?? '');
       if (!/^2\d{8}$/.test(id)) return err(400, 'BAD_ID', 'Student ID is 9 digits and starts with 2');
       const ok = eligible(String(body.role), id);
-      return json({ id, eligible: ok, hasAccount: ok && d.accounts.some((a) => a.role === body.role && a.student_id === id) });
+      const parts = body.role === 'GRAD' && ok ? String(findGrad(id)?.name ?? '').trim().split(/\s+/) : [];
+      return json({ id, eligible: ok, hasAccount: ok && d.accounts.some((a) => a.role === body.role && a.student_id === id), first_name: parts[0] || null, last_name: parts.length > 1 ? parts[parts.length - 1] : null });
     }
     case 'POST signup': {
       const id = String(body.student_id);
       if (!eligible(String(body.role), id)) return err(403, 'NOT_ELIGIBLE', 'Not on the list');
       if (d.accounts.some((a) => a.role === body.role && a.student_id === id)) return err(409, 'ACCOUNT_EXISTS', 'Account exists');
-      d.accounts.push({ id: `acc-${++d.seq}`, role: body.role as Acc['role'], student_id: id, phone: String(body.phone), first_name: String(body.first_name).trim(), last_name: String(body.last_name).trim(), team_id: (body.team_id as string) ?? null, pw: String(body.password) });
+      const nm = body.role === 'GRAD' ? String(findGrad(id)?.name ?? '').trim().split(/\s+/) : [];
+      d.accounts.push({ id: `acc-${++d.seq}`, role: body.role as Acc['role'], student_id: id, phone: String(body.phone), first_name: nm[0] || String(body.first_name).trim(), last_name: nm.length > 1 ? nm[nm.length - 1] : String(body.last_name).trim(), team_id: (body.team_id as string) ?? null, pw: String(body.password) });
       save(d); return json({ ok: true });
     }
     case 'POST login': {

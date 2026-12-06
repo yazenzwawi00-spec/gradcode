@@ -9,6 +9,7 @@ import StadiumView from '../stadium/StadiumView';
 import Welcome from './Welcome';
 import DatePreview from './DatePreview';
 import ThemeButton from '../ui/ThemeButton';
+import CampusMap, { type CampusDoc } from '../live/CampusMap';
 import GradLiveCard from '../live/GradLiveCard';
 import { LiveBanner } from '../live/LiveBanner';
 import type { LiveState } from '@/lib/live';
@@ -18,7 +19,7 @@ export interface JourneyProps {
   samples: { id: string; name: string; label: string }[];
   initialDate: string | null; initialGrad: string | null; serverNow: string;
   /** Set by the portal for a logged-in graduate: skips the ID picker. */
-  grad?: Grad | null; onExit?: () => void; live?: LiveState; onHome?: () => void; family?: boolean;
+  grad?: Grad | null; onExit?: () => void; live?: LiveState; onHome?: () => void; family?: boolean; campus?: CampusDoc;
 }
 
 type Who = { kind: 'grad'; grad: Grad } | { kind: 'guest'; female: boolean } | null;
@@ -153,10 +154,10 @@ export default function Journey(p: JourneyProps) {
       </header>
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-36 pt-4">
-        {p.live && grad && <GradLiveCard grad={grad} live={p.live} colleges={p.colleges} lang={lang} stationTitle={tx(stations[today.index]?.title, lang)} family={p.family} />}
-        {(today.phase === 'not-started' || today.phase === 'finished') && idx === today.index && (
+        {p.live && grad && <GradLiveCard grad={grad} live={p.live} colleges={p.colleges} lang={lang} stationTitle={tx(stations[today.index]?.title, lang)} family={p.family} now={now} />}
+        {today.phase === 'finished' && idx === today.index && (
           <p className="mb-3 rounded-2xl bg-gold-100 px-4 py-2.5 text-sm text-ink-900">
-            {today.phase === 'not-started' ? `${ui('journeyNotStarted', lang)} · ${ui('opensIn', lang)} ${num(daysTo, lang)} ${ui('days', lang)}` : ui('journeyFinished', lang)}
+            {ui('journeyFinished', lang)}
           </p>
         )}
         <AnimatePresence mode="wait" initial={false} custom={slide}>
@@ -181,6 +182,7 @@ export default function Journey(p: JourneyProps) {
             </div>
 
             {/* Visual for the station */}
+            {s.view === 'map' && p.campus && <CampusMap lang={lang} doc={p.campus} />}
             {stadiumMode && (
               <section className="space-y-2">
                 <StadiumView className="h-[340px] sm:h-[420px]" stadium={p.stadium} zones={zones} lang={lang} mode={stadiumMode}
@@ -223,7 +225,7 @@ export default function Journey(p: JourneyProps) {
             {s.steps.length > 0 && (
               <section className="rounded-3xl bg-card p-4 shadow-sm ring-1 ring-black/5">
                 <h2 className="mb-2 text-sm font-semibold text-ink-600">{ui('steps', lang)}</h2>
-                <Checklist id={s.id} items={s.steps.map((x) => tx(x, lang))} />
+                <Checklist id={s.id} items={s.steps.map((x) => tx(x, lang))} locked={state === 'upcoming'} lockNote={lang === 'ar' ? `تقدر تأشّر الخطوات لما تفتح المحطة بعد ${num(daysTo, lang)} يوم` : `You can tick these when this step opens in ${daysTo} days`} />
               </section>
             )}
             {/* Bring + deadline + actions */}
@@ -277,7 +279,7 @@ export default function Journey(p: JourneyProps) {
   );
 }
 
-function Checklist({ id, items }: { id: string; items: string[] }) {
+function Checklist({ id, items, locked = false, lockNote }: { id: string; items: string[]; locked?: boolean; lockNote?: string }) {
   const [done, setDone] = useState<number[]>([]);
   useEffect(() => { setDone(JSON.parse(localStorage.getItem(`gc-steps-${id}`) ?? '[]')); }, [id]);
   const toggle = (i: number) => { const n = done.includes(i) ? done.filter((x) => x !== i) : [...done, i]; setDone(n); localStorage.setItem(`gc-steps-${id}`, JSON.stringify(n)); };
@@ -285,12 +287,13 @@ function Checklist({ id, items }: { id: string; items: string[] }) {
     <ol className="space-y-1">
       {items.map((t, i) => (
         <li key={i}>
-          <button onClick={() => toggle(i)} className="flex w-full items-start gap-3 rounded-xl px-1 py-2 text-start hover:bg-sand-50">
+          <button onClick={() => toggle(i)} disabled={locked} className="flex w-full items-start gap-3 rounded-xl px-1 py-2 text-start hover:bg-sand-50 disabled:cursor-default disabled:hover:bg-transparent">
             <span className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold transition ${done.includes(i) ? 'bg-brand-700 text-white' : 'ring-2 ring-black/10 text-ink-400'}`}>{done.includes(i) ? '✓' : i + 1}</span>
             <span className={`text-[15px] leading-relaxed ${done.includes(i) ? 'text-ink-400 line-through' : ''}`}>{t}</span>
           </button>
         </li>
       ))}
+      {locked && lockNote && <li className="px-1 pt-1 text-xs text-ink-400">🔒 {lockNote}</li>}
     </ol>
   );
 }

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import type { LiveState } from '@/lib/live';
 import CrowdMap from '../live/CrowdMap';
+import CampusMap, { type CampusDoc } from '../live/CampusMap';
 import FindGraduate from '../live/FindGraduate';
 import Booklet, { type BookletEntry } from '../live/Booklet';
 import type { PlacesDoc } from '../live/LiveControl';
@@ -37,14 +38,14 @@ export function VisitorPicker({ lang, doc, onPick }: { lang: Lang; doc: Visitors
 type VTab = 'guide' | 'find' | 'map' | 'live';
 
 export default function VisitorGuide(p: {
-  lang: Lang; doc: VisitorsDoc; type: string; stadium: StadiumDoc; colleges: CollegesDoc; now: Date; live: LiveState; places: PlacesDoc; booklet: BookletEntry[];
+  lang: Lang; doc: VisitorsDoc; type: string; stadium: StadiumDoc; colleges: CollegesDoc; now: Date; live: LiveState; places: PlacesDoc; booklet: BookletEntry[]; campus: CampusDoc;
 }) {
   const { lang } = p;
   const t = mkT(lang);
   const [tab, setTab] = useState<VTab>('guide');
   const tabs: [VTab, LucideIcon, string][] = p.type === 'family'
-    ? [['guide', Compass, t('الدليل', 'Guide')], ['find', Search, t('وين خريجي؟', 'Find my grad')], ['map', MapIcon, t('الخريطة الحية', 'Live map')], ['live', Tv, t('البث والكتيب', 'Stream')]]
-    : [['guide', Compass, t('الدليل', 'Guide')], ['map', MapIcon, t('الخريطة الحية', 'Live map')], ['live', Tv, t('البث والكتيب', 'Stream')]];
+    ? [['guide', Compass, t('الدليل', 'Guide')], ['find', Search, t('وين خريجي؟', 'Find my grad')], ['map', MapIcon, t('الخرائط', 'Maps')], ['live', Tv, t('البث والكتيب', 'Stream')]]
+    : [['guide', Compass, t('الدليل', 'Guide')], ['map', MapIcon, t('الخرائط', 'Maps')], ['live', Tv, t('البث والكتيب', 'Stream')]];
   return (
     <div className="space-y-5">
       <div role="tablist" className={`grid gap-1 rounded-2xl bg-card p-1 shadow-sm ring-1 ring-black/5 ${tabs.length === 4 ? 'grid-cols-4' : 'grid-cols-3'}`}>
@@ -59,7 +60,7 @@ export default function VisitorGuide(p: {
         <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
           {tab === 'guide' && <Guide {...p} />}
           {tab === 'find' && <FindGraduate lang={lang} colleges={p.colleges} stadium={p.stadium} live={p.live} list={p.booklet} />}
-          {tab === 'map' && <CrowdMap lang={lang} live={p.live} places={p.places} stadium={p.stadium} />}
+          {tab === 'map' && <Maps {...p} />}
           {tab === 'live' && <Booklet lang={lang} list={p.booklet} colleges={p.colleges} live={p.live} />}
         </motion.div>
       </AnimatePresence>
@@ -120,6 +121,22 @@ function Guide({ lang, doc, type, stadium, colleges, now }: { lang: Lang; doc: V
           <ul className="list-disc space-y-1 ps-5 text-sm">{v.tips.map((x, i) => <li key={i}>{tx(x, lang)}</li>)}</ul>
         </section>
       )}
+    </div>
+  );
+}
+
+function Maps(p: { lang: Lang; live: LiveState; places: PlacesDoc; stadium: StadiumDoc; campus: CampusDoc }) {
+  const [which, setWhich] = useState<'campus' | 'stadium'>('campus');
+  const t = mkT(p.lang);
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-1 rounded-2xl bg-card p-1 ring-1 ring-black/5">
+        {(['campus', 'stadium'] as const).map((w) => (
+          <button key={w} onClick={() => setWhich(w)} aria-pressed={which === w} className={`h-10 rounded-xl text-sm font-semibold ${which === w ? 'bg-brand-700 text-white' : 'text-ink-600'}`}>
+            {w === 'campus' ? t('الجامعة والمواقف', 'Campus & parking') : t('حول الاستاد (زحام مباشر)', 'Stadium (live crowds)')}</button>
+        ))}
+      </div>
+      {which === 'campus' ? <CampusMap lang={p.lang} doc={p.campus} /> : <CrowdMap lang={p.lang} live={p.live} places={p.places} stadium={p.stadium} />}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import FamilyJourney from '@/components/journey/FamilyJourney';
 import Portal from '@/components/portal/Portal';
-import { colleges, graduates, isFemale, organizers, places, stadium, stations, teams, visitors } from '@/server/data/files';
+import { campus, colleges, flow, graduates, isFemale, organizers, places, stadium, stations, teams, visitors } from '@/server/data/files';
 
 // Rendered per request so a change in /data shows up immediately.
 export const dynamic = 'force-dynamic';
@@ -15,11 +15,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       .map((g) => ({ id: g!.graduate_id, name: g!.name, label: g!.college_code }));
     const date = sp.date && !Number.isNaN(Date.parse(sp.date)) ? new Date(sp.date).toISOString() : null;
     return <FamilyJourney stations={stations()} colleges={colleges()} stadium={stadium()} samples={samples}
-      initialDate={date} initialGrad={sp.g.slice(0, 40)} serverNow={new Date().toISOString()} />;
+      initialDate={date} initialGrad={sp.g.slice(0, 40)} serverNow={new Date().toISOString()} campus={campus()} />;
   }
   const orgs = organizers();
   // Demo hints on the login screens (all fictional): one ID on each list, one that is not.
   const demo = { grad: all[0].student_id, notGrad: '202499999', org: orgs[0].student_id, notOrg: all[1].student_id };
   return <Portal stations={stations()} colleges={colleges()} stadium={stadium()} teams={teams()} visitors={visitors()} demo={demo} serverNow={new Date().toISOString()}
-    places={places()} booklet={all.map((g) => ({ name: g.name, college_code: g.college_code, major: g.major, major_en: g.major_en as string | undefined, degree: g.degree, degree_en: g.degree_en as string | undefined, seat_zone: g.seat_zone, student_id: g.student_id }))} />;
+    places={places()} flow={flow()} campus={campus()} booklet={all.map((g) => ({ name: g.name, college_code: g.college_code, major: g.major, major_en: g.major_en as string | undefined, degree: g.degree, degree_en: g.degree_en as string | undefined, seat_zone: g.seat_zone, student_id: g.student_id }))} />;
 }

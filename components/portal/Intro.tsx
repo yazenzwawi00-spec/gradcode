@@ -1,36 +1,54 @@
 'use client';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Boxes, Footprints, Radio } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import type { Lang } from '@/lib/i18n';
+import { motion, useReducedMotion } from 'motion/react';
+import { BadgeCheck, Bus, CalendarCheck, DoorOpen, Flag, Footprints, GraduationCap, HeartHandshake, Mail, Mic, Shirt, Share2, Users, type LucideIcon } from 'lucide-react';
+import { tx, type Lang, type Text } from '@/lib/i18n';
 
-/** First visit only: three quick cards (about 3 seconds), skippable. */
-export default function Intro({ lang, onDone }: { lang: Lang; onDone: () => void }) {
+export interface FlowDoc { phases: { id: string; name: Text; color: string; steps: { icon: string; when: string; title: Text; sub: Text }[] }[] }
+const ICONS: Record<string, LucideIcon> = { check: BadgeCheck, gown: Shirt, ticket: Mail, rehearsal: CalendarCheck, gate: DoorOpen, gather: Users, enter: Footprints, start: Mic, march: GraduationCap, meet: HeartHandshake, bus: Bus, card: Share2 };
+
+/** "How the ceremony runs": an announcement-style map of the key steps before, during and after, shown before the home page. */
+export default function Intro({ lang, onDone, doc }: { lang: Lang; onDone: () => void; doc: FlowDoc }) {
   const reduce = useReducedMotion();
-  const [i, setI] = useState(0);
-  const slides = [
-    { Icon: Footprints, ar: ['رحلتك خطوة بخطوة', 'من موعد الرداء حتى المنصة، نقول لك وش تسوي اليوم'], en: ['Your journey, step by step', 'From gown pickup to the stage, we tell you what to do today'] },
-    { Icon: Boxes, ar: ['استادك ثلاثي الأبعاد', 'شوف مقعدك وطريقك والمسيرة قبل يوم الحفل'], en: ['Your stadium in 3D', 'See your seat, route and the march before the day'] },
-    { Icon: Radio, ar: ['تحديثات مباشرة', 'تنبيهات المنظمين والزحام ودور كليتك، لحظة بلحظة'], en: ['Live updates', 'Organizer alerts, crowd levels and your college’s turn'] },
-  ];
-  useEffect(() => {
-    if (i >= slides.length) { onDone(); return; }
-    const tm = setTimeout(() => setI(i + 1), reduce ? 1600 : 1100);
-    return () => clearTimeout(tm);
-  }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
-  const s = slides[Math.min(i, slides.length - 1)];
+  const ar = lang === 'ar';
+  const fmt = (iso: string, withTime: boolean) => new Intl.DateTimeFormat(ar ? 'ar-SA-u-ca-gregory-nu-arab' : 'en-GB', { timeZone: 'Asia/Riyadh', ...(withTime ? { hour: 'numeric', minute: '2-digit' } : { day: 'numeric', month: 'short' }) }).format(new Date(iso));
+  let k = 0;
   return (
-    <motion.div className="fixed inset-0 z-50 grid place-items-center bg-brand-900 px-8 text-center text-white" exit={{ opacity: 0 }} role="dialog" aria-label={lang === 'ar' ? 'مقدمة' : 'Intro'}>
-      <AnimatePresence mode="wait">
-        <motion.div key={i} initial={{ opacity: 0, y: reduce ? 0 : 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduce ? 0 : -16 }} transition={{ duration: 0.3 }} className="max-w-xs">
-          <div className="mx-auto mb-5 grid size-20 place-items-center rounded-3xl bg-gold-500 text-brand-900 shadow-2xl"><s.Icon className="size-10" strokeWidth={1.8} /></div>
-          <p className="text-2xl font-bold">{s[lang][0]}</p>
-          <p className="mt-2 text-white/75">{s[lang][1]}</p>
-        </motion.div>
-      </AnimatePresence>
-      <div className="absolute bottom-10 flex w-full flex-col items-center gap-4">
-        <div className="flex gap-2">{slides.map((_, k) => <span key={k} className={`h-1.5 rounded-full transition-all ${k === Math.min(i, 2) ? 'w-6 bg-gold-500' : 'w-1.5 bg-white/30'}`} />)}</div>
-        <button onClick={onDone} className="rounded-full px-5 py-2 text-sm text-white/80 ring-1 ring-white/20">{lang === 'ar' ? 'تخطي' : 'Skip'}</button>
+    <motion.div className="fixed inset-0 z-50 overflow-y-auto bg-brand-900 text-white" exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-labelledby="flow-title">
+      <div className="mx-auto max-w-md px-5 pb-32 pt-8">
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center text-sm text-gold-400">{ar ? 'حفل تخرج الدفعة ٥٧ · الخميس ١٥ أبريل ٢٠٢٧' : 'Batch 57 graduation · Thu 15 April 2027'}</motion.p>
+        <motion.h1 id="flow-title" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-1 text-center text-3xl font-bold">{ar ? 'مجريات الحفل' : 'How the ceremony runs'}</motion.h1>
+        <p className="mt-1 text-center text-sm text-white/70">{ar ? 'أهم الخطوات قبل وأثناء وبعد الحفل' : 'The key steps before, during and after'}</p>
+
+        {doc.phases.map((ph) => (
+          <section key={ph.id} className="mt-7">
+            <motion.h2 initial={{ opacity: 0, x: ar ? 20 : -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: reduce ? 0 : 0.15 + k * 0.06 }}
+              className="mb-3 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold" style={{ background: ph.color, color: ph.id === 'during' ? '#0b1f3a' : '#fff' }}>
+              <Flag className="size-4" />{tx(ph.name, lang)}
+            </motion.h2>
+            <ol className="relative space-y-2 border-s-2 ps-5" style={{ borderColor: `${ph.color}88` }}>
+              {ph.steps.map((st) => {
+                const Icon = ICONS[st.icon] ?? Flag; const i = ++k;
+                const timeOnly = ph.id !== 'before';
+                return (
+                  <motion.li key={st.icon} initial={{ opacity: 0, y: reduce ? 0 : 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : 0.15 + i * 0.07 }} className="relative">
+                    <span className="absolute -start-[31px] top-3 grid size-5 place-items-center rounded-full ring-4 ring-brand-900" style={{ background: ph.color }} />
+                    <div className="flex items-center gap-3 rounded-2xl bg-white/[.07] p-3 ring-1 ring-white/10">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10"><Icon className="size-5" /></span>
+                      <span className="min-w-0 flex-1"><span className="block font-semibold leading-snug">{tx(st.title, lang)}</span><span className="block text-xs text-white/65">{tx(st.sub, lang)}</span></span>
+                      <span className="shrink-0 rounded-lg bg-white/10 px-2 py-1 text-xs font-semibold text-gold-400">{fmt(st.when, timeOnly)}</span>
+                    </div>
+                  </motion.li>
+                );
+              })}
+            </ol>
+          </section>
+        ))}
+      </div>
+      <div className="fixed inset-x-0 bottom-0 bg-gradient-to-t from-brand-900 via-brand-900/95 to-transparent px-5 pb-6 pt-10">
+        <div className="mx-auto flex max-w-md gap-2">
+          <motion.button onClick={onDone} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : 0.4 }} whileTap={{ scale: 0.98 }}
+            className="h-14 flex-1 rounded-2xl bg-gold-500 text-lg font-bold text-brand-900 shadow-xl">{ar ? 'يلا نبدأ' : "Let's start"}</motion.button>
+        </div>
       </div>
     </motion.div>
   );

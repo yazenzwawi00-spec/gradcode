@@ -40,8 +40,7 @@ export default function TeamSpace({ lang, account, doc, now, live, act, colleges
     <div className="space-y-5">
       <div className="overflow-hidden rounded-3xl p-5 text-white shadow-lg" style={{ background: `linear-gradient(135deg, ${team.color}, #0b1f3a)` }}>
         <p className="text-sm text-white/80">{t('أهلاً', 'Hi')} {account.first_name} 👋</p>
-        <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold"><span aria-hidden>{team.icon}</span>{tx(team.name, lang)}</h1>
-        <p className="mt-1 text-sm text-white/85">{tx(team.about, lang)}</p>
+        <h1 className="mt-1 flex items-center gap-2 text-xl font-bold"><span aria-hidden>{team.icon}</span>{tx(team.name, lang)}</h1>
         <div className="mt-4 flex flex-wrap gap-2 text-sm">
           <span className="rounded-full bg-white/15 px-3 py-1">⭐ {t('القائد', 'Lead')}: {team.leader}</span>
           <span className="rounded-full bg-white/15 px-3 py-1">👥 {num(members.length, lang)} {t('أعضاء مسجلين', 'members signed up')}</span>
@@ -101,6 +100,7 @@ export default function TeamSpace({ lang, account, doc, now, live, act, colleges
           )}
           {tab === 'notes' && (
             <div className="space-y-4">
+              <p className="rounded-2xl bg-card p-4 text-sm ring-1 ring-black/5">{team.icon} {tx(team.about, lang)}</p>
               <ul className="space-y-2">{doc.notes.map((n, i) => <li key={i} className="rounded-2xl bg-gold-100 p-4 text-sm">📌 {tx(n, lang)}</li>)}</ul>
               <MyNotes lang={lang} id={account.id} />
               {members.length > 0 && <div className="rounded-2xl bg-card p-4 ring-1 ring-black/5"><p className="mb-2 font-semibold">👥 {t('أعضاء الفريق', 'Team members')}</p><p className="text-sm text-ink-600">{members.join('، ')}</p></div>}

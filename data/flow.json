@@ -1,0 +1,179 @@
+{
+ "_note": "Ceremony flow announcement shown before the home page. Dates and places from the track guide (batch 57, hypothetical).",
+ "phases": [
+  {
+   "id": "before",
+   "name": {
+    "ar": "قبل الحفل",
+    "en": "Before"
+   },
+   "color": "#1d4b8a",
+   "steps": [
+    {
+     "icon": "check",
+     "when": "2027-03-21T08:00:00+03:00",
+     "title": {
+      "ar": "تأكد إنك في قائمة الخريجين",
+      "en": "Check you are on the graduates list"
+     },
+     "sub": {
+      "ar": "وأكّد حضورك",
+      "en": "and confirm attendance"
+     }
+    },
+    {
+     "icon": "ticket",
+     "when": "2027-04-01T08:00:00+03:00",
+     "title": {
+      "ar": "أرسل دعوات أهلك",
+      "en": "Send your family invitations"
+     },
+     "sub": {
+      "ar": "تذكرتان لكل خريج",
+      "en": "two tickets per graduate"
+     }
+    },
+    {
+     "icon": "gown",
+     "when": "2027-04-04T08:00:00+03:00",
+     "title": {
+      "ar": "استلم الرداء",
+      "en": "Pick up your gown"
+     },
+     "sub": {
+      "ar": "حسب موعدك",
+      "en": "at your appointment"
+     }
+    },
+    {
+     "icon": "rehearsal",
+     "when": "2027-04-14T20:30:00+03:00",
+     "title": {
+      "ar": "البروفة في الاستاد",
+      "en": "Rehearsal at the stadium"
+     },
+     "sub": {
+      "ar": "الأربعاء ٨:٣٠ م",
+      "en": "Wednesday 8:30 PM"
+     }
+    }
+   ]
+  },
+  {
+   "id": "during",
+   "name": {
+    "ar": "يوم الحفل",
+    "en": "Ceremony day"
+   },
+   "color": "#d4af37",
+   "steps": [
+    {
+     "icon": "gate",
+     "when": "2027-04-15T16:00:00+03:00",
+     "title": {
+      "ar": "البوابات تفتح للضيوف",
+      "en": "Gates open for guests"
+     },
+     "sub": {
+      "ar": "العوائل: البوابة الغربية ١",
+      "en": "Families: West Gate 1"
+     }
+    },
+    {
+     "icon": "gather",
+     "when": "2027-04-15T17:00:00+03:00",
+     "title": {
+      "ar": "تجمّع الخريجين",
+      "en": "Graduates gather"
+     },
+     "sub": {
+      "ar": "الخريجون مبنى ٥٤ · الخريجات مبنى ٦٠",
+      "en": "Men Bldg 54 · women Bldg 60"
+     }
+    },
+    {
+     "icon": "enter",
+     "when": "2027-04-15T19:00:00+03:00",
+     "title": {
+      "ar": "آخر دخول ودخول الخريجين",
+      "en": "Last entry, graduates walk in"
+     },
+     "sub": {
+      "ar": "من البوابة الشرقية ٣",
+      "en": "through East Gate 3"
+     }
+    },
+    {
+     "icon": "start",
+     "when": "2027-04-15T20:00:00+03:00",
+     "title": {
+      "ar": "بداية الحفل",
+      "en": "Ceremony starts"
+     },
+     "sub": {
+      "ar": "السلام الملكي والكلمات",
+      "en": "Anthem and speeches"
+     }
+    },
+    {
+     "icon": "march",
+     "when": "2027-04-15T21:00:00+03:00",
+     "title": {
+      "ar": "المسيرة واستلام الشهادة",
+      "en": "The march and certificates"
+     },
+     "sub": {
+      "ar": "كلية تلو الأخرى",
+      "en": "college by college"
+     }
+    }
+   ]
+  },
+  {
+   "id": "after",
+   "name": {
+    "ar": "بعد الحفل",
+    "en": "After"
+   },
+   "color": "#16a34a",
+   "steps": [
+    {
+     "icon": "meet",
+     "when": "2027-04-15T22:30:00+03:00",
+     "title": {
+      "ar": "التقِ بأهلك",
+      "en": "Meet your family"
+     },
+     "sub": {
+      "ar": "ساحة اللقاء بين مبنيي ٥٤ و٦٠",
+      "en": "Plaza between buildings 54 and 60"
+     }
+    },
+    {
+     "icon": "bus",
+     "when": "2027-04-15T22:45:00+03:00",
+     "title": {
+      "ar": "الحافلات والمغادرة",
+      "en": "Buses and leaving"
+     },
+     "sub": {
+      "ar": "قد تأخذ ساعتين، لا تستعجل",
+      "en": "Can take two hours, take your time"
+     }
+    },
+    {
+     "icon": "card",
+     "when": "2027-04-15T23:00:00+03:00",
+     "title": {
+      "ar": "شارك بطاقة تخرجك",
+      "en": "Share your graduation card"
+     },
+     "sub": {
+      "ar": "#حفل_تخرج_57",
+      "en": "#حفل_تخرج_57"
+     }
+    }
+   ]
+  }
+ ]
+}
