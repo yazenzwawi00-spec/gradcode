@@ -39,7 +39,8 @@ export default function Portal(p: PortalProps) {
   const [lang, setLangState] = useState<Lang>('ar');
   const [view, setView] = useState<View>('home');
   const [me, setMe] = useState<{ account: Account; graduate: Grad | null } | null>(null);
-  const [ready, setReady] = useState(false);
+  // The home page is rendered on the server, so it appears before any script loads.
+  const [ready, setReady] = useState(true);
   const [intro, setIntro] = useState(false);
   const [tour, setTour] = useState(false);
   const [role, setRole] = useState<string | null>(null);
@@ -67,20 +68,25 @@ export default function Portal(p: PortalProps) {
     const fromHash = () => { const h = window.location.hash.slice(1) as View; setView(VIEWS.includes(h) ? h : 'home'); };
     fromHash();
     window.addEventListener('popstate', fromHash);
+    // Most visitors are not signed in: show the page at once and check the session in the background.
+    // Only someone who signed in on this device waits for the check, so they land straight on their page.
+    let signedHint = false; try { signedHint = !!localStorage.getItem('gc-signed'); } catch { /* blocked */ }
+    if (signedHint) setReady(false);
     api<{ account: Account | null; graduate: Grad | null }>('me').then((r) => {
       if (r.ok && r.data.account) {
         setMe(r.data as { account: Account; graduate: Grad | null });
         const h = window.location.hash.slice(1);
         if (!h || h === 'grad' || h === 'org') setView(r.data.account.role === 'GRAD' ? 'journey' : 'team');
-      }
+        try { localStorage.setItem('gc-signed', '1'); } catch { /* blocked */ }
+      } else { try { localStorage.removeItem('gc-signed'); } catch { /* blocked */ } }
       setReady(true);
     });
     return () => window.removeEventListener('popstate', fromHash);
   }, []);
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; }, [lang]);
 
-  const logout = async () => { await api('logout', {}); setMe(null); go('home'); };
-  const signedIn = (r: { account: Account; graduate: unknown }) => { setMe(r as { account: Account; graduate: Grad | null }); go(r.account.role === 'GRAD' ? 'journey' : 'team'); };
+  const logout = async () => { await api('logout', {}); try { localStorage.removeItem('gc-signed'); } catch { /* blocked */ } setMe(null); go('home'); };
+  const signedIn = (r: { account: Account; graduate: unknown }) => { try { localStorage.setItem('gc-signed', '1'); } catch { /* blocked */ } setMe(r as { account: Account; graduate: Grad | null }); go(r.account.role === 'GRAD' ? 'journey' : 'team'); };
 
   if (!ready) return <Skeleton />;
   const doneIntro = () => { setIntro(false); try { localStorage.setItem('gc-intro', '1'); } catch { /* blocked */ } };
@@ -138,7 +144,7 @@ function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour 
         <div className="mt-10 text-center">
           <motion.div initial={{ y: -30, rotate: -25, opacity: 0 }} animate={{ y: 0, rotate: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 12 }} className="mx-auto mb-4 grid size-24 place-items-center rounded-[28px] bg-gold-500 text-5xl shadow-2xl shadow-gold-500/30">🎓</motion.div>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="text-sm tracking-wide text-gold-400">{t('جامعة الملك فهد للبترول والمعادن', 'KFUPM')}</motion.p>
-          <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mt-1 text-4xl font-bold">{t('حفل تخرج ٥٧', 'Graduation 57')}</motion.h1>
+          <motion.h1 initial={{ y: 10 }} animate={{ y: 0 }} transition={{ delay: 0.2 }} className="mt-1 text-4xl font-bold">{t('حفل تخرج ٥٧', 'Graduation 57')}</motion.h1>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="mt-2 text-white/75">{t('الخميس ١٥ أبريل ٢٠٢٧ · ٨:٠٠ مساءً', 'Thursday 15 April 2027 · 8:00 PM')}</motion.p>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="mt-4"><LiveStatus live={live} lang={lang} colleges={colleges} /></motion.div>
         </div>
@@ -153,7 +159,7 @@ function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour 
         <p className="mt-8 mb-3 text-center font-semibold">{next ? t('أو اختر صفتك', 'Or choose your role') : t('مين أنت؟', 'Who are you?')}</p>
         <div className="space-y-3">
           {doors.map((d, i) => (
-            <motion.button key={d.v} onClick={() => go(d.v)} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 + i * 0.08, ease: [0.2, 0.8, 0.2, 1] }}
+            <motion.button key={d.v} onClick={() => go(d.v)} initial={{ y: 20 }} animate={{ y: 0 }} transition={{ delay: 0.15 + i * 0.06, ease: [0.2, 0.8, 0.2, 1] }}
               whileHover={{ scale: 1.015 }} whileTap={{ scale: 0.98 }}
               className="flex w-full items-center gap-4 rounded-3xl bg-card p-4 text-start text-ink-900 shadow-xl">
               <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700"><d.icon className="size-7" strokeWidth={1.8} /></span>
