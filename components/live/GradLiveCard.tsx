@@ -1,5 +1,6 @@
 'use client';
 import { AnimatePresence, motion } from 'motion/react';
+import { nameIn } from '@/lib/en';
 import { useMemo, useState } from 'react';
 import { num, tx, type Lang, type Text } from '@/lib/i18n';
 import type { LiveState } from '@/lib/live';
@@ -32,7 +33,7 @@ export default function GradLiveCard({ grad, live, colleges, lang, stationTitle,
   const turn = myTurn(queue, live, grad.seat_zone, grad.college_code, now);
   const cur = turn.cur >= 0 ? queue[turn.cur] : null;
   const curName = cur ? tx(colleges.colleges.find((c) => c.code === cur.college)?.name, lang) : '';
-  const first = grad.name.split(' ')[0];
+  const first = nameIn(grad.name, lang).split(' ')[0];
   const card = family ? (turn.state === 'now'
     ? { tone: 'from-gold-500 to-amber-600 text-brand-900', icon: '🎉', title: t(`${first} على المنصة الآن!`, `${first} is on stage now!`), body: t('جهّز الكاميرا 📸 أفضل زاوية من المدرج الغربي قرب المنصة', 'Cameras ready 📸 best angle from the west stand by the stage') }
     : turn.state === 'soon' ? { tone: 'from-emerald-600 to-emerald-800 text-white', icon: '⏱️', title: t(`دور ${first} بعد ~${num(turn.minutes, 'ar')} دقيقة`, `${first}'s turn in ~${turn.minutes} min`), body: t(`على المنصة الآن: ${curName}`, `On stage now: ${curName}`) }

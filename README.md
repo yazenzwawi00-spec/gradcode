@@ -2,96 +2,99 @@
 
 **[العربية](#بالعربي) · [English](#in-english)**
 
+<p align="center">
+  <img src="docs/screenshots/1-ceremony-flow.png" width="180" alt="مجريات الحفل">
+  <img src="docs/screenshots/2-home.png" width="180" alt="الصفحة الرئيسية">
+  <img src="docs/screenshots/3-journey.png" width="180" alt="رحلة الخريج">
+  <img src="docs/screenshots/4-all-steps.png" width="180" alt="كل المراحل">
+</p>
+<p align="center">
+  <img src="docs/screenshots/5-stadium-seat.png" width="180" alt="الاستاد ثلاثي الأبعاد">
+  <img src="docs/screenshots/6-campus-map-3d.png" width="180" alt="خريطة الجامعة ثلاثية الأبعاد">
+  <img src="docs/screenshots/7-find-my-graduate-dark.png" width="180" alt="وين خريجي؟ الوضع الليلي">
+  <img src="docs/screenshots/8-journey-english.png" width="180" alt="English">
+</p>
+
 ## بالعربي
 
-موقع واحد لحفل تخرج الدفعة ٥٧ في جامعة الملك فهد للبترول والمعادن، له ثلاثة أبواب:
+موقع واحد لحفل تخرج الدفعة ٥٧ في جامعة الملك فهد للبترول والمعادن. أول ما تفتحه يعرض لك **مجريات الحفل** (قبل وأثناء وبعد)، وبعدها تختار وش أنت:
 
-- **الخريج:** يدخل برقمه الجامعي (٩ أرقام). إذا كان في قائمة الخريجين يقول له "ألف مبروك" وينشئ حساب، ثم يشوف رحلته في **١١ محطة** تفتح على محطة اليوم، مع **استاد ثلاثي الأبعاد** فيه مقعده وطريقه والمسيرة، وبطاقة "الآن / التالي" تعدّ له الدقائق لين دور كليته، وبطاقة تخرج يقدر يشاركها.
-- **الزائر:** الأهالي (المواقف، الحافلات، البوابات، "وين خريجي؟"، خريطة الزحام المباشرة، البث وكتيّب الخريجين) أو ضيوف الشرف (مواقفهم ومدخلهم ومقاعدهم).
-- **المنظم:** يدخل إذا رقمه في قائمة المنظمين، ويختار فريقه. صفحة الفريق فيها المهام والشات والخطة والملاحظات، ولوحة **مباشر** ترسل التنبيهات، وتحدد مين على المنصة، وتغيّر حالة الزحام، وتعدّ الخريجين. كل تغيير يظهر فوراً عند الجميع.
+- **خريج:** تكتب رقمك الجامعي. إذا اسمك في القائمة يقول لك "ألف مبروك" وينشئ حسابك (الاسم يجي تلقائياً). بعدها رحلتك في **١١ مرحلة** تفتح على مرحلة اليوم، وكل مرحلة **مقفلة لين يجي وقتها**. فيها:
+  - **استاد ثلاثي الأبعاد** فيه مقعدك وطريقك من البوابة والمسيرة للمنصة.
+  - **كل المراحل باختصار:** وش تسوي في كل مرحلة وتاريخها، ونسبة إنجازك، وبطاقة "يوم الحفل باختصار".
+  - زر يضيف **كل المواعيد لتقويمك** مع تذكير قبلها بيوم.
+  - بطاقة "الآن / التالي" تتحدث مباشرة، وبطاقة تخرج تقدر تشاركها.
+- **زائر:** الأهالي أو ضيوف الشرف. الدليل، و**خريطة الجامعة ثلاثية الأبعاد** بمسارات الدخول والخروج والحافلات لكل فئة، و"وين خريجي؟"، وزحام الاستاد المباشر، والبث وكتيّب الخريجين.
+- **منظم:** يدخل إذا رقمه في قائمة المنظمين. صفحة فريقه فيها المهام والشات والخطة والملاحظات، ولوحة **مباشر** ترسل تنبيه يوصل لكل الشاشات خلال ثواني، وتحدد مين على المنصة، وتغيّر حالة الزحام.
 
-**التشغيل:**
+**يشتغل على كل جهاز:** جوال وكمبيوتر، عربي وإنجليزي (زر واضح في كل شاشة)، وضع ليلي، يشتغل بدون نت بعد أول فتح، وبديل 2D تلقائي للجوالات الضعيفة.
 
-```bash
-npm install
-sudo service postgresql start     # أو أي PostgreSQL، وحط الرابط في DATABASE_URL
-npm run db:migrate
-npm run dev                        # http://localhost:3000
-npm test                           # الاختبارات الآلية
-```
+**للحكّام:** تحت الرحلة زر **"وضع العرض"**: ضغطة وحدة وتشوف يوم استلام الزي أو ليلة البروفة أو وقت الحفل. ورقم تجربة: `202173578`.
 
-**تغيير المحتوى بدون كود:** كل المحتوى في مجلد `data/`. غيّر تاريخ محطة في `stations.json`، أو أضف رقم منظم في `organizers.json`، أو عدّل دليل الزوار في `visitors.json`، والموقع يتحدث مباشرة.
-
-**مزايا إضافية:** الوضع الليلي، يشتغل بدون إنترنت بعد أول فتح (PWA)، عربي وإنجليزي، رسائل خطأ واضحة مع الحل، بديل 2D تلقائي للجوالات الضعيفة، وشاشة "عن المشروع" للحكام.
+**تغيير المحتوى بدون كود:** كل شي في مجلد [`data/`](data/README.md). غيّر تاريخ مرحلة في `stations.json` والموقع يتحدث لحاله.
 
 كل الأسماء والأرقام وهمية للعرض.
 
 ## In English
 
-A guided journey for graduates of batch 57: one page that leads each graduate through the **11 stations**, from checking graduation status to after the ceremony, opening on **today's station** (Riyadh time). Stations 8 to 10 show an interactive **3D stadium (Three.js)**: the graduate's college zone and seat, the walk from the gathering building to the East Gate and the seat, and the march past the stage. A light 2D map is the fallback on weak phones.
+A companion site for KFUPM's batch 57 graduation (Thu 15 April 2027, 8 PM). It opens with the **ceremony flow** (before, during, after), then asks who you are:
 
-Built for the GradXthon tech track (6–8 Dec 2026) by team GradCode.
+| Role | What they get |
+|---|---|
+| **Graduate** | Student-ID check against the list → congrats → account (name filled in from the list) → an **11-step journey** that opens on today's step. Future steps stay **locked until their date**. 3D stadium with your seat, route and the march; an "all steps at a glance" panel with your progress and a ceremony-day card; every date to your calendar with a reminder the day before; a live now/next card; a shareable graduation card. |
+| **Visitor** | Families or guests of honor: the guide, a **3D campus map** with entry, exit and shuttle routes per group, "find my graduate" (best stand section), live stadium crowds, stream and booklet. |
+| **Organizer** | Only IDs on the organizers' list. Team page with tasks, chat, plan and notes, plus a **live panel**: broadcast an alert to every screen in seconds, set who is on stage, mark crowded spots. |
 
-## Run it (5 minutes)
+Works on phone and desktop, Arabic and English on every screen, night mode, offline after the first visit (PWA), automatic 2D fallback on weak phones, link-preview image.
+
+**For judges:** the **Demo** button under the journey jumps to gown day, rehearsal night or the ceremony in one tap. Sample graduate ID: `202173578`.
+
+## Run it
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000
+cp .env.example .env               # set DATABASE_URL (local Postgres, Neon or Supabase)
+npm run db:migrate
+npm run dev                        # http://localhost:3000
+npm test                           # unit + database tests (needs a gradcode_test database)
 ```
 
-That is all the journey needs: it reads its content from `data/*.json`, no database.
+Without a database, the journey and visitor guides still work (they read `data/*.json`); accounts, team chat and the live panel need Postgres.
 
-Useful URLs: `/?g=G57-0001` (open a sample graduate), `/?date=2027-04-15T19:30:00%2B03:00` (preview any day), `/?lang=en`.
-
-## Home page: three roles
-
-`/` opens **حفل تخرج ٥٧** with three doors:
-
-- **Graduate**: enter the 9-digit student ID (2 + entry year, e.g. `202180810`). On the list (`data/graduates.json`) → congratulations → create account (mobile, ID again, first and last name, password) → log in → your journey. Not on the list → "your graduation is not this year yet".
-- **Visitor**: families (parking, buses, gates, seating, after the ceremony, agenda, stadium map) or guests of honor (reserved parking, entrance, official seats, hospitality). Content in `data/visitors.json`.
-- **Organizer**: ID must be in `data/organizers.json`; sign up with a team from `data/teams.json`; the team page has tasks (ticked for the whole team), team chat, practice plan and notes.
-
-Accounts, sessions, chat and task ticks are in Postgres (`db/migrations/003_portal.sql`, `server/services/portal.ts`, `/api/portal/*`). A shared family link `/?g=<graduate id>` still opens one graduate's journey without an account.
+**Deploy on Vercel:** import the repo, add `DATABASE_URL` (Neon free tier works) and `COOKIE_SECURE=true`, run `npm run db:migrate` once against that database.
 
 ## Change the content, not the code
 
-Everything the graduate sees comes from [`data/`](data/README.md):
-
 | File | Content |
 |---|---|
-| `data/stations.json` | The 11 stations: question, open/close time, summary, steps, men/women notes, what to bring, next deadline |
-| `data/graduates.json` | Graduate records (organizers' fields: seat_zone, seat_row, gathering_point, stadium_gate, …) |
-| `data/colleges.json` | Colleges, colours and graduate counts, used to size each college's zone on the field |
-| `data/stadium.json` | Stage, gates, exits, gathering buildings and the march path |
+| `data/stations.json` | The 11 steps: question, open/close time, summary, steps, what to bring, a one-line summary and a "make sure" note |
+| `data/graduates.json` | Graduate records in the organizers' fields (seat_zone, seat_row, gathering_point, stadium_gate, …) |
+| `data/colleges.json`, `data/stadium.json` | Colleges and counts (zone sizes), stage, gates, exits, march path |
+| `data/flow.json` | The ceremony-flow screen |
+| `data/visitors.json`, `data/places.json` | Visitor guides and crowd-map spots |
+| `data/organizers.json`, `data/teams.json` | Who may sign up as an organizer, teams, their tasks and plan |
 
-Edit a date in `stations.json` and reload: the journey moves to the right station. The files are validated on load, so a typo gives a clear error instead of a broken page. The current files are **fictional sample data** in the organizers' format; drop in the official files when available.
+Files are validated when loaded, so a typo gives a clear error instead of a broken page. Edit a date and reload: the journey moves.
 
 ## How it is built
 
 ```
-app/page.tsx                 server page: loads data/*.json, renders the journey
-app/api/journey/graduate/    look up one graduate by ID (rate limited)
-components/journey/          Journey (stations, navigation, motion), Welcome, DatePreview
-components/stadium/          Stadium3D (Three.js), Stadium2D (SVG fallback), StadiumView (picks one)
-lib/journey.ts               journey engine: which station is "today" (pure, unit tested)
-lib/stadium.ts               stadium geometry: college zones, seat position, routes (pure)
-lib/personalize.ts           links a graduate's record to each station
-lib/i18n.ts                  Arabic / English strings
-server/data/files.ts         data layer: reads, validates and caches data/*.json
+app/page.tsx                  server page: loads data/*.json
+app/api/portal/*              accounts (scrypt passwords, httpOnly cookie), team chat and tasks, password reset
+app/api/live                  live state: public read, organizers write (row lock, one shared reducer)
+components/portal/            home, ceremony flow, sign-up / log-in, visitor guides, team page
+components/journey/           the 11-step journey, all-steps panel, demo bar
+components/stadium/           Stadium3D (Three.js, loaded only when needed), Stadium2D (SVG fallback)
+components/live/              live banner, organizer panel, crowd map, find my graduate, booklet, 3D campus map
+public/campus-3d/             the 3D campus map page (scripts/import-campus3d.mjs)
+lib/journey.ts                which step is "today", step state, calendar file (pure, unit tested)
+lib/live.ts                   live-state reducer shared by server and browser
+lib/en.ts                     English for the organizers' Arabic-only fields
+db/migrations/                SQL: accounts, sessions, team chat, task ticks, live state
 ```
 
-Main decisions: Next.js (one codebase for pages and API, deploys to Vercel); Three.js loaded only on stadium stations so the first page stays light; device check (WebGL, data saver, memory) chooses 3D or 2D, and the user can switch; motion respects `prefers-reduced-motion`.
-
-## Extra layer: ceremony operations (optional)
-
-Beyond the hackathon scope, the repo also contains a ceremony management backend: PostgreSQL schema with the business rules enforced in the database, secure QR tickets, single-use atomic gate check-in, guest invitations with allowance limits, seating, audit log and role-based staff access (`db/`, `server/services/`, `app/api/`). It needs PostgreSQL:
-
-```bash
-cp .env.example .env            # set DATABASE_URL and TOKEN_KEY
-npm run db:reset && npm run db:seed
-npm test                        # journey engine + 22 business-rule tests (needs a gradcode_test database)
-```
+Decisions: Next.js (pages and API in one app, deploys to Vercel); plain SQL migrations with rules as constraints; polling every 4 s plus a browser channel for the live panel (works on serverless); Three.js loaded only on stadium steps; motion respects `prefers-reduced-motion`; a crash in a 3D view falls back to the 2D view.
 
 ## Data and privacy
 
-All names, IDs and dates in this repository are fictional, made for the hackathon.
+All names, IDs and dates are fictional, made for the hackathon. Passwords are hashed with scrypt; sessions are random tokens stored only as hashes.

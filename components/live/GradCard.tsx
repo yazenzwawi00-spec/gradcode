@@ -1,5 +1,7 @@
 'use client';
 import { motion } from 'motion/react';
+import { saveFile } from '@/lib/save-file';
+import { en, nameIn } from '@/lib/en';
 import { Camera, Download, Share2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { Lang } from '@/lib/i18n';
@@ -32,9 +34,9 @@ export default function GradCard({ grad, lang, onClose }: { grad: Grad; lang: La
       else { g.font = font(400, 200); g.fillText('🎓', W / 2, cy + 70); }
       g.restore();
       g.strokeStyle = '#d4af37'; g.lineWidth = 8; g.beginPath(); g.arc(W / 2, cy, r + 6, 0, Math.PI * 2); g.stroke();
-      g.fillStyle = '#fff'; g.font = font(700, 76); g.fillText(grad.name, W / 2, 930);
-      g.fillStyle = '#e0c25e'; g.font = font(500, 42); g.fillText(ar ? grad.college : grad.college_code, W / 2, 1005);
-      g.fillStyle = '#dfe7f3'; g.font = font(400, 38); g.fillText(`${ar ? grad.major : grad.major_en ?? grad.major} · ${ar ? grad.degree : grad.degree_en ?? grad.degree}`, W / 2, 1065);
+      g.fillStyle = '#fff'; g.font = font(700, 76); g.fillText(nameIn(grad.name, lang), W / 2, 930);
+      g.fillStyle = '#e0c25e'; g.font = font(500, 42); g.fillText(en(grad.college, lang), W / 2, 1005);
+      g.fillStyle = '#d6eedf'; g.font = font(400, 38); g.fillText(`${ar ? grad.major : grad.major_en ?? grad.major} · ${ar ? grad.degree : grad.degree_en ?? grad.degree}`, W / 2, 1065);
       g.fillStyle = '#ffffffaa'; g.font = font(400, 34); g.fillText(ar ? 'الخميس ١٥ أبريل ٢٠٢٧ · حفل تخرج الدفعة ٥٧' : 'Thursday 15 April 2027 · Batch 57 ceremony', W / 2, 1180);
       g.fillStyle = '#d4af37'; g.font = font(600, 30); g.fillText('#حفل_تخرج_57', W / 2, 1250);
       setUrl(c.toDataURL('image/png'));
@@ -48,8 +50,8 @@ export default function GradCard({ grad, lang, onClose }: { grad: Grad; lang: La
     const file = new File([blob], 'graduation-57.png', { type: 'image/png' });
     try {
       if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: ar ? 'تخرجت! 🎓' : 'I graduated! 🎓' });
-      else { const a = document.createElement('a'); a.href = url; a.download = 'graduation-57.png'; a.click(); }
-    } catch { /* cancelled */ }
+      else await saveFile('graduation-57.png', blob);
+    } catch (e) { if ((e as Error)?.name !== 'AbortError') await saveFile('graduation-57.png', blob); }
   };
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center" role="dialog" aria-modal="true" aria-label={ar ? 'بطاقة التخرج' : 'Graduation card'}>

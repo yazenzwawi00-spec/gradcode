@@ -1,5 +1,6 @@
 'use client';
 import { motion } from 'motion/react';
+import { nameIn } from '@/lib/en';
 import { useMemo, useState } from 'react';
 import { num, tx, type Lang } from '@/lib/i18n';
 import type { LiveState } from '@/lib/live';
@@ -50,7 +51,7 @@ export default function FindGraduate({ lang, colleges, stadium, live, list = [] 
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('مثال: محمد، أو 2021…', 'e.g. Mohammed, or 2021…')} className="h-12 w-full rounded-2xl border border-black/10 bg-card ps-10 pe-4 outline-none focus:ring-2 focus:ring-brand-600" /></span></label>
         {hits.length > 0 && (
           <ul className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-2xl bg-card shadow-xl ring-1 ring-black/10">
-            {hits.map((g) => <li key={`${g.name}${g.student_id}`}><button onClick={() => pick(g)} className="flex w-full items-center justify-between px-4 py-3 text-start hover:bg-sand-100"><span className="font-semibold">{g.name}</span><span className="text-xs text-ink-600">{g.college_code} · {tx(colleges.groups[g.seat_zone?.split('-').pop() ?? ''], lang)}</span></button></li>)}
+            {hits.map((g) => <li key={`${g.name}${g.student_id}`}><button onClick={() => pick(g)} className="flex w-full items-center justify-between px-4 py-3 text-start hover:bg-sand-100"><span className="font-semibold">{nameIn(g.name, lang)}</span><span className="text-xs text-ink-600">{g.college_code} · {tx(colleges.groups[g.seat_zone?.split('-').pop() ?? ''], lang)}</span></button></li>)}
           </ul>
         )}
         {who && <p className="mt-2 text-sm text-brand-700">✓ {who}</p>}

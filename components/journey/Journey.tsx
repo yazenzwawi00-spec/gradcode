@@ -1,5 +1,7 @@
 'use client';
 import LangButton from '@/components/ui/LangButton';
+import { saveFile } from '@/lib/save-file';
+import { en, nameIn } from '@/lib/en';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildICS, stationState, todaysStation, type JStation } from '@/lib/journey';
@@ -70,6 +72,11 @@ export default function Journey(p: JourneyProps) {
   // A step that has not opened yet stays locked (you see when it opens, not its content).
   const isLocked = useCallback((i: number) => i > today.index && stationState(stations[i], now) === 'upcoming', [stations, now, today.index]);
   const [panel, setPanel] = useState(false);
+  useEffect(() => {
+    if (!panel) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setPanel(false); };
+    window.addEventListener('keydown', esc); return () => window.removeEventListener('keydown', esc);
+  }, [panel]);
   const go = useCallback((i: number) => {
     if (i < 0 || i >= stations.length || i === idx) return;
     if (isLocked(i)) {
@@ -110,7 +117,7 @@ export default function Journey(p: JourneyProps) {
   const share = async () => {
     const url = new URL(window.location.origin);
     if (grad) url.searchParams.set('g', grad.graduate_id);
-    const title = lang === 'ar' ? `رحلة تخرج ${grad?.name ?? ''}` : `${grad?.name ?? 'Graduation'} journey`;
+    const title = lang === 'ar' ? `رحلة تخرج ${grad?.name ?? ''}` : `${grad ? nameIn(grad.name, lang) : 'Graduation'} journey`;
     try {
       if (navigator.share) await navigator.share({ title, url: url.toString() });
       else { await navigator.clipboard.writeText(url.toString()); setToast(ui('copied', lang)); setTimeout(() => setToast(null), 2000); }
@@ -119,8 +126,17 @@ export default function Journey(p: JourneyProps) {
   const calendar = () => {
     const start = new Date(s.view === 'calendar' && grad ? `${grad.rehearsal_date}T20:30:00+03:00` : s.opens_at);
     const ics = buildICS({ uid: `${s.id}-${grad?.graduate_id ?? 'all'}`, title: `${tx(s.title, lang)} · ${ui('batch', lang)}`, location: tx(s.summary, lang).slice(0, 80), start, end: new Date(start.getTime() + 2 * 3600_000) });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = `${s.id}.ics`; a.click();
+    void saveFile(`${s.id}.ics`, new Blob([ics], { type: 'text/calendar' }));
+  };
+  // Every step in one calendar file, each with a reminder the day before it opens and on the morning it opens.
+  const calendarAll = () => {
+    const ics = buildICS(stations.map((st) => ({
+      uid: `${st.id}-${grad?.graduate_id ?? 'all'}`, title: `${tx(st.title, lang)} · ${ui('batch', lang)}`,
+      location: lang === 'ar' ? 'جامعة الملك فهد للبترول والمعادن' : 'KFUPM, Dhahran',
+      description: [st.short ? tx(st.short, lang) : '', st.check ? `✓ ${tx(st.check, lang)}` : ''].filter(Boolean).join('\n'),
+      start: new Date(st.opens_at), end: new Date(Math.min(Date.parse(st.closes_at), Date.parse(st.opens_at) + 2 * 3600_000)), alarms: ['-P1D', 'PT0M'],
+    })));
+    void saveFile('graduation-57.ics', new Blob([ics], { type: 'text/calendar' }));
   };
 
   const stadiumMode = s.view === 'stadium-route' ? 'route' : s.view === 'stadium-seat' ? 'seat' : s.view === 'stadium-march' ? 'march' : null;
@@ -135,7 +151,7 @@ export default function Journey(p: JourneyProps) {
             : <div className="grid size-10 place-items-center rounded-2xl bg-brand-700 text-xl text-white shadow-sm" aria-hidden>🎓</div>}
           <div className="min-w-0 flex-1">
             <p className="text-[15px] font-bold leading-tight">{ui('appName', lang)}</p>
-            <p className="truncate text-xs text-ink-600">{grad ? `${grad.name} · ${grad.college_code}` : ui('batch', lang)}</p>
+            <p className="truncate text-xs text-ink-600">{grad ? `${nameIn(grad.name, lang)} · ${grad.college_code}` : ui('batch', lang)}</p>
           </div>
           {p.onExit ? <button onClick={p.onExit} aria-label={lang === 'ar' ? 'تسجيل خروج' : 'Log out'} title={lang === 'ar' ? 'تسجيل خروج' : 'Log out'} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-black/10 px-2.5 text-xs font-medium text-ink-600 hover:bg-card"><LogOut className="size-4 rtl:-scale-x-100" /><span className="hidden sm:inline">{lang === 'ar' ? 'تسجيل خروج' : 'Log out'}</span></button>
             : who && <button onClick={() => { localStorage.removeItem('gc-grad'); localStorage.removeItem('gc-guest'); setWho(null); }}
@@ -288,8 +304,8 @@ export default function Journey(p: JourneyProps) {
       )}
       {/* Overview of all steps: always on the left on wide screens, a drawer from the left on phones and tablets. */}
       {grad && (
-        <aside className="fixed bottom-32 left-4 top-40 z-20 hidden w-64 overflow-y-auto rounded-3xl bg-sand-100/60 p-3 ring-1 ring-black/5 xl:block" aria-label={lang === 'ar' ? 'كل المراحل' : 'All steps'}>
-          <StagesPanel stations={stations} now={now} lang={lang} current={idx} todayIndex={today.index} onPick={go} />
+        <aside className="fixed bottom-[150px] left-3 top-40 z-20 hidden w-60 overflow-y-auto rounded-3xl bg-sand-100/60 p-3 ring-1 ring-black/5 xl:block" aria-label={lang === 'ar' ? 'كل المراحل' : 'All steps'}>
+          <StagesPanel stations={stations} now={now} lang={lang} current={idx} todayIndex={today.index} onPick={go} grad={grad} onCalendar={calendarAll} />
         </aside>
       )}
       <AnimatePresence>
@@ -298,7 +314,7 @@ export default function Journey(p: JourneyProps) {
             <motion.div onClick={(e) => e.stopPropagation()} initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ duration: reduce ? 0 : 0.25 }}
               className="absolute inset-y-0 left-0 w-[86%] max-w-sm overflow-y-auto bg-sand-50 p-4 shadow-2xl" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}>
               <button onClick={() => setPanel(false)} aria-label={lang === 'ar' ? 'إغلاق' : 'Close'} className="float-end grid size-9 place-items-center rounded-full bg-card ring-1 ring-black/5"><X className="size-4" /></button>
-              <StagesPanel stations={stations} now={now} lang={lang} current={idx} todayIndex={today.index} onPick={(i) => { go(i); if (!isLocked(i)) setPanel(false); }} />
+              <StagesPanel stations={stations} now={now} lang={lang} current={idx} todayIndex={today.index} grad={grad} onCalendar={calendarAll} onPick={(i) => { go(i); if (!isLocked(i)) setPanel(false); }} />
             </motion.div>
           </motion.div>
         )}
@@ -311,7 +327,7 @@ export default function Journey(p: JourneyProps) {
 function Checklist({ id, items, locked = false, lockNote }: { id: string; items: string[]; locked?: boolean; lockNote?: string }) {
   const [done, setDone] = useState<number[]>([]);
   useEffect(() => { setDone(JSON.parse(localStorage.getItem(`gc-steps-${id}`) ?? '[]')); }, [id]);
-  const toggle = (i: number) => { const n = done.includes(i) ? done.filter((x) => x !== i) : [...done, i]; setDone(n); localStorage.setItem(`gc-steps-${id}`, JSON.stringify(n)); };
+  const toggle = (i: number) => { const n = done.includes(i) ? done.filter((x) => x !== i) : [...done, i]; setDone(n); localStorage.setItem(`gc-steps-${id}`, JSON.stringify(n)); window.dispatchEvent(new Event('gc-steps')); };
   return (
     <ol className="space-y-1">
       {items.map((t, i) => (
@@ -344,7 +360,7 @@ function MarchOrder({ grad, colleges, lang }: { grad: Grad; colleges: CollegesDo
   const order = [...colleges.colleges].sort((a, b) => groups.reduce((t, g) => t + b.counts[g as 'MB'], 0) - groups.reduce((t, g) => t + a.counts[g as 'MB'], 0));
   return (
     <div className="rounded-3xl bg-card p-4 shadow-sm ring-1 ring-black/5">
-      <h3 className="mb-3 text-sm font-semibold text-ink-600">🚩 {ui('marchOrder', lang)} · {grad.march_group}</h3>
+      <h3 className="mb-3 text-sm font-semibold text-ink-600">🚩 {ui('marchOrder', lang)} · {en(grad.march_group, lang)}</h3>
       <ol className="flex flex-wrap items-center gap-1.5">
         {order.map((c, i) => (
           <li key={c.code} className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ${c.code === grad.college_code ? 'bg-gold-500 font-bold text-brand-900 shadow' : 'bg-sand-100 text-ink-600'}`}>

@@ -27,6 +27,10 @@ export default function Tour({ lang, onClose }: { lang: Lang; onClose: () => voi
     const tm = setTimeout(() => setI((x) => (x + 1) % SCENES.length), 4200);
     return () => clearTimeout(tm);
   }, [i, play, video]);
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', esc); return () => window.removeEventListener('keydown', esc);
+  }, [onClose]);
   const s = SCENES[i];
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 backdrop-blur" role="dialog" aria-modal="true" aria-label={ar ? 'جولة توضيحية' : 'Walkthrough'}>

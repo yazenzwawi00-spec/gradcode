@@ -38,11 +38,14 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
   useEffect(() => { setErrRaw(''); }, [f, pw, rs, id]);
   const validId = (v: string) => /^2\d{8}$/.test(v);
   const idHint = t('٩ أرقام تبدأ بـ ٢ ثم سنة الدفعة، مثل 202180810', '9 digits: 2, then your entry year, e.g. 202180810');
+  // Say exactly what is wrong with the ID, not just the format again.
+  const idError = (v: string) => v.length !== 9 ? t(`الرقم الجامعي ٩ أرقام، وكتبت ${v.length}`, `A student ID has 9 digits, you typed ${v.length}`)
+    : v[0] !== '2' ? t('الرقم الجامعي يبدأ بـ ٢، مثل 202180810', 'A student ID starts with 2, e.g. 202180810') : idHint;
 
   const check = async (v = id) => {
     const clean = digits(v);
     setErr(''); setNote('');
-    if (!validId(clean)) { setErr(idHint); return; }
+    if (!validId(clean)) { setErr(idError(clean)); return; }
     setId(clean); setBusy(true);
     const r = await api<{ eligible: boolean; hasAccount: boolean; first_name: string | null; last_name: string | null }>('check', { role, id: clean });
     setBusy(false);
@@ -70,7 +73,7 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
   const login = async (e: React.FormEvent) => {
     e.preventDefault(); setErr('');
     const clean = digits(id);
-    if (!validId(clean)) { setErr(idHint); return; }
+    if (!validId(clean)) { setErr(idError(clean)); return; }
     if (!pw) { setErr(t('اكتب كلمة المرور', 'Enter your password')); return; }
     setBusy(true);
     const r = await api<{ account: Account; graduate: unknown }>('login', { role, id: clean, password: pw });
@@ -83,7 +86,7 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
   const reset = async (e: React.FormEvent) => {
     e.preventDefault(); setErr('');
     const clean = digits(id);
-    if (!validId(clean)) { setErr(idHint); return; }
+    if (!validId(clean)) { setErr(idError(clean)); return; }
     if (!/^(05\d{8}|9665\d{8}|5\d{8})$/.test(digits(rs.phone))) { setErr(t('اكتب رقم جوال سعودي مثل 0551234567', 'Enter a Saudi mobile like 0551234567')); return; }
     if (rs.pw.length < 8) { fail('WEAK_PASSWORD'); return; }
     setBusy(true);

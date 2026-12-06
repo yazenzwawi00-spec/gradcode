@@ -1,5 +1,6 @@
 'use client';
 import { useMemo, useState } from 'react';
+import { nameIn } from '@/lib/en';
 import { num, tx, type Lang } from '@/lib/i18n';
 import type { LiveState } from '@/lib/live';
 import type { CollegesDoc } from '@/lib/stadium';
@@ -45,7 +46,7 @@ export default function Booklet({ lang, list, colleges, live }: { lang: Lang; li
             return (
               <li key={i} className="flex items-center gap-3 px-4 py-3">
                 <span className="size-2.5 shrink-0 rounded-full" style={{ background: c?.color }} />
-                <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{g.name}</span>
+                <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{nameIn(g.name, lang)}</span>
                   <span className="block truncate text-xs text-ink-600">{lang === 'en' ? g.major_en ?? g.major : g.major} · {lang === 'en' ? g.degree_en ?? g.degree : g.degree}</span></span>
                 <span className="text-xs font-semibold text-ink-400">{g.college_code}</span>
               </li>
