@@ -50,7 +50,7 @@ export default function LiveControl({ lang, live, act, colleges, places }: {
           <div className="flex gap-2">
             {(['info', 'warn', 'urgent'] as const).map((l) => (
               <button type="button" key={l} onClick={() => setLevel(l)} aria-pressed={level === l}
-                className={`h-10 flex-1 rounded-xl text-sm font-semibold ring-1 ${level === l ? (l === 'urgent' ? 'bg-red-600 text-white ring-red-600' : l === 'warn' ? 'bg-gold-500 ring-gold-500' : 'bg-brand-600 text-white ring-brand-600') : 'ring-black/10'}`}>
+                className={`h-10 flex-1 rounded-xl text-sm font-semibold ring-1 ${level === l ? (l === 'urgent' ? 'bg-red-600 text-white ring-red-600' : l === 'warn' ? 'bg-gold-500 text-brand-900 ring-gold-500' : 'bg-brand-600 text-white ring-brand-600') : 'ring-black/10'}`}>
                 {l === 'info' ? t('معلومة', 'Info') : l === 'warn' ? t('تنبيه', 'Warning') : t('عاجل', 'Urgent')}
               </button>))}
             <button disabled={!text.trim()} className="h-10 rounded-xl bg-brand-700 px-5 text-sm font-semibold text-white disabled:opacity-40">{sent ? '✓' : t('بث', 'Send')}</button>

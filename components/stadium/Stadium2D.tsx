@@ -36,7 +36,7 @@ export default function Stadium2D(p: StadiumProps) {
           opacity={active && !mine && !myCol ? 0.25 : 1} stroke={mine ? '#fff' : 'none'} strokeWidth={mine ? 0.8 : 0} rx="0.6" />;
       })}
       {S.gates.map((g) => (
-        <g key={g.id}><circle cx={g.x} cy={g.z} r="2.6" fill="#15386a" stroke="#fff" strokeWidth="0.5" />
+        <g key={g.id}><circle cx={g.x} cy={g.z} r="2.6" fill="#00703a" stroke="#fff" strokeWidth="0.5" />
           <text x={g.x} y={g.z + 1.2} fontSize="3" textAnchor="middle" fill="#fff">{g.id}</text></g>
       ))}
       {S.buildings.map((b) => (

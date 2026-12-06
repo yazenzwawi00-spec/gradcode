@@ -132,7 +132,7 @@ function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour 
   return (
     <div className="relative min-h-dvh overflow-hidden bg-brand-900 text-white">
       <div className="relative z-10"><LiveBanner live={live} lang={lang} /></div>
-      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ background: 'radial-gradient(60% 40% at 50% 0%, #1d4b8a 0%, transparent 70%), radial-gradient(40% 30% at 90% 100%, #d4af3755 0%, transparent 70%)' }} />
+      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ background: 'radial-gradient(60% 40% at 50% 0%, #00843d 0%, transparent 70%), radial-gradient(40% 30% at 90% 100%, #d4af3755 0%, transparent 70%)' }} />
       <div className="relative mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-10 pt-6">
         <div className="flex justify-end gap-2"><ThemeButton lang={lang} onDark /><LangButton lang={lang} setLang={setLang} onDark /></div>
         <div className="mt-10 text-center">

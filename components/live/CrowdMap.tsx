@@ -32,7 +32,7 @@ export default function CrowdMap({ lang, live, places, stadium }: { lang: Lang; 
           <rect x="-145" y="-100" width="300" height="210" fill="url(#grid)" />
           <path d="M-145 82 H155 M150 -100 V110" stroke="#ffffff22" strokeWidth="6" />
           <text x="-140" y="79" fontSize="4" fill="#ffffff55">{t('طريق', 'Road')}</text>
-          <ellipse cx="0" cy="0" rx={S.stands.rx + S.stands.depth} ry={S.stands.rz + S.stands.depth} fill="#3b4a63" />
+          <ellipse cx="0" cy="0" rx={S.stands.rx + S.stands.depth} ry={S.stands.rz + S.stands.depth} fill="#3b5a4a" />
           <ellipse cx="0" cy="0" rx={S.stands.rx} ry={S.stands.rz} fill="#7a4a3c" />
           <rect x={S.field.x} y={S.field.z} width={S.field.w} height={S.field.h} rx="2" fill="#2f7a4a" />
           <rect x={S.stage.x} y={S.stage.z} width={S.stage.w} height={S.stage.h} rx="1" fill="#d4af37" />

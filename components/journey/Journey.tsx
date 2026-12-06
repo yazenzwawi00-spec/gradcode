@@ -188,7 +188,7 @@ export default function Journey(p: JourneyProps) {
                   {state === 'open' ? ui('open', lang) : state === 'done' ? ui('done', lang) : `${ui('opensIn', lang)} ${num(Math.max(daysTo, 0), lang)} ${ui('days', lang)}`}
                 </span>
               </div>
-              <p className="text-sm font-semibold text-gold-500">{tx(s.title, lang)}</p>
+              <p className="text-sm font-semibold text-brand-600">{tx(s.title, lang)}</p>
               <h1 className="mt-0.5 text-[28px] font-bold leading-tight tracking-tight sm:text-4xl">{tx(s.question, lang)}</h1>
               <p className="mt-2 text-[17px] leading-relaxed text-ink-600">{tx(s.summary, lang)}</p>
             </div>
@@ -216,7 +216,7 @@ export default function Journey(p: JourneyProps) {
             {(facts.length > 0 || genderNote) && (
               <motion.section initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12, duration: 0.3 }}
                 className="rounded-3xl bg-brand-700 p-4 text-white shadow-[0_10px_30px_-12px_rgb(11_93_59/.6)]">
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gold-400">{ui('forYou', lang)}</p>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-white/80">{ui('forYou', lang)}</p>
                 {facts.length > 0 && (
                   <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {facts.map((f) => (
@@ -303,7 +303,7 @@ export default function Journey(p: JourneyProps) {
           </motion.div>
         )}
       </AnimatePresence>
-      <AnimatePresence>{toast && <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="fixed bottom-28 start-1/2 z-50 -translate-x-1/2 rounded-full bg-ink-900 px-4 py-2 text-sm text-white rtl:translate-x-1/2">{toast}</motion.div>}</AnimatePresence>
+      <AnimatePresence>{toast && <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="fixed bottom-28 start-1/2 z-50 -translate-x-1/2 rounded-full bg-brand-900 px-4 py-2 text-sm text-white shadow-lg ring-1 ring-white/15 rtl:translate-x-1/2">{toast}</motion.div>}</AnimatePresence>
     </div>
   );
 }
@@ -331,7 +331,7 @@ function Legend({ colleges, lang, mine }: { colleges: CollegesDoc; lang: Lang; m
   return (
     <div className="flex flex-wrap gap-1.5">
       {colleges.colleges.map((c) => (
-        <span key={c.code} className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs ${mine === c.code ? 'bg-ink-900 font-semibold text-white' : 'bg-card text-ink-600 ring-1 ring-black/5'}`}>
+        <span key={c.code} className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs ${mine === c.code ? 'bg-brand-900 font-semibold text-white' : 'bg-card text-ink-600 ring-1 ring-black/5'}`}>
           <span className="size-2.5 rounded-full" style={{ background: c.color }} />{tx(c.name, lang).replace(/^كلية |^College of /, '')}
         </span>
       ))}

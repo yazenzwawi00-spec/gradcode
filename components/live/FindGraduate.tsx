@@ -76,8 +76,8 @@ export default function FindGraduate({ lang, colleges, stadium, live, list = [] 
             const isBest = s === best, isPhoto = s === 'A';
             const [lx, lz] = labelPt(i);
             return (<g key={s}>
-              <path d={arc(i)} fill={isBest ? '#d4af37' : isPhoto && zone ? '#e0c25e66' : '#3b4a63'} stroke="#0b1f3a" strokeWidth="0.8" />
-              <text x={lx} y={lz + 2} fontSize="6" textAnchor="middle" fontWeight="700" fill={isBest ? '#0b1f3a' : '#fff'}>{s}</text>
+              <path d={arc(i)} fill={isBest ? '#d4af37' : isPhoto && zone ? '#e0c25e66' : '#3b5a4a'} stroke="#053d22" strokeWidth="0.8" />
+              <text x={lx} y={lz + 2} fontSize="6" textAnchor="middle" fontWeight="700" fill={isBest ? '#053d22' : '#fff'}>{s}</text>
             </g>);
           })}
           <ellipse cx="0" cy="0" rx={R.rx} ry={R.rz} fill="#7a4a3c" />

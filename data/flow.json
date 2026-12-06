@@ -7,7 +7,7 @@
     "ar": "قبل الحفل",
     "en": "Before"
    },
-   "color": "#1d4b8a",
+   "color": "#00843d",
    "steps": [
     {
      "icon": "check",
@@ -135,7 +135,7 @@
     "ar": "بعد الحفل",
     "en": "After"
    },
-   "color": "#16a34a",
+   "color": "#0e7490",
    "steps": [
     {
      "icon": "meet",

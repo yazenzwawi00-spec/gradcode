@@ -10,17 +10,17 @@
 /* VOICE: calm wayfinding, like a phone maps app on ceremony night
    IDEA: the organizers' paper traffic plan, lifted into a 3D model you can turn in your hand
    PICTURE: the map itself fills the screen; chrome floats on frosted cards
-   COLOUR and TYPE: GradCode navy #0B1F3A + gold #D4AF37 chrome; route colours copied from the plan; IBM Plex Sans Arabic
+   COLOUR and TYPE: GradCode navy #053d22 + gold #D4AF37 chrome; route colours copied from the plan; IBM Plex Sans Arabic
    LAYOUT: full-bleed map, mode tabs + group chips on top, info sheet slides from the bottom */
-:root{color-scheme:light dark;--navy:#0B1F3A;--gold:#D4AF37;--card:light-dark(rgba(255,255,255,.86),rgba(14,24,42,.86));--ink:light-dark(#0B1F3A,#EEF2F8);--mut:light-dark(#5B6678,#9AA6B8);--line:light-dark(rgba(11,31,58,.12),rgba(255,255,255,.14));--bg:light-dark(#EEF0F2,#0E1626)}
+:root{color-scheme:light dark;--navy:#053d22;--gold:#D4AF37;--card:light-dark(rgba(255,255,255,.86),rgba(14,24,42,.86));--ink:light-dark(#053d22,#EEF2F8);--mut:light-dark(#5B6678,#9AA6B8);--line:light-dark(rgba(11,31,58,.12),rgba(255,255,255,.14));--bg:light-dark(#EEF0F2,#0E1626)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.45 "IBM Plex Sans Arabic",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 #stage{position:fixed;inset:0;touch-action:none}
 #stage canvas{display:block;width:100%;height:100%}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-.lb{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:12px;padding:2px 7px;border-radius:7px;background:rgba(255,255,255,.92);color:#0B1F3A;box-shadow:0 1px 3px rgba(0,0,0,.18);transform:translate(-50%,-50%);will-change:transform}
-.lb.big{font-size:14px;padding:4px 10px;background:#0B1F3A;color:#fff;border:1.5px solid var(--gold)}
+.lb{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:12px;padding:2px 7px;border-radius:7px;background:rgba(255,255,255,.92);color:#053d22;box-shadow:0 1px 3px rgba(0,0,0,.18);transform:translate(-50%,-50%);will-change:transform}
+.lb.big{font-size:14px;padding:4px 10px;background:#053d22;color:#fff;border:1.5px solid var(--gold)}
 .lb.gate{background:#fff;border:2px solid currentColor;font-size:11px}
 .lb.pin{font-size:11px;font-weight:700;color:#fff}
 .lb.hid{display:none}
@@ -40,7 +40,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:600;min-height:38px}
 .chip i{width:12px;height:12px;border-radius:50%;background:var(--c)}
-.chip[aria-pressed=true]{outline:2px solid var(--c);background:light-dark(#fff,#1b2a44)}
+.chip[aria-pressed=true]{outline:2px solid var(--c);background:light-dark(#fff,#163a29)}
 .side{position:fixed;inset-inline-start:10px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:5}
 .ib{width:46px;height:46px;display:grid;place-items:center;font-weight:700;font-size:13px}
 .ib svg{width:22px;height:22px}
@@ -81,7 +81,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .plist{overflow-y:auto;padding:4px 8px 10px;-webkit-overflow-scrolling:touch}
 .plist h3{font-size:12px;color:var(--mut);margin:10px 6px 4px;font-weight:600}
 .plist button{display:flex;align-items:center;gap:10px;width:100%;text-align:start;padding:10px 8px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:14.5px;cursor:pointer;min-height:44px}
-.plist button:hover,.plist button:focus-visible{background:light-dark(#EEF2F7,#1b2a44)}
+.plist button:hover,.plist button:focus-visible{background:light-dark(#EEF2F7,#163a29)}
 .plist i{width:12px;height:12px;border-radius:4px;background:var(--c);flex:none}
 .plist .empty{padding:14px;color:var(--mut)}
 .lb.end{background:var(--c);color:#fff;font-size:12.5px;border:2px solid #fff}
@@ -296,7 +296,7 @@ function renderChrome(){
   $('#t1').textContent=u('t1'); $('#t2').textContent=u('t2'); $('#lang').textContent = lang==='ar'?'EN':'ع';
   $('#tabs').innerHTML = ['in','out','bus'].map(m=>`<button data-m="${m}" aria-pressed="${m===mode}">${u(m)}</button>`).join('');
   const gs = groupsOf(mode);
-  $('#chips').innerHTML = `<button class="chip card" data-g="all" style="--c:#0B1F3A" aria-pressed="${group==='all'}"><i></i>${u('all')}</button>` +
+  $('#chips').innerHTML = `<button class="chip card" data-g="all" style="--c:#053d22" aria-pressed="${group==='all'}"><i></i>${u('all')}</button>` +
     gs.map(g=>`<button class="chip card" data-g="${g}" style="--c:${G[g].color}" aria-pressed="${group===g}"><i></i>${L(G[g])}</button>`).join('');
   $('#legend').innerHTML = `<strong>${u('leg')}: ${u(mode)}</strong>` + gs.map(g=>`<div style="--c:${G[g].color}"><i></i><span>${L(G[g])}${G[g].gate?` <small>(${lang==='ar'?G[g].gate:G[g].gateEn})</small>`:''}</span></div>`).join('');
   $('#dim').textContent = is3D?'2D':'3D';
@@ -308,7 +308,7 @@ $('#lang').onclick = ()=>{lang = lang==='ar'?'en':'ar'; $('#sheet').classList.re
 $('#sx').onclick = ()=>$('#sheet').classList.remove('on');
 
 function openSheet(info){
-  const s=$('#sheet'); const g = info.g && G[info.g]; const col = g?g.color:(info.color||'#0B1F3A');
+  const s=$('#sheet'); const g = info.g && G[info.g]; const col = g?g.color:(info.color||'#053d22');
   const tg=$('#stag'); tg.textContent=''; tg.style.setProperty('--c',col); const i=document.createElement('i'); tg.append(i, document.createTextNode(info.kindText||(g?L(g):'')));
   $('#sh').textContent = L(info);
   const rows=[];
@@ -364,7 +364,7 @@ function init2D(){
   const fit=()=>{ s.setAttribute('viewBox',vb.map(v=>v.toFixed(1)).join(' ')); };
   const pts=p=>p.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ');
   const el=(n,a,parent)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(parent||s).append(e);return e;};
-  const txt=(x,y,t,a,parent)=>{const e=el('text',Object.assign({x,y,'text-anchor':'middle',fill:'#0B1F3A',stroke:'#fff','stroke-width':3.5,'paint-order':'stroke','pointer-events':'none','font-weight':700},a),parent); e.textContent=t; return e;};
+  const txt=(x,y,t,a,parent)=>{const e=el('text',Object.assign({x,y,'text-anchor':'middle',fill:'#053d22',stroke:'#fff','stroke-width':3.5,'paint-order':'stroke','pointer-events':'none','font-weight':700},a),parent); e.textContent=t; return e;};
   let lotEls={}, routeG, labelG;
   let moved=false;
   const tap=(e,f)=>{ e.addEventListener('click',ev=>{ if(!moved) f(); }); };

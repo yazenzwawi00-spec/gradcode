@@ -20,3 +20,4 @@ writeFileSync('preview/dist/index.html', html);
 console.log(`preview/dist/index.html ${(html.length / 1024).toFixed(0)} KB`);
 // The 3D campus map is its own small page; ship it next to index.html (publish both).
 cpSync('public/campus-3d', 'preview/dist/campus-3d', { recursive: true });
+cpSync('public/tour.mp4', 'preview/dist/tour.mp4');

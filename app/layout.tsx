@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   icons: { icon: '/icon-192.png', apple: '/icon-192.png' },
   appleWebApp: { capable: true, title: 'تخرج ٥٧', statusBarStyle: 'black-translucent' },
 };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0b1f3a' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#053d22' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

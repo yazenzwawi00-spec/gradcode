@@ -24,6 +24,8 @@ swap('// ---------- start ----------', `// ---------- GradCode site bridge -----
 addEventListener('message', (e) => { const d = e.data; if (d && d.type === 'gc-lang' && (d.lang === 'ar' || d.lang === 'en') && d.lang !== lang) $('#lang').click(); });
 $('#lang').addEventListener('click', () => { if (parent !== window) parent.postMessage({ type: 'gc-map-lang', lang }, '*'); });
 // ---------- start ----------`);
+// Site theme: university green instead of the map's navy.
+html = html.replaceAll('#0B1F3A', '#053d22').replaceAll('#1b2a44', '#163a29');
 writeFileSync(join(out, 'index.html'), html);
 
 writeFileSync('/tmp/three-entry.js', "export * from 'three';\nexport { MapControls } from 'three/examples/jsm/controls/MapControls.js';\n");

@@ -116,7 +116,7 @@ export default function Stadium3D(p: StadiumProps) {
     stage.position.set(S.stage.x + S.stage.w / 2, 1.1, S.stage.z + S.stage.h / 2); stage.castShadow = true; scene.add(stage);
     const stageTop = new THREE.Mesh(new THREE.BoxGeometry(S.stage.w, 0.2, S.stage.h), new THREE.MeshStandardMaterial({ color: '#d4af37', metalness: 0.6, roughness: 0.35 }));
     stageTop.position.set(stage.position.x, 2.3, stage.position.z); scene.add(stageTop);
-    const backdrop = new THREE.Mesh(new THREE.BoxGeometry(0.6, 9, S.stage.h * 1.1), new THREE.MeshStandardMaterial({ color: '#15386a', emissive: '#15386a', emissiveIntensity: 0.6 }));
+    const backdrop = new THREE.Mesh(new THREE.BoxGeometry(0.6, 9, S.stage.h * 1.1), new THREE.MeshStandardMaterial({ color: '#00703a', emissive: '#00703a', emissiveIntensity: 0.6 }));
     backdrop.position.set(S.stage.x - 0.5, 4.5, stage.position.z); scene.add(backdrop);
     const stageLabel = label(p.labels.stage, 'gold big'); stageLabel.position.set(stage.position.x, 7, stage.position.z); scene.add(stageLabel);
     const official = new THREE.Mesh(new THREE.BoxGeometry(S.official_seats.w, 0.5, S.official_seats.h), new THREE.MeshLambertMaterial({ color: '#7c6a3a' }));
@@ -137,7 +137,7 @@ export default function Stadium3D(p: StadiumProps) {
 
     // Gates, exits, gathering buildings
     for (const g of S.gates) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(4, 5, 4), new THREE.MeshLambertMaterial({ color: '#15386a' }));
+      const m = new THREE.Mesh(new THREE.BoxGeometry(4, 5, 4), new THREE.MeshLambertMaterial({ color: '#00703a' }));
       m.position.set(g.x, 2.5, g.z); scene.add(m);
       const l = label(tx(g.name, p.lang)); l.position.set(g.x, 8, g.z); scene.add(l);
     }

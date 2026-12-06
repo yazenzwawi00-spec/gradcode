@@ -24,7 +24,7 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
         {doc.phases.map((ph) => (
           <section key={ph.id} className="mt-7">
             <motion.h2 initial={{ opacity: 0, x: ar ? 20 : -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: reduce ? 0 : 0.15 + k * 0.06 }}
-              className="mb-3 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold" style={{ background: ph.color, color: ph.id === 'during' ? '#0b1f3a' : '#fff' }}>
+              className="mb-3 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold" style={{ background: ph.color, color: ph.id === 'during' ? '#053d22' : '#fff' }}>
               <Flag className="size-4" />{tx(ph.name, lang)}
             </motion.h2>
             <ol className="relative space-y-2 border-s-2 ps-5" style={{ borderColor: `${ph.color}88` }}>

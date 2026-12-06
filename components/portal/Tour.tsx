@@ -21,7 +21,7 @@ export default function Tour({ lang, onClose }: { lang: Lang; onClose: () => voi
   const [play, setPlay] = useState(true);
   const [video, setVideo] = useState<boolean | null>(null);
   const ar = lang === 'ar';
-  useEffect(() => { fetch('/tour.mp4', { method: 'HEAD' }).then((r) => setVideo(r.ok && (r.headers.get('content-type') ?? '').startsWith('video'))).catch(() => setVideo(false)); }, []);
+  useEffect(() => { fetch('tour.mp4', { method: 'HEAD' }).then((r) => setVideo(r.ok && (r.headers.get('content-type') ?? '').startsWith('video'))).catch(() => setVideo(false)); }, []);
   useEffect(() => {
     if (!play || video) return;
     const tm = setTimeout(() => setI((x) => (x + 1) % SCENES.length), 4200);
@@ -33,7 +33,7 @@ export default function Tour({ lang, onClose }: { lang: Lang; onClose: () => voi
       <div className="relative w-full max-w-sm overflow-hidden rounded-[32px] bg-brand-900 text-white shadow-2xl">
         <button onClick={onClose} aria-label={ar ? 'إغلاق' : 'Close'} className="absolute end-3 top-3 z-10 grid size-9 place-items-center rounded-full bg-white/10"><X className="size-4" /></button>
         {video ? (
-          <video src="/tour.mp4" controls autoPlay muted playsInline className="aspect-[9/16] w-full bg-black" />
+          <video src="tour.mp4" controls autoPlay muted playsInline className="aspect-[9/16] w-full bg-black" />
         ) : (
           <div className="aspect-[9/14] p-6 pt-12">
             <AnimatePresence mode="wait">

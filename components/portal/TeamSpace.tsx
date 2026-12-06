@@ -38,7 +38,7 @@ export default function TeamSpace({ lang, account, doc, now, live, act, colleges
 
   return (
     <div className="space-y-5">
-      <div className="overflow-hidden rounded-3xl p-5 text-white shadow-lg" style={{ background: `linear-gradient(135deg, ${team.color}, #0b1f3a)` }}>
+      <div className="overflow-hidden rounded-3xl p-5 text-white shadow-lg" style={{ background: `linear-gradient(135deg, ${team.color}, #053d22)` }}>
         <p className="text-sm text-white/80">{t('أهلاً', 'Hi')} {account.first_name} 👋</p>
         <h1 className="mt-1 flex items-center gap-2 text-xl font-bold"><span aria-hidden>{team.icon}</span>{tx(team.name, lang)}</h1>
         <div className="mt-4 flex flex-wrap gap-2 text-sm">

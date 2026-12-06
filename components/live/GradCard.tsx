@@ -16,7 +16,7 @@ export default function GradCard({ grad, lang, onClose }: { grad: Grad; lang: La
     const c = ref.current; if (!c) return;
     const g = c.getContext('2d')!; const W = 1080, H = 1350;
     const draw = () => {
-      const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#15386a'); bg.addColorStop(1, '#0b1f3a');
+      const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#00703a'); bg.addColorStop(1, '#053d22');
       g.fillStyle = bg; g.fillRect(0, 0, W, H);
       g.strokeStyle = '#d4af37'; g.lineWidth = 6; g.strokeRect(40, 40, W - 80, H - 80);
       g.lineWidth = 2; g.strokeRect(58, 58, W - 116, H - 116);
