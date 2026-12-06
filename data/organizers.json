@@ -1,0 +1,37 @@
+{
+ "_note": "FICTIONAL organizer IDs for the hackathon. Only these IDs can create an organizer account.",
+ "organizers": [
+  {
+   "student_id": "202212345",
+   "team_hint": "photo"
+  },
+  {
+   "student_id": "202254321",
+   "team_hint": "org-1"
+  },
+  {
+   "student_id": "202233344",
+   "team_hint": "org-2"
+  },
+  {
+   "student_id": "202111222",
+   "team_hint": "org-3"
+  },
+  {
+   "student_id": "202398765",
+   "team_hint": "org-1"
+  },
+  {
+   "student_id": "202277788",
+   "team_hint": "photo"
+  },
+  {
+   "student_id": "202166655",
+   "team_hint": "org-2"
+  },
+  {
+   "student_id": "202344433",
+   "team_hint": "org-3"
+  }
+ ]
+}

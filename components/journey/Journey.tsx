@@ -13,6 +13,8 @@ export interface JourneyProps {
   stations: JStation[]; colleges: CollegesDoc; stadium: StadiumDoc;
   samples: { id: string; name: string; label: string }[];
   initialDate: string | null; initialGrad: string | null; serverNow: string;
+  /** Set by the portal for a logged-in graduate: skips the ID picker. */
+  grad?: Grad | null; onExit?: () => void;
 }
 
 type Who = { kind: 'grad'; grad: Grad } | { kind: 'guest'; female: boolean } | null;
@@ -39,13 +41,14 @@ export default function Journey(p: JourneyProps) {
     const l = (q === 'en' || q === 'ar' ? q : localStorage.getItem('gc-lang')) as Lang | null;
     setLang(l === 'en' ? 'en' : 'ar');
     restored.current = true;
+    if (p.grad) { setWho({ kind: 'grad', grad: p.grad }); setReady(true); return; }
     const id = p.initialGrad || localStorage.getItem('gc-grad');
     const g = localStorage.getItem('gc-guest');
     if (id) fetch(`/api/journey/graduate/${encodeURIComponent(id)}`).then((r) => (r.ok ? r.json() : null)).then((grad) => {
       if (grad) setWho({ kind: 'grad', grad }); setReady(true);
     }).catch(() => setReady(true));
     else { if (g) setWho({ kind: 'guest', female: g === 'f' }); setReady(true); }
-  }, [p.initialGrad]);
+  }, [p.initialGrad, p.grad]);
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -115,7 +118,8 @@ export default function Journey(p: JourneyProps) {
             <p className="text-[15px] font-bold leading-tight">{ui('appName', lang)}</p>
             <p className="truncate text-xs text-ink-600">{grad ? `${grad.name} · ${grad.college_code}` : ui('batch', lang)}</p>
           </div>
-          {who && <button onClick={() => { localStorage.removeItem('gc-grad'); localStorage.removeItem('gc-guest'); setWho(null); }}
+          {p.onExit ? <button onClick={p.onExit} className="rounded-full border border-black/10 px-3 py-1.5 text-xs font-medium text-ink-600 hover:bg-white">{lang === 'ar' ? 'تسجيل خروج' : 'Log out'}</button>
+            : who && <button onClick={() => { localStorage.removeItem('gc-grad'); localStorage.removeItem('gc-guest'); setWho(null); }}
             className="rounded-full border border-black/10 px-3 py-1.5 text-xs font-medium text-ink-600 hover:bg-white">{ui('change', lang)}</button>}
           <button onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-sm ring-1 ring-black/5" aria-label="Language">
             {lang === 'ar' ? 'EN' : 'ع'}
@@ -255,7 +259,7 @@ export default function Journey(p: JourneyProps) {
           jumps={stations.map((st, i) => ({ label: `${num(i + 1, lang)}. ${tx(st.title, lang)}`, at: st.opens_at }))} ceremony={ceremony} now={now} />
       </div>
 
-      {ready && !who && (
+      {ready && !who && !p.onExit && (
         <Welcome lang={lang} setLang={setLang} samples={p.samples}
           onGrad={(g) => { localStorage.setItem('gc-grad', g.graduate_id); setWho({ kind: 'grad', grad: g }); }}
           onGuest={(f) => { localStorage.setItem('gc-guest', f ? 'f' : 'm'); setWho({ kind: 'guest', female: f }); }} />

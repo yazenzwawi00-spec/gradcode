@@ -1,0 +1,88 @@
+'use client';
+import { motion } from 'motion/react';
+import { useMemo } from 'react';
+import { tx, type Lang } from '@/lib/i18n';
+import { buildZones, type CollegesDoc, type StadiumDoc } from '@/lib/stadium';
+import StadiumView from '../stadium/StadiumView';
+import { mkT, time, type VisitorsDoc } from './shared';
+
+const GATE = { '1': { ar: 'الغربية (١)', en: 'West (1)' }, '2': { ar: 'الشمالية (٢)', en: 'North (2)' }, '3': { ar: 'الشرقية (٣)', en: 'East (3)' }, '4': { ar: 'الجنوبية (٤)', en: 'South (4)' } } as Record<string, { ar: string; en: string }>;
+
+export function VisitorPicker({ lang, doc, onPick }: { lang: Lang; doc: VisitorsDoc; onPick: (id: string) => void }) {
+  const t = mkT(lang);
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-2xl font-bold">{t('أهلاً بك في حفلنا 🌟', 'Welcome to our ceremony 🌟')}</h1>
+        <p className="mt-1 text-ink-600">{t('اختر نوع زيارتك ونعطيك كل اللي تحتاجه بشكل مبسط', 'Pick your visit type and we will show you what you need')}</p>
+      </div>
+      {doc.types.map((v, i) => (
+        <motion.button key={v.id} onClick={() => onPick(v.id)} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}
+          className="flex w-full items-center gap-4 rounded-3xl bg-white p-5 text-start shadow-sm ring-1 ring-black/5 transition hover:ring-brand-600 active:scale-[.99]">
+          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gold-100 text-3xl">{v.icon}</span>
+          <span className="min-w-0 flex-1"><span className="block text-lg font-bold">{tx(v.name, lang)}</span><span className="block text-sm text-ink-600">{tx(v.blurb, lang)}</span></span>
+          <span aria-hidden className="text-ink-400">{lang === 'ar' ? '←' : '→'}</span>
+        </motion.button>
+      ))}
+    </div>
+  );
+}
+
+export default function VisitorGuide({ lang, doc, type, stadium, colleges, now }: {
+  lang: Lang; doc: VisitorsDoc; type: string; stadium: StadiumDoc; colleges: CollegesDoc; now: Date;
+}) {
+  const t = mkT(lang);
+  const v = doc.types.find((x) => x.id === type) ?? doc.types[0];
+  const zones = useMemo(() => buildZones(colleges, stadium), [colleges, stadium]);
+  const nextIdx = doc.agenda.findIndex((a) => new Date(a.at) > now);
+  return (
+    <div className="space-y-6">
+      <div className="rounded-3xl bg-brand-700 p-5 text-white shadow-lg">
+        <p className="text-3xl" aria-hidden>{v.icon}</p>
+        <h1 className="mt-1 text-2xl font-bold">{tx(v.name, lang)}</h1>
+        <p className="text-brand-100">{t('الخميس ١٥ أبريل ٢٠٢٧ · استاد الجامعة', 'Thursday 15 April 2027 · University stadium')}</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {v.gates.map((g) => <span key={g} className="rounded-full bg-white/15 px-3 py-1 text-sm">🚪 {t('بوابة', 'Gate')} {tx(GATE[g], lang)}</span>)}
+          <span className="rounded-full bg-gold-500 px-3 py-1 text-sm font-semibold text-ink-900">⏰ {t('ادخل قبل ٧:٠٠ م', 'Enter before 7:00 PM')}</span>
+        </div>
+      </div>
+
+      <section aria-labelledby="map-h">
+        <h2 id="map-h" className="mb-2 text-lg font-bold">{t('خريطة الاستاد والزونات', 'Stadium map and zones')}</h2>
+        <StadiumView className="h-[300px] sm:h-[380px]" stadium={stadium} zones={zones} lang={lang} mode="overview"
+          labels={{ seat: '', stage: t('المنصة', 'Stage'), you: '', certificate: '' }} />
+        <p className="mt-2 text-xs text-ink-600">{t('الخريجون على أرض الملعب مقسمين حسب الكليات (كل لون كلية)، والخريجات في الجزء الشمالي. الضيوف في المدرجات حولهم.', 'Graduates sit on the field by college (one color per college), female graduates in the north. Guests sit in the stands around them.')}</p>
+      </section>
+
+      <section aria-labelledby="ess-h" className="space-y-3">
+        <h2 id="ess-h" className="text-lg font-bold">{t('الأساسيات', 'Essentials')}</h2>
+        {v.sections.map((s, i) => (
+          <motion.div key={i} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="flex gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-2xl" aria-hidden>{s.icon}</span>
+            <div><h3 className="font-bold">{tx(s.title, lang)}</h3><p className="mt-0.5 text-sm leading-relaxed text-ink-600">{tx(s.body, lang)}</p></div>
+          </motion.div>
+        ))}
+      </section>
+
+      <section aria-labelledby="ag-h">
+        <h2 id="ag-h" className="mb-3 text-lg font-bold">{t('أجندة الحفل', 'Ceremony agenda')}</h2>
+        <ol className="relative space-y-3 border-s-2 border-brand-100 ps-5">
+          {doc.agenda.map((a, i) => (
+            <li key={i} className="relative">
+              <span className={`absolute -start-[27px] top-1.5 size-3.5 rounded-full ring-4 ring-sand-50 ${i === nextIdx ? 'bg-gold-500' : i < nextIdx || nextIdx === -1 ? 'bg-brand-600' : 'bg-brand-100'}`} />
+              <p className="text-sm font-bold text-brand-700">{time(a.at, lang)}{i === nextIdx && <span className="ms-2 rounded-full bg-gold-100 px-2 py-0.5 text-xs text-ink-900">{t('التالي', 'Next')}</span>}</p>
+              <p className="text-ink-900">{tx(a.title, lang)}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {v.tips.length > 0 && (
+        <section className="rounded-2xl bg-gold-100 p-4">
+          <h2 className="mb-1 font-bold">💡 {t('نصائح', 'Tips')}</h2>
+          <ul className="list-disc space-y-1 ps-5 text-sm">{v.tips.map((x, i) => <li key={i}>{tx(x, lang)}</li>)}</ul>
+        </section>
+      )}
+    </div>
+  );
+}

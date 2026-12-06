@@ -55,7 +55,8 @@ for (const cell of cells) {
     const [majAr, majEn] = pick(MAJORS[cell.c]);
     out.push({
       graduate_id: `G57-${String(id++).padStart(4, '0')}`,
-      student_id: `s2020${String(Math.floor(rnd() * 90000) + 10000)}`,
+      // 9 digits: 2 + entry year (2021–2023) + 5 digits, e.g. 202180810
+      student_id: `${cell.g.endsWith('G') ? pick(['2022', '2023']) : pick(['2021', '2021', '2022'])}${String(Math.floor(rnd() * 90000) + 10000)}`,
       name: `${pick(female ? FEMALE : MALE)} ${pick(FAMILY)}`,
       gender: female ? 'أنثى' : 'ذكر',
       college: colleges.colleges.find((c: any) => c.code === cell.c).name.ar,

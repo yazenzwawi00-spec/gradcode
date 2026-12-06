@@ -56,7 +56,24 @@ export const stadium = () => load('stadium.json', z.any()) as StadiumDoc;
 export const isFemale = (g: Graduate) => /أنثى|female|^f$/i.test(g.gender.trim());
 
 export function findGraduate(idRaw: string): Graduate | null {
-  const id = idRaw.trim().toLowerCase();
+  const id = normId(idRaw);
   if (!id) return null;
-  return graduates().find((g) => g.graduate_id.toLowerCase() === id || g.student_id.toLowerCase() === id || g.student_id.toLowerCase() === `s${id}`) ?? null;
+  return graduates().find((g) => g.graduate_id.toLowerCase() === id || normId(g.student_id) === id) ?? null;
 }
+
+/** Student IDs may be written with or without the organizers' leading "s"; spaces and dashes are ignored. */
+export const normId = (v: string) => v.trim().toLowerCase().replace(/[\s-]/g, '').replace(/^s(?=\d)/, '');
+
+// ── Portal data: organizers allowed to sign up, their teams, and the visitor guide ──
+const OrganizersDoc = z.object({ organizers: z.array(z.object({ student_id: z.string(), team_hint: z.string().optional() })) });
+const Task = z.object({ id: z.string(), title: Text, when: z.string(), where: Text.optional() });
+export const TeamsDoc = z.object({
+  teams: z.array(z.object({ id: z.string(), name: Text, leader: z.string(), color: z.string(), icon: z.string(), about: Text, tasks: z.array(Task) })),
+  schedule: z.array(z.object({ at: z.string(), title: Text, place: Text, teams: z.array(z.string()) })),
+  notes: z.array(Text),
+});
+export type TeamsDoc = z.infer<typeof TeamsDoc>;
+export const organizers = () => load('organizers.json', OrganizersDoc).organizers;
+export const teams = () => load('teams.json', TeamsDoc);
+export const visitors = () => load('visitors.json', z.any());
+export const isOrganizer = (id: string) => organizers().some((o) => normId(o.student_id) === normId(id));

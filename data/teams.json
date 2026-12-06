@@ -1,0 +1,344 @@
+{
+ "_note": "FICTIONAL sample teams for the hackathon.",
+ "teams": [
+  {
+   "id": "photo",
+   "name": {
+    "ar": "فريق التصوير",
+    "en": "Photography team"
+   },
+   "leader": "خالد العتيبي",
+   "color": "#8957e5",
+   "icon": "📸",
+   "about": {
+    "ar": "توثيق الحفل بالصور والفيديو، من التجمع حتى ما بعد المسيرة.",
+    "en": "Cover the ceremony in photos and video, from gathering to after the march."
+   },
+   "tasks": [
+    {
+     "id": "p1",
+     "title": {
+      "ar": "تجهيز وشحن الكاميرات والبطاريات",
+      "en": "Prepare and charge cameras and batteries"
+     },
+     "when": "2027-04-15T15:00:00+03:00",
+     "where": {
+      "ar": "مبنى ٥٤",
+      "en": "Building 54"
+     }
+    },
+    {
+     "id": "p2",
+     "title": {
+      "ar": "تصوير التجمع في مبنيي ٥٤ و٦٠",
+      "en": "Shoot the gathering in buildings 54 and 60"
+     },
+     "when": "2027-04-15T17:00:00+03:00",
+     "where": {
+      "ar": "مبنى ٥٤ و٦٠",
+      "en": "Buildings 54 and 60"
+     }
+    },
+    {
+     "id": "p3",
+     "title": {
+      "ar": "تغطية المسيرة أمام المنصة",
+      "en": "Cover the march in front of the stage"
+     },
+     "when": "2027-04-15T21:00:00+03:00",
+     "where": {
+      "ar": "أمام المنصة",
+      "en": "In front of the stage"
+     }
+    },
+    {
+     "id": "p4",
+     "title": {
+      "ar": "رفع أفضل ٥٠ صورة للحساب الرسمي",
+      "en": "Upload the best 50 photos to the official account"
+     },
+     "when": "2027-04-16T12:00:00+03:00",
+     "where": {
+      "ar": "عن بعد",
+      "en": "Remote"
+     }
+    }
+   ]
+  },
+  {
+   "id": "org-1",
+   "name": {
+    "ar": "فريق التنظيم ١ · البوابات",
+    "en": "Organizing team 1 · Gates"
+   },
+   "leader": "أحمد الدوسري",
+   "color": "#1f6feb",
+   "icon": "🚪",
+   "about": {
+    "ar": "استقبال الضيوف عند بوابات الاستاد ومسح التذاكر وإرشادهم.",
+    "en": "Welcome guests at the stadium gates, scan tickets and guide them."
+   },
+   "tasks": [
+    {
+     "id": "g1",
+     "title": {
+      "ar": "استلام أجهزة مسح التذاكر",
+      "en": "Collect the ticket scanners"
+     },
+     "when": "2027-04-15T15:00:00+03:00",
+     "where": {
+      "ar": "مكتب العمادة",
+      "en": "Deanship office"
+     }
+    },
+    {
+     "id": "g2",
+     "title": {
+      "ar": "الوقوف عند البوابة المخصصة لك",
+      "en": "Stand at your assigned gate"
+     },
+     "when": "2027-04-15T16:00:00+03:00",
+     "where": {
+      "ar": "البوابات ١ و٢ و٤",
+      "en": "Gates 1, 2 and 4"
+     }
+    },
+    {
+     "id": "g3",
+     "title": {
+      "ar": "توجيه العوائل للبوابة الغربية وذوي الإعاقة للجنوبية",
+      "en": "Send families to the West gate and guests with disabilities to the South gate"
+     },
+     "when": "2027-04-15T16:00:00+03:00",
+     "where": {
+      "ar": "محيط الاستاد",
+      "en": "Around the stadium"
+     }
+    },
+    {
+     "id": "g4",
+     "title": {
+      "ar": "إغلاق البوابات وتسليم الأجهزة",
+      "en": "Close the gates and return the scanners"
+     },
+     "when": "2027-04-15T19:30:00+03:00",
+     "where": {
+      "ar": "مكتب العمادة",
+      "en": "Deanship office"
+     }
+    }
+   ]
+  },
+  {
+   "id": "org-2",
+   "name": {
+    "ar": "فريق التنظيم ٢ · الخريجون",
+    "en": "Organizing team 2 · Graduates"
+   },
+   "leader": "عمر الزهراني",
+   "color": "#2ea043",
+   "icon": "🎓",
+   "about": {
+    "ar": "ترتيب الخريجين حسب الكليات في مباني التجمع وقيادة التفويج والمسيرة.",
+    "en": "Line up graduates by college in the gathering buildings and lead them to the field and the march."
+   },
+   "tasks": [
+    {
+     "id": "s1",
+     "title": {
+      "ar": "تعليق لوحات الكليات في مبنيي ٥٤ و٦٠",
+      "en": "Put up college signs in buildings 54 and 60"
+     },
+     "when": "2027-04-15T14:00:00+03:00",
+     "where": {
+      "ar": "مبنى ٥٤ و٦٠",
+      "en": "Buildings 54 and 60"
+     }
+    },
+    {
+     "id": "s2",
+     "title": {
+      "ar": "ترتيب الخريجين حسب ترتيب المسيرة",
+      "en": "Line up graduates in march order"
+     },
+     "when": "2027-04-15T17:00:00+03:00",
+     "where": {
+      "ar": "مبنى ٥٤",
+      "en": "Building 54"
+     }
+    },
+    {
+     "id": "s3",
+     "title": {
+      "ar": "قيادة التفويج إلى البوابة الشرقية",
+      "en": "Lead the walk to the East gate"
+     },
+     "when": "2027-04-15T19:00:00+03:00",
+     "where": {
+      "ar": "البوابة الشرقية (٣)",
+      "en": "East Gate (3)"
+     }
+    },
+    {
+     "id": "s4",
+     "title": {
+      "ar": "حمل أعلام الكليات في المسيرة",
+      "en": "Carry college flags in the march"
+     },
+     "when": "2027-04-15T21:00:00+03:00",
+     "where": {
+      "ar": "المضمار",
+      "en": "The track"
+     }
+    }
+   ]
+  },
+  {
+   "id": "org-3",
+   "name": {
+    "ar": "فريق التنظيم ٣ · كبار الضيوف والضيافة",
+    "en": "Organizing team 3 · VIP and hospitality"
+   },
+   "leader": "فيصل الشهري",
+   "color": "#d29922",
+   "icon": "🤝",
+   "about": {
+    "ar": "استقبال ضيوف الشرف وإرشادهم لمواقفهم ومقاعدهم، والإشراف على الضيافة.",
+    "en": "Welcome guests of honor, guide them to their parking and seats, and run hospitality."
+   },
+   "tasks": [
+    {
+     "id": "v1",
+     "title": {
+      "ar": "استلام قائمة ضيوف الشرف",
+      "en": "Collect the guest-of-honor list"
+     },
+     "when": "2027-04-15T15:00:00+03:00",
+     "where": {
+      "ar": "مكتب المراسم",
+      "en": "Protocol office"
+     }
+    },
+    {
+     "id": "v2",
+     "title": {
+      "ar": "استقبال ضيوف الشرف في مواقف VIP",
+      "en": "Welcome guests of honor at the VIP lots"
+     },
+     "when": "2027-04-15T18:30:00+03:00",
+     "where": {
+      "ar": "مواقف VIP",
+      "en": "VIP lots"
+     }
+    },
+    {
+     "id": "v3",
+     "title": {
+      "ar": "مرافقتهم إلى المقاعد الرسمية أمام المنصة",
+      "en": "Escort them to the official seats in front of the stage"
+     },
+     "when": "2027-04-15T19:15:00+03:00",
+     "where": {
+      "ar": "أمام المنصة",
+      "en": "In front of the stage"
+     }
+    }
+   ]
+  }
+ ],
+ "schedule": [
+  {
+   "at": "2027-04-10T20:00:00+03:00",
+   "title": {
+    "ar": "اجتماع كل الفرق",
+    "en": "All-teams meeting"
+   },
+   "place": {
+    "ar": "قاعة المجلس الطلابي",
+    "en": "Student Council hall"
+   },
+   "teams": [
+    "photo",
+    "org-1",
+    "org-2",
+    "org-3"
+   ]
+  },
+  {
+   "at": "2027-04-12T21:00:00+03:00",
+   "title": {
+    "ar": "تدريب البوابات على أجهزة المسح",
+    "en": "Gate team scanner practice"
+   },
+   "place": {
+    "ar": "الاستاد، البوابة الغربية",
+    "en": "Stadium, West gate"
+   },
+   "teams": [
+    "org-1"
+   ]
+  },
+  {
+   "at": "2027-04-13T21:00:00+03:00",
+   "title": {
+    "ar": "تجربة زوايا التصوير",
+    "en": "Camera angle test"
+   },
+   "place": {
+    "ar": "الاستاد",
+    "en": "Stadium"
+   },
+   "teams": [
+    "photo"
+   ]
+  },
+  {
+   "at": "2027-04-14T20:30:00+03:00",
+   "title": {
+    "ar": "البروفة العامة مع الخريجين",
+    "en": "Full rehearsal with graduates"
+   },
+   "place": {
+    "ar": "الاستاد",
+    "en": "Stadium"
+   },
+   "teams": [
+    "photo",
+    "org-1",
+    "org-2",
+    "org-3"
+   ]
+  },
+  {
+   "at": "2027-04-15T14:00:00+03:00",
+   "title": {
+    "ar": "الحضور يوم الحفل والتوزيع",
+    "en": "Ceremony day check-in and briefing"
+   },
+   "place": {
+    "ar": "مبنى ٥٤",
+    "en": "Building 54"
+   },
+   "teams": [
+    "photo",
+    "org-1",
+    "org-2",
+    "org-3"
+   ]
+  }
+ ],
+ "notes": [
+  {
+   "ar": "اللبس: ثوب وشماغ أو عباءة، مع بطاقة المنظم ظاهرة.",
+   "en": "Dress: thobe and shemagh or abaya, organizer badge visible."
+  },
+  {
+   "ar": "أي مشكلة عند البوابة: تواصل مع قائد فريقك فورًا.",
+   "en": "Any problem at a gate: contact your team lead right away."
+  },
+  {
+   "ar": "لا يُسمح بالتصوير الشخصي أثناء المسيرة لغير فريق التصوير.",
+   "en": "Only the photography team films during the march."
+  }
+ ]
+}

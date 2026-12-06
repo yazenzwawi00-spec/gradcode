@@ -1,0 +1,225 @@
+{
+ "_note": "Visitor guide, from the ceremony-day description and the track guide (batch 56 plans). Gate and lot assignments are samples.",
+ "agenda": [
+  {
+   "at": "2027-04-15T16:00:00+03:00",
+   "title": {
+    "ar": "فتح البوابات لاستقبال الضيوف",
+    "en": "Gates open for guests"
+   }
+  },
+  {
+   "at": "2027-04-15T17:00:00+03:00",
+   "title": {
+    "ar": "تجمع الخريجين في مبنيي ٥٤ و٦٠",
+    "en": "Graduates gather in buildings 54 and 60"
+   }
+  },
+  {
+   "at": "2027-04-15T19:00:00+03:00",
+   "title": {
+    "ar": "آخر موعد لدخول الضيوف، وتفويج الخريجين إلى الملعب",
+    "en": "Last entry for guests; graduates walk to the field"
+   }
+  },
+  {
+   "at": "2027-04-15T20:00:00+03:00",
+   "title": {
+    "ar": "افتتاح الحفل بالسلام الملكي",
+    "en": "Opening with the national anthem"
+   }
+  },
+  {
+   "at": "2027-04-15T20:10:00+03:00",
+   "title": {
+    "ar": "الفيديو الرسمي للحفل وفيديو الأهالي",
+    "en": "Official ceremony video and the families' video"
+   }
+  },
+  {
+   "at": "2027-04-15T20:30:00+03:00",
+   "title": {
+    "ar": "كلمة رئيس الجامعة ورئيس مجلس الأمناء وكلمة الخريجين",
+    "en": "Speeches: university president, board chair, graduates"
+   }
+  },
+  {
+   "at": "2027-04-15T21:00:00+03:00",
+   "title": {
+    "ar": "مسيرة الخريجين كلية تلو الأخرى، ثم الخريجات",
+    "en": "Graduates' march, college by college, then female graduates"
+   }
+  },
+  {
+   "at": "2027-04-15T22:30:00+03:00",
+   "title": {
+    "ar": "نهاية الحفل والالتقاء بالخريجين",
+    "en": "End of ceremony, meet your graduate"
+   }
+  }
+ ],
+ "types": [
+  {
+   "id": "family",
+   "icon": "👨‍👩‍👧",
+   "name": {
+    "ar": "أهالي الخريجين",
+    "en": "Graduates' families"
+   },
+   "blurb": {
+    "ar": "كل ما تحتاجه من الوصول حتى لقاء خريجك",
+    "en": "Everything from arrival to meeting your graduate"
+   },
+   "gates": [
+    "1",
+    "2",
+    "4"
+   ],
+   "sections": [
+    {
+     "icon": "🚗",
+     "title": {
+      "ar": "أين أوقف سيارتي؟",
+      "en": "Where do I park?"
+     },
+     "body": {
+      "ar": "ادخل الجامعة حسب خطة المركبات، واتبع اللوحات وتعليمات الأمن إلى مواقف الضيوف: P2-2 وP8 وP9 وP10 وP42 وP59 وP64 وP72 وP73 وP81.",
+      "en": "Enter campus following the vehicle plan, then follow signs and security to the guest lots: P2-2, P8, P9, P10, P42, P59, P64, P72, P73, P81."
+     }
+    },
+    {
+     "icon": "🚌",
+     "title": {
+      "ar": "الحافلات إلى الاستاد",
+      "en": "Buses to the stadium"
+     },
+     "body": {
+      "ar": "حافلات ترددية من المواقف إلى نقطة النزول بجوار مبنى ٦٠، ثم تمشي إلى بوابتك.",
+      "en": "Shuttle buses run from the lots to the drop-off next to Building 60, then walk to your gate."
+     }
+    },
+    {
+     "icon": "🚪",
+     "title": {
+      "ar": "من أي بوابة أدخل؟",
+      "en": "Which gate?"
+     },
+     "body": {
+      "ar": "العوائل: البوابة الغربية (١). الأفراد: البوابة الشمالية (٢). ذوو الإعاقة: البوابة الجنوبية (٤). جهّز تذكرتك، تُمسح مرة واحدة.",
+      "en": "Families: West Gate (1). Individuals: North Gate (2). Guests with disabilities: South Gate (4). Have your ticket ready, it is scanned once."
+     }
+    },
+    {
+     "icon": "💺",
+     "title": {
+      "ar": "أين أجلس؟",
+      "en": "Where do I sit?"
+     },
+     "body": {
+      "ar": "الجلوس في المدرجات حر، بدون مقاعد محجوزة. الخريجون على أرض الملعب حسب الكليات، والخريجات في الجزء الشمالي.",
+      "en": "Seating in the stands is free, no reserved seats. Graduates sit on the field by college; female graduates in the northern part."
+     }
+    },
+    {
+     "icon": "🤝",
+     "title": {
+      "ar": "بعد الحفل",
+      "en": "After the ceremony"
+     },
+     "body": {
+      "ar": "اخرج من نفس بوابة الدخول. التقِ بخريجك في الساحات قرب مبنيي ٥٤ و٦٠ للتصوير. المغادرة قد تأخذ ساعتين بسبب الحافلات والزحام.",
+      "en": "Leave by the gate you came in. Meet your graduate near buildings 54 and 60 for photos. Leaving can take two hours because of buses and traffic."
+     }
+    }
+   ],
+   "tips": [
+    {
+     "ar": "احضر قبل ٧:٠٠ مساءً، بعدها تُغلق البوابات.",
+     "en": "Arrive before 7:00 PM, gates close after that."
+    },
+    {
+     "ar": "عربات لكبار السن متوفرة من المواقف.",
+     "en": "Carts for elderly guests are available from the lots."
+    }
+   ]
+  },
+  {
+   "id": "vip",
+   "icon": "🎖️",
+   "name": {
+    "ar": "ضيوف الشرف",
+    "en": "Guests of honor"
+   },
+   "blurb": {
+    "ar": "المواقف المخصصة والمقاعد الرسمية وأجندة الحفل",
+    "en": "Reserved parking, official seats and the agenda"
+   },
+   "gates": [
+    "1"
+   ],
+   "sections": [
+    {
+     "icon": "🅿️",
+     "title": {
+      "ar": "المواقف المخصصة",
+      "en": "Reserved parking"
+     },
+     "body": {
+      "ar": "مواقف VVIP وVIP بجوار الاستاد مباشرة، ويستقبلكم فريق المراسم عند الوصول.",
+      "en": "VVIP and VIP lots right next to the stadium; the protocol team welcomes you on arrival."
+     }
+    },
+    {
+     "icon": "🚪",
+     "title": {
+      "ar": "الدخول",
+      "en": "Entrance"
+     },
+     "body": {
+      "ar": "مدخل كبار الضيوف من الجهة الغربية قرب المنصة، مع مرافق من فريق التنظيم.",
+      "en": "The guests-of-honor entrance is on the west side near the stage, with an escort from the organizing team."
+     }
+    },
+    {
+     "icon": "💺",
+     "title": {
+      "ar": "مقاعدكم",
+      "en": "Your seats"
+     },
+     "body": {
+      "ar": "المقاعد الرسمية أمام المنصة مباشرة، قبل صفوف الخريجين.",
+      "en": "Official seats are directly in front of the stage, ahead of the graduates' rows."
+     }
+    },
+    {
+     "icon": "☕",
+     "title": {
+      "ar": "الضيافة",
+      "en": "Hospitality"
+     },
+     "body": {
+      "ar": "ركن ضيافة لكبار الضيوف يفتح من ٦:٣٠ مساءً.",
+      "en": "A hospitality lounge for guests of honor opens at 6:30 PM."
+     }
+    },
+    {
+     "icon": "🚗",
+     "title": {
+      "ar": "المغادرة",
+      "en": "Leaving"
+     },
+     "body": {
+      "ar": "مسار خروج مخصص من مواقف VIP بعد الحفل مباشرة.",
+      "en": "A dedicated exit route from the VIP lots right after the ceremony."
+     }
+    }
+   ],
+   "tips": [
+    {
+     "ar": "يُفضّل الوصول قبل ٧:١٥ مساءً.",
+     "en": "Please arrive before 7:15 PM."
+    }
+   ]
+  }
+ ]
+}

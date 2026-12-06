@@ -4,6 +4,11 @@
  */
 import { createRoot } from 'react-dom/client';
 import Journey from '@/components/journey/Journey';
+import Portal from '@/components/portal/Portal';
+import { mockPortal } from './mock-portal';
+import teamsDoc from '@/data/teams.json';
+import visitorsDoc from '@/data/visitors.json';
+import orgsDoc from '@/data/organizers.json';
 import stationsDoc from '@/data/stations.json';
 import gradsDoc from '@/data/graduates.json';
 import colleges from '@/data/colleges.json';
@@ -16,14 +21,20 @@ try { localStorage.setItem('gc-test', '1'); localStorage.removeItem('gc-test'); 
 }
 const grads = (gradsDoc as { graduates: Record<string, unknown>[] }).graduates;
 const female = (g: Record<string, unknown>) => /أنثى|female/i.test(String(g.gender));
+function findGrad(raw: string) {
+  const id = raw.trim().toLowerCase().replace(/[\s-]/g, '');
+  const g = grads.find((x) => String(x.graduate_id).toLowerCase() === id || String(x.student_id) === id);
+  return g ? { ...g, female: female(g) } : null;
+}
 const realFetch = window.fetch.bind(window);
 window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  const pm = url.match(/\/api\/portal\/(.+)$/);
+  if (pm) return mockPortal(pm[1], init?.method ?? 'GET', init?.body ? JSON.parse(String(init.body)) : {}, findGrad);
   const m = url.match(/\/api\/journey\/graduate\/([^/?#]+)/);
   if (!m) return realFetch(input, init);
-  const id = decodeURIComponent(m[1]).trim().toLowerCase();
-  const g = grads.find((x) => String(x.graduate_id).toLowerCase() === id || String(x.student_id).toLowerCase() === id || String(x.student_id).toLowerCase() === `s${id}`);
-  return g ? new Response(JSON.stringify({ ...g, female: female(g) }), { status: 200 }) : new Response('{}', { status: 404 });
+  const g = findGrad(decodeURIComponent(m[1]));
+  return g ? new Response(JSON.stringify(g), { status: 200 }) : new Response('{}', { status: 404 });
 }) as typeof fetch;
 
 const pick = (f: (g: Record<string, unknown>) => boolean) => grads.find(f)!;
@@ -33,8 +44,13 @@ const samples = [
   pick((g) => !female(g) && String(g.seat_zone).endsWith('MG') && g.college_code !== 'CEP'),
 ].map((g) => ({ id: String(g.graduate_id), name: String(g.name), label: String(g.college_code) }));
 
-createRoot(document.getElementById('root')!).render(
+const shared = new URLSearchParams(location.search).get('g');
+const demo = { grad: String(grads[0].student_id), notGrad: '202499999', org: orgsDoc.organizers[0].student_id, notOrg: String(grads[1].student_id) };
+createRoot(document.getElementById('root')!).render(shared
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  <Journey stations={(stationsDoc as any).stations} colleges={colleges as any} stadium={stadium as any} samples={samples}
-    initialDate={null} initialGrad={null} serverNow={new Date().toISOString()} />,
+  ? <Journey stations={(stationsDoc as any).stations} colleges={colleges as any} stadium={stadium as any} samples={samples}
+    initialDate={null} initialGrad={shared} serverNow={new Date().toISOString()} />
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  : <Portal stations={(stationsDoc as any).stations} colleges={colleges as any} stadium={stadium as any} teams={teamsDoc as any} visitors={visitorsDoc as any}
+    demo={demo} serverNow={new Date().toISOString()} />,
 );

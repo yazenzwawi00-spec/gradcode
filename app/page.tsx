@@ -1,5 +1,6 @@
 import Journey from '@/components/journey/Journey';
-import { colleges, graduates, isFemale, stadium, stations } from '@/server/data/files';
+import Portal from '@/components/portal/Portal';
+import { colleges, graduates, isFemale, organizers, stadium, stations, teams, visitors } from '@/server/data/files';
 
 // Rendered per request so a change in /data shows up immediately.
 export const dynamic = 'force-dynamic';
@@ -7,16 +8,17 @@ export const dynamic = 'force-dynamic';
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const all = graduates();
-  // Three sample graduates for the demo picker: a man, a woman, and a postgraduate.
-  const pickSample = (f: (g: (typeof all)[number]) => boolean) => all.find(f);
-  const samples = [
-    pickSample((g) => !isFemale(g) && g.seat_zone.endsWith('MB')),
-    pickSample((g) => isFemale(g) && g.seat_zone.endsWith('FB')),
-    pickSample((g) => !isFemale(g) && g.seat_zone.endsWith('MG') && g.college_code !== 'CEP'),
-  ].filter(Boolean).map((g) => ({ id: g!.graduate_id, name: g!.name, label: g!.college_code }));
-  const date = sp.date && !Number.isNaN(Date.parse(sp.date)) ? new Date(sp.date).toISOString() : null;
-  return (
-    <Journey stations={stations()} colleges={colleges()} stadium={stadium()} samples={samples}
-      initialDate={date} initialGrad={sp.g?.slice(0, 40) ?? null} serverNow={new Date().toISOString()} />
-  );
+  // A shared family link (?g=<graduate id>) opens that graduate's journey directly, without an account.
+  if (sp.g) {
+    const pickSample = (f: (g: (typeof all)[number]) => boolean) => all.find(f);
+    const samples = [pickSample((g) => !isFemale(g)), pickSample((g) => isFemale(g))].filter(Boolean)
+      .map((g) => ({ id: g!.graduate_id, name: g!.name, label: g!.college_code }));
+    const date = sp.date && !Number.isNaN(Date.parse(sp.date)) ? new Date(sp.date).toISOString() : null;
+    return <Journey stations={stations()} colleges={colleges()} stadium={stadium()} samples={samples}
+      initialDate={date} initialGrad={sp.g.slice(0, 40)} serverNow={new Date().toISOString()} />;
+  }
+  const orgs = organizers();
+  // Demo hints on the login screens (all fictional): one ID on each list, one that is not.
+  const demo = { grad: all[0].student_id, notGrad: '202499999', org: orgs[0].student_id, notOrg: all[1].student_id };
+  return <Portal stations={stations()} colleges={colleges()} stadium={stadium()} teams={teams()} visitors={visitors()} demo={demo} serverNow={new Date().toISOString()} />;
 }
