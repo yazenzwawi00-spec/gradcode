@@ -1,4 +1,5 @@
 'use client';
+import LangButton from '@/components/ui/LangButton';
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import { ui, type Lang } from '@/lib/i18n';
@@ -25,7 +26,7 @@ export default function Welcome({ lang, setLang, samples, onGrad, onGuest }: {
         className="relative w-full max-w-md overflow-hidden rounded-t-[32px] bg-sand-50 p-6 pb-8 shadow-2xl sm:rounded-[32px]">
         <motion.div aria-hidden initial={{ scale: 0.6, rotate: -20, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ delay: 0.15, type: 'spring', stiffness: 180 }}
           className="mb-4 grid size-16 place-items-center rounded-3xl bg-brand-700 text-4xl shadow-lg">🎓</motion.div>
-        <button onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} className="absolute end-5 top-5 rounded-full bg-card px-3 py-1.5 text-xs font-semibold ring-1 ring-black/10">{lang === 'ar' ? 'English' : 'العربية'}</button>
+        <div className="absolute end-5 top-5"><LangButton lang={lang} setLang={setLang} /></div>
         <h2 id="welcome-title" className="text-2xl font-bold">{ui('welcomeTitle', lang)}</h2>
         <p className="mt-1 text-ink-600">{ui('welcomeBody', lang)}</p>
         {!browse ? (

@@ -1,4 +1,5 @@
 'use client';
+import LangButton from '@/components/ui/LangButton';
 import { motion, useReducedMotion } from 'motion/react';
 import { BadgeCheck, Bus, CalendarCheck, DoorOpen, Flag, Footprints, GraduationCap, HeartHandshake, Mail, Mic, Shirt, Share2, Users, type LucideIcon } from 'lucide-react';
 import { tx, type Lang, type Text } from '@/lib/i18n';
@@ -7,14 +8,15 @@ export interface FlowDoc { phases: { id: string; name: Text; color: string; step
 const ICONS: Record<string, LucideIcon> = { check: BadgeCheck, gown: Shirt, ticket: Mail, rehearsal: CalendarCheck, gate: DoorOpen, gather: Users, enter: Footprints, start: Mic, march: GraduationCap, meet: HeartHandshake, bus: Bus, card: Share2 };
 
 /** "How the ceremony runs": an announcement-style map of the key steps before, during and after, shown before the home page. */
-export default function Intro({ lang, onDone, doc }: { lang: Lang; onDone: () => void; doc: FlowDoc }) {
+export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setLang: (l: Lang) => void; onDone: () => void; doc: FlowDoc }) {
   const reduce = useReducedMotion();
   const ar = lang === 'ar';
   const fmt = (iso: string, withTime: boolean) => new Intl.DateTimeFormat(ar ? 'ar-SA-u-ca-gregory-nu-arab' : 'en-GB', { timeZone: 'Asia/Riyadh', ...(withTime ? { hour: 'numeric', minute: '2-digit' } : { day: 'numeric', month: 'short' }) }).format(new Date(iso));
   let k = 0;
   return (
     <motion.div className="fixed inset-0 z-50 overflow-y-auto bg-brand-900 text-white" exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-labelledby="flow-title">
-      <div className="mx-auto max-w-md px-5 pb-32 pt-8">
+      <div className="mx-auto max-w-md px-5 pb-32 pt-4">
+        <div className="mb-3 flex justify-end"><LangButton lang={lang} setLang={setLang} onDark /></div>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center text-sm text-gold-400">{ar ? 'حفل تخرج الدفعة ٥٧ · الخميس ١٥ أبريل ٢٠٢٧' : 'Batch 57 graduation · Thu 15 April 2027'}</motion.p>
         <motion.h1 id="flow-title" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-1 text-center text-3xl font-bold">{ar ? 'مجريات الحفل' : 'How the ceremony runs'}</motion.h1>
         <p className="mt-1 text-center text-sm text-white/70">{ar ? 'أهم الخطوات قبل وأثناء وبعد الحفل' : 'The key steps before, during and after'}</p>

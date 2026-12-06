@@ -1,4 +1,5 @@
 'use client';
+import LangButton from '@/components/ui/LangButton';
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import type { Lang } from '@/lib/i18n';
@@ -13,7 +14,7 @@ import { useLive } from '../live/useLive';
 import ThemeButton from '../ui/ThemeButton';
 import Intro, { type FlowDoc } from './Intro';
 import Tour from './Tour';
-import CampusMap, { type CampusDoc } from '../live/CampusMap';
+import CampusMap, { useMapLang, type CampusDoc } from '../live/CampusMap';
 import About from './About';
 import { todaysStation } from '@/lib/journey';
 import { tx } from '@/lib/i18n';
@@ -54,7 +55,8 @@ export default function Portal(p: PortalProps) {
     try { history.pushState(null, '', v === 'home' ? window.location.pathname + window.location.search : `#${v}`); } catch { /* sandboxed */ }
     window.scrollTo({ top: 0 });
   }, []);
-  const setLang = (l: Lang) => { setLangState(l); localStorage.setItem('gc-lang', l); };
+  const setLang = useCallback((l: Lang) => { setLangState(l); localStorage.setItem('gc-lang', l); }, []);
+  useMapLang(setLang);
 
   useEffect(() => {
     const l = new URLSearchParams(window.location.search).get('lang') ?? localStorage.getItem('gc-lang');
@@ -82,12 +84,12 @@ export default function Portal(p: PortalProps) {
 
   if (!ready) return <Skeleton />;
   const doneIntro = () => { setIntro(false); try { localStorage.setItem('gc-intro', '1'); } catch { /* blocked */ } };
-  const introEl = <><AnimatePresence>{intro && <Intro lang={lang} onDone={doneIntro} doc={p.flow} />}</AnimatePresence>{tour && <Tour lang={lang} onClose={() => setTour(false)} />}</>;
+  const introEl = <><AnimatePresence>{intro && <Intro lang={lang} setLang={setLang} onDone={doneIntro} doc={p.flow} />}</AnimatePresence>{tour && <Tour lang={lang} onClose={() => setTour(false)} />}</>;
 
   // Logged-in graduate → the journey page (the main product).
   if (view === 'journey' && me?.account.role === 'GRAD' && me.graduate) {
     return <Journey stations={p.stations} colleges={p.colleges} stadium={p.stadium} samples={[]} initialGrad={null}
-      serverNow={p.serverNow} grad={me.graduate} onExit={logout} live={live} onHome={() => go('home')} campus={p.campus} initialDate={dateOverride} />;
+      serverNow={p.serverNow} grad={me.graduate} onExit={logout} live={live} onHome={() => go('home')} onLang={setLang} campus={p.campus} initialDate={dateOverride} />;
   }
   const logoutBtn = me && <button onClick={logout} className="rounded-full border border-black/10 px-3 py-1.5 text-xs font-medium text-ink-600 hover:bg-card">{t('تسجيل خروج', 'Log out')}</button>;
   const shell = { lang, setLang, banner, onBack: () => go(view === 'family' || view === 'vip' ? 'visitor' : 'home') };
@@ -132,7 +134,7 @@ function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour 
       <div className="relative z-10"><LiveBanner live={live} lang={lang} /></div>
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ background: 'radial-gradient(60% 40% at 50% 0%, #1d4b8a 0%, transparent 70%), radial-gradient(40% 30% at 90% 100%, #d4af3755 0%, transparent 70%)' }} />
       <div className="relative mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-10 pt-6">
-        <div className="flex justify-end gap-2"><ThemeButton lang={lang} onDark /><button onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/20">{lang === 'ar' ? 'English' : 'العربية'}</button></div>
+        <div className="flex justify-end gap-2"><ThemeButton lang={lang} onDark /><LangButton lang={lang} setLang={setLang} onDark /></div>
         <div className="mt-10 text-center">
           <motion.div initial={{ y: -30, rotate: -25, opacity: 0 }} animate={{ y: 0, rotate: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 12 }} className="mx-auto mb-4 grid size-24 place-items-center rounded-[28px] bg-gold-500 text-5xl shadow-2xl shadow-gold-500/30">🎓</motion.div>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="text-sm tracking-wide text-gold-400">{t('جامعة الملك فهد للبترول والمعادن', 'KFUPM')}</motion.p>

@@ -1,4 +1,5 @@
 'use client';
+import LangButton from '@/components/ui/LangButton';
 import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import type { Lang, Text } from '@/lib/i18n';
@@ -50,7 +51,7 @@ export function Shell({ lang, setLang, onBack, title, subtitle, children, right,
           </div>
           {right}
           <ThemeButton lang={lang} />
-          <button onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} className="rounded-full bg-card px-3 py-1.5 text-xs font-semibold shadow-sm ring-1 ring-black/5" aria-label="Language">{lang === 'ar' ? 'EN' : 'ع'}</button>
+          <LangButton lang={lang} setLang={setLang} />
         </div>
       </header>
       <motion.main key={title} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}

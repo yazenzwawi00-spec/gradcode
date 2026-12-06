@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>خريطة الحفل ثلاثية الأبعاد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm wayfinding, like a phone maps app on ceremony night
+   IDEA: the organizers' paper traffic plan, lifted into a 3D model you can turn in your hand
+   PICTURE: the map itself fills the screen; chrome floats on frosted cards
+   COLOUR and TYPE: GradCode navy #0B1F3A + gold #D4AF37 chrome; route colours copied from the plan; IBM Plex Sans Arabic
+   LAYOUT: full-bleed map, mode tabs + group chips on top, info sheet slides from the bottom */
+:root{color-scheme:light dark;--navy:#0B1F3A;--gold:#D4AF37;--card:light-dark(rgba(255,255,255,.86),rgba(14,24,42,.86));--ink:light-dark(#0B1F3A,#EEF2F8);--mut:light-dark(#5B6678,#9AA6B8);--line:light-dark(rgba(11,31,58,.12),rgba(255,255,255,.14));--bg:light-dark(#EEF0F2,#0E1626)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.45 "IBM Plex Sans Arabic",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:12px;padding:2px 7px;border-radius:7px;background:rgba(255,255,255,.92);color:#0B1F3A;box-shadow:0 1px 3px rgba(0,0,0,.18);transform:translate(-50%,-50%);will-change:transform}
+.lb.big{font-size:14px;padding:4px 10px;background:#0B1F3A;color:#fff;border:1.5px solid var(--gold)}
+.lb.gate{background:#fff;border:2px solid currentColor;font-size:11px}
+.lb.pin{font-size:11px;font-weight:700;color:#fff}
+.lb.hid{display:none}
+.lb.road{background:none;box-shadow:none;color:#6B7280;font-weight:500;font-style:italic;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.lb.num{font-size:10.5px;padding:1px 5px;background:rgba(255,255,255,.8);color:#5B6678;font-weight:500}
+.top{position:fixed;top:max(10px,env(safe-area-inset-top));inset-inline:10px;display:flex;flex-direction:column;gap:8px;z-index:5;pointer-events:none}
+.bar{display:flex;gap:8px;align-items:center;pointer-events:auto}
+.card{background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 24px rgba(11,31,58,.14)}
+.title{padding:8px 14px;flex:1}
+.title h1{margin:0;font-size:17px;line-height:1.2}
+.title p{margin:0;font-size:12.5px;color:var(--mut)}
+.tabs{display:flex;padding:4px;gap:2px}
+.tabs button,.chip,.ib,.act{font:inherit;border:0;cursor:pointer;color:inherit;background:transparent}
+.tabs button{padding:8px 12px;border-radius:12px;font-weight:600;font-size:13.5px;min-height:40px}
+.tabs button[aria-pressed=true]{background:var(--navy);color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;pointer-events:auto;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:600;min-height:38px}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed=true]{outline:2px solid var(--c);background:light-dark(#fff,#1b2a44)}
+.side{position:fixed;inset-inline-start:10px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:5}
+.ib{width:46px;height:46px;display:grid;place-items:center;font-weight:700;font-size:13px}
+.ib svg{width:22px;height:22px}
+#compass svg{transition:transform .1s}
+.sheet{position:fixed;inset-inline:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;padding:14px 16px 16px;max-width:460px;margin-inline-start:auto;transform:translateY(130%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}
+.sheet h2{margin:0 0 2px;font-size:19px;line-height:1.25}
+.sheet .tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--mut)}
+.sheet .tag i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.sheet ul{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.sheet li{display:flex;gap:8px;font-size:14.5px}
+.sheet li b{flex:none;color:var(--mut);font-weight:500;min-width:84px}
+.sheet .x{position:absolute;inset-inline-end:8px;top:8px;width:40px;height:40px;border-radius:50%}
+.est{font-size:11.5px;color:var(--mut);margin-top:8px}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.act{padding:9px 14px;border-radius:12px;background:var(--navy);color:#fff;font-weight:600;font-size:13.5px;min-height:42px}
+.act.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.legend{position:fixed;inset-inline-end:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;padding:10px 12px;font-size:12.5px;display:grid;gap:4px;max-width:230px}
+.legend div{display:flex;align-items:center;gap:7px}
+.legend i{width:20px;height:5px;border-radius:3px;background:var(--c);flex:none}
+.legend small{color:var(--mut);font-size:11px}
+.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9;padding:14px 16px;max-width:320px;text-align:center;display:none}
+.toast.on{display:block}
+#load{position:fixed;inset:0;display:grid;place-items:center;z-index:8;background:var(--bg);font-weight:600;transition:opacity .4s}
+#load.off{opacity:0;pointer-events:none}
+#svgwrap{position:fixed;inset:0;display:none;touch-action:none;background:#F4F3EF}
+#svgwrap svg{width:100%;height:100%;display:block}
+.r2d{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:6;stroke-dasharray:14 10;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-24}}
+@media(prefers-reduced-motion:reduce){.r2d{animation:none}}
+@media(max-width:600px){.legend{display:none}.title p{display:none}.tabs button{padding:8px 9px;font-size:13px}.sheet{inset-inline:6px;max-width:none}}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.places{position:fixed;z-index:7;inset-inline:10px;top:max(10px,env(safe-area-inset-top));max-width:420px;margin-inline-start:auto;max-height:min(72vh,640px);display:none;flex-direction:column;overflow:hidden}
+.places.on{display:flex}
+.phead{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--line)}
+.phead input{flex:1;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:light-dark(#fff,#101b2f);color:var(--ink)}
+.phead .ib{width:44px;height:44px;border-radius:12px}
+.plist{overflow-y:auto;padding:4px 8px 10px;-webkit-overflow-scrolling:touch}
+.plist h3{font-size:12px;color:var(--mut);margin:10px 6px 4px;font-weight:600}
+.plist button{display:flex;align-items:center;gap:10px;width:100%;text-align:start;padding:10px 8px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:14.5px;cursor:pointer;min-height:44px}
+.plist button:hover,.plist button:focus-visible{background:light-dark(#EEF2F7,#1b2a44)}
+.plist i{width:12px;height:12px;border-radius:4px;background:var(--c);flex:none}
+.plist .empty{padding:14px;color:var(--mut)}
+.lb.end{background:var(--c);color:#fff;font-size:12.5px;border:2px solid #fff}
+.side .ib{font-size:20px}
+@media(max-height:620px){#zin,#zout{display:none}}
+</style>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<div id="load">جاري تحميل الخريطة…</div>
+<div id="stage"></div>
+<div id="svgwrap"></div>
+<div id="labels"></div>
+
+<div class="top">
+  <div class="bar">
+    <div class="card title"><h1 id="t1">خريطة يوم الحفل</h1><p id="t2">اسحب للتحريك، إصبعين للتدوير والتكبير، واضغط على أي مكان</p></div>
+    <button class="card ib" id="find" aria-label="ابحث عن مكان"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+    <button class="card ib" id="lang" aria-label="English">EN</button>
+  </div>
+  <div class="bar"><div class="card tabs" id="tabs" role="group"></div></div>
+  <div class="chips" id="chips" role="group"></div>
+</div>
+
+<div class="side">
+  <button class="card ib" id="zin" aria-label="تكبير">+</button>
+  <button class="card ib" id="zout" aria-label="تصغير">−</button>
+  <button class="card ib" id="compass" aria-label="الشمال"><svg viewBox="0 0 24 24"><path d="M12 2l4 10h-8z" fill="#E53935"/><path d="M12 22l-4-10h8z" fill="#9AA6B8"/></svg></button>
+  <button class="card ib" id="home" aria-label="الملعب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="13" rx="9" ry="6"/><ellipse cx="12" cy="13" rx="4.5" ry="2.6"/><path d="M3 13v-2c0-3.3 4-6 9-6s9 2.7 9 6v2"/></svg></button>
+  <button class="card ib" id="dim" aria-label="2D">2D</button>
+</div>
+
+<div class="card legend" id="legend"></div>
+
+<div class="card sheet" id="sheet" role="dialog" aria-live="polite">
+  <button class="ib x" id="sx" aria-label="إغلاق">✕</button>
+  <div class="tag" id="stag"></div>
+  <h2 id="sh"></h2>
+  <ul id="sl"></ul>
+  <div class="acts" id="sa"></div>
+  <div class="est" id="se"></div>
+</div>
+
+<div class="card places" id="places" role="dialog">
+  <div class="phead"><input id="q" type="search" autocomplete="off" placeholder="ابحث عن مكان…"><button class="ib" id="px" aria-label="إغلاق">✕</button></div>
+  <div class="plist" id="plist"></div>
+</div>
+<div class="card toast" id="toast"></div>
+
+<script src="campus-data.js"></script>
+<script>
+// ---------- hand-traced places (pixel coords on the organizers' vehicle-entry map) ----------
+window.CAMPUS = (()=>{
+const T = window.CAMPUS_TRACE;
+const G = T.groups;
+// lot metadata: name, group, note
+const LOTMETA = {
+ STADIUM:{ar:'موقع الحفل: الملعب (مبنى ٣٦)',en:'Ceremony venue: Stadium (Bldg 36)',kind:'venue'},
+ P1:{ar:'مواقف ١: للعوائل فقط',en:'Parking 1: families only',g:'fam',note:'مواقف السفارة، في أرض القنصلية الأمريكية، وفيها حافلة إلى الملعب'},
+ '59':{ar:'مواقف ٥٩',en:'Parking 59',g:'fam'},'59W':{ar:'مواقف ٥٩ (الغربية)',en:'Parking 59 West',g:'fam'},
+ '42':{ar:'مواقف ٤٢',en:'Parking 42',g:'fam'},'73':{ar:'مواقف ٧٣',en:'Parking 73',g:'fam'},'81':{ar:'مواقف ٨١',en:'Parking 81',g:'fam'},
+ '58':{ar:'مواقف ٥٨',en:'Parking 58',g:'fam'},'48':{ar:'مواقف ٤٨',en:'Parking 48',g:'fam'},'72':{ar:'مواقف ٧٢',en:'Parking 72',g:'fam'},
+ '20':{ar:'مواقف ٢٠',en:'Parking 20',g:'sgl'},'19':{ar:'مواقف ١٩',en:'Parking 19',g:'sgl'},'19B':{ar:'مواقف ١٩',en:'Parking 19',g:'sgl'},
+ '11':{ar:'مواقف ١١',en:'Parking 11',g:'sgl'},'25':{ar:'مواقف ٢٥',en:'Parking 25',g:'sgl'},'77':{ar:'مواقف ٧٧',en:'Parking 77',g:'sgl'},
+ '18':{ar:'مواقف ١٨',en:'Parking 18',g:'sgl'},'23':{ar:'مواقف ٢٣',en:'Parking 23',g:'sgl'},'14':{ar:'مواقف ١٤',en:'Parking 14',g:'sgl'},
+ '63':{ar:'مواقف ٦٣',en:'Parking 63',g:'sgl'},'64':{ar:'مواقف ٦٤',en:'Parking 64',g:'sgl'},
+ SCH:{ar:'مواقف مدارس الجامعة',en:'KFUPM School parking',g:'fem',note:'مواقف الطالبات غير الساكنات'},
+ EAST:{ar:'إيست بارك: مواقف الموظفين',en:'East Park: staff parking',kind:'staff',note:'للموظفين المشاركين في تنظيم الحفل'},
+ VIP:{ar:'مواقف كبار الزوار',en:'VIP parking',g:'vip'},
+};
+T.lots.VIP2=[[938,742],[1018,776],[1012,792],[934,762]];
+LOTMETA.VIP2={ar:'مواقف كبار الزوار عند بوابة الملعب',en:'VIP parking at the Stadium Gate',g:'vip',note:'بجانب مبنى ٦٩ (بوابة الملعب)'};
+T.lots.ELD=[[870,846],[884,840],[918,864],[910,878]];
+T.lots.DIS=[[856,856],[870,848],[908,878],[898,890]];
+LOTMETA.ELD={ar:'مواقف كبار السن',en:'Seniors parking',kind:'yellow',note:'الاسم مقروء تقريباً من الخريطة'};
+LOTMETA.DIS={ar:'مواقف ذوي الاحتياجات الخاصة',en:'Accessible parking',kind:'orange',note:'مع البوابة الجنوبية ٤ للملعب'};
+const B=(id,ar,en,h,p,extra)=>Object.assign({id,ar,en,h,p},extra||{});
+const rect=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+// Footprints traced from the official KFUPM master plan ("KFUPM TODAY"), warped onto this map. Names from its legend. Heights are ESTIMATES.
+const BUILD=[
+ B('b60','مبنى ٦٠: قاعة الملك فهد','Bldg 60: King Fahad Auditorium',18,[[900,820],[920,800],[945,800],[952,830],[945,846],[920,856],[902,846]],{note:'نقطة نزول الحافلات بجانبه، ويخرج الخريجون إلى مواقفه',hi:1}),
+ B('b54','مبنى ٥٤: المبنى متعدد الأغراض','Bldg 54: Multipurpose Building',14,[[958,800],[980,786],[1015,800],[1015,826],[980,841],[952,826]],{note:'تخرج الخريجات إلى المواقف القريبة منه',hi:1}),
+ B('b69','مبنى ٦٩: بوابة الملعب','Bldg 69: Stadium Gate',9,rect(910,744,926,762),{hi:1}),
+ B('b52','مبنى ٥٢: بنك الرياض','Bldg 52: Riyad Bank',7,rect(1024,784,1042,800)),
+ B('b65','مبنى ٦٥: الدفاع المدني والسلامة','Bldg 65: Fire Station & Safety Control',10,rect(717,762,750,826)),
+ B('b27','مبنى ٢٧: المركز الطبي','Bldg 27: Medical Center',10,[[700,893],[750,893],[750,956],[707,958],[700,930]],{hi:1,note:'أقرب مركز طبي لموقع الحفل'}),
+ B('b78','مبنى ٧٨: كلية هندسة البترول وعلوم الأرض','Bldg 78: College of Petroleum Eng. & Geosciences',18,[[602,860],[640,850],[690,870],[697,905],[660,918],[612,905]]),
+ B('b76','مبنى ٧٦: قاعات كلية البترول','Bldg 76: Petroleum Eng. classrooms',16,[[541,882],[558,876],[620,922],[606,936]]),
+ B('b38','مبنى ٣٨: البوابة الرئيسية','Bldg 38: Main Gate',8,rect(700,683,724,698),{hi:1}),
+ B('b28','مبنى ٢٨: مختبر أبحاث الطاقة','Bldg 28: Energy Research Lab',12,[[635,1032],[675,1032],[675,1008],[695,1003],[707,1015],[707,1052],[635,1052]]),
+ B('b35','مبنى ٣٥: مطبعة الجامعة','Bldg 35: KFUPM Press',10,rect(752,1108,790,1137)),
+ B('b34','مبنى ٣٤: مقسم الهاتف','Bldg 34: Telephone Exchange',10,rect(807,1110,827,1125)),
+ B('b53','مبنى ٥٣: المكتبة التجارية','Bldg 53: Book Store',9,rect(770,1152,810,1180)),
+ B('b33','مبنى ٣٣: محطة المياه الجنوبية','Bldg 33: South Water Plant',8,[[860,1170],[880,1170],[880,1188],[908,1188],[908,1212],[880,1212],[880,1230],[860,1230],[860,1212],[835,1212],[835,1188],[860,1188]]),
+ B('b59','مبنى ٥٩: قاعات دراسية','Bldg 59: Classrooms',16,[[405,700],[440,694],[482,778],[455,795]]),
+ B('b80','مبنى ٨٠: القاعات الكبيرة','Bldg 80: Large Classrooms',14,[[363,727],[391,721],[419,782],[391,793]]),
+ B('b79','مبنى ٧٩: كلية الدراسات العامة','Bldg 79: College of General Studies',14,[[352,704],[408,705],[410,722],[355,722]]),
+ B('b39','مبنى ٣٩: مجمع التربية البدنية','Bldg 39: Physical Education Complex',14,[[441,640],[505,640],[535,662],[532,693],[446,690]]),
+ B('b40','مبنى ٤٠: الكافتيريا','Bldg 40: Student Cafeteria',10,rect(380,571,436,640)),
+ B('b68','مبنى ٦٨: مبنى العمادات','Bldg 68: Deanship Building',12,rect(347,652,400,698)),
+ B('b22','مبنى ٢٢: قاعات دراسية','Bldg 22: Classrooms',16,rect(463,871,508,899)),
+ B('b21','مبنى ٢١: مبنى الإدارة','Bldg 21: Administration Building',20,rect(424,854,466,882)),
+ B('b8','مبنى ٨: المكتبة المركزية','Bldg 8: Central Library',18,rect(380,804,419,838)),
+ B('b9','مبنى ٩: مركز أعضاء هيئة التدريس والطلاب','Bldg 9: Faculty & Student Center',14,rect(397,840,422,870)),
+ B('b10','مبنى ١٠: مركز الأمير نايف','Bldg 10: Prince Nayef Center',14,rect(391,884,424,904)),
+ B('b11','مبنى ١١: الصالة الرياضية','Bldg 11: Gymnasium',14,rect(432,915,489,958)),
+ B('b24','مبنى ٢٤: كلية إدارة الأعمال','Bldg 24: Business School',16,rect(492,932,534,968)),
+ B('b19','مبنى ١٩: كلية العلوم البيئية','Bldg 19: College of Environmental Science',14,rect(330,910,362,947)),
+ B('b45','مبنى ٤٥: المطبخ المركزي','Bldg 45: Central Kitchen',10,rect(602,182,661,247)),
+ B('b44n','مبنى ٤٤: المستودعات','Bldg 44: Storehouses',10,rect(740,163,793,222)),
+ B('b44','مبنى ٤٤: مجمع المستودعات','Bldg 44: Storehouses Complex',11,[[775,350],[812,340],[895,362],[896,444],[822,450],[775,420]]),
+ B('b58','مبنى ٥٨: السنة التحضيرية','Bldg 58: Preparatory Year',16,rect(643,315,682,421)),
+ B('b57','مبنى ٥٧: السنة التحضيرية','Bldg 57: Preparatory Year',16,rect(683,303,707,409)),
+ B('b66','مبنى ٦٦: المركز التجاري (المول)','Bldg 66: KFUPM Mall',12,[[582,358],[605,348],[630,360],[632,388],[607,398],[582,388]]),
+ B('b46','مبنى ٤٦: ورشة صيانة السيارات','Bldg 46: Car Maintenance Workshop',8,rect(820,453,855,485)),
+ B('b26','مبنى ٢٦: مختبر المعدات الثقيلة','Bldg 26: Heavy Equipment Lab',12,rect(290,640,330,680)),
+];
+const CYL=[{id:'b67',ar:'٦٧: خزان المياه العذبة',en:'67: Sweet Water Tank',h:14,c:[805,1224],r:12},{id:'b67b',ar:'خزان مياه',en:'Water tank',h:14,c:[800,1200],r:12},
+ {id:'b20',ar:'مبنى ٢٠: مركز المؤتمرات',en:'Bldg 20: Conference Center',h:10,c:[372,946],r:12,seg:6},
+ {id:'b37',ar:'٣٧: نصب الملك عبدالعزيز',en:'37: King Abdulaziz Monument',h:30,c:[905,724],r:4,seg:8,hi:1}];
+// multi-storey car parks from the plan legend: these lots are raised as decks
+const DECKS={'64':'مواقف متعددة الأدوار (مبنى ٦٤)','72':'مواقف طلاب متعددة الأدوار (مبنى ٧٢)','73':'مواقف طلاب متعددة الأدوار (مبنى ٧٣)','81':'مبنى المواقف (مبنى ٨١)'};
+// named roads from the plan
+const ROADS=[{ar:'الطريق الدائري الأكاديمي',en:'Academic Ring Road',p:[330,268]},{ar:'الطريق الدائري الأكاديمي',en:'Academic Ring Road',p:[480,1040]},
+ {ar:'طريق د. بكر بن بكر',en:'Dr. Bakr Bin Bakr Rd',p:[282,1130]},{ar:'طريق الخبر الدمام الرياض السريع',en:'Al-Khobar–Dammam–Riyadh Expressway',p:[1215,560]},{ar:'الطريق إلى أرامكو',en:'Road to Saudi Aramco',p:[330,190]}];
+// stadium centre + gates (gate angles read from the organizers' stadium diagram, rotated onto this map)
+const ST={c:[829,786],r:64};
+const SG=[
+ {ar:'بوابة ١ الغربية',en:'Gate 1 West',a:-171,k:'gate',note:'بوابة دخول الزوار'},
+ {ar:'بوابة ٢ الشمالية',en:'Gate 2 North',a:-87,k:'gate',note:'بوابة دخول الزوار'},
+ {ar:'بوابة ٣ الشرقية',en:'Gate 3 East',a:17,k:'gate',note:'بوابة دخول الزوار'},
+ {ar:'بوابة ٤ الجنوبية',en:'Gate 4 South',a:82,k:'gate',note:'بوابة الزوار وذوي الاحتياجات الخاصة'},
+ {ar:'مخرج الطلاب',en:'Male graduates exit',a:118,k:'exit',note:'جنوب غرب الملعب، ثم إلى مواقف مبنى ٦٠'},
+ {ar:'مخرج الطالبات',en:'Female graduates exit',a:-19,k:'exit',note:'شرق الملعب، ثم إلى المواقف قرب مبنى ٥٤'},
+];
+// campus gates
+const CG=[
+ {ar:'بوابة ١',en:'Gate 1',g:'fam',p:[706,1228]},
+ {ar:'بوابة ٢',en:'Gate 2',g:'sgl',p:[128,295]},
+ {ar:'بوابة ٣',en:'Gate 3',g:'vip',p:[972,726]},
+ {ar:'بوابة ٥',en:'Gate 5',g:'fem',p:[1296,1004]},
+ {ar:'بوابة وادي الظهران',en:'Dhahran Valley gate',g:'fac',p:[1302,1070]},
+];
+return {G,T,LOTMETA,BUILD,CYL,ST,SG,CG,DECKS,ROADS};
+})();
+</script>
+
+<script type="importmap">{"imports":{"three":"./three-map.js","three/addons/controls/MapControls.js":"./map-controls.js"}}</script>
+
+<script type="module">
+{
+const C = window.CAMPUS, {G,T,LOTMETA,BUILD,CYL,ST,SG,CG,DECKS,ROADS} = C;
+const $ = s=>document.querySelector(s);
+const qs = new URLSearchParams(location.search);
+let lang = qs.get('lang') === 'en' ? 'en' : 'ar', mode = 'in', group = 'all', is3D = true;
+const K = 1.5, CX = 695, CY = 858;            // 1 map pixel ~ 1.5 m (estimate from the stadium size)
+const BOUNDS = {x0:35, y0:140, x1:1355, y1:1575};
+const W = p=>[(p[0]-CX)*K,(p[1]-CY)*K];
+const L = o=> lang==='ar'?o.ar:(o.en||o.ar);
+const UI = {
+ ar:{t1:'خريطة يوم الحفل',t2:'اسحب للتحريك، إصبعين للتدوير والتكبير، واضغط على أي مكان',in:'دخول السيارات',out:'خروج السيارات',bus:'الحافلات',all:'الكل',who:'لمن',gate:'البوابة',note:'ملاحظة',h:'الارتفاع',dest:'الوجهة',showIn:'مسار الدخول',showOut:'مسار الخروج',showBus:'مسار الحافلة',est:'الارتفاعات والمواقع تقديرية، مرسومة من خرائط المنظمين ومخطط الجامعة.',lite:'فتحنا النسخة الخفيفة (2D) لأن جهازك قد يكون بطيئاً مع 3D.',slow:'الخريطة ثقيلة على جهازك. تبي النسخة الخفيفة؟',yes:'نعم، 2D',no:'لا، خلّها',leg:'المسارات',m:'م تقريباً',venue:'مكان الحفل',staff:'الموظفون المشاركون',search:'ابحث عن مكان…',none:'ما لقينا مكان بهذا الاسم',cVenue:'الحفل والبوابات',cGates:'بوابات الجامعة',cLots:'المواقف',cB:'المباني',sgate:'بوابة الملعب',gexit:'مخرج الخريجين',to:'إلى',route:'مسار'},
+ en:{t1:'Ceremony day map',t2:'Drag to move, two fingers to rotate and zoom, tap any place',in:'Cars in',out:'Cars out',bus:'Shuttles',all:'All',who:'For',gate:'Gate',note:'Note',h:'Height',dest:'Goes to',showIn:'Entry route',showOut:'Exit route',showBus:'Shuttle route',est:'Heights and positions are estimates traced from the organizers’ maps and the campus plan.',lite:'Opened the light 2D map because this device may be slow in 3D.',slow:'The 3D map is heavy on this device. Switch to 2D?',yes:'Yes, 2D',no:'Keep 3D',leg:'Routes',m:'m (est.)',venue:'Ceremony venue',staff:'Event staff',search:'Search a place…',none:'No place with that name',cVenue:'Venue and gates',cGates:'Campus gates',cLots:'Parking',cB:'Buildings',sgate:'Stadium gate',gexit:'Graduates exit',to:'To',route:'Route'}
+};
+const u = k=>UI[lang][k];
+const routesOf = m => T.routes[m];
+const groupsOf = m => [...new Set(routesOf(m).map(r=>r.g))];
+const visible = r => group==='all' || r.g===group;
+const centroid = p=>{let x=0,y=0;p.forEach(q=>{x+=q[0];y+=q[1]});return [x/p.length,y/p.length];};
+const lotColor = k=>{const m=LOTMETA[k]; if(k==='STADIUM')return '#E8DF7A'; if(m.kind==='staff')return '#F3BE7A'; if(m.kind==='yellow')return '#F4D03F'; if(m.kind==='orange')return '#E8743B'; return G[m.g].color;};
+const NOLABEL = ['ELD','DIS','59W','19B','VIP2','STADIUM'];
+function shortName(k){ if(k==='P1') return '1'; if(k==='SCH') return lang==='ar'?'مواقف المدارس':'School lot'; if(k==='EAST') return 'East Park'; if(k==='VIP') return 'VIP'; return k.replace('W','').replace('B','');}
+function infoLot(k){const m=LOTMETA[k]; const o={...m,lot:k}; if(m.kind==='venue') o.kindText=u('venue'); if(m.kind==='staff') o.kindText=u('staff'); o.est=1; return o;}
+
+// lane offsets so two groups that share a road get two neat parallel lines instead of one on top of the other (map px)
+const LANE = {in:{fam:-4.5,vip:4.5,fem:-4.5,fac:4.5,sgl:0}, out:{fam:-4.5,vip:4.5,fem:-4.5,sgl:0}, bus:{bus303:-5,busfac:5,sgl:2.5,fam:-2.5,busemb:0}};
+function offsetLine(p,d){ if(!d) return p.map(q=>[...q]); const n=p.length, out=[];
+  for(let i=0;i<n;i++){ const a=p[Math.max(0,i-1)], b=p[Math.min(n-1,i+1)]; let dx=b[0]-a[0], dy=b[1]-a[1]; const l=Math.hypot(dx,dy)||1; dx/=l; dy/=l; out.push([p[i][0]-dy*d, p[i][1]+dx*d]); }
+  return out; }
+const routePts = r=> offsetLine(r.p, (LANE[mode]||{})[r.g]||0);
+
+// ---------- places index (for the search list) ----------
+function placeList(){
+  const P=[];
+  P.push({cat:'cVenue',ar:LOTMETA.STADIUM.ar,en:LOTMETA.STADIUM.en,px:ST.c,info:()=>infoLot('STADIUM'),c:'#D4AF37',z:380});
+  SG.forEach(g=>{const a=g.a*Math.PI/180; P.push({cat:'cVenue',ar:g.ar,en:g.en,px:[ST.c[0]+Math.cos(a)*ST.r,ST.c[1]+Math.sin(a)*ST.r],info:()=>sgInfo(g),c:g.k==='gate'?'#0E7A55':'#C0392B',z:300});});
+  CG.forEach(g=>P.push({cat:'cGates',ar:g.ar,en:g.en,px:g.p,info:()=>({...g,kindText:L(G[g.g])}),c:G[g.g].color,z:420}));
+  Object.keys(T.lots).filter(k=>k!=='STADIUM').forEach(k=>P.push({cat:'cLots',ar:LOTMETA[k].ar,en:LOTMETA[k].en,px:centroid(T.lots[k]),info:()=>infoLot(k),c:lotColor(k),z:420}));
+  BUILD.forEach(b=>P.push({cat:'cB',ar:b.ar,en:b.en,px:centroid(b.p),info:()=>({...b}),c:'#BBAE95',z:360}));
+  CYL.forEach(b=>P.push({cat:'cB',ar:b.ar,en:b.en,px:b.c,info:()=>({...b}),c:'#BBAE95',z:360}));
+  return P;
+}
+const sgInfo = g=>({...g,kindText:g.k==='gate'?u('sgate'):u('gexit'),color:g.k==='gate'?'#0E7A55':'#C0392B'});
+const norm = s=>s.toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+function renderPlaces(){
+  const q=norm($('#q').value.trim()); const list=$('#plist'); list.innerHTML='';
+  const all=placeList().filter(p=>!q || norm(p.ar).includes(q) || norm(p.en).includes(q));
+  if(!all.length){ const d=document.createElement('div'); d.className='empty'; d.textContent=u('none'); list.append(d); return; }
+  let cat='';
+  for(const p of all){ if(p.cat!==cat){ cat=p.cat; const h=document.createElement('h3'); h.textContent=u(cat); list.append(h);}
+    const b=document.createElement('button'); const i=document.createElement('i'); i.style.setProperty('--c',p.c); const s=document.createElement('span'); s.textContent=L(p); b.append(i,s);
+    b.onclick=()=>{ closePlaces(); focusPlace(p); }; list.append(b); }
+}
+function openPlaces(){ $('#places').classList.add('on'); $('#q').placeholder=u('search'); renderPlaces(); setTimeout(()=>$('#q').focus(),50); }
+function closePlaces(){ $('#places').classList.remove('on'); $('#q').blur(); }
+$('#find').onclick=openPlaces; $('#px').onclick=closePlaces; $('#q').oninput=renderPlaces;
+addEventListener('keydown',e=>{ if(e.key==='Escape'){ closePlaces(); $('#sheet').classList.remove('on'); }});
+function focusPlace(p){ openSheet(p.info()); if(is3D&&three) three.focus(p.px,p.z); else if(svg2d) svg2d.focus(p.px); }
+
+// ---------- UI chrome ----------
+function renderChrome(){
+  document.documentElement.lang = lang; document.documentElement.dir = lang==='ar'?'rtl':'ltr';
+  $('#t1').textContent=u('t1'); $('#t2').textContent=u('t2'); $('#lang').textContent = lang==='ar'?'EN':'ع';
+  $('#tabs').innerHTML = ['in','out','bus'].map(m=>`<button data-m="${m}" aria-pressed="${m===mode}">${u(m)}</button>`).join('');
+  const gs = groupsOf(mode);
+  $('#chips').innerHTML = `<button class="chip card" data-g="all" style="--c:#0B1F3A" aria-pressed="${group==='all'}"><i></i>${u('all')}</button>` +
+    gs.map(g=>`<button class="chip card" data-g="${g}" style="--c:${G[g].color}" aria-pressed="${group===g}"><i></i>${L(G[g])}</button>`).join('');
+  $('#legend').innerHTML = `<strong>${u('leg')}: ${u(mode)}</strong>` + gs.map(g=>`<div style="--c:${G[g].color}"><i></i><span>${L(G[g])}${G[g].gate?` <small>(${lang==='ar'?G[g].gate:G[g].gateEn})</small>`:''}</span></div>`).join('');
+  $('#dim').textContent = is3D?'2D':'3D';
+  const sel=$('#chips [aria-pressed=true]'); if(sel) sel.scrollIntoView({block:'nearest',inline:'center'});
+}
+$('#tabs').onclick = e=>{const b=e.target.closest('button'); if(!b||b.dataset.m===mode) return; mode=b.dataset.m; if(group!=='all' && !groupsOf(mode).includes(group)) group='all'; update(true);};
+$('#chips').onclick = e=>{const b=e.target.closest('button'); if(!b) return; group=b.dataset.g; update(true);};
+$('#lang').onclick = ()=>{lang = lang==='ar'?'en':'ar'; $('#sheet').classList.remove('on'); update(false); relabel(); if($('#places').classList.contains('on')) renderPlaces();};
+$('#sx').onclick = ()=>$('#sheet').classList.remove('on');
+
+function openSheet(info){
+  const s=$('#sheet'); const g = info.g && G[info.g]; const col = g?g.color:(info.color||'#0B1F3A');
+  const tg=$('#stag'); tg.textContent=''; tg.style.setProperty('--c',col); const i=document.createElement('i'); tg.append(i, document.createTextNode(info.kindText||(g?L(g):'')));
+  $('#sh').textContent = L(info);
+  const rows=[];
+  if(g) rows.push([u('who'),L(g)]);
+  if(g && g.gate) rows.push([u('gate'),lang==='ar'?g.gate:g.gateEn]);
+  if(info.toAr) rows.push([u('dest'),lang==='ar'?info.toAr:info.toEn]);
+  if(info.note) rows.push([u('note'),info.note]);
+  if(info.h) rows.push([u('h'),`${info.h} ${u('m')}`]);
+  const ul=$('#sl'); ul.textContent=''; rows.forEach(([a,b])=>{const li=document.createElement('li');const bb=document.createElement('b');bb.textContent=a;const sp=document.createElement('span');sp.textContent=b;li.append(bb,sp);ul.append(li);});
+  const acts=$('#sa'); acts.textContent='';
+  if(info.g && !info.isRoute){
+    for(const m of ['in','out','bus']){ if(!groupsOf(m).includes(info.g)) continue;
+      const b=document.createElement('button'); b.className='act'+(m!=='in'?' alt':''); b.textContent=u(m==='in'?'showIn':m==='out'?'showOut':'showBus');
+      b.onclick=()=>{mode=m;group=info.g;update(true);s.classList.remove('on');}; acts.append(b);}
+  }
+  $('#se').textContent = (info.h||info.est)?u('est'):'';
+  s.classList.add('on');
+}
+function toast(msg,btns){const t=$('#toast');t.textContent='';const p=document.createElement('p');p.style.margin='0 0 10px';p.textContent=msg;t.append(p);
+  const row=document.createElement('div');row.className='acts';row.style.justifyContent='center';
+  (btns||[]).forEach(([txt,fn,alt])=>{const b=document.createElement('button');b.className='act'+(alt?' alt':'');b.textContent=txt;b.onclick=()=>{t.classList.remove('on');fn&&fn();};row.append(b);});
+  if(!btns){setTimeout(()=>t.classList.remove('on'),3800);} t.append(row); t.classList.add('on');}
+
+// ---------- decide 3D or 2D ----------
+function webglOK(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'));}catch(e){return false}}
+const weak = (navigator.deviceMemory && navigator.deviceMemory<=2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency<=2);
+const want = qs.get('view') || (location.hash==='#map-2d'?'2d':'');
+is3D = want==='2d' ? false : want==='3d' ? webglOK() : (webglOK() && !weak);
+
+let three=null, svg2d=null, switching=false;
+function update(fit){ renderChrome(); if(is3D && three) three.apply(fit); if(!is3D && svg2d) svg2d.apply(fit); }
+function relabel(){ if(three) three.relabel(); if(svg2d) svg2d.build(); }
+$('#dim').onclick = ()=>switchView(!is3D);
+function showLayer(){ $('#stage').style.display = is3D?'block':'none'; $('#labels').style.display = is3D?'block':'none'; $('#svgwrap').style.display = is3D?'none':'block'; $('#compass').style.display = is3D?'grid':'none'; }
+async function switchView(to3D){
+  if(switching || (to3D && !webglOK())) return; switching=true;
+  try{ is3D = to3D; showLayer();
+    if(is3D && !three) three = await init3D();
+    if(!is3D && !svg2d) svg2d = init2D();
+    if(three) three.pause(!is3D);
+    update(true);
+  }catch(err){ console.error(err); is3D=false; showLayer(); if(!svg2d) svg2d=init2D(); update(true); }
+  switching=false;
+}
+$('#zin').onclick=()=>{ if(is3D&&three) three.zoom(.6); else if(svg2d) svg2d.zoom(.7); };
+$('#zout').onclick=()=>{ if(is3D&&three) three.zoom(1.6); else if(svg2d) svg2d.zoom(1.4); };
+
+// ---------- 2D fallback (plain SVG, works on any phone) ----------
+function init2D(){
+  const wrap=$('#svgwrap'); const NS='http://www.w3.org/2000/svg';
+  const vb0=[35,140,1320,1435]; let vb=[560,560,560,560];
+  const s=document.createElementNS(NS,'svg'); s.setAttribute('preserveAspectRatio',innerWidth<innerHeight?'xMidYMid slice':'xMidYMid meet'); wrap.append(s);
+  const fit=()=>{ s.setAttribute('viewBox',vb.map(v=>v.toFixed(1)).join(' ')); };
+  const pts=p=>p.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ');
+  const el=(n,a,parent)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(parent||s).append(e);return e;};
+  const txt=(x,y,t,a,parent)=>{const e=el('text',Object.assign({x,y,'text-anchor':'middle',fill:'#0B1F3A',stroke:'#fff','stroke-width':3.5,'paint-order':'stroke','pointer-events':'none','font-weight':700},a),parent); e.textContent=t; return e;};
+  let lotEls={}, routeG, labelG;
+  let moved=false;
+  const tap=(e,f)=>{ e.addEventListener('click',ev=>{ if(!moved) f(); }); };
+  function build(){
+    s.textContent=''; lotEls={};
+    el('image',{href:'base.jpg',x:35,y:140,width:1320,height:1435});
+    for(const k in T.lots){ const p=el('polygon',{points:pts(T.lots[k]),fill:lotColor(k),'fill-opacity':k==='STADIUM'?.9:.6,stroke:'#fff','stroke-width':1.5}); p.style.cursor='pointer'; tap(p,()=>openSheet(infoLot(k))); lotEls[k]=p; }
+    for(const b of BUILD){ const p=el('polygon',{points:pts(b.p),fill:b.hi?'#D9C9A8':'#E9E3D8',stroke:'#9C9283','stroke-width':1}); tap(p,()=>openSheet(b)); }
+    for(const c of CYL){ const e=el('circle',{cx:c.c[0],cy:c.c[1],r:c.r,fill:c.hi?'#D9C9A8':'#E9E3D8',stroke:'#9C9283'}); tap(e,()=>openSheet(c)); }
+    for(const r of ROADS) txt(r.p[0],r.p[1],L(r),{'font-size':12,'font-style':'italic',fill:'#6B7280','font-weight':500});
+    routeG=el('g',{}); labelG=el('g',{});
+    for(const g of SG){ const a=g.a*Math.PI/180, x=ST.c[0]+Math.cos(a)*ST.r, y=ST.c[1]+Math.sin(a)*ST.r; const col=g.k==='gate'?'#0E7A55':'#C0392B'; const c=el('circle',{cx:x,cy:y,r:6,fill:col,stroke:'#fff','stroke-width':2}); tap(c,()=>openSheet(sgInfo(g))); }
+    for(const g of CG){ const c=el('circle',{cx:g.p[0],cy:g.p[1],r:9,fill:'#fff',stroke:G[g.g].color,'stroke-width':3}); tap(c,()=>openSheet({...g,kindText:L(G[g.g])})); txt(g.p[0],g.p[1]-14,L(g),{'font-size':15,fill:G[g.g].color}); }
+    for(const k in T.lots){ if(NOLABEL.includes(k)) continue; const c=centroid(T.lots[k]); txt(c[0],c[1]+5,shortName(k),{'font-size':13}); }
+    txt(ST.c[0],ST.c[1]+6,lang==='ar'?'الملعب':'Stadium',{'font-size':18});
+    apply();
+  }
+  function apply(doFit){
+    if(!routeG) return; routeG.textContent=''; labelG.textContent='';
+    for(const k in lotEls){ const m=LOTMETA[k]; const on = group==='all' || !m.g || m.g===group; lotEls[k].setAttribute('fill-opacity', k==='STADIUM'?.9: on?.7:.18); }
+    const vis=routesOf(mode).filter(visible);
+    for(const r of vis){ const p=routePts(r);
+      el('polyline',{points:pts(p),fill:'none',stroke:'#fff','stroke-width':10,'stroke-linecap':'round','stroke-linejoin':'round'},routeG);
+      const l=el('polyline',{points:pts(p),class:'r2d',stroke:G[r.g].color},routeG); l.style.pointerEvents='stroke'; tap(l,()=>openSheet(routeInfo(r)));
+      const a=p[0], b=p[p.length-1];
+      el('circle',{cx:a[0],cy:a[1],r:6,fill:'#fff',stroke:G[r.g].color,'stroke-width':3},routeG);
+      el('circle',{cx:b[0],cy:b[1],r:8,fill:G[r.g].color,stroke:'#fff','stroke-width':3},routeG);
+      if(group!=='all') txt(b[0],b[1]-14,(lang==='ar'?'إلى ':'To ')+(lang==='ar'?r.toAr:r.toEn),{'font-size':13,fill:G[r.g].color},labelG);
+    }
+    if(doFit && vis.length){ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; vis.forEach(r=>r.p.forEach(q=>{x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1]);}));
+      const pad=60, w=Math.max(260,x1-x0+pad*2), h=Math.max(260,y1-y0+pad*2+120); vb=[(x0+x1)/2-w/2,(y0+y1)/2-h/2+(-40),w,h]; clamp(); fit(); }
+  }
+  // pan + pinch zoom on the viewBox
+  const ptrs=new Map(); let last=null, downAt=null;
+  const scale=()=>{const r=s.getBoundingClientRect();const f=s.getAttribute('preserveAspectRatio').includes('slice')?Math.min:Math.max;return f(vb[2]/r.width,vb[3]/r.height);};
+  wrap.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]); if(ptrs.size===1){downAt=[e.clientX,e.clientY]; moved=false;}});
+  wrap.addEventListener('pointermove',e=>{ if(!ptrs.has(e.pointerId)) return; const prev=ptrs.get(e.pointerId); ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+    if(downAt && Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>6) moved=true;
+    if(ptrs.size===1){const k=scale(); vb[0]-=(e.clientX-prev[0])*k; vb[1]-=(e.clientY-prev[1])*k; clamp(); fit();}
+    else if(ptrs.size===2){const a=[...ptrs.values()]; const d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]); if(last) zoom(last/d); last=d; moved=true;} });
+  const end=e=>{ptrs.delete(e.pointerId); if(ptrs.size<2) last=null;};
+  wrap.addEventListener('pointerup',end); wrap.addEventListener('pointercancel',end);
+  wrap.addEventListener('wheel',e=>{e.preventDefault(); zoom(e.deltaY>0?1.12:0.89);},{passive:false});
+  wrap.addEventListener('dblclick',()=>zoom(.6));
+  function clamp(){ const cx=vb[0]+vb[2]/2, cy=vb[1]+vb[3]/2; const nx=Math.min(vb0[0]+vb0[2],Math.max(vb0[0],cx)), ny=Math.min(vb0[1]+vb0[3],Math.max(vb0[1],cy)); vb[0]+=nx-cx; vb[1]+=ny-cy; }
+  function zoom(f){const nw=Math.min(vb0[2]*1.3,Math.max(140,vb[2]*f)); const k=nw/vb[2]; const cx=vb[0]+vb[2]/2, cy=vb[1]+vb[3]/2; vb=[cx-vb[2]*k/2,cy-vb[3]*k/2,vb[2]*k,vb[3]*k]; clamp(); fit();}
+  function focus(px){ const w=Math.min(vb[2],420), h=w*vb[3]/vb[2]; vb=[px[0]-w/2,px[1]-h/2+h*.12,w,h]; clamp(); fit(); }
+  fit(); build();
+  return {apply,build,zoom,focus};
+}
+function routeInfo(r){ return {ar:r.name,en:r.en,g:r.g,toAr:r.toAr,toEn:r.toEn,isRoute:1,kindText:L(G[r.g])+' · '+u(mode)}; }
+
+// ---------- 3D ----------
+async function init3D(){
+  const THREE = await import('three');
+  const {MapControls} = await import('three/addons/controls/MapControls.js');
+  const stage=$('#stage');
+  const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2)); renderer.setSize(innerWidth,innerHeight);
+  renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.NoToneMapping;
+  const shadows = !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) && !(navigator.maxTouchPoints>1);
+  renderer.shadowMap.enabled=shadows; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  stage.append(renderer.domElement);
+  renderer.domElement.addEventListener('webglcontextlost',e=>{ e.preventDefault(); switchView(false); });
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color('#EEEBE6'); scene.fog=new THREE.Fog('#EEEBE6',2400,4600);
+  const cam=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,5,9000);
+  const ctl=new MapControls(cam,renderer.domElement);
+  ctl.enableDamping=true; ctl.dampingFactor=.1; ctl.maxPolarAngle=1.2; ctl.minDistance=140; ctl.maxDistance=2800; ctl.screenSpacePanning=false;
+  ctl.zoomToCursor=true; ctl.zoomSpeed=1.1; ctl.rotateSpeed=.6;
+  ctl.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE};
+  const hemi=new THREE.HemisphereLight('#ffffff','#BDB6A8',1.6); scene.add(hemi);
+  const sun=new THREE.DirectionalLight('#FFF6E8',1.5); sun.position.set(-700,1200,600);
+  if(shadows){sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); const sc=sun.shadow.camera; sc.left=-1100;sc.right=1100;sc.top=1100;sc.bottom=-1100;sc.near=100;sc.far=3200; sun.shadow.bias=-0.0006; sun.shadow.normalBias=1.2;}
+  scene.add(sun);
+  // ground
+  const tex=await new THREE.TextureLoader().loadAsync('base.jpg'); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  const gw=1320*K, gh=1435*K;
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(gw,gh),new THREE.MeshStandardMaterial({map:tex,roughness:1,emissive:'#ffffff',emissiveMap:tex,emissiveIntensity:.3}));
+  ground.rotation.x=-Math.PI/2; ground.position.set(((35+660)-CX)*K,0,((140+717.5)-CY)*K); ground.receiveShadow=true; scene.add(ground);
+  const apron=new THREE.Mesh(new THREE.PlaneGeometry(gw*4,gh*4),new THREE.MeshBasicMaterial({color:'#EEEBE6'})); apron.rotation.x=-Math.PI/2; apron.position.y=-0.5; scene.add(apron);
+  const xz=(p,y)=>{const [x,z]=W(p);return [x,y,z];};
+  const pick=[]; let routePick=[]; const labels=[];
+  const shapeOf=(p,scale=1,c=null)=>{const sh=new THREE.Shape(); p.forEach((q,i)=>{let [x,z]=W(q); if(c){x=c[0]+(x-c[0])*scale; z=c[1]+(z-c[1])*scale;} i?sh.lineTo(x,-z):sh.moveTo(x,-z);}); return sh;};
+  const extrude=(sh,depth,mat,y0=0)=>{ const g=new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:false}); g.rotateX(-Math.PI/2); const m=new THREE.Mesh(g,mat); m.position.y=y0; m.castShadow=shadows; m.receiveShadow=shadows; scene.add(m); return m;};
+  // parking lots: tinted slabs with a white rim; multi-storey car parks are raised decks
+  const lotObjs={};
+  for(const k in T.lots){ if(k==='STADIUM') continue;
+    const pale=new THREE.Color(lotColor(k)).lerp(new THREE.Color('#ffffff'),.12);
+    const mat=new THREE.MeshStandardMaterial({color:pale,roughness:.9,transparent:true,opacity:1});
+    const deck=DECKS[k]; const m=extrude(shapeOf(T.lots[k]),deck?16:1.2,mat,0.2);
+    const mats=[mat];
+    if(deck){ for(const f of [5.5,11]){ const sm=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9,transparent:true,opacity:1}); const sl=extrude(shapeOf(T.lots[k]),.8,sm,f); sl.castShadow=false; mats.push(sm);} }
+    m.castShadow=!!deck&&shadows; m.userData.info=infoLot(k); if(deck) m.userData.info.note=deck; pick.push(m);
+    const edgeM=new THREE.LineBasicMaterial({color:'#ffffff',transparent:true,opacity:1}); mats.push(edgeM);
+    scene.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(T.lots[k].map(q=>new THREE.Vector3(...xz(q,deck?16.4:1.6)))),edgeM));
+    let lab=null; if(!NOLABEL.includes(k)){ lab={k:'lot',key:k,p:new THREE.Vector3(...xz(centroid(T.lots[k]),deck?20:4)),pri:['P1','SCH','EAST','VIP'].includes(k)?3:1,txt:()=>shortName(k),style:`background:${lotColor(k)};color:#fff`}; labels.push(lab); }
+    lotObjs[k]={mats,lab,g:LOTMETA[k].g};
+  }
+  // buildings
+  const bMat=new THREE.MeshStandardMaterial({color:'#EFEAE1',roughness:.85});
+  const bHi=new THREE.MeshStandardMaterial({color:'#E9D9B8',roughness:.8});
+  const roofMat=new THREE.MeshStandardMaterial({color:'#F8F6F1',roughness:.9});
+  const VEX=1.6; // vertical exaggeration so heights read from far away
+  for(const b of BUILD){ const m=extrude(shapeOf(b.p),b.h*VEX,b.hi?bHi:bMat,0); m.userData.info={...b}; pick.push(m);
+    const c=centroid(b.p); const r=extrude(shapeOf(b.p,.86,W(c)),1,roofMat,b.h*VEX); r.castShadow=false;
+    labels.push({k:b.hi?'b':'num',p:new THREE.Vector3(...xz(c,b.h*VEX+6)),pri:b.hi?2:0,txt:()=>b.hi?L(b):L(b).split(':')[0]}); }
+  for(const c of CYL){ const g=new THREE.CylinderGeometry(c.r*K*(c.seg===8?.5:1),c.r*K,c.h*VEX,c.seg||40); const m=new THREE.Mesh(g,c.hi?bHi:bMat); const [x,z]=W(c.c); m.position.set(x,c.h*VEX/2,z); m.castShadow=shadows; scene.add(m); m.userData.info={...c}; pick.push(m);
+    if(c.hi) labels.push({k:'b',p:new THREE.Vector3(x,c.h*VEX+8,z),pri:2,txt:()=>L(c)}); }
+  for(const r of ROADS) labels.push({k:'road',p:new THREE.Vector3(...xz(r.p,3)),pri:0,txt:()=>L(r)});
+  // stadium bowl: outline resampled by angle and smoothed, then a sloped seating ring
+  const sp=T.lots.STADIUM, sc=W(ST.c);
+  const outline=(()=>{const N=96,poly=sp.map(q=>W(q)),R=[];for(let i=0;i<N;i++){const a=i/N*Math.PI*2,dx=Math.cos(a),dz=Math.sin(a);let best=0;
+      for(let j=0;j<poly.length;j++){const A=poly[j],Bq=poly[(j+1)%poly.length];const ex=Bq[0]-A[0],ez=Bq[1]-A[1];const den=dx*ez-dz*ex;if(Math.abs(den)<1e-9)continue;
+        const t=((A[0]-sc[0])*ez-(A[1]-sc[1])*ex)/den,u2=((A[0]-sc[0])*dz-(A[1]-sc[1])*dx)/den;if(t>0&&u2>=0&&u2<=1)best=Math.max(best,t);}R.push(best);}
+    const S=R.map((_,i)=>{let s=0;for(let k=-4;k<=4;k++)s+=R[(i+k+N)%N];return s/9;});return S.map((r,i)=>[Math.cos(i/N*Math.PI*2),Math.sin(i/N*Math.PI*2),r]);})();
+  const ringAt=(f,y)=>outline.map(([c,s,r])=>new THREE.Vector3(sc[0]+c*r*f,y,sc[1]+s*r*f));
+  const stInfo=infoLot('STADIUM');
+  function band(A,Bv,mat){const pos=[];for(let i=0;i<A.length;i++){const j=(i+1)%A.length;pos.push(...A[i].toArray(),...A[j].toArray(),...Bv[i].toArray(),...A[j].toArray(),...Bv[j].toArray(),...Bv[i].toArray());}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.castShadow=shadows;m.receiveShadow=shadows;scene.add(m);m.userData.info=stInfo;pick.push(m);return m;}
+  const wallM=new THREE.MeshStandardMaterial({color:'#E3E6EA',roughness:.6,side:THREE.DoubleSide});
+  const seatM=new THREE.MeshStandardMaterial({color:'#2F5D8A',roughness:.75,side:THREE.DoubleSide});
+  const rimM=new THREE.MeshStandardMaterial({color:'#D4AF37',roughness:.5,metalness:.2,side:THREE.DoubleSide});
+  band(ringAt(1,0),ringAt(1,30),wallM); band(ringAt(1,30),ringAt(.97,30),rimM); band(ringAt(.97,30),ringAt(.74,6),seatM); band(ringAt(.74,6),ringAt(.74,0),wallM);
+  const ovalShape=f=>{const sh=new THREE.Shape();ringAt(f,0).forEach((v,i)=>i?sh.lineTo(v.x,-v.z):sh.moveTo(v.x,-v.z));return sh;};
+  const track=extrude(ovalShape(.74),0.8,new THREE.MeshStandardMaterial({color:'#C8694E',roughness:.9}),0); track.userData.info=stInfo; pick.push(track);
+  const field=extrude(ovalShape(.6),1.0,new THREE.MeshStandardMaterial({color:'#5FAE5C',roughness:.9}),0); field.userData.info=stInfo; pick.push(field);
+  const stg=new THREE.Mesh(new THREE.BoxGeometry(22,3,10),new THREE.MeshStandardMaterial({color:'#D4AF37',metalness:.3,roughness:.4})); stg.position.set(sc[0],2.5,sc[1]-18); scene.add(stg);
+  labels.push({k:'big',p:new THREE.Vector3(sc[0],62,sc[1]),pri:9,txt:()=>lang==='ar'?'موقع الحفل · الملعب':'Ceremony · Stadium'});
+  // stadium gates and graduate exits
+  for(const g of SG){ const a=g.a*Math.PI/180; const px=[ST.c[0]+Math.cos(a)*ST.r*1.02, ST.c[1]+Math.sin(a)*ST.r*1.02];
+    const col=g.k==='gate'?'#0E7A55':'#C0392B';
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(5,5,22,16),new THREE.MeshStandardMaterial({color:col})); const [x,z]=W(px); m.position.set(x,11,z); scene.add(m);
+    m.userData.sg=g; pick.push(m);
+    labels.push({k:'gate',p:new THREE.Vector3(x,34,z),pri:6,txt:()=>L(g),style:`color:${col}`});}
+  // campus gates
+  for(const g of CG){ const [x,z]=W(g.p); const col=G[g.g].color;
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(7,7,30,20),new THREE.MeshStandardMaterial({color:col})); m.position.set(x,15,z); scene.add(m);
+    m.userData.cg=g; pick.push(m);
+    labels.push({k:'gate',g:g.g,p:new THREE.Vector3(x,44,z),pri:7,txt:()=>L(g),style:`color:${col}`});}
+
+  // ---------- routes: casing + tube with moving light dashes, start ring, end pin, travelling cars ----------
+  const routeGroup=new THREE.Group(); scene.add(routeGroup);
+  const vs=`varying float vD; uniform float uLen; void main(){ vD=uv.x*uLen; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);} `;
+  const fs=`varying float vD; uniform vec3 uCol; uniform float uT; uniform float uOp; void main(){ float s=fract((vD-uT*60.0)/38.0); float d=smoothstep(.0,.08,s)*(1.0-smoothstep(.32,.42,s)); vec3 c=mix(uCol,vec3(1.0),d*.55); gl_FragColor=vec4(c,uOp);
+ #include <colorspace_fragment>
+}`;
+  let routeObjs=[], cars=[], endLabels=[];
+  function disposeGroup(g){ g.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); }); g.clear(); }
+  function buildRoutes(){
+    disposeGroup(routeGroup); routeObjs=[]; cars=[]; routePick=[];
+    endLabels.forEach(l=>{ l.el.remove(); const i=labels.indexOf(l); if(i>=0) labels.splice(i,1); }); endLabels=[];
+    const list=routesOf(mode);
+    // draw dimmed routes first, selected on top
+    const ordered=[...list.filter(r=>!visible(r)),...list.filter(visible)];
+    for(const r of ordered){
+      const on=visible(r); const col=new THREE.Color(G[r.g].color);
+      const pts=routePts(r).map(q=>{const [x,z]=W(q);return new THREE.Vector3(x,5,z)});
+      const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal',.5); const len=curve.getLength(); const seg=Math.max(24,Math.round(len/5));
+      const casing=new THREE.Mesh(new THREE.TubeGeometry(curve,seg,on?6.4:3.2,8,false),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:on?.95:.3,depthWrite:false})); casing.renderOrder=on?3:1;
+      const mat=new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:on,uniforms:{uCol:{value:col},uT:{value:0},uLen:{value:len},uOp:{value:on?1:.22}}});
+      const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,seg,on?4.2:2,8,false),mat); tube.position.y=1.2; tube.renderOrder=on?4:2;
+      routeGroup.add(casing,tube);
+      if(on){
+        // start ring
+        const st=curve.getPointAt(0); const ring=new THREE.Mesh(new THREE.TorusGeometry(9,2.6,10,28),new THREE.MeshBasicMaterial({color:col})); ring.rotation.x=-Math.PI/2; ring.position.set(st.x,7,st.z); routeGroup.add(ring);
+        const dot=new THREE.Mesh(new THREE.CircleGeometry(7,24),new THREE.MeshBasicMaterial({color:'#ffffff'})); dot.rotation.x=-Math.PI/2; dot.position.set(st.x,6.8,st.z); routeGroup.add(dot);
+        // destination pin
+        const end=curve.getPointAt(1);
+        const stem=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,26,8),new THREE.MeshBasicMaterial({color:col})); stem.position.set(end.x,18,end.z);
+        const head=new THREE.Mesh(new THREE.SphereGeometry(8,20,14),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.35})); head.position.set(end.x,34,end.z);
+        const base=new THREE.Mesh(new THREE.CircleGeometry(11,24),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.35})); base.rotation.x=-Math.PI/2; base.position.set(end.x,6.5,end.z);
+        routeGroup.add(stem,head,base);
+        // direction chevrons along the route
+        const n=Math.max(1,Math.floor(len/140));
+        for(let i=1;i<=n;i++){ const t=i/(n+1); const p=curve.getPointAt(t), tg=curve.getTangentAt(t);
+          const ch=new THREE.Mesh(new THREE.ConeGeometry(5.5,11,3),new THREE.MeshBasicMaterial({color:'#ffffff'})); ch.position.copy(p).add(new THREE.Vector3(0,6.5,0)); ch.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),tg); ch.renderOrder=5; routeGroup.add(ch); }
+        const info=routeInfo(r); tube.userData.info=info; head.userData.info=info; routePick.push(tube,head);
+        if(group!=='all'){ const l={k:'end',p:new THREE.Vector3(end.x,52,end.z),pri:8,txt:()=>(lang==='ar'?'إلى ':'To ')+(lang==='ar'?r.toAr:r.toEn),style:`--c:${G[r.g].color}`}; addLabel(l); endLabels.push(l); }
+        const nc=Math.max(1,Math.round(len/300)); for(let i=0;i<nc;i++){ const car=new THREE.Mesh(new THREE.SphereGeometry(5.5,14,10),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.5})); car.userData={curve,len,off:i/nc}; routeGroup.add(car); cars.push(car);}
+      }
+      routeObjs.push({mat});
+    }
+    // highlight the selected group's parking, fade the rest
+    for(const k in lotObjs){ const o=lotObjs[k]; const on= group==='all' || !o.g || o.g===group; o.mats.forEach(m=>m.opacity=on?1:.28); if(o.lab) o.lab.dim=!on; }
+  }
+  // ---------- labels ----------
+  const lab=$('#labels');
+  function mkEl(l){ const d=document.createElement('div'); d.className='lb '+({big:'big',gate:'gate',lot:'pin',road:'road',num:'num',end:'end'}[l.k]||''); if(l.style) d.style.cssText=l.style; d.textContent=l.txt(); lab.append(d); l.el=d; l.w=0; }
+  function addLabel(l){ mkEl(l); labels.push(l); labels.sort((a,b)=>b.pri-a.pri); }
+  function relabel(){ lab.textContent=''; for(const l of labels) mkEl(l); labels.sort((a,b)=>b.pri-a.pri); }
+  const v=new THREE.Vector3(); let uiRects=[], uiTick=0;
+  function readUI(){ uiRects=[...document.querySelectorAll('.top .card,.chips .chip,.side .ib,.legend,.sheet.on,.places.on')].map(e=>{const r=e.getBoundingClientRect();return [r.left-4,r.top-4,r.right+4,r.bottom+4];}).filter(r=>r[2]>r[0]); }
+  function placeLabels(){
+    if(uiTick++%15===0) readUI();
+    const taken=uiRects.slice(); const w=innerWidth,h=innerHeight; const dist=cam.position.distanceTo(ctl.target);
+    for(const l of labels){
+      v.copy(l.p).project(cam);
+      let show = v.z<1 && v.x>-1 && v.x<1 && v.y>-1 && v.y<1;
+      if(l.dim) show=false;
+      if(l.k==='lot' && l.pri<2 && dist>1700) show=false;
+      if(l.k==='b' && dist>1300) show=false;
+      if(l.k==='num' && dist>800) show=false;
+      if(l.k==='road' && dist>2200) show=false;
+      if(l.k==='gate' && l.g && group!=='all' && l.g!==group) show=false;
+      if(show){ const x=(v.x+1)/2*w, y=(1-v.y)/2*h; if(!l.w){l.w=l.el.offsetWidth||60; l.h=l.el.offsetHeight||20;}
+        const r=[x-l.w/2-3,y-l.h/2-3,x+l.w/2+3,y+l.h/2+3];
+        if(taken.some(t=>r[0]<t[2]&&r[2]>t[0]&&r[1]<t[3]&&r[3]>t[1])) show=false; else { taken.push(r); l.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; } }
+      if(l.shown!==show){ l.el.classList.toggle('hid',!show); l.shown=show; }
+    }
+  }
+  // ---------- picking: single tap opens info, double tap zooms in ----------
+  const ray=new THREE.Raycaster(); const ndc=new THREE.Vector2(); let down=null, lastTap=0;
+  const hitAt=(cx,cy)=>{ ndc.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1); ray.setFromCamera(ndc,cam); return ray.intersectObjects(routePick.concat(pick),false)[0]; };
+  renderer.domElement.addEventListener('pointerdown',e=>{ if(e.isPrimary) down=[e.clientX,e.clientY,performance.now()]; });
+  renderer.domElement.addEventListener('pointerup',e=>{ if(!down||!e.isPrimary) return; const moved=Math.hypot(e.clientX-down[0],e.clientY-down[1]); const dt=performance.now()-down[2]; down=null; if(moved>8||dt>450) return;
+    const now=performance.now(); const hit=hitAt(e.clientX,e.clientY);
+    if(now-lastTap<300){ lastTap=0; const p=hit?hit.point:groundAt(e.clientX,e.clientY); if(p) flyTo(p,null,.5); return; }
+    lastTap=now;
+    if(closeIfOpen()) return;
+    if(hit){ const d=hit.object.userData; const info=d.sg?sgInfo(d.sg):d.cg?{...d.cg,kindText:L(G[d.cg.g])}:d.info; openSheet(info); }
+    else $('#sheet').classList.remove('on'); });
+  function closeIfOpen(){ if($('#places').classList.contains('on')){ closePlaces(); return true;} return false; }
+  const plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+  function groundAt(cx,cy){ ndc.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1); ray.setFromCamera(ndc,cam); const p=new THREE.Vector3(); return ray.ray.intersectPlane(plane,p)?p:null; }
+  // ---------- camera ----------
+  let fly=null;
+  function flyTo(target,dist,keep){ const t0=ctl.target.clone(), p0=cam.position.clone(); const off=p0.clone().sub(t0); if(dist) off.setLength(dist); else if(keep) off.multiplyScalar(keep);
+    const L2=off.length(); if(L2<ctl.minDistance) off.setLength(ctl.minDistance); if(L2>ctl.maxDistance) off.setLength(ctl.maxDistance);
+    const t1=target.clone(); t1.y=0; fly={t0,p0,t1,p1:t1.clone().add(off),s:performance.now(),d:850}; }
+  // fit a set of ground points into the free part of the screen (below the top bar, above the bottom edge), keeping the current viewing angle
+  function fitPoints(P,extraBottom=0){ if(!P.length) return; const box=new THREE.Box3(); P.forEach(q=>box.expandByPoint(q)); const c=box.getCenter(new THREE.Vector3());
+    const dir=cam.position.clone().sub(ctl.target).normalize(); if(dir.y<.45){ dir.y=.45; dir.normalize(); }
+    const topUI=Math.min(.45,(($('.top').getBoundingClientRect().bottom||150)+12)/innerHeight), botUI=extraBottom/innerHeight;
+    const yMax=1-2*topUI, yMin=-1+2*botUI+.06, xLim=.9;
+    const tmp=cam.clone(); const v3=new THREE.Vector3();
+    const ok=d=>{ tmp.position.copy(c).addScaledVector(dir,d); tmp.lookAt(c); tmp.updateMatrixWorld(); tmp.updateProjectionMatrix();
+      return P.every(q=>{ v3.copy(q).project(tmp); return v3.z<1 && Math.abs(v3.x)<=xLim && v3.y<=yMax && v3.y>=yMin; }); };
+    // centre the box between the UI bands, then find the closest distance that shows everything
+    let lo=ctl.minDistance, hi=ctl.maxDistance*1.2; if(!ok(hi)) { flyToDir(c,dir,ctl.maxDistance); return; }
+    for(let i=0;i<22;i++){ const m=(lo+hi)/2; if(ok(m)) hi=m; else lo=m; }
+    // shift so the middle of the points sits in the middle of the free band
+    tmp.position.copy(c).addScaledVector(dir,hi); tmp.lookAt(c); tmp.updateMatrixWorld();
+    let ys=P.map(q=>v3.copy(q).project(tmp).y); const mid=(Math.max(...ys)+Math.min(...ys))/2, want=(yMax+yMin)/2;
+    const fwd=new THREE.Vector3(-dir.x,0,-dir.z).normalize(); const shift=(mid-want)*hi*Math.tan(cam.fov*Math.PI/360)*.9;
+    const c2=c.clone().addScaledVector(fwd,shift);
+    flyToDir(c2,dir,Math.min(ctl.maxDistance,hi*1.04)); }
+  function flyToDir(t,dir,d){ fly={t0:ctl.target.clone(),p0:cam.position.clone(),t1:t.clone().setY(0),p1:t.clone().setY(0).addScaledVector(dir,d),s:performance.now(),d:900}; }
+  function fitRoutes(){ const P=[]; for(const r of routesOf(mode)){ if(!visible(r)) continue; for(const q of routePts(r)){const [x,z]=W(q); P.push(new THREE.Vector3(x,0,z));} } fitPoints(P); }
+  const home=()=>{ const t=new THREE.Vector3(sc[0],0,sc[1]); fly={t0:ctl.target.clone(),p0:cam.position.clone(),t1:t,p1:t.clone().add(new THREE.Vector3(380,780,900).multiplyScalar(innerWidth<600?1.35:1)),s:performance.now(),d:1000}; };
+  cam.position.set(sc[0]+900,1500,sc[1]+1500); ctl.target.set(sc[0],0,sc[1]+60); ctl.update(); home();
+  $('#home').onclick=home;
+  $('#compass').onclick=()=>{ const t=ctl.target.clone(); const d=cam.position.clone().sub(t); const hd=Math.hypot(d.x,d.z); fly={t0:t,p0:cam.position.clone(),t1:t,p1:new THREE.Vector3(t.x,cam.position.y,t.z+hd),s:performance.now(),d:700}; };
+  const onResize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);labels.forEach(l=>l.w=0);uiTick=0;};
+  addEventListener('resize',onResize); addEventListener('orientationchange',()=>setTimeout(onResize,250));
+  // keep the camera over the campus
+  const [bx0,bz0]=W([BOUNDS.x0,BOUNDS.y0]), [bx1,bz1]=W([BOUNDS.x1,BOUNDS.y1]);
+  function clampTarget(){ const t=ctl.target; const nx=Math.min(bx1,Math.max(bx0,t.x)), nz=Math.min(bz1,Math.max(bz0,t.z)); if(nx!==t.x||nz!==t.z){ cam.position.x+=nx-t.x; cam.position.z+=nz-t.z; t.x=nx; t.z=nz; } t.y=0; }
+  // ---------- loop ----------
+  let paused=false, frames=0, fpsT0=performance.now(), fpsChecked=false; const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clock=new THREE.Clock(); const needle=$('#compass svg');
+  function tick(){
+    requestAnimationFrame(tick); if(paused || document.hidden) return;
+    const t=clock.getElapsedTime();
+    if(fly){ const k=Math.min(1,(performance.now()-fly.s)/fly.d); const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; ctl.target.lerpVectors(fly.t0,fly.t1,e); cam.position.lerpVectors(fly.p0,fly.p1,e); if(k>=1) fly=null; }
+    ctl.update(); clampTarget();
+    if(!reduce){ for(const r of routeObjs) r.mat.uniforms.uT.value=t; for(const c of cars){ const d=c.userData; const s=((t*70/d.len)+d.off)%1; c.position.copy(d.curve.getPointAt(s)); c.position.y=9; } }
+    renderer.render(scene,cam); placeLabels();
+    const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z); needle.style.transform=`rotate(${(az*180/Math.PI).toFixed(1)}deg)`;
+    if(!fpsChecked){ frames++; const el=performance.now()-fpsT0; if(el>5000){ fpsChecked=true; const fps=frames*1000/el; if(fps<14) toast(u('slow'),[[u('yes'),()=>switchView(false)],[u('no'),null,1]]); } }
+  }
+  relabel(); buildRoutes(); tick();
+  return {
+    apply(fit){ buildRoutes(); if(fit) fitRoutes(); },
+    relabel(){ relabel(); },
+    pause(p){ paused=p; },
+    zoom(f){ flyTo(ctl.target.clone(),null,f); },
+    focus(px,dist){ const [x,z]=W(px); const sheetH=innerWidth<600?($('#sheet').offsetHeight||260)+20:0; const c=new THREE.Vector3(x,0,z); const r=60;
+      fitPoints([c.clone().add(new THREE.Vector3(-r,0,-r)),c.clone().add(new THREE.Vector3(r,0,r)),c.clone().add(new THREE.Vector3(-r,0,r)),c.clone().add(new THREE.Vector3(r,0,-r))],sheetH); }
+  };
+}
+
+// ---------- GradCode site bridge ----------
+{ const g0 = qs.get('g'); if (g0 && groupsOf(mode).includes(g0)) group = g0; }
+addEventListener('message', (e) => { const d = e.data; if (d && d.type === 'gc-lang' && (d.lang === 'ar' || d.lang === 'en') && d.lang !== lang) $('#lang').click(); });
+$('#lang').addEventListener('click', () => { if (parent !== window) parent.postMessage({ type: 'gc-map-lang', lang }, '*'); });
+// ---------- start ----------
+(async()=>{
+  renderChrome(); showLayer();
+  if(!is3D){ svg2d=init2D(); if(want!=='2d') toast(u('lite')); }
+  else { try{ three=await init3D(); }catch(err){ console.error(err); is3D=false; showLayer(); svg2d=init2D(); } }
+  renderChrome(); $('#load').classList.add('off');
+})();
+}
+</script>
+</body>
+</html>

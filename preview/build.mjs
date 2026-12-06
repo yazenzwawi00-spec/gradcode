@@ -1,6 +1,6 @@
 import { build } from 'esbuild';
 import { execSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, cpSync } from 'node:fs';
 mkdirSync('preview/dist', { recursive: true });
 execSync('npx @tailwindcss/cli -i app/globals.css -o preview/dist/app.css --minify', { stdio: 'inherit' });
 const r = await build({
@@ -18,3 +18,5 @@ const html = `<!DOCTYPE html>
 <body class="min-h-dvh antialiased"><div id="root"><p style="padding:24px;font-family:sans-serif">رحلة الخريج… جاري التحميل</p></div><script>${js}</script></body></html>`;
 writeFileSync('preview/dist/index.html', html);
 console.log(`preview/dist/index.html ${(html.length / 1024).toFixed(0)} KB`);
+// The 3D campus map is its own small page; ship it next to index.html (publish both).
+cpSync('public/campus-3d', 'preview/dist/campus-3d', { recursive: true });

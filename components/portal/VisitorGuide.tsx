@@ -125,7 +125,7 @@ function Guide({ lang, doc, type, stadium, colleges, now }: { lang: Lang; doc: V
   );
 }
 
-function Maps(p: { lang: Lang; live: LiveState; places: PlacesDoc; stadium: StadiumDoc; campus: CampusDoc }) {
+function Maps(p: { lang: Lang; live: LiveState; places: PlacesDoc; stadium: StadiumDoc; campus: CampusDoc; type: string }) {
   const [which, setWhich] = useState<'campus' | 'stadium'>('campus');
   const t = mkT(p.lang);
   return (
@@ -136,7 +136,7 @@ function Maps(p: { lang: Lang; live: LiveState; places: PlacesDoc; stadium: Stad
             {w === 'campus' ? t('الجامعة والمواقف', 'Campus & parking') : t('حول الاستاد (زحام مباشر)', 'Stadium (live crowds)')}</button>
         ))}
       </div>
-      {which === 'campus' ? <CampusMap lang={p.lang} doc={p.campus} /> : <CrowdMap lang={p.lang} live={p.live} places={p.places} stadium={p.stadium} />}
+      {which === 'campus' ? <CampusMap lang={p.lang} doc={p.campus} group={p.type === 'vip' ? 'vip' : p.type === 'family' ? 'fam' : undefined} /> : <CrowdMap lang={p.lang} live={p.live} places={p.places} stadium={p.stadium} />}
     </div>
   );
 }

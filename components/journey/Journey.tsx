@@ -1,4 +1,5 @@
 'use client';
+import LangButton from '@/components/ui/LangButton';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildICS, stationState, todaysStation, type JStation } from '@/lib/journey';
@@ -9,7 +10,7 @@ import StadiumView from '../stadium/StadiumView';
 import Welcome from './Welcome';
 import DatePreview from './DatePreview';
 import ThemeButton from '../ui/ThemeButton';
-import CampusMap, { type CampusDoc } from '../live/CampusMap';
+import CampusMap, { useMapLang, type CampusDoc } from '../live/CampusMap';
 import GradLiveCard from '../live/GradLiveCard';
 import { LiveBanner } from '../live/LiveBanner';
 import type { LiveState } from '@/lib/live';
@@ -19,7 +20,7 @@ export interface JourneyProps {
   samples: { id: string; name: string; label: string }[];
   initialDate: string | null; initialGrad: string | null; serverNow: string;
   /** Set by the portal for a logged-in graduate: skips the ID picker. */
-  grad?: Grad | null; onExit?: () => void; live?: LiveState; onHome?: () => void; family?: boolean; campus?: CampusDoc;
+  grad?: Grad | null; onExit?: () => void; live?: LiveState; onHome?: () => void; onLang?: (l: Lang) => void; family?: boolean; campus?: CampusDoc;
 }
 
 type Who = { kind: 'grad'; grad: Grad } | { kind: 'guest'; female: boolean } | null;
@@ -27,6 +28,7 @@ type Who = { kind: 'grad'; grad: Grad } | { kind: 'guest'; female: boolean } | n
 export default function Journey(p: JourneyProps) {
   const reduce = useReducedMotion();
   const [lang, setLang] = useState<Lang>('ar');
+  useMapLang(setLang);
   const [who, setWho] = useState<Who>(null);
   const [ready, setReady] = useState(false);
   const [preview, setPreview] = useState<string | null>(p.initialDate);
@@ -57,7 +59,8 @@ export default function Journey(p: JourneyProps) {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    if (restored.current) localStorage.setItem('gc-lang', lang);
+    if (restored.current) { localStorage.setItem('gc-lang', lang); p.onLang?.(lang); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang]);
   useEffect(() => { const t = setInterval(() => setClock(new Date()), 30_000); return () => clearInterval(t); }, []);
   useEffect(() => { setIdx(today.index); }, [today.index]);
@@ -129,9 +132,7 @@ export default function Journey(p: JourneyProps) {
             : who && <button onClick={() => { localStorage.removeItem('gc-grad'); localStorage.removeItem('gc-guest'); setWho(null); }}
             className="rounded-full border border-black/10 px-3 py-1.5 text-xs font-medium text-ink-600 hover:bg-card">{ui('change', lang)}</button>}
           <ThemeButton lang={lang} />
-          <button onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} className="rounded-full bg-card px-3 py-1.5 text-xs font-semibold shadow-sm ring-1 ring-black/5" aria-label="Language">
-            {lang === 'ar' ? 'EN' : 'ع'}
-          </button>
+          <LangButton lang={lang} setLang={setLang} />
         </div>
         {/* Progress rail */}
         <nav aria-label={ui('station', lang)} className="no-scrollbar mx-auto flex max-w-3xl gap-1.5 overflow-x-auto px-4 pb-3">
