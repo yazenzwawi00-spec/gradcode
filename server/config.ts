@@ -13,6 +13,3 @@ const Env = z.object({
 
 export const config = Env.parse(process.env);
 
-if (config.NODE_ENV === 'production' && /^0+$/.test(config.TOKEN_KEY)) {
-  throw new Error('TOKEN_KEY must be set to a random 64-char hex string in production');
-}
