@@ -1,35 +1,10 @@
 /**
  * The welcome screen's background, made of graduation things:
- * - gold embroidered bands down both sides, like the trim on the front of a bisht, with a slow shimmer,
  * - outlined graduation caps (with tassels) drifting up and turning slowly, as if tossed,
  * - a few tiny gold sparkles.
  * Pure SVG + CSS (see .gs-* in globals.css): no canvas, only transform/opacity animate, so it is cheap on weak phones.
  * With reduced motion everything stands still.
  */
-
-/** A repeating strip of bisht-style gold embroidery (zari): rails, a chain of diamonds, and small dots. */
-export function BishtTrim({ className = '', vertical = true, id = 'bt' }: { className?: string; vertical?: boolean; id?: string }) {
-  const w = 22, h = 26;
-  const tile = (
-    <g fill="none" stroke="#d4af37" strokeWidth="1.1" strokeLinejoin="round">
-      <path d={`M2 0 V${h} M${w - 2} 0 V${h}`} strokeWidth="1.4" />
-      <path d={`M${w / 2} 3 L${w - 6} ${h / 2} L${w / 2} ${h - 3} L6 ${h / 2} Z`} />
-      <path d={`M${w / 2} 8 L${w - 9.5} ${h / 2} L${w / 2} ${h - 8} L9.5 ${h / 2} Z`} fill="#d4af37" fillOpacity=".55" stroke="none" />
-      <circle cx={w / 2} cy="0" r="1.2" fill="#e0c25e" stroke="none" />
-      <path d={`M5 ${h / 2} h1.5 M${w - 6.5} ${h / 2} h1.5`} strokeLinecap="round" />
-    </g>
-  );
-  return (
-    <svg aria-hidden className={className} preserveAspectRatio="none">
-      <defs>
-        <pattern id={id} width={vertical ? w : h} height={vertical ? h : w} patternUnits="userSpaceOnUse">
-          {vertical ? tile : <g transform={`rotate(-90) translate(-${w} 0)`}>{tile}</g>}
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill={`url(#${id})`} />
-    </svg>
-  );
-}
 
 function CapOutline({ className, size }: { className?: string; size: number }) {
   return (
@@ -68,13 +43,6 @@ export default function GradSky() {
       ))}
       {SPARKS.map(([x, y, dl], k) => (
         <span key={k} className="gs-spark absolute size-1 rounded-full bg-gold-400" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${dl}s` }} />
-      ))}
-      {/* bisht trim down both edges, with a slow shimmer running along it */}
-      {(['start-0', 'end-0'] as const).map((side) => (
-        <div key={side} className={`absolute inset-y-0 ${side} w-[22px] opacity-60`}>
-          <BishtTrim className="size-full" id={`bt-${side}`} />
-          <div className="gs-shine absolute inset-0" />
-        </div>
       ))}
     </div>
   );

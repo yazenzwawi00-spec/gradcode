@@ -59,7 +59,7 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
   return (
     <motion.div className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-brand-900 text-white" exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-labelledby="flow-title">
       <GradSky />
-      <div className="relative mx-auto flex w-full max-w-md items-center justify-between px-8 pt-4">
+      <div className="relative mx-auto flex w-full max-w-md items-center justify-between px-5 pt-4">
         {i > 0 ? <button onClick={back} className="min-h-10 rounded-full px-3 text-sm font-semibold text-white/80 hover:bg-white/10">{ar ? '→ رجوع' : '← Back'}</button> : <span />}
         <div className="flex items-center gap-2">
           {(returning || i === n) && <button onClick={onDone} className="min-h-10 rounded-full px-3 text-sm text-white/60 hover:bg-white/10">{L('تخطَّ', 'Skip')}</button>}
@@ -67,7 +67,7 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
         </div>
       </div>
 
-      <div ref={box} className="relative mx-auto flex w-full max-w-md flex-1 flex-col overflow-y-auto overscroll-contain px-8"
+      <div ref={box} className="relative mx-auto flex w-full max-w-md flex-1 flex-col overflow-y-auto overscroll-contain px-5"
         onWheel={(e) => { if (Math.abs(e.deltaY) > 25) gesture(Math.sign(e.deltaY)); }}
         onTouchStart={(e) => { touchY.current = e.touches[0].clientY; }}
         onTouchEnd={(e) => { const y0 = touchY.current; touchY.current = null; if (y0 === null) return; const dy = y0 - e.changedTouches[0].clientY; if (Math.abs(dy) > 60) gesture(Math.sign(dy)); }}>
@@ -109,7 +109,7 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
         </AnimatePresence>
       </div>
 
-      <div className="relative mx-auto w-full max-w-md px-8 pb-7 pt-3">
+      <div className="relative mx-auto w-full max-w-md px-5 pb-7 pt-3">
         {/* progress dots: welcome + one per phase */}
         <div className="mb-4 flex justify-center gap-2" aria-hidden>
           {Array.from({ length: n + 1 }, (_, k) => <span key={k} className={`h-2 rounded-full transition-all ${k === i ? 'w-7 bg-gold-400' : k < i ? 'w-2 bg-gold-400/60' : 'w-2 bg-white/25'}`} />)}

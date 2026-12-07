@@ -1,5 +1,4 @@
 'use client';
-import { BishtTrim } from '../ui/GradSky';
 import { Camera, Palette } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { en, nameIn } from '@/lib/en';
@@ -109,8 +108,8 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
 
   return (
     <section aria-label={L('بطاقة الخريج', 'Graduate card')}
-      className={`relative overflow-hidden rounded-[28px] bg-gradient-to-br ${THEMES[theme].bg} p-5 pt-8 text-white shadow-xl ring-1 ring-gold-500/40`}>
-      <BishtTrim vertical={false} id="bt-card" className="absolute inset-x-0 top-0 h-[22px] w-full opacity-80" />
+      className={`relative overflow-hidden rounded-[28px] bg-gradient-to-br ${THEMES[theme].bg} p-5 text-white shadow-xl ring-1 ring-gold-500/40`}>
+      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-400 via-gold-500 to-gold-400" aria-hidden />
 
       <div className="relative flex items-center gap-3">
         <UniWordmark className="h-6 shrink-0 sm:h-7" />
