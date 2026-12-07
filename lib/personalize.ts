@@ -10,6 +10,15 @@ export interface Grad {
   gathering_point: string; stadium_gate: string; stadium_exit: string;
   degree_en?: string; major_en?: string;
 }
+/** A seat zone code like "CEP-MB" in words a graduate understands: "قسم الهندسة والفيزياء · بكالوريوس". */
+export function seatZoneName(g: Pick<Grad, 'seat_zone' | 'college' | 'college_code'>, lang: Lang) {
+  const grp = g.seat_zone?.split('-').pop() ?? '';
+  const pg = grp === 'MG' || grp === 'FG';
+  if (lang !== 'ar') return `${g.college_code} section · ${pg ? 'Postgraduate' : "Bachelor's"}`;
+  return `قسم ${g.college.replace(/^كلية\s+/, '')} · ${pg ? 'دراسات عليا' : 'بكالوريوس'}`;
+}
+/** Zone, row and seat in one line. */
+export const seatLine = (g: Grad, lang: Lang) => lang === 'ar' ? `${seatZoneName(g, lang)} · صف ${num(g.seat_row, lang)} · مقعد ${num(g.seat_number, lang)}` : `${seatZoneName(g, lang)} · row ${g.seat_row} · seat ${g.seat_number}`;
 export interface Fact { icon: string; label: string; value: string }
 
 const fmtDate = (iso: string, lang: Lang) => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-arab' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Riyadh' }).format(new Date(`${iso}T12:00:00+03:00`));
@@ -41,7 +50,7 @@ export function personalFacts(stationId: string, g: Grad | null, lang: Lang): Fa
       { icon: '🚪', label: L('بوابتك', 'Your gate'), value: en(g.stadium_gate, lang) },
     ],
     seating: [
-      { icon: '🧭', label: L('منطقتك', 'Zone'), value: g.seat_zone },
+      { icon: '🧭', label: L('منطقتك', 'Zone'), value: seatZoneName(g, lang) },
       { icon: '↔️', label: L('الصف', 'Row'), value: num(g.seat_row, lang) },
       { icon: '💺', label: L('المقعد', 'Seat'), value: num(g.seat_number, lang) },
     ],
@@ -69,7 +78,7 @@ export function keyFacts(s: { id: string; when?: Text; where?: Text; where_m?: T
     }
     if (s.id === 'rehearsal') when = `${fmtDate(g.rehearsal_date, lang)}${L('، ٨:٣٠ إلى ١٠:٣٠ م', ', 8:30 to 10:30 PM')}`;
     if (s.id === 'route-to-gate') where = en(g.gathering_point, lang);
-    if (s.id === 'seating') where = L(`منطقة ${g.seat_zone} · صف ${num(g.seat_row, lang)} · مقعد ${num(g.seat_number, lang)}`, `Zone ${g.seat_zone} · row ${g.seat_row} · seat ${g.seat_number}`);
+    if (s.id === 'seating') where = seatLine(g, lang);
     if (s.id === 'march') where = L(`${en(g.march_group, lang)} · كليتك رقم ${num(g.college_order_in_march, lang)} بالترتيب`, `${en(g.march_group, lang)} · your college walks ${g.college_order_in_march}${['st', 'nd', 'rd'][g.college_order_in_march - 1] ?? 'th'}`);
     if (s.id === 'after') where = en(g.stadium_exit, lang);
   }

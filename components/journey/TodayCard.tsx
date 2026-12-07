@@ -12,7 +12,7 @@ import { useMemo } from 'react';
 import { en } from '@/lib/en';
 import { num, tx, type Lang } from '@/lib/i18n';
 import type { JStation } from '@/lib/journey';
-import type { Grad } from '@/lib/personalize';
+import { seatLine, type Grad } from '@/lib/personalize';
 
 const DAY = 86_400_000;
 const riyadhDate = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(d);
@@ -71,7 +71,7 @@ export function CeremonyHero({ s, grad, now, lang, ceremonyAt, onGo, onShare }: 
   const rows = useMemo(() => [
     ['🕔', L('تجمّع قبل ٥:٠٠ م', 'Gather before 5:00 PM'), en(grad.gathering_point, lang)],
     ['🚪', L('بوابتك', 'Your gate'), en(grad.stadium_gate, lang)],
-    ['💺', L('مقعدك', 'Your seat'), ar ? `${grad.seat_zone} · صف ${num(grad.seat_row, lang)} · مقعد ${num(grad.seat_number, lang)}` : `${grad.seat_zone} · row ${grad.seat_row} · seat ${grad.seat_number}`],
+    ['💺', L('مقعدك', 'Your seat'), seatLine(grad, lang)],
     // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [grad, lang]);
   return (

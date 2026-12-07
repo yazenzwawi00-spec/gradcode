@@ -158,15 +158,16 @@ function Exchange({ L, lang, grad }: { L: LFn; lang: Lang; grad: Grad }) {
   </>);
 }
 
+export const LOTS: { id: string; who: string; whoEn: string; line: string; lineEn: string; stop: number; color: string }[] = [
+  ...['10', '42', '48', '58', '59', '72', '73', '81'].map((id) => ({ id, who: 'العوائل', whoEn: 'Families', line: 'الخط الأزرق', lineEn: 'Blue line', stop: 1, color: '#2f6fd6' })),
+  ...['14', '18', '19', '20', '23', '25', '63', '64', '71', '77'].map((id) => ({ id, who: 'الطلاب', whoEn: 'Male students', line: 'الخط الأخضر', lineEn: 'Green line', stop: 1, color: '#2e9d4f' })),
+  { id: 'المدارس', who: 'الطالبات', whoEn: 'Female students', line: 'الخط الوردي', lineEn: 'Pink line', stop: 2, color: '#d23f86' },
+  { id: 'القنصلية', who: 'العوائل', whoEn: 'Families', line: 'الخط البنفسجي', lineEn: 'Purple line', stop: 2, color: '#7b4fd0' },
+  { id: '303', who: 'الطلاب (محطة ٣٠٣)', whoEn: 'Students (station 303)', line: 'الخط البني', lineEn: 'Brown line', stop: 2, color: '#8a5a2b' },
+];
+
 /** Save the lot you parked in (from the approved map), so you and the bus driver know where to go back to. */
 function Parking({ L, lang }: { L: LFn; lang: Lang }) {
-  const LOTS: { id: string; who: string; whoEn: string; line: string; lineEn: string; stop: number; color: string }[] = [
-    ...['10', '42', '48', '58', '59', '72', '73', '81'].map((id) => ({ id, who: 'العوائل', whoEn: 'Families', line: 'الخط الأزرق', lineEn: 'Blue line', stop: 1, color: '#2f6fd6' })),
-    ...['14', '18', '19', '20', '23', '25', '63', '64', '71', '77'].map((id) => ({ id, who: 'الطلاب', whoEn: 'Male students', line: 'الخط الأخضر', lineEn: 'Green line', stop: 1, color: '#2e9d4f' })),
-    { id: 'المدارس', who: 'الطالبات', whoEn: 'Female students', line: 'الخط الوردي', lineEn: 'Pink line', stop: 2, color: '#d23f86' },
-    { id: 'القنصلية', who: 'العوائل', whoEn: 'Families', line: 'الخط البنفسجي', lineEn: 'Purple line', stop: 2, color: '#7b4fd0' },
-    { id: '303', who: 'الطلاب (محطة ٣٠٣)', whoEn: 'Students (station 303)', line: 'الخط البني', lineEn: 'Brown line', stop: 2, color: '#8a5a2b' },
-  ];
   const [saved, setSaved] = useState<{ id: string; note: string; at: string } | null>(null);
   const [pick, setPick] = useState('');
   const [note, setNote] = useState('');

@@ -131,7 +131,7 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
 
       <dl className="relative mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-white/10 p-3 text-center">
         <div><dt className="text-xs text-white/65">{L('الرقم الجامعي', 'Student ID')}</dt><dd className="mt-0.5 text-sm font-bold tabular-nums">{num(grad.student_id, lang)}</dd></div>
-        <div><dt className="text-xs text-white/65">{L('المقعد', 'Seat')}</dt><dd className="mt-0.5 text-sm font-bold">{grad.seat_zone}</dd></div>
+        <div><dt className="text-xs text-white/65">{L('المقعد', 'Seat')}</dt><dd className="mt-0.5 text-sm font-bold">{L(`صف ${num(grad.seat_row, lang)} · مقعد ${num(grad.seat_number, lang)}`, `Row ${grad.seat_row} · seat ${grad.seat_number}`)}</dd></div>
         <div><dt className="text-xs text-white/65">{L('يوم الحفل', 'Ceremony')}</dt><dd className="mt-0.5 text-sm font-bold">{new Intl.DateTimeFormat(ar ? 'ar-SA-u-ca-gregory-nu-arab' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Riyadh' }).format(new Date(`${grad.ceremony_date}T12:00:00+03:00`))}</dd></div>
       </dl>
 

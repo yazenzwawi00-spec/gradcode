@@ -2,7 +2,7 @@
 import { CalendarPlus, CheckCircle2, Lock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { en } from '@/lib/en';
-import type { Grad } from '@/lib/personalize';
+import { seatLine, type Grad } from '@/lib/personalize';
 import { stationState, type JStation } from '@/lib/journey';
 import { num, tx, type Lang } from '@/lib/i18n';
 
@@ -95,7 +95,7 @@ function DayCard({ grad, lang }: { grad: Grad; lang: Lang }) {
   const rows: [string, string, string][] = [
     ['🕔', ar ? 'تجمّع قبل ٥:٠٠ م' : 'Gather before 5:00 PM', en(grad.gathering_point, lang)],
     ['🚪', ar ? 'ادخل من' : 'Enter by', en(grad.stadium_gate, lang)],
-    ['💺', ar ? 'مقعدك' : 'Your seat', ar ? `${grad.seat_zone} · صف ${num(grad.seat_row, lang)} · مقعد ${num(grad.seat_number, lang)}` : `${grad.seat_zone} · row ${grad.seat_row} · seat ${grad.seat_number}`],
+    ['💺', ar ? 'مقعدك' : 'Your seat', seatLine(grad, lang)],
     ['🎓', ar ? 'الحفل' : 'Ceremony', ar ? 'الخميس ١٥ أبريل · ٨:٠٠ م' : 'Thu 15 April · 8:00 PM'],
     ['🎒', ar ? 'معك' : 'Bring', ar ? 'الروب والقبعة، البطاقة الجامعية، جوال مشحون' : 'Gown and cap, university ID, a charged phone'],
   ];

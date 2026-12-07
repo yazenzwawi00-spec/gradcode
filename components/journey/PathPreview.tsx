@@ -44,7 +44,7 @@ export default function PathPreview({ stations, lang, onClose }: { stations: JSt
       <div className="mx-auto flex w-full max-w-md items-start gap-3 px-5 pb-2 pt-5">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-gold-400">{L('قبل ما تبدأ', 'Before you start')}</p>
-          <h2 id="pp-title" className="text-2xl font-bold leading-tight">{L(`طريقك للتخرج: ${num(stations.length, lang)} محطة`, `Your road to graduation: ${stations.length} stops`)}</h2>
+          <h2 id="pp-title" className="text-2xl font-bold leading-tight">{L(`طريقك للتخرج: ${num(stations.length, lang)} خطوة`, `Your road to graduation: ${stations.length} steps`)}</h2>
           <p className="mt-1 text-base text-white/80">{L('هذي الأماكن والأشياء اللي بتمر عليها لين توقف على المنصة.', 'These are the places and tasks you pass through until you stand on the stage.')}</p>
         </div>
         <button autoFocus onClick={onClose} className="min-h-11 shrink-0 rounded-full px-4 text-sm font-bold ring-1 ring-white/30">{L('تخطَّ', 'Skip')}</button>
@@ -66,7 +66,7 @@ export default function PathPreview({ stations, lang, onClose }: { stations: JSt
                 className="relative mb-2 flex items-center gap-3">
                 <span className="relative z-10 grid size-12 shrink-0 place-items-center rounded-2xl bg-white shadow-md"><StepIcon id={s.id} emoji={s.icon} /></span>
                 <span className="min-w-0 flex-1 rounded-2xl bg-white/[.08] px-3 py-2.5 ring-1 ring-white/10">
-                  <span className="block text-sm text-white/70">{L(`المحطة ${num(i + 1, lang)}`, `Stop ${i + 1}`)}</span>
+                  <span className="block text-sm text-white/85">{L(`الخطوة ${num(i + 1, lang)}`, `Step ${i + 1}`)}</span>
                   <span className="block text-base font-semibold leading-snug">{tx(s.label ?? s.title, lang)}</span>
                 </span>
               </motion.div>

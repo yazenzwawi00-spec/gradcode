@@ -28,13 +28,15 @@ import Store from '../store/Store';
 import Faq from './Faq';
 import News from './News';
 import OfflinePack from './OfflinePack';
-type Tab = 'home' | 'path' | 'news' | 'services' | 'nearby' | 'stats';
+type Tab = 'home' | 'path' | 'ticket' | 'more' | 'news' | 'services' | 'nearby' | 'stats';
+const MORE_TABS: Tab[] = ['more', 'news', 'services', 'nearby', 'stats'];
 import { DressCode, ExitVideo, GradRoute, OfficialPhoto, StepIcon, isFemale } from './RouteMedia';
 import SeatPicker from '../tickets/SeatPicker';
 import Service, { ticketWallet, type ServiceId } from '../services/Services';
 import TaskForm from './TaskForm';
 import { StepPopup, type Popup } from './StepPopups';
 import PathPreview from './PathPreview';
+import MyTicket from './MyTicket';
 import { en } from '@/lib/en';
 import ShareSheet, { type ShareMsg } from '../ui/ShareSheet';
 import { copyText, openUrl } from '@/lib/share';
@@ -50,7 +52,7 @@ import { keyFacts, type Grad } from '@/lib/personalize';
 import type { LiveState } from '@/lib/live';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Armchair, Backpack, Route, Bell, CalendarClock, CalendarPlus, Car, PenLine, Radio, ShoppingBag, Ticket, UtensilsCrossed, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, LifeBuoy, Lock, LogOut, Mail, Map as MapIcon, MapPin, Volume2, VolumeX, X } from 'lucide-react';
+import { Armchair, Backpack, BarChart3, Home, Menu, Newspaper, Route, Bell, CalendarClock, CalendarPlus, Car, PenLine, Radio, ShoppingBag, Ticket, UtensilsCrossed, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, LifeBuoy, Lock, LogOut, Mail, Map as MapIcon, MapPin, X } from 'lucide-react';
 
 export interface ContactsDoc {
   contacts: { id: string; icon: string; name: Text; for: Text; url?: string; email?: string; phone?: string; sample?: boolean }[];
@@ -107,13 +109,11 @@ export default function GuidedJourney(p: {
   const [tab, setTab] = useState<Tab>('home');
   // First visit to the path tab: a one-time overview of the whole road (replayable from the tab).
   const [pathIntro, setPathIntro] = useState(false);
-  const [demoOn, setDemoOn] = useState(false);
-  useEffect(() => { try { setDemoOn(!!localStorage.getItem('gc-demo')); } catch { /* blocked */ } }, []);
   useEffect(() => {
     if (tab !== 'path') return;
     try { if (!localStorage.getItem('gc-path-intro')) { localStorage.setItem('gc-path-intro', '1'); setPathIntro(true); } } catch { /* blocked */ }
   }, [tab]);
-  const goPath = () => { sfx.tick(); setTab('path'); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); };
+  const goTab = (t: Tab) => { sfx.tick(); setTab(t); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); };
   const [nearby, setNearby] = useState<string | null>(null);
   const [shareMsg, setShareMsg] = useState<ShareMsg | null>(null);
   const [scrolled, setScrolled] = useState(false); // the "continue" bar appears once the top cards are out of view
@@ -132,7 +132,10 @@ export default function GuidedJourney(p: {
   const [charAt, setCharAt] = useState(cur);
   const charRef = useRef(cur);
   const [sound, setSound] = useState(true);
-  useEffect(() => { setSound(soundOn()); }, []);
+  // Music never plays by itself: it starts only after the graduate turns it on (in More).
+  const [music, setMusic] = useState(false);
+  const musicRef = useRef(false); musicRef.current = music && sound;
+  useEffect(() => { setSound(soundOn()); try { setMusic(localStorage.getItem('gc-music') === '1'); } catch { /* blocked */ } }, []);
   useEffect(() => {
     if (sheet !== null) return;
     const t = setTimeout(() => {
@@ -178,17 +181,17 @@ export default function GuidedJourney(p: {
   const homeRef = useRef(home); homeRef.current = home;
   const tapped = useRef(false);
   useEffect(() => {
-    const first = () => { tapped.current = true; setTimeout(() => { if (homeRef.current && soundOn()) bgm.start(); }, 60); };
+    const first = () => { tapped.current = true; setTimeout(() => { if (homeRef.current && musicRef.current) bgm.start(); }, 60); };
     window.addEventListener('pointerdown', first, { once: true }); window.addEventListener('keydown', first, { once: true });
-    const vis = () => { if (document.hidden) bgm.stop(0.3); else if (tapped.current && homeRef.current && soundOn()) bgm.start(); };
+    const vis = () => { if (document.hidden) bgm.stop(0.3); else if (tapped.current && homeRef.current && musicRef.current) bgm.start(); };
     document.addEventListener('visibilitychange', vis);
     return () => { window.removeEventListener('pointerdown', first); window.removeEventListener('keydown', first); document.removeEventListener('visibilitychange', vis); bgm.stop(0.3); };
   }, []);
   useEffect(() => {
-    if (!sound) { bgm.stop(0.3); return; }
+    if (!sound || !music) { bgm.stop(0.3); return; }
     if (!tapped.current) return;
     if (home) bgm.start(); else bgm.stop(0.6);
-  }, [home, sound]);
+  }, [home, sound, music]);
 
   // Remind me: every date in one calendar file, with your own gown and rehearsal days, and alerts a day before and 2 hours before.
   const remindAll = () => {
@@ -287,29 +290,11 @@ export default function GuidedJourney(p: {
             <Mail className="size-4" /><span className="max-[300px]:sr-only">{L('الرسائل', 'Messages')}</span>
             {unread > 0 && <span className="absolute -end-1 -top-1 grid min-w-5 place-items-center rounded-full bg-[#c43c3c] px-1 text-xs font-bold leading-5 text-white">{num(unread, lang)}</span>}
           </button>
-          <button onClick={() => setNearby(p.services.services[0]?.id ?? null)} aria-label={L('قريب منك يوم الحفل: ماء، حمامات، تصوير…', 'Near you on the day: water, restrooms, photos…')} title={L('قريب منك', 'Nearby')}
-            className="hidden size-9 sm:grid shrink-0 place-items-center rounded-full bg-card shadow-sm ring-1 ring-black/5"><MapPin className="size-4 text-brand-700" /></button>
           <button onClick={() => setHelp(true)} aria-label={L('مساعدة', 'Help')} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-card px-3 text-xs font-bold text-brand-700 shadow-sm ring-1 ring-black/5">
-            <LifeBuoy className="size-4" /><span className="hidden sm:inline">{L('مساعدة', 'Help')}</span>
+            <LifeBuoy className="size-4" /><span className="max-[340px]:sr-only">{L('مساعدة', 'Help')}</span>
           </button>
-          <button onClick={() => { const v = !sound; if (!v) bgm.stop(0.3); setSound(v); setSoundOn(v); if (v) sfx.tick(); }} aria-pressed={sound}
-            aria-label={sound ? L('الصوت والموسيقى شغّالة، اضغط للإيقاف', 'Sound and music on, tap to mute') : L('الصوت مطفي، اضغط للتشغيل', 'Sound off, tap to turn on')} title={sound ? L('إيقاف الصوت', 'Mute') : L('تشغيل الصوت', 'Sound on')}
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-card shadow-sm ring-1 ring-black/5">{sound ? <Volume2 className="size-4" /> : <VolumeX className="size-4 text-ink-600" />}</button>
-          <span className="hidden sm:contents"><ThemeButton lang={lang} /></span>
           <LangButton lang={lang} setLang={p.setLang} />
         </div>
-        <nav aria-label={L('أقسام الموقع', 'Site sections')} className="mx-auto max-w-3xl overflow-x-auto px-2.5 pb-2 [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_88%,transparent)] rtl:[mask-image:linear-gradient(to_left,black_88%,transparent)]">
-          <ul className="flex gap-1.5 whitespace-nowrap">
-            {([
-              ['home', L('الرئيسية', 'Home')], ['path', L('مسار التخرج', 'Graduation path')], ['news', L('الأخبار', 'News')], ['services', L('الخدمات', 'Services')], ['nearby', L('المرافق', 'Facilities')],
-              ['store', L('المتجر', 'Store')], ['live', L('🔴 البث', '🔴 Live')], ['stats', L('بالأرقام', 'Numbers')],
-            ] as [string, string][]).map(([id, name]) => (
-              <li key={id}><button onClick={() => { sfx.tick(); if (id === 'store') setStore(''); else if (id === 'live') setService('stream'); else { setTab(id as Tab); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } }}
-                aria-current={tab === id ? 'page' : undefined}
-                className={`min-h-9 rounded-full px-3.5 text-xs font-bold ring-1 ${tab === id ? 'bg-brand-700 text-white ring-brand-700' : id === 'live' ? 'bg-[#c43c3c]/10 text-[#a83232] ring-[#c43c3c]/25' : 'bg-card text-ink-800 ring-black/5 hover:ring-brand-600'}`}>{name}</button></li>
-            ))}
-          </ul>
-        </nav>
       </header>
 
       {/* ---- The step map ---- */}
@@ -413,6 +398,40 @@ export default function GuidedJourney(p: {
         <div className="mt-8"><DatePreview lang={lang} value={p.preview} onChange={p.setPreview} now={now} ceremony={ceremony}
           jumps={stations.map((st, i) => ({ label: `${num(i + 1, lang)}. ${label(st)}`, at: st.opens_at }))} /></div>
         </>}
+        {tab === 'ticket' && <MyTicket grad={grad} lang={lang} onTickets={() => setService('exchange')} onSeats={() => setSeats(true)} onParking={() => setService('parking')} />}
+        {tab === 'more' && <section aria-labelledby="more-h">
+          <h2 id="more-h" className="text-xl font-extrabold">{L('المزيد', 'More')}</h2>
+          <ul className="mt-3 divide-y divide-black/5 overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-black/5">
+            {([
+              [Newspaper, L('الأخبار', 'News'), L('آخر أخبار الحفل وروابط الجامعة', 'Ceremony news and university links'), () => goTab('news')],
+              [Ticket, L('خدمات يوم الحفل', 'Ceremony-day services'), L('تذاكر، كراسي، أكل لكرسيك، طلب خاص', 'Tickets, seats, food to seat, requests'), () => goTab('services')],
+              [MapPin, L('المرافق القريبة', 'Nearby facilities'), L('ماء، حمامات، تصوير، صلاة', 'Water, restrooms, photos, prayer'), () => goTab('nearby')],
+              [ShoppingBag, L('المتجر', 'Store'), L('اطلب مسبقًا واستلم يوم الحفل', 'Pre-order and pick up on the day'), () => setStore('')],
+              [Radio, L('البث', 'Live stream'), L('يشتغل يوم الحفل الساعة ٨ م', 'Starts on the day at 8 PM'), () => setService('stream')],
+              [BarChart3, L('الدفعة بالأرقام', 'The class in numbers'), L('كم خريج، وكم كلية', 'How many graduates and colleges'), () => goTab('stats')],
+            ] as [typeof Ticket, string, string, () => void][]).map(([Icon, name, sub, go]) => (
+              <li key={name}><button onClick={() => { sfx.tick(); go(); }} className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2.5 text-start hover:bg-sand-100">
+                <span className="octa grid size-10 shrink-0 place-items-center bg-brand-50"><Icon className="size-5 text-brand-700" aria-hidden strokeWidth={1.8} /></span>
+                <span className="min-w-0 flex-1"><span className="block text-base font-bold">{name}</span><span className="block text-xs text-ink-600">{sub}</span></span>
+                {ar ? <ChevronLeft className="size-4 text-ink-400" aria-hidden /> : <ChevronRight className="size-4 text-ink-400" aria-hidden />}
+              </button></li>
+            ))}
+          </ul>
+          <h3 className="mt-5 text-sm font-bold text-ink-600">{L('الإعدادات', 'Settings')}</h3>
+          <ul className="mt-2 divide-y divide-black/5 overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-black/5">
+            {([
+              [L('أصوات الأزرار', 'Button sounds'), sound, () => { const v = !sound; if (!v) bgm.stop(0.3); setSound(v); setSoundOn(v); if (v) sfx.tick(); }],
+              [L('موسيقى الصفحة الرئيسية', 'Home page music'), music && sound, () => { const v = !(music && sound); if (v && !sound) { setSound(true); setSoundOn(true); } setMusic(v); tapped.current = true; try { localStorage.setItem('gc-music', v ? '1' : '0'); } catch { /* blocked */ } }],
+            ] as [string, boolean, () => void][]).map(([name, on, flip]) => (
+              <li key={name}><button role="switch" aria-checked={on} onClick={flip} className="flex min-h-13 w-full items-center justify-between gap-3 px-3.5 py-2.5 text-start">
+                <span className="text-base font-semibold">{name}</span>
+                <span aria-hidden className={`relative h-7 w-12 rounded-full transition ${on ? 'bg-brand-700' : 'bg-ink-400/40'}`}><span className={`absolute top-1 size-5 rounded-full bg-white shadow transition-all ${on ? 'start-6' : 'start-1'}`} /></span>
+              </button></li>
+            ))}
+            <li className="flex min-h-13 items-center justify-between gap-3 px-3.5 py-2"><span className="text-base font-semibold">{L('الوضع الليلي', 'Dark mode')}</span><ThemeButton lang={lang} /></li>
+          </ul>
+        </section>}
+        {MORE_TABS.includes(tab) && tab !== 'more' && <button onClick={() => goTab('more')} className="-mt-1 mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-brand-700">{ar ? <ChevronRight className="size-4" aria-hidden /> : <ChevronLeft className="size-4" aria-hidden />}{L('المزيد', 'More')}</button>}
         {tab === 'services' && <section id="services" aria-labelledby="svc-h">
           <h2 id="svc-h" className="text-lg font-extrabold">{L('خدمات يوم الحفل', 'Ceremony-day services')}</h2>
           <p className="text-xs text-ink-600">{L('اختيارية، تسهّل عليك وعلى أهلك اليوم.', 'Optional, to make the day easier for you and your family.')}</p>
@@ -438,17 +457,35 @@ export default function GuidedJourney(p: {
         <div aria-hidden className="h-28" />
       </main>
 
-      {/* Shortcut: continue where you stopped */}
-      {next && sheet === null && scrolled && (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-black/5 bg-sand-50/95 px-4 py-3 backdrop-blur">
-          <button onClick={() => openNode(cur)} className={`mx-auto flex min-h-13 w-full max-w-md items-center justify-center gap-2 rounded-2xl px-4 py-3 text-base font-extrabold shadow-sm ${nextState === 'open' ? 'bg-brand-700 text-white' : 'bg-card text-ink-900 ring-1 ring-black/10'}`}>
-            <span aria-hidden>{next.icon}</span>
-            {nextState === 'open' ? L(`كمّل: ${label(next)}`, `Continue: ${label(next)}`)
-              : <span className="flex flex-col leading-tight"><span>{L(`الجاية: ${label(next)}`, `Next: ${label(next)}`)}</span><span className="text-xs font-semibold text-ink-600">{opensLabel(next, now, lang)}</span></span>}
-            {ar ? <ChevronLeft className="size-5" /> : <ChevronRight className="size-5" />}
-          </button>
-        </div>
+      {/* One "next step" pill on every tab (on home and the path only once their own next-step card is scrolled away). */}
+      {next && sheet === null && (scrolled || (tab !== 'home' && tab !== 'path')) && (
+        <button onClick={() => openNode(cur)} style={{ bottom: 'calc(72px + env(safe-area-inset-bottom))' }}
+          className={`fixed start-1/2 z-30 flex min-h-12 max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-2 rounded-full px-4 py-1.5 text-start shadow-lg ring-2 ring-white/70 rtl:translate-x-1/2 ${nextState === 'open' ? 'bg-brand-700 text-white' : 'bg-card text-ink-900'}`}>
+          <Route className="size-5 shrink-0" aria-hidden />
+          <span className="min-w-0 leading-tight">
+            <span className="block truncate text-sm font-extrabold">{L(`الخطوة ${num(cur + 1, lang)}: ${label(next)}`, `Step ${cur + 1}: ${label(next)}`)}</span>
+            <span className={`block truncate text-xs ${nextState === 'open' ? 'text-white/85' : 'text-ink-600'}`}>{nextState === 'open' ? L('مفتوحة الحين، اضغط وكمّل', 'Open now, tap to continue') : opensLabel(next, now, lang)}</span>
+          </span>
+          {ar ? <ChevronLeft className="size-5 shrink-0" aria-hidden /> : <ChevronRight className="size-5 shrink-0" aria-hidden />}
+        </button>
       )}
+
+      {/* Bottom bar: four places, always in reach of the thumb. */}
+      <nav aria-label={L('أقسام الموقع', 'Site sections')} className="fixed inset-x-0 bottom-0 z-30 border-t border-black/10 bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+        <ul className="mx-auto grid max-w-lg grid-cols-4">
+          {([
+            ['home', Home, L('الرئيسية', 'Home')], ['path', Route, L('مساري', 'My path')], ['ticket', Ticket, L('تذكرتي', 'My ticket')], ['more', Menu, L('المزيد', 'More')],
+          ] as [Tab, typeof Home, string][]).map(([id, Icon, name]) => {
+            const on = id === 'more' ? MORE_TABS.includes(tab) : tab === id;
+            return (
+              <li key={id}><button onClick={() => goTab(id)} aria-current={on ? 'page' : undefined}
+                className={`flex h-16 w-full flex-col items-center justify-center gap-0.5 text-xs font-bold ${on ? 'text-brand-700' : 'text-ink-600'}`}>
+                <span className={`grid h-7 w-12 place-items-center rounded-full ${on ? 'bg-brand-50' : ''}`}><Icon className="size-5" aria-hidden strokeWidth={on ? 2.4 : 1.8} /></span>{name}
+              </button></li>
+            );
+          })}
+        </ul>
+      </nav>
 
       {/* Left-edge tab for messages */}
       <button onClick={openInbox} aria-label={L('الرسائل', 'Messages')} className="fixed left-0 top-1/2 z-20 hidden -translate-y-1/2 flex-col items-center md:flex gap-1 rounded-r-2xl bg-brand-700 px-1.5 py-3 text-white shadow-md">
@@ -587,13 +624,6 @@ export default function GuidedJourney(p: {
 
       {confetti && <Confetti reduce={!!reduce} />}
       <AnimatePresence>{pathIntro && <PathPreview stations={stations} lang={lang} onClose={() => setPathIntro(false)} />}</AnimatePresence>
-      {/* On news, services and the other tabs, one pill brings you back to the path (home already has the next-step card). */}
-      {tab !== 'path' && tab !== 'home' && (
-        <button onClick={goPath} style={{ bottom: `calc(${demoOn ? 64 : 16}px + env(safe-area-inset-bottom))` }}
-          className="fixed start-1/2 z-30 inline-flex min-h-12 -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-brand-700 px-5 text-base font-bold text-white shadow-lg ring-2 ring-white/70 rtl:translate-x-1/2">
-          <Route className="size-5" aria-hidden />{L('ارجع للمسار', 'Back to my path')}{next ? <span className="font-medium text-white/85">· {L(`الخطوة ${num(cur + 1, lang)}`, `step ${cur + 1}`)}</span> : null}
-        </button>
-      )}
       <AnimatePresence>{seats && <SeatPicker count={Math.min(6, seatCount())} lang={lang} grad={grad} onClose={() => setSeats(false)} onBooked={(b) => { setSeats(false); setService(null); window.dispatchEvent(new Event('gc-seats')); say(L(`تم! مربع ${b.section} صف ${b.row}`, `Booked! Block ${b.section} row ${b.row}`)); }} />}</AnimatePresence>
       <AnimatePresence>{store !== false && <Store grad={grad} lang={lang} cat={store.startsWith('food:') ? 'food' : 'shop'} focus={store.replace('food:', '') || undefined} onClose={() => setStore(false)} />}</AnimatePresence>
       <AnimatePresence>{service && <Service id={service} grad={grad} lang={lang} now={now} ceremony={ceremony} onClose={() => setService(null)} />}</AnimatePresence>
@@ -605,7 +635,7 @@ export default function GuidedJourney(p: {
       <AnimatePresence>
         {toast && (
           <motion.div role="status" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-            className="fixed inset-x-4 bottom-24 z-[70] mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-brand-900 px-4 py-3 text-sm font-semibold text-white shadow-lg ring-1 ring-white/15">
+            className="fixed inset-x-4 bottom-36 z-[70] mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-brand-900 px-4 py-3 text-sm font-semibold text-white shadow-lg ring-1 ring-white/15">
             <span className="flex-1">{toast.text}</span>
             {toast.undo && <button onClick={() => { toast.undo?.(); setToast(null); }} className="min-h-9 rounded-lg bg-white/15 px-3 font-bold text-gold-400">{L('تراجع', 'Undo')}</button>}
           </motion.div>

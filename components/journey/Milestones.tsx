@@ -70,9 +70,9 @@ export function YearsIntro({ grad, lang, onDone }: { grad: Grad; lang: Lang; onD
       <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="relative mt-8 text-lg text-white/80">
         {L(`${first}، رحلتك في الجامعة`, `${first}, your journey at the university`)}
       </motion.p>
-      <div className="relative mt-3 flex items-center gap-4 text-5xl font-extrabold tabular-nums sm:text-6xl" dir="ltr">
+      <div className="relative mt-3 flex items-center gap-4 text-5xl font-extrabold tabular-nums sm:text-6xl">
         <span className="text-white/70">{num(start, lang)}</span>
-        <span className="text-gold-400" aria-hidden>→</span>
+        <span className="text-gold-400" aria-hidden>{lang === 'ar' ? '←' : '→'}</span>
         <motion.span key={y} initial={reduce ? false : { y: 10, opacity: 0.4 }} animate={{ y: 0, opacity: 1 }} className="text-gold-400">{num(y, lang)}</motion.span>
       </div>
       {/* The exact span: the month you joined → the ceremony day */}

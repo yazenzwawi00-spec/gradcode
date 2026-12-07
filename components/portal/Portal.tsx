@@ -223,9 +223,9 @@ function Skeleton() {
 function DemoBadge({ lang, onExit }: { lang: Lang; onExit: () => void }) {
   const ar = lang === 'ar';
   return (
-    <div role="status" className="fixed bottom-3 start-1/2 z-40 flex max-w-[calc(100vw-16px)] -translate-x-1/2 items-center gap-2 rounded-full bg-gold-500 py-1 ps-4 pe-1 text-sm font-bold text-brand-900 shadow-lg rtl:translate-x-1/2">
+    <div role="status" className="flex items-center justify-center gap-2 bg-gold-500 px-3 py-0.5 text-xs font-bold text-brand-900">
       <span className="truncate">{ar ? 'معاينة تجريبية · بيانات وهمية' : 'Demo preview · fictional data'}</span>
-      <button onClick={onExit} className="min-h-9 rounded-full bg-brand-900 px-3 text-xs font-bold text-white">{ar ? 'خروج' : 'Exit'}</button>
+      <button onClick={onExit} className="min-h-[24px] min-w-[44px] rounded-full px-2 underline underline-offset-2">{ar ? 'خروج' : 'Exit'}</button>
     </div>
   );
 }

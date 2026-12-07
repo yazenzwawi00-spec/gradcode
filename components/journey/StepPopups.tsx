@@ -10,7 +10,7 @@ import { ExternalLink, MapPinOff, X } from 'lucide-react';
 import CampusMap from '../live/CampusMap';
 import { num, type Lang } from '@/lib/i18n';
 import { en } from '@/lib/en';
-import type { Grad } from '@/lib/personalize';
+import { seatZoneName, type Grad } from '@/lib/personalize';
 
 export type Popup =
   | { kind: 'place'; title: string; place?: string; name?: string }
@@ -78,11 +78,10 @@ export function StepPopup({ p, grad, lang, onClose }: { p: Popup | null; grad: G
 function Detail({ topic, grad: g, lang }: { topic: string; grad: Grad; lang: Lang }) {
   const L = (a: string, e: string) => (lang === 'ar' ? a : e);
   const seat = (
-    <dl className="grid grid-cols-3 gap-2 text-center">
-      <Fact k={L('المنطقة', 'Zone')} v={g.seat_zone} />
+    <><p className="mb-2 text-center text-base font-bold">{seatZoneName(g, lang)}</p><dl className="grid grid-cols-2 gap-2 text-center">
       <Fact k={L('الصف', 'Row')} v={num(g.seat_row, lang)} big />
       <Fact k={L('المقعد', 'Seat')} v={num(g.seat_number, lang)} big />
-    </dl>
+    </dl></>
   );
   const march = (
     <dl className="grid grid-cols-2 gap-2">
