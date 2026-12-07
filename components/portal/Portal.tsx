@@ -25,6 +25,7 @@ import { LiveBanner, LiveStatus } from '../live/LiveBanner';
 import type { PlacesDoc } from '../live/LiveControl';
 import type { ServicesDoc } from '../journey/Nearby';
 import { UniWordmark } from '../journey/GradId';
+import type { DemoGrad } from '@/lib/demo';
 import type { BookletEntry } from '../live/Booklet';
 import { api, mkT, Shell, type Account, type TeamsDoc, type VisitorsDoc } from './shared';
 
@@ -33,7 +34,7 @@ const VIEWS: View[] = ['home', 'grad', 'org', 'visitor', 'family', 'vip', 'journ
 
 export interface PortalProps {
   stations: JStation[]; colleges: CollegesDoc; stadium: StadiumDoc; teams: TeamsDoc; visitors: VisitorsDoc;
-  demo: { grad: string; notGrad: string; org: string; notOrg: string }; serverNow: string;
+  demo: { grads?: DemoGrad[]; grad: string; notGrad: string; org: string; notOrg: string }; serverNow: string;
   places: PlacesDoc; booklet: BookletEntry[]; flow: FlowDoc; contacts: ContactsDoc; messages: MessagesDoc; services: ServicesDoc;
 }
 
@@ -115,7 +116,7 @@ export default function Portal(p: PortalProps) {
     const role = view === 'grad' || view === 'journey' ? 'GRAD' : 'ORGANIZER';
     return <Shell {...shell} title={role === 'GRAD' ? t('بوابة الخريج', 'Graduate portal') : t('بوابة المنظمين', 'Organizer portal')} subtitle={t('حفل تخرج الدفعة ٥٧', 'Batch 57 graduation')}>
       <div className="mx-auto max-w-md"><AuthFlow key={role} role={role} lang={lang} teams={p.teams.teams} onIn={signedIn}
-        demo={role === 'GRAD' ? { yes: p.demo.grad, no: p.demo.notGrad } : { yes: p.demo.org, no: p.demo.notOrg }} /></div></Shell>;
+        demo={role === 'GRAD' ? { yes: p.demo.grad, no: p.demo.notGrad, grads: p.demo.grads } : { yes: p.demo.org, no: p.demo.notOrg }} /></div></Shell>;
   }
   if (view === 'map') return <Shell {...shell} title={t('خريطة الجامعة', 'Campus map')} subtitle={t('المواقف والبوابات والخدمات', 'Parking, gates and services')}><CampusMap lang={lang} /></Shell>;
   if (view === 'about') return <Shell {...shell} title={t('عن المشروع', 'About the project')} subtitle="GradCode · GradXthon"><About lang={lang} /></Shell>;

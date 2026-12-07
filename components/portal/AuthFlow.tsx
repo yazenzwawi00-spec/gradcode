@@ -1,4 +1,6 @@
 'use client';
+import { nameIn } from '@/lib/en';
+import type { DemoGrad } from '@/lib/demo';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { tx, type Lang } from '@/lib/i18n';
@@ -13,7 +15,7 @@ type Step = 'id' | 'no' | 'signup' | 'login' | 'reset';
  * ID → (on the list?) → congrats + create account → back to log in → in.
  */
 export default function AuthFlow({ role, lang, teams, demo, onIn }: {
-  role: Role; lang: Lang; teams: Team[]; demo: { yes: string; no: string };
+  role: Role; lang: Lang; teams: Team[]; demo: { yes: string; no: string; grads?: DemoGrad[] };
   onIn: (r: { account: Account; graduate: unknown }) => void;
 }) {
   const t = mkT(lang);
@@ -110,7 +112,9 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
             {err && <Alert tone="warn">{err}</Alert>}
             <Btn disabled={busy || id.length < 9}>{busy ? '…' : t('تحقق', 'Check')}</Btn>
             <button type="button" onClick={() => { setErr(''); setStep('login'); }} className="min-h-11 w-full text-sm font-semibold text-brand-700">{t('عندي حساب، تسجيل دخول', 'I have an account, log in')}</button>
-            <Demo lang={lang} items={[[demo.yes, grad ? t('في قائمة الخريجين', 'on the graduates list') : t('في قائمة المنظمين', 'on the organizers list')], [demo.no, t('مو في القائمة', 'not on the list')]]} onPick={(v) => { setId(v); check(v); }} />
+            {grad && demo.grads?.length
+              ? <DemoGrads lang={lang} grads={demo.grads} notOnList={demo.no} onPick={(v) => { setId(v); check(v); }} />
+              : <Demo lang={lang} items={[[demo.yes, grad ? t('في قائمة الخريجين', 'on the graduates list') : t('في قائمة المنظمين', 'on the organizers list')], [demo.no, t('مو في القائمة', 'not on the list')]]} onPick={(v) => { setId(v); check(v); }} />}
           </form>
         )}
 
@@ -213,6 +217,30 @@ function Congrats({ lang, grad, name }: { lang: Lang; grad: boolean; name?: stri
         {grad ? t(`ألف مبروك يا ${name ?? 'خريج'}! 🎓`, `Congratulations, ${name ?? 'graduate'}! 🎓`) : t('أهلاً وسهلاً بالمنظم 👋', 'Welcome aboard, organizer 👋')}
       </motion.p>
       <p className="mt-2 text-white/75">{grad ? t('اسمك موجود في قائمة خريجي الدفعة ٥٧', 'You are on the batch 57 graduates list') : t('رقمك موجود في قائمة منظمي الحفل', 'You are on the ceremony organizers list')}</p>
+    </div>
+  );
+}
+
+/** Four fictional graduates to try, one tap each, plus one ID that is not on the list. */
+function DemoGrads({ lang, grads, notOnList, onPick }: { lang: Lang; grads: DemoGrad[]; notOnList: string; onPick: (v: string) => void }) {
+  const ar = lang === 'ar';
+  return (
+    <div className="rounded-2xl bg-sand-100 p-3">
+      <p className="mb-2.5 text-xs font-semibold text-ink-600">{ar ? 'جرّب بحساب تجريبي (بيانات وهمية):' : 'Try a demo graduate (fictional data):'}</p>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {grads.map((g) => (
+          <button key={g.id} type="button" onClick={() => onPick(g.id)} className="flex min-h-14 items-center gap-3 rounded-xl bg-card px-3 py-2 text-start ring-1 ring-black/10 hover:ring-brand-600/50">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-50 text-sm font-bold text-brand-700">{g.name.split(' ').slice(0, 2).map((w) => w.replace(/^ال/, '')[0]).join(' ')}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-bold text-ink-900">{ar ? g.name : nameIn(g.name, lang)}</span>
+              <span className="block truncate text-[11px] text-ink-600">{ar ? g.ar : g.en}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+      <button type="button" onClick={() => onPick(notOnList)} className="mt-2 min-h-9 text-xs font-semibold text-brand-700 underline underline-offset-2">
+        {ar ? 'جرّب رقم مو في القائمة' : 'Try an ID that is not on the list'}
+      </button>
     </div>
   );
 }
