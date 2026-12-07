@@ -21,13 +21,14 @@ import { useFinished, opensLabel } from './StagesPanel';
 import { LiveBanner } from '../live/LiveBanner';
 import { nameIn } from '@/lib/en';
 import { saveFile } from '@/lib/save-file';
+import { setSoundOn, sfx, soundOn } from '@/lib/sound';
 import { buildICS, stationState, todaysStation, type JStation } from '@/lib/journey';
 import { num, tx, type Lang, type Text } from '@/lib/i18n';
 import { personalFacts, type Grad } from '@/lib/personalize';
 import type { LiveState } from '@/lib/live';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Bell, CalendarPlus, Check, ChevronLeft, ChevronRight, ExternalLink, LifeBuoy, Lock, LogOut, Mail, Map as MapIcon, MapPin, X } from 'lucide-react';
+import { Bell, CalendarPlus, Check, ChevronLeft, ChevronRight, ExternalLink, LifeBuoy, Lock, LogOut, Mail, Map as MapIcon, MapPin, Volume2, VolumeX, X } from 'lucide-react';
 
 export interface ContactsDoc {
   contacts: { id: string; icon: string; name: Text; for: Text; url?: string; email?: string; phone?: string; sample?: boolean }[];
@@ -92,7 +93,18 @@ export default function GuidedJourney(p: {
 
   // The cap sits on the current step, and only moves when no sheet is open (so you see it tossed to the next one).
   const [charAt, setCharAt] = useState(cur);
-  useEffect(() => { if (sheet === null) { const t = setTimeout(() => setCharAt(cur), 250); return () => clearTimeout(t); } }, [cur, sheet]);
+  const charRef = useRef(cur);
+  const [sound, setSound] = useState(true);
+  useEffect(() => { setSound(soundOn()); }, []);
+  useEffect(() => {
+    if (sheet !== null) return;
+    const t = setTimeout(() => {
+      const prev = charRef.current;
+      if (cur !== prev && (cur > prev || cur === -1) && prev !== -1) (cur === -1 ? sfx.graduate : sfx.hop)();
+      charRef.current = cur; setCharAt(cur);
+    }, 250);
+    return () => clearTimeout(t);
+  }, [cur, sheet]);
 
   // First load: tick "you are on the list" for them (we checked it at sign-up), restore read messages,
   // and scroll the current step into view (returning users land on their step).
@@ -116,7 +128,9 @@ export default function GuidedJourney(p: {
 
   const openNode = (i: number) => {
     const s = state(i);
-    if (s === 'locked') { say(L(`خلّص «${label(stations[cur])}» أول، بعدها تنفتح هذي`, `Finish “${label(stations[cur])}” first; this opens after`)); return; }
+    if (s === 'locked') { sfx.nope(); say(L(`خلّص «${label(stations[cur])}» أول، بعدها تنفتح هذي`, `Finish “${label(stations[cur])}” first; this opens after`)); return; }
+    let first = false; try { first = !sessionStorage.getItem('gc-fanfare'); sessionStorage.setItem('gc-fanfare', '1'); } catch { /* blocked */ }
+    (first ? sfx.fanfare : sfx.open)();
     setClosure(false); setWasDone(s === 'done'); setSheet(i);
   };
   const closeSheet = () => { setSheet(null); setClosure(false); };
@@ -161,8 +175,8 @@ export default function GuidedJourney(p: {
     <div className="flex min-h-dvh flex-col bg-sand-50">
       <header className="sticky top-0 z-30 border-b border-black/5 bg-sand-50/90 backdrop-blur">
         {p.live && <LiveBanner live={p.live} lang={lang} />}
-        <div className="mx-auto flex max-w-3xl items-center gap-2 px-3 py-2.5">
-          {p.onHome && <button onClick={p.onHome} aria-label={L('الصفحة الرئيسية', 'Home')} title={L('الصفحة الرئيسية', 'Home')} className="grid size-10 shrink-0 place-items-center rounded-2xl bg-brand-700 text-xl text-white shadow-sm">🏠</button>}
+        <div className="mx-auto flex max-w-3xl items-center gap-1.5 px-2.5 py-2.5 sm:gap-2">
+          {p.onHome && <button onClick={p.onHome} aria-label={L('الصفحة الرئيسية', 'Home')} title={L('الصفحة الرئيسية', 'Home')} className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-700 text-lg text-white shadow-sm">🏠</button>}
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-[15px] font-bold leading-tight">{L('قائمة الخريج', 'Graduate checklist')}</h1>
             <p className="truncate text-xs text-ink-600">{ar ? grad.name.split(' ').slice(0, 2).join(' ') : nameIn(grad.name, lang).split(' ').slice(0, 2).join(' ')}</p>
@@ -175,6 +189,9 @@ export default function GuidedJourney(p: {
           <button onClick={() => setHelp(true)} aria-label={L('مساعدة', 'Help')} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-card px-3 text-xs font-bold text-brand-700 shadow-sm ring-1 ring-black/5">
             <LifeBuoy className="size-4" /><span className="hidden sm:inline">{L('مساعدة', 'Help')}</span>
           </button>
+          <button onClick={() => { const v = !sound; setSound(v); setSoundOn(v); if (v) sfx.tick(); }} aria-pressed={sound}
+            aria-label={sound ? L('الصوت شغّال، اضغط للإيقاف', 'Sound on, tap to mute') : L('الصوت مطفي، اضغط للتشغيل', 'Sound off, tap to turn on')} title={sound ? L('إيقاف الصوت', 'Mute') : L('تشغيل الصوت', 'Sound on')}
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-card shadow-sm ring-1 ring-black/5">{sound ? <Volume2 className="size-4" /> : <VolumeX className="size-4 text-ink-600" />}</button>
           <ThemeButton lang={lang} />
           <LangButton lang={lang} setLang={p.setLang} />
         </div>
@@ -299,7 +316,7 @@ export default function GuidedJourney(p: {
         {sheet !== null && (
           <StepSheet key={stations[sheet].id} s={stations[sheet]} i={sheet} n={n} grad={grad} lang={lang} now={now} st={state(sheet)} wasDone={wasDone} closure={closure}
             next={stations.slice(sheet + 1).find((x) => !finished(x)) ?? null} reduce={!!reduce}
-            onClose={closeSheet} onDone={() => setClosure(true)} onDetails={() => p.onDetails(stations[sheet].id)} onMap={() => setMapOpen(true)}
+            onClose={closeSheet} onDone={() => { sfx.done(); setClosure(true); }} onDetails={() => p.onDetails(stations[sheet].id)} onMap={() => setMapOpen(true)}
             onFinish={(undo) => { const s = stations[sheet]; closeSheet(); say(L(`خلصت «${label(s)}» ✓`, `“${label(s)}” done ✓`), undo); }}
             onUndone={() => say(L('رجّعناها غير منجزة', 'Marked as not done'))} />
         )}
@@ -436,7 +453,7 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
   const waiting = st === 'waiting';
   const all = s.steps.length > 0 && s.steps.every((_, k) => ticks.includes(k));
   const left = s.steps.length - s.steps.filter((_, k) => ticks.includes(k)).length;
-  const toggle = (k: number) => { if (waiting) return; writeTicks(s.id, ticks.includes(k) ? ticks.filter((x) => x !== k) : [...ticks, k]); };
+  const toggle = (k: number) => { if (waiting) return; (ticks.includes(k) ? sfx.untick : sfx.tick)(); writeTicks(s.id, ticks.includes(k) ? ticks.filter((x) => x !== k) : [...ticks, k]); };
   const facts = personalFacts(s.id, grad, lang).slice(0, 3);
   const how = s.ask?.how ?? [];
   const runHow = (h: How) => {
