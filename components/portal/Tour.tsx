@@ -8,7 +8,7 @@ const SCENES: { Icon: LucideIcon; ar: [string, string]; en: [string, string]; mo
   { Icon: Users, ar: ['اختر صفتك', 'خريج أو زائر أو منظم، وكل واحد يشوف اللي يخصه بس'], en: ['Pick your role', 'Graduate, visitor or organizer: each sees only what they need'], mock: { ar: ['🎓 أنا خريج', '👨‍👩‍👧 أنا زائر', '🧭 أنا منظم'], en: ['🎓 Graduate', '👨‍👩‍👧 Visitor', '🧭 Organizer'] } },
   { Icon: Sparkles, ar: ['رقمك الجامعي وبس', 'نتحقق من القائمة ونقول لك "ألف مبروك" باسمك، بدون ما تكتبه'], en: ['Just your student ID', 'We check the list and congratulate you by name'], mock: { ar: ['202173578', 'ألف مبروك يا عمر! 🎉'], en: ['202173578', 'Congratulations, Omar! 🎉'] } },
   { Icon: Boxes, ar: ['رحلتك واستادك', '١١ محطة تفتح على محطة اليوم، واستاد ثلاثي الأبعاد فيه مقعدك وطريقك'], en: ['Your journey and stadium', '11 steps that open on today’s, plus a 3D stadium with your seat'], mock: { ar: ['١ ✓', '٢ ✓', '٣ ●', '٤', '٥'], en: ['1 ✓', '2 ✓', '3 ●', '4', '5'] } },
-  { Icon: Timer, ar: ['يوم الحفل مباشرة', '"كليتك تمشي بعد ٨ دقايق" ثم "دورك الآن!"'], en: ['Live on the day', '“Your college walks in 8 min”, then “It’s your turn!”'], mock: { ar: ['⏱️ بعد ٨ دقايق', '🎉 دورك الآن!'], en: ['⏱️ in 8 min', '🎉 Your turn!'] } },
+  { Icon: Timer, ar: ['يوم الحفل لحظة بلحظة', '"كليتك تمشي بعد ٨ دقايق" ثم "دورك الآن!"'], en: ['Live on the day', '“Your college walks in 8 min”, then “It’s your turn!”'], mock: { ar: ['⏱️ بعد ٨ دقايق', '🎉 دورك الآن!'], en: ['⏱️ in 8 min', '🎉 Your turn!'] } },
   { Icon: Search, ar: ['الأهالي', 'وين خريجي؟ وين أجلس؟ وين أوقف؟ والزحام لحظة بلحظة'], en: ['Families', 'Where is my graduate, where to sit, where to park, live crowds'], mock: { ar: ['اجلس في القسم C', '🟢 البوابة ٢ هادئة'], en: ['Sit in Section C', '🟢 Gate 2 quiet'] } },
   { Icon: Radio, ar: ['المنظمون', 'تنبيه، ومن على المنصة، والزحام، ويظهر عند الجميع فوراً'], en: ['Organizers', 'Alerts, who is on stage, crowd levels: everyone sees it at once'], mock: { ar: ['📢 تأخر ١٥ دقيقة', '🔴 البوابة ١ مزدحمة'], en: ['📢 15 min delay', '🔴 Gate 1 busy'] } },
   { Icon: Map, ar: ['وكل شي في مكانه', 'خريطة الجامعة والمواقف والخدمات، والوضع الليلي، ويشتغل بدون نت'], en: ['Everything in its place', 'Campus map, parking, services, night mode, works offline'], mock: { ar: ['🅿️ P59', '🕌', '☕', '🚌'], en: ['🅿️ P59', '🕌', '☕', '🚌'] } },
@@ -22,24 +22,45 @@ export default function Tour({ lang, onClose }: { lang: Lang; onClose: () => voi
   const [video, setVideo] = useState<boolean | null>(null);
   const ar = lang === 'ar';
   useEffect(() => { fetch('tour.mp4', { method: 'HEAD' }).then((r) => setVideo(r.ok && (r.headers.get('content-type') ?? '').startsWith('video'))).catch(() => setVideo(false)); }, []);
+  // One clock for the scene: pause freezes it where it is, next/back/dots reset it. Stops on the last scene (no silent loop).
+  const DUR = 4200;
+  const [t, setT] = useState(0);
+  const go = (k: number) => { setI(Math.max(0, Math.min(SCENES.length - 1, k))); setT(0); };
   useEffect(() => {
     if (!play || video) return;
-    const tm = setTimeout(() => setI((x) => (x + 1) % SCENES.length), 4200);
-    return () => clearTimeout(tm);
-  }, [i, play, video]);
+    const id = setInterval(() => setT((x) => x + 100), 100);
+    return () => clearInterval(id);
+  }, [play, video]);
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', esc); return () => window.removeEventListener('keydown', esc);
-  }, [onClose]);
+    if (t < DUR) return;
+    if (i < SCENES.length - 1) go(i + 1); else { setPlay(false); setT(DUR); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [t]);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      else if (e.key === ' ' && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); setPlay((p) => !p); }
+      else if (e.key === (ar ? 'ArrowLeft' : 'ArrowRight')) go(i + 1);
+      else if (e.key === (ar ? 'ArrowRight' : 'ArrowLeft')) go(i - 1);
+    };
+    window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onClose, i, ar]);
+  // Touch: swipe sideways to move between scenes.
+  const [x0, setX0] = useState<number | null>(null);
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; setX0(null);
+    if (Math.abs(dx) < 40) return; go(i + ((dx < 0) !== ar ? 1 : -1));
+  };
   const s = SCENES[i];
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 backdrop-blur" role="dialog" aria-modal="true" aria-label={ar ? 'جولة توضيحية' : 'Walkthrough'}>
       <div className="relative w-full max-w-sm overflow-hidden rounded-[32px] bg-brand-900 text-white shadow-2xl">
-        <button onClick={onClose} aria-label={ar ? 'إغلاق' : 'Close'} className="absolute end-3 top-3 z-10 grid size-9 place-items-center rounded-full bg-white/10"><X className="size-4" /></button>
+        <button onClick={onClose} autoFocus aria-label={ar ? 'إغلاق الجولة' : 'Close tour'} className="absolute end-3 top-3 z-10 grid size-11 place-items-center rounded-full bg-white/15"><X className="size-4" /></button>
         {video ? (
           <video src="tour.mp4" controls autoPlay muted playsInline className="aspect-[9/16] w-full bg-black" />
         ) : (
-          <div className="aspect-[9/14] p-6 pt-12">
+          <div className="aspect-[9/14] p-6 pt-12" onTouchStart={(e) => setX0(e.touches[0].clientX)} onTouchEnd={onTouchEnd}>
             <AnimatePresence mode="wait">
               <motion.div key={i} initial={{ opacity: 0, x: reduce ? 0 : ar ? -30 : 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: reduce ? 0 : ar ? 30 : -30 }} transition={{ duration: 0.35 }} className="flex h-full flex-col">
                 <div className="mx-auto grid size-20 place-items-center rounded-3xl bg-gold-500 text-brand-900 shadow-xl"><s.Icon className="size-10" strokeWidth={1.8} /></div>
@@ -56,14 +77,20 @@ export default function Tour({ lang, onClose }: { lang: Lang; onClose: () => voi
           </div>
         )}
         {!video && (
-          <div className="flex items-center gap-3 px-6 pb-6">
-            <button onClick={() => setPlay(!play)} aria-label={play ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Play')} className="grid size-10 place-items-center rounded-full bg-white/10">{play ? <Pause className="size-4" /> : <Play className="size-4" />}</button>
-            <div className="flex flex-1 gap-1">{SCENES.map((_, k) => (
-              <button key={k} onClick={() => setI(k)} aria-label={`${k + 1}`} className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/20">
-                {k < i && <span className="block h-full w-full bg-gold-500" />}
-                {k === i && <motion.span key={`${i}${play}`} className="block h-full bg-gold-500" initial={{ width: '0%' }} animate={{ width: play ? '100%' : '0%' }} transition={{ duration: play ? 4.2 : 0, ease: 'linear' }} />}
+          <div className="px-6 pb-6">
+            <div className="flex gap-1" role="group" aria-label={ar ? 'مشاهد الجولة' : 'Tour scenes'}>{SCENES.map((_, k) => (
+              <button key={k} onClick={() => go(k)} aria-label={ar ? `المشهد ${k + 1}` : `Scene ${k + 1}`} aria-current={k === i ? 'step' : undefined} className="flex h-6 flex-1 items-center">
+                <span className="block h-1.5 w-full overflow-hidden rounded-full bg-white/20"><span className="block h-full bg-gold-500" style={{ width: k < i ? '100%' : k === i ? `${Math.min(100, (t / DUR) * 100)}%` : '0%' }} /></span>
               </button>
             ))}</div>
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <button onClick={() => go(i - 1)} disabled={i === 0} className="min-h-11 rounded-xl px-3 text-sm font-bold text-white/85 disabled:opacity-40">{ar ? 'السابق' : 'Back'}</button>
+              <button onClick={() => { if (!play && i === SCENES.length - 1 && t >= DUR) go(0); setPlay(!play); }} aria-label={play ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Play')} className="grid size-11 place-items-center rounded-full bg-white/15">{play ? <Pause className="size-4" /> : <Play className="size-4" />}</button>
+              <span className="text-xs text-white/75" aria-live="polite">{ar ? `${i + 1} من ${SCENES.length}` : `${i + 1} of ${SCENES.length}`}</span>
+              {i < SCENES.length - 1
+                ? <button onClick={() => go(i + 1)} className="min-h-11 rounded-xl bg-white/15 px-3 text-sm font-bold">{ar ? 'التالي' : 'Next'}</button>
+                : <button onClick={onClose} className="min-h-11 rounded-xl bg-gold-500 px-3 text-sm font-bold text-brand-900">{ar ? 'تم' : 'Done'}</button>}
+            </div>
           </div>
         )}
       </div>

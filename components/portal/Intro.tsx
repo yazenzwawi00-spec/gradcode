@@ -23,11 +23,11 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
   const n = doc.phases.length;
   const ph = i > 0 ? doc.phases[i - 1] : null;
   const last = i === n;
-  // The button wakes up after a short read time (longer on screens with more steps), so nobody taps through unread.
+  // The button always works. Only swipe/scroll waits a short read time, so a stray scroll does not skip a screen unread.
   const wait = i === 0 ? 1500 : 1200 + (ph?.steps.length ?? 0) * 450;
   const [ready, setReady] = useState(false);
   useEffect(() => { setReady(false); const t = setTimeout(() => setReady(true), wait); return () => clearTimeout(t); }, [i, wait]);
-  const next = () => { if (!ready) return; sfx.tick(); if (last) onDone(); else { setDir(1); setI(i + 1); } };
+  const next = (bySwipe = false) => { if (bySwipe && !ready) return; sfx.tick(); if (last) onDone(); else { setDir(1); setI(i + 1); } };
   const back = () => { setDir(-1); setI(Math.max(0, i - 1)); };
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -51,7 +51,7 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
   const gesture = (d: number) => {
     if (Date.now() < lock.current || !atEnd(d)) return;
     lock.current = Date.now() + 700;
-    if (d > 0) next(); else if (i > 0) back();
+    if (d > 0) next(true); else if (i > 0) back();
   };
 
   return (
@@ -115,10 +115,8 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
         <p aria-hidden className={`mb-2 flex items-center justify-center gap-1 text-xs text-white/55 transition-opacity duration-500 ${ready ? 'opacity-100' : 'opacity-0'}`}>
           <motion.span animate={reduce ? undefined : { y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 1.6 }}>↑</motion.span>{L('اسحب لفوق أو اضغط الزر', 'Swipe up or tap the button')}
         </p>
-        <motion.button onClick={next} whileTap={ready ? { scale: 0.97 } : undefined} autoFocus aria-disabled={!ready}
-          className={`relative flex h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl text-lg font-extrabold shadow-xl transition-colors ${ready ? 'bg-gold-500 text-brand-900' : 'bg-white/15 text-white/70'}`}>
-          {/* fills up while you read, then the button lights up */}
-          {!ready && <motion.span key={i} aria-hidden className="absolute inset-y-0 start-0 bg-gold-500/45" initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: wait / 1000, ease: 'linear' }} />}
+        <motion.button onClick={() => next()} whileTap={{ scale: 0.97 }} autoFocus
+          className="relative flex h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gold-500 text-lg font-extrabold text-brand-900 shadow-xl">
           <span className="relative flex items-center gap-2">
           {i === 0 ? L('ابدأ', 'Start') : last ? L('يلا ندخل', "Let's go") : L(`التالي: ${tx(doc.phases[i].name, lang)}`, `Next: ${tx(doc.phases[i].name, lang)}`)}
           {ar ? <ChevronLeft className="size-5" /> : <ChevronRight className="size-5" />}
