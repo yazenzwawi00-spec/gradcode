@@ -200,7 +200,7 @@ function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour,
         )}
         {me && <p className="mt-6 text-center text-sm text-white/75">{t('مسجّل دخول باسم', 'Signed in as')} {me.account.first_name} {me.account.last_name}</p>}
         <div className="mt-6 grid grid-cols-3 gap-2">
-          {([[MapIcon, t('خريطة الجامعة', 'Campus map'), () => go('map')], [ListOrdered, t('مجريات الحفل', 'Ceremony flow'), openFlow], [PlayCircle, t('جولة توضيحية', 'Walkthrough'), openTour]] as const).map(([I, label, fn]) => (
+          {([[MapIcon, t('خريطة الجامعة', 'Campus map'), () => go('map')], [ListOrdered, t('وش في الموقع', "What's inside"), openFlow], [PlayCircle, t('جولة توضيحية', 'Walkthrough'), openTour]] as const).map(([I, label, fn]) => (
             <button key={label} onClick={fn} className="flex flex-col items-center gap-1.5 rounded-2xl bg-white/[.07] px-2 py-3 text-xs font-semibold ring-1 ring-white/10 active:scale-95"><I className="size-5 text-gold-400" />{label}</button>
           ))}
         </div>

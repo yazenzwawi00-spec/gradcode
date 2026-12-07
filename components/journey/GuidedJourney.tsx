@@ -34,6 +34,7 @@ import SeatPicker from '../tickets/SeatPicker';
 import Service, { ticketWallet, type ServiceId } from '../services/Services';
 import TaskForm from './TaskForm';
 import { StepPopup, type Popup } from './StepPopups';
+import PathPreview from './PathPreview';
 import { en } from '@/lib/en';
 import ShareSheet, { type ShareMsg } from '../ui/ShareSheet';
 import { copyText, openUrl } from '@/lib/share';
@@ -104,6 +105,15 @@ export default function GuidedJourney(p: {
   const [mapOpen, setMapOpen] = useState(false);
   const [mapTab, setMapTab] = useState<'route' | 'campus'>('route');
   const [tab, setTab] = useState<Tab>('home');
+  // First visit to the path tab: a one-time overview of the whole road (replayable from the tab).
+  const [pathIntro, setPathIntro] = useState(false);
+  const [demoOn, setDemoOn] = useState(false);
+  useEffect(() => { try { setDemoOn(!!localStorage.getItem('gc-demo')); } catch { /* blocked */ } }, []);
+  useEffect(() => {
+    if (tab !== 'path') return;
+    try { if (!localStorage.getItem('gc-path-intro')) { localStorage.setItem('gc-path-intro', '1'); setPathIntro(true); } } catch { /* blocked */ }
+  }, [tab]);
+  const goPath = () => { sfx.tick(); setTab('path'); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); };
   const [nearby, setNearby] = useState<string | null>(null);
   const [shareMsg, setShareMsg] = useState<ShareMsg | null>(null);
   const [scrolled, setScrolled] = useState(false); // the "continue" bar appears once the top cards are out of view
@@ -333,6 +343,7 @@ export default function GuidedJourney(p: {
         {tab === 'path' && <>
         <h2 className="text-xl font-extrabold">{L('مسار التخرج', 'Graduation path')}</h2>
         <p className="mt-1 text-sm text-ink-600">{L(`${num(n, lang)} خطوات من تأكيد حضورك لين ما تطلع من الحفل. اضغط الخطوة الذهبية وتشوف وش تسوي.`, `${n} steps from confirming you’ll attend to leaving the ceremony. Tap the gold step to see what to do.`)}</p>
+        <button onClick={() => setPathIntro(true)} className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-brand-50 px-4 text-sm font-bold text-brand-700 ring-1 ring-brand-100"><Route className="size-4" aria-hidden />{L('شوف طريقك كامل', 'See your whole road')}</button>
         <OfflinePack lang={lang} />
         <div className="h-6" />
         <ol className="relative">
@@ -441,6 +452,7 @@ export default function GuidedJourney(p: {
         {tab === 'nearby' && <NearbyStrip doc={p.services} lang={lang} onOpen={setNearby} />}
         {tab === 'news' && <News lang={lang} now={now} ceremony={ceremony} extra={p.live?.content?.news} onSoon={(m) => say(m)} />}
         {tab === 'stats' && <Stats lang={lang} college={grad.college_code} />}
+        <div aria-hidden className="h-28" />
       </main>
 
       {/* Shortcut: continue where you stopped */}
@@ -591,6 +603,14 @@ export default function GuidedJourney(p: {
       )}
 
       {confetti && <Confetti reduce={!!reduce} />}
+      <AnimatePresence>{pathIntro && <PathPreview stations={stations} lang={lang} onClose={() => setPathIntro(false)} />}</AnimatePresence>
+      {/* Outside the path, one pill always brings you back to it (above the demo badge when that is showing). */}
+      {tab !== 'path' && (
+        <button onClick={goPath} style={{ bottom: `calc(${demoOn ? 64 : 16}px + env(safe-area-inset-bottom))` }}
+          className="fixed start-1/2 z-30 inline-flex min-h-12 -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-brand-700 px-5 text-base font-bold text-white shadow-lg ring-2 ring-white/70 rtl:translate-x-1/2">
+          <Route className="size-5" aria-hidden />{L('ارجع للمسار', 'Back to my path')}{next ? <span className="font-medium text-white/85">· {L(`الخطوة ${num(cur + 1, lang)}`, `step ${cur + 1}`)}</span> : null}
+        </button>
+      )}
       <AnimatePresence>{seats && <SeatPicker count={Math.min(6, seatCount())} lang={lang} grad={grad} onClose={() => setSeats(false)} onBooked={(b) => { setSeats(false); setService(null); window.dispatchEvent(new Event('gc-seats')); say(L(`تم! مربع ${b.section} صف ${b.row}`, `Booked! Block ${b.section} row ${b.row}`)); }} />}</AnimatePresence>
       <AnimatePresence>{store !== false && <Store grad={grad} lang={lang} cat={store.startsWith('food:') ? 'food' : 'shop'} focus={store.replace('food:', '') || undefined} onClose={() => setStore(false)} />}</AnimatePresence>
       <AnimatePresence>{service && <Service id={service} grad={grad} lang={lang} now={now} ceremony={ceremony} onClose={() => setService(null)} />}</AnimatePresence>
