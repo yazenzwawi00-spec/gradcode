@@ -59,3 +59,44 @@ export default function CampusMap({ lang, group }: { lang: Lang; group?: 'fam' |
     </div>
   );
 }
+
+/** Who the stadium map opens for: families, single guests, male or female graduates, or people needing access help. */
+export type StadiumWho = 'fam' | 'single' | 'male' | 'female' | 'access';
+
+/**
+ * The attendees' stadium map (public/stadium-map, imported with scripts/import-stadium-map.mjs):
+ * the stadium from above, gates, stands, the field by college, and each group's way in and out.
+ * The page itself is in Arabic.
+ */
+export function StadiumMap({ lang, who }: { lang: Lang; who?: StadiumWho }) {
+  const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
+  const [full, setFull] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const src = `stadium-map/index.html${who ? `?who=${who}` : ''}`;
+  useEffect(() => {
+    if (!full) return;
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setFull(false);
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [full]);
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-ink-600">{t('اختر فئتك وتشوف بوابتك ومكانك وطريق الخروج', 'Pick your group to see your gate, your place and the way out (map in Arabic)')}</p>
+        <button onClick={() => setFull(true)} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-xs font-bold shadow-sm ring-1 ring-black/5">
+          <Maximize2 className="size-3.5" />{t('ملء الشاشة', 'Full screen')}
+        </button>
+      </div>
+      <div className={full ? 'fixed inset-0 z-50 bg-brand-900' : 'relative h-[72vh] min-h-[460px] overflow-hidden rounded-3xl ring-1 ring-black/10'}>
+        {!loaded && <div className="absolute inset-0 z-10"><GradLoader variant="block" text={t('نجهّز لك خريطة الاستاد…', 'Getting the stadium map ready…')} /></div>}
+        <iframe key={src} src={src} onLoad={() => setLoaded(true)} title={t('خريطة الاستاد للحضور', 'Stadium map for attendees')}
+          className="size-full border-0" allow="fullscreen" loading="lazy" />
+        {full && (
+          <button onClick={() => setFull(false)} className="absolute bottom-4 start-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-brand-900 px-4 py-2 text-sm font-bold text-white shadow-lg ring-1 ring-white/20 rtl:translate-x-1/2">
+            <Minimize2 className="size-4" />{t('رجوع', 'Back')}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

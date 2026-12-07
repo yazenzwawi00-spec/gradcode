@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>خريطة الاستاد للحضور</title>
+<style>
+/* VOICE calm, factual wayfinding. IDEA a printed venue plan. PICTURE the stadium drawn to real shapes.
+   COLOUR warm paper, muted greys, one route colour at a time. TYPE system Arabic sans. LAYOUT map + side sheet. */
+:root{--deep:#123b2a;--ink:#1d2621;--muted:#66706a;--bg:#f1eee7;--card:#fff;--line:#e2ddd3;
+  --fam:#3d6fb0;--single:#3a8f95;--male:#2f7a4c;--female:#a04b7c;--access:#b8742f;--march:#6d55a0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+  font-family:"IBM Plex Sans Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+.app{display:flex;flex-direction:column;height:100dvh}
+header{padding:12px 16px 10px;background:var(--deep);color:#fff;padding-top:calc(12px + env(safe-area-inset-top))}
+header h1{margin:0;font-size:18px}
+header p{margin:2px 0 0;font-size:13px;opacity:.8}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line);scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink);min-height:40px}
+.chip[aria-pressed="true"]{border-color:var(--c);color:#fff;background:var(--c)}
+.stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;background:#ece8df}
+svg#map{width:100%;height:100%;display:block;cursor:grab;user-select:none}
+svg#map.dragging{cursor:grabbing}
+.tools{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+.tools button,.ctl{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;box-shadow:0 1px 4px #0000000f;cursor:pointer;font:inherit}
+.tools button{width:42px;height:42px;font-size:20px}
+.ctlbar{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.ctl{padding:9px 12px;font-size:13.5px;min-height:40px}
+.ctl select{font:inherit;font-size:13.5px;border:0;background:transparent;color:var(--ink);max-width:180px}
+.sheet{background:var(--card);border-top:1px solid var(--line);padding:14px 16px calc(14px + env(safe-area-inset-bottom));max-height:44dvh;overflow:auto}
+.sheet h2{margin:0 0 4px;font-size:17px}
+.sheet .sub{color:var(--muted);font-size:14px;margin:0 0 10px;line-height:1.6}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{position:relative;padding:8px 38px 8px 0;border-bottom:1px solid #f0ece4;font-size:14.5px;line-height:1.6}
+.steps li:last-child{border-bottom:0}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;right:0;top:9px;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--c);color:var(--c);display:grid;place-items:center;font-weight:700;font-size:13px}
+.steps li b{display:block}
+.note{background:#f7f4ec;border-right:3px solid #c9b47a;padding:8px 10px;font-size:13px;margin-top:10px;color:#5a4d2a;line-height:1.6}
+.photo{width:100%;border-radius:10px;margin-top:10px;display:block;aspect-ratio:16/9;object-fit:cover;background:#ddd}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:18px;height:10px;border-radius:2px;display:inline-block;flex:none}
+.close{float:left;border:0;background:#f0ede6;border-radius:50%;width:32px;height:32px;font-size:15px;cursor:pointer;color:var(--ink)}
+/* svg */
+.t{font-size:12px;fill:#3c4540;font-weight:600;paint-order:stroke;stroke:#f6f3ec;stroke-width:3px;stroke-linejoin:round}
+.t.s{font-size:11px;font-weight:500;fill:#5f6863}
+.t.b{font-size:13.5px;fill:#25302a;font-weight:700}
+.minor{transition:opacity .2s}
+.far .minor{opacity:0;pointer-events:none}
+.hit{cursor:pointer}
+.hit.on .shape{stroke:#1d2621;stroke-width:2;vector-effect:non-scaling-stroke}
+.seat line{stroke-width:1.3;vector-effect:non-scaling-stroke}
+.dim .seat:not(.on){opacity:.25}
+.seat.on line{stroke:#2f6b45}
+.route{fill:none;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.routebg{fill:none;stroke:#fff;stroke-width:8.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.ns{vector-effect:non-scaling-stroke}
+@media (max-width:600px){.sheet{max-height:42dvh}.ctlbar{top:auto;bottom:10px;right:10px;flex-direction:row}.ctl{padding:8px 10px;font-size:13px}.ctl select{max-width:110px}}
+@media (min-width:900px){
+  .app{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto auto minmax(0,1fr)}
+  header,.chips{grid-column:1 / -1}
+  .stage{grid-column:1;grid-row:3}
+  .sheet{grid-column:2;grid-row:3;max-height:none;border-top:0;border-right:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>خريطة الاستاد للحضور</h1>
+    <p>اختر من أنت: نوريك من وين تدخل، وين تقعد، ومن وين تطلع</p>
+  </header>
+  <nav class="chips" id="chips" aria-label="من أنت؟"></nav>
+  <div class="stage" id="stage">
+    <svg id="map" role="img" aria-label="خريطة الاستاد والمواقف حوله"></svg>
+    <div class="tools">
+      <button id="zin" aria-label="تكبير">+</button>
+      <button id="zout" aria-label="تصغير">−</button>
+      <button id="zreset" aria-label="رجّع الخريطة" style="font-size:16px">⟲</button>
+    </div>
+    <div class="ctlbar">
+      <button class="ctl" id="play">شوف مسار المسيرة</button>
+      <label class="ctl">وين يقعد خريجي؟
+        <select id="find"><option value="">اختر الكلية</option></select>
+      </label>
+    </div>
+  </div>
+  <section class="sheet" id="sheet" aria-live="polite"></section>
+</div>
+<script>
+{
+/* Coordinates: stadium-aligned frame traced from a top-down satellite photo of the stadium,
+   with roads, parking 60 and buildings 54/60 traced from Google Maps screenshots (rotated 22.3°, ~0.14 m per unit). */
+const C={fam:'#3d6fb0',single:'#3a8f95',male:'#2f7a4c',female:'#a04b7c',access:'#b8742f',march:'#6d55a0'};
+const WORLD=[-800,-1000,3500,3400];
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('map');
+const el=(tag,a={},p=svg)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const pts=a=>a.map(p=>p.join(',')).join(' ');
+const pathD=a=>'M'+a.map(p=>p.join(' ')).join(' L');
+function smooth(p,closed=false){if(p.length<3)return pathD(p);const P=closed?[p[p.length-1],...p,p[0],p[1]]:[p[0],...p,p[p.length-1]];let d='M'+P[1].join(' ');
+  for(let i=1;i<P.length-2;i++){const[a,b,c,e]=[P[i-1],P[i],P[i+1],P[i+2]];d+=` C${b[0]+(c[0]-a[0])/6} ${b[1]+(c[1]-a[1])/6} ${c[0]-(e[0]-b[0])/6} ${c[1]-(e[1]-b[1])/6} ${c[0]} ${c[1]}`}return d+(closed?'Z':'')}
+const stad=(cx1,cx2,cy,r)=>`M${cx1} ${cy-r} H${cx2} A${r} ${r} 0 0 1 ${cx2} ${cy+r} H${cx1} A${r} ${r} 0 0 1 ${cx1} ${cy-r} Z`;
+
+/* ---------- data ---------- */
+const colleges=[
+  {id:'cpg',name:'البترول وعلوم الأرض',n:165},{id:'ccm',name:'الكيمياء والمواد',n:277},
+  {id:'cdb',name:'التصميم والبيئة العمرانية',n:337},{id:'cbs',name:'إدارة الأعمال',n:348},
+  {id:'ccs',name:'الحوسبة والرياضيات',n:606},{id:'cep',name:'الهندسة والفيزياء',n:624}];
+const female=[{id:'ffb',name:'الخريجات (بكالوريوس)'},{id:'ffg',name:'الخريجات (دراسات عليا)'}];
+const gates=[
+  {id:'g1',n:'1',name:'البوابة 1',side:'الغربية',at:[192,122],who:'الأهالي والعوائل'},
+  {id:'g2',n:'2',name:'البوابة 2',side:'الشمالية',at:[1378,122],who:'الضيوف الأفراد'},
+  {id:'g3',n:'3',name:'البوابة 3',side:'الشرقية',at:[1429,698],who:'الخريجين والخريجات (مدخل الطلاب)'},
+  {id:'g4',n:'4',name:'البوابة 4',side:'الجنوبية',at:[640,890],who:'ذوي الإعاقة وكبار السن'}];
+const exits=[
+  {id:'xm',name:'مخرج الخريجين',at:[192,758],txt:'الخريجين يطلعون من جنوب غرب الملعب بعد المسيرة.'},
+  {id:'xf',name:'مخرج الخريجات',at:[1503,518],txt:'الخريجات يطلعون من شرق الملعب بعد المسيرة.'}];
+const personas=[
+  {id:'fam',label:'أهل وعوائل',c:C.fam,gate:'g1',title:'أنت من أهل الخريج',sub:'الجلوس حر في المدرجات، ما فيه مقاعد محجوزة.',
+   steps:[['انزل من الباص جنب مبنى 60','أو امشِ من مواقف 60 إذا جيت بسيارتك.'],['امشِ مع الطريق الدائري للبوابة 1 (الغربية)','جهّز تذكرة الدعوة (باركود) عشان تنمسح.'],['اقعد في أي مكان في المدرجات','تبغى تكون قريب من خريجك؟ استخدم "وين يقعد خريجي؟".'],['اطلع من نفس البوابة','الخروج ياخذ تقريبًا ساعتين، فلا تستعجل.']],
+   route:[[1420,1120],[1330,860],[1100,950],[800,985],[400,1005],[60,990],[-150,780],[-215,420],[-110,120],[80,40],[192,122],[300,200]],
+   note:'وقت الدخول مو مؤكد: ملف يقول من 6 إلى 8 المغرب، وملف ثاني يقول من 4 العصر ولازم تكون داخل قبل 7.'},
+  {id:'single',label:'ضيف فردي',c:C.single,gate:'g2',title:'أنت ضيف لحالك',sub:'بدون عائلة.',
+   steps:[['تعال من شارع الجامعة',''],['ادخل من البوابة 2 (الشمالية)','جهّز تذكرة الدعوة عشان تنمسح.'],['اقعد في المدرج الرئيسي','الجلوس حر.'],['اطلع من نفس البوابة','']],
+   route:[[1660,-260],[1520,-60],[1378,122],[1250,110]]},
+  {id:'male',label:'خريج',c:C.male,gate:'g3',exit:'xm',title:'أنت خريج',sub:'التجمع قبل الساعة 5 العصر.',
+   steps:[['تجمّع عند مبنى 54 قبل الساعة 5','لابس الروب.'],['ادخل من البوابة 3 (مدخل الطلاب)','في الزاوية الشرقية، بين مبنى 54 ومبنى 60.'],['اقعد في مكان كليتك','الكليات مرتبة من الشمال للجنوب. اختر كليتك من "وين يقعد خريجي؟".'],['المسيرة','تبدأ من الزاوية الجنوبية الشرقية وتمر قدام المنصة. اضغط "شوف مسار المسيرة".'],['اطلع من مخرج الخريجين (جنوب غرب)','بعدها امشِ لمواقف 60.']],
+   route:[[2060,1300],[1880,1010],[1620,860],[1429,698],[1250,640],[1110,610]],
+   route2:[[540,660],[330,700],[192,758],[60,950],[60,1150],[150,1300]],
+   note:'صورة المسيرة تطلّع الخريجين من جهة الجنوب الشرقي، والخرائط تطلّعهم من الجنوب الغربي. نتأكد من المنظمين.'},
+  {id:'female',label:'خريجة',c:C.female,gate:'g3',exit:'xf',title:'أنتِ خريجة',sub:'التجمع قبل الساعة 5 العصر.',
+   steps:[['تجمّعي عند مبنى 60 قبل الساعة 5',''],['ادخلي من البوابة 3 (مدخل الطلاب)',''],['اقعدي في الصفوف الشمالية','الصفوف الأولى للبكالوريوس، وبعدها الدراسات العليا.'],['المسيرة','تمرين قدام المنصة. اضغطي "شوف مسار المسيرة".'],['اطلعي من مخرج الخريجات (شرق)','بعدها امشي لمواقف 54.']],
+   route:[[1500,1060],[1520,860],[1429,698],[1250,560],[1180,300],[1110,285]],
+   route2:[[1180,330],[1360,470],[1503,518],[1700,560],[1880,620]]},
+  {id:'access',label:'ذوي الإعاقة وكبار السن',c:C.access,gate:'g4',title:'ذوي الإعاقة وكبار السن',sub:'أقصر مشي وأقل درج.',
+   steps:[['اوقف في أقرب جزء من مواقف 60 للملعب','في خريطة المركبات هذا الجزء مخصص لكبار الزوار وذوي الإعاقة.'],['ادخل من البوابة 4 (الجنوبية)','فيه عربات (كارتات) توصّل كبار السن.'],['اقعد في الصفوف الأمامية من المدرج الجنوبي',''],['اطلع من نفس البوابة','']],
+   route:[[760,1150],[700,1000],[640,890],[640,800]],
+   note:'مسارات الكراسي المتحركة بالضبط مو موجودة في الملفات. طلبناها من المنظمين.'}];
+const info={
+  stage:{t:'المنصة',d:'منصة الحفل في الطرف الغربي، فيها 3 شاشات كبيرة. هنا الكلمات وتسليم الشهادات.',img:'img/stage.jpg'},
+  guests:{t:'كبار الضيوف',d:'3 صفوف كراسي بيضاء قدام المنصة لكبار الضيوف. ما هي للأهالي.',img:'img/guests.jpg'},
+  marchgate:{t:'بوابة المسيرة',d:'في منتصف الجهة الشمالية من الملعب. الخريجين يمرون من تحتها.',img:'img/march.jpg'},
+  marchstart:{t:'بداية المسيرة',d:'المسيرة تبدأ من الزاوية الجنوبية الشرقية لمقاعد الخريجين.',img:'img/aerial.jpg'},
+  main:{t:'المدرج الرئيسي (الشمالي)',d:'أكبر مدرج، وفيه المقصورة في النص. الجلوس حر للأهالي.',img:'img/stands.jpg'},
+  south:{t:'المدرج الجنوبي',d:'جلوس حر. الصفوف الأمامية أسهل لكبار السن لأنها قريبة من البوابة 4.',img:'img/families.jpg'},
+  ends:{t:'المدرجات الجانبية',d:'جلوس حر. المدرج اللي ورا المنصة يكون مضاء بالأحمر وقت الحفل.',img:'img/overview.jpg'},
+  field:{t:'مقاعد الخريجين',d:'الخريجات في الصفوف الشمالية، وبعدهم الخريجين حسب الكلية من الشمال للجنوب. العدد تقريبًا 2,986.',img:'img/grads.jpg'},
+  track:{t:'المضمار',d:'مسار المسيرة يمشي فوق المضمار حول مقاعد الخريجين. الشاشات الصغيرة على طرفي الملعب.',img:'img/topdown.jpg'},
+  b54:{t:'مبنى 54 (مبنى المعارض)',d:'مكان تجمع الخريجين قبل الساعة 5 العصر.'},
+  b60:{t:'مبنى 60',d:'مكان تجمع الخريجات قبل الساعة 5 العصر، وجنبه نقطة نزول باصات الأهالي.'},
+  p60:{t:'مواقف 60',d:'مواقف كبيرة جنوب الملعب، صفوفها مائلة وبينها أشجار. الجزء القريب من الملعب مخصص لكبار الزوار وذوي الإعاقة حسب خريطة المركبات.'},
+  p54:{t:'مواقف 54',d:'ساحة شرق الملعب جنب مبنى 54، داخل الطريق الدائري. حدودها تقريبية.'},
+  p59:{t:'مواقف 59',d:'غرب الملعب، خارج حدود صور القمر الصناعي اللي عندنا، فمكانها وشكلها هنا تقريبي.'},
+  bus:{t:'موقف الباص',d:'موقف باص جنوب الملعب (من خرائط قوقل). أوقات الباصات ونقاط النزول بالضبط طلبناها من المنظمين.'},
+  ublvd:{t:'شارع الجامعة',d:'الشارع الرئيسي شمال شرق الملعب.'},
+  ring:{t:'الطريق الدائري',d:'طريق يلف حول الاستاد، والمشي حول الملعب يكون معه.'}};
+
+/* ---------- draw ---------- */
+let moved=false;
+const world=el('g',{id:'world'});
+const hit=(k,p=world)=>{const g=el('g',{class:'hit',tabindex:0,role:'button','data-k':k},p);g.addEventListener('click',e=>{if(!moved){e.stopPropagation();showInfo(k)}});g.addEventListener('keydown',e=>{if(e.key==='Enter')showInfo(k)});return g};
+el('rect',{x:WORLD[0],y:WORLD[1],width:WORLD[2],height:WORLD[3],fill:'#efebe3'},world);
+for(const p of [[[200,-520],[1200,-540],[1250,-330],[380,-320]],[[-700,700],[-330,640],[-260,1000],[-640,1150]]])
+  el('path',{d:smooth(p,true),fill:'#dfe3d3'},world);
+
+// roads
+const roads=el('g',{fill:'none','stroke-linecap':'round','stroke-linejoin':'round'},world);
+const road=(p,w,closed=false,key)=>{const d=smooth(p,closed);const g=key?hit(key,roads):roads;el('path',{d,stroke:'#d9d4c9','stroke-width':w+8},g);el('path',{d,stroke:'#fbfaf7','stroke-width':w},g);return d};
+road([[-800,-905],[330,-880],[700,-820],[1150,-660],[1420,-480],[1650,-230],[1800,-40],[2100,350],[2400,700],[2700,1050]],95,false,'ublvd');
+road([[0,-82],[327,-273],[691,-318],[1055,-300],[1327,-209],[1509,-45],[1600,118],[1590,350],[1500,560],[1330,760],[1150,900],[950,960],[600,995],[200,1005],[0,1010],[-180,920],[-235,640],[-215,380],[-145,118]],40,true,'ring');
+road([[0,1010],[-250,1150],[-420,1400],[-520,1700],[-600,2100],[-650,2400]],40);
+road([[-650,2265],[0,1990],[600,1740],[1200,1490],[1700,1280],[2100,1110]],45);
+road([[1250,1530],[1500,1450],[1750,1350],[1920,1360],[2020,1480],[2100,1580],[2500,1380]],32);
+road([[1560,470],[1800,320],[2050,330],[2280,600],[2380,820],[2200,910],[1850,905],[1620,790]],30,true);
+road([[1820,-40],[1590,350]],30);
+
+// parking 60: real outline and slanted rows with tree lines
+{const g=hit('p60');const poly=[[-120,1075],[980,1060],[1180,1480],[-430,2140],[-470,1850],[-380,1450],[-260,1210]];
+ el('polygon',{points:pts(poly),fill:'#e4e5e2',stroke:'#cfcfc8','stroke-width':2,class:'shape'},g);
+ const cp=el('clipPath',{id:'cp60'},g);el('polygon',{points:pts(poly)},cp);const rows=el('g',{'clip-path':'url(#cp60)'},g);
+ for(let x0=-1500;x0<1200;x0+=138){el('line',{x1:x0,y1:1060,x2:x0+1100,y2:2325,stroke:'#fbfaf7','stroke-width':34},rows);
+   el('line',{x1:x0+68,y1:1060,x2:x0+1168,y2:2325,stroke:'#c6cfba','stroke-width':12,'stroke-dasharray':'14 10','stroke-linecap':'round'},rows)}
+ el('polygon',{points:pts([[620,1065],[980,1060],[1050,1210],[700,1220]]),fill:'#ead9c4',opacity:.7},g)}
+{const g=hit('p54');el('path',{d:smooth([[1600,480],[1800,360],[2030,370],[2240,610],[2330,800],[2190,870],[1860,865],[1650,760]],true),fill:'#e4e5e2',stroke:'#cfcfc8','stroke-width':2,'stroke-dasharray':'10 8',class:'shape'},g)}
+{const g=hit('p59');el('path',{d:smooth([[-760,-520],[-520,-640],[-380,-470],[-470,-260],[-700,-260]],true),fill:'#e4e5e2',stroke:'#cfcfc8','stroke-width':2,'stroke-dasharray':'10 8',class:'shape'},g)}
+// buildings
+{const g=hit('b54');el('polygon',{points:pts([[1890,1110],[2360,990],[2470,1440],[2080,1510]]),fill:'#ddd8cd',stroke:'#bdb6a7','stroke-width':2,class:'shape'},g);
+ el('polygon',{points:pts([[1950,1150],[2320,1055],[2405,1405],[2100,1460]]),fill:'#e6e2d9'},g)}
+{const g=hit('b60');el('polygon',{points:pts([[1246,1114],[1450,936],[1682,895],[1737,1032],[1587,1196],[1546,1250],[1396,1346],[1327,1291]]),fill:'#ddd8cd',stroke:'#bdb6a7','stroke-width':2,class:'shape'},g);
+ el('polygon',{points:pts([[1450,950],[1696,895],[1723,1032],[1518,1141]]),fill:'#e6e2d9'},g)}
+el('polygon',{points:pts([[200,-509],[545,-609],[873,-618],[882,-536],[618,-509],[218,-427]]),fill:'#ddd8cd',stroke:'#c9c3b6','stroke-width':2},world);
+
+/* stadium */
+const S=el('g',{},world);
+{const g=hit('ends',S);el('path',{d:stad(510,1060,440,450),fill:'#d6d3cc',stroke:'#bfbbb2','stroke-width':3,class:'shape'},g)}
+{const g=hit('main',S);el('rect',{x:540,y:-10,width:530,height:150,fill:'#d0cdc5',class:'shape'},g);
+ el('rect',{x:600,y:-10,width:440,height:70,fill:'#bebab2'},g);el('rect',{x:770,y:96,width:110,height:40,rx:4,fill:'#a9a59c'},g)}
+{const g=hit('south',S);el('rect',{x:540,y:740,width:530,height:150,fill:'#d0cdc5',class:'shape'},g)}
+{const L=el('g',{stroke:'#c3bfb7','stroke-width':2},S);
+ for(let x=560;x<1070;x+=46){el('line',{x1:x,y1:140,x2:x,y2:60},L);el('line',{x1:x,y1:740,x2:x,y2:888},L)}
+ for(const [cx,dir,ox] of [[540,-1,510],[1100,1,1060]])for(let a=-80;a<=80;a+=14){const r=a*Math.PI/180;
+   el('line',{x1:cx+dir*300*Math.cos(r),y1:440+300*Math.sin(r),x2:ox+dir*450*Math.cos(r),y2:440+450*Math.sin(r)},L)}
+ for(let x=652;x<1070;x+=138){el('rect',{x:x-9,y:140,width:18,height:22,fill:'#b3afa6'},S);el('rect',{x:x-9,y:718,width:18,height:22,fill:'#b3afa6'},S)}}
+el('path',{d:stad(540,1100,440,300),fill:'#e7e3db'},S);
+{const g=hit('track',S);el('path',{d:stad(600,1040,445,250),fill:'#d7b4a2',class:'shape'},g);
+ for(let i=1;i<8;i++)el('path',{d:stad(600,1040,445,250-i*5.6),fill:'none',stroke:'#e4cabd','stroke-width':1.2},g);
+ el('path',{d:stad(600,1040,445,205),fill:'#e3dfd5'},g)}
+{const g=hit('field',S);el('rect',{x:545,y:250,width:565,height:390,fill:'#cbd7c0',class:'shape'},g);
+ const F=el('g',{fill:'none',stroke:'#dfe8d8','stroke-width':3},g);
+ el('rect',{x:560,y:262,width:535,height:366},F);el('line',{x1:827,y1:262,x2:827,y2:628},F);el('circle',{cx:827,cy:445,r:48},F);
+ el('rect',{x:560,y:350,width:85,height:190},F);el('rect',{x:1010,y:350,width:85,height:190},F)}
+const seats=el('g',{id:'seats'},S);const colsX=[[588,752],[764,932],[944,1104]];
+function block(id,y0,h){const g=el('g',{class:'seat','data-id':id},seats);
+  for(let y=y0+3;y<y0+h-1;y+=6.5)for(const[a,b]of colsX)el('line',{x1:a,y1:y,x2:b,y2:y,stroke:'#93a58b'},g);
+  g.addEventListener('click',e=>{if(!moved){e.stopPropagation();sel.value=id;sel.onchange()}});g.style.cursor='pointer';return g}
+block('ffb',270,38);block('ffg',312,32);female[0].y=270;female[0].h=38;female[1].y=312;female[1].h=32;
+{let y=352;const tot=colleges.reduce((s,c)=>s+c.n,0);for(const c of colleges){const h=Math.round(c.n/tot*(632-352-colleges.length*4));block(c.id,y,h);c.y=y;c.h=h;y+=h+4}}
+{const g=hit('guests',S);for(let i=0;i<3;i++)el('rect',{x:551+i*11,y:280,width:7,height:330,rx:3,fill:'#f7f6f2',stroke:'#c9c4b8','stroke-width':1.5,class:'shape'},g)}
+{const g=hit('stage',S);el('rect',{x:330,y:345,width:65,height:210,fill:'#b9bcbc',class:'shape'},g);
+ el('polygon',{points:pts([[395,365],[470,355],[505,395],[505,505],[470,540],[395,530]]),fill:'#f4f4f1',stroke:'#8e9a95','stroke-width':3,class:'shape'},g);
+ for(const y of [380,430,480])el('rect',{x:396,y,width:9,height:y===430?40:30,fill:'#56625e'},g)}
+{const g=hit('track',S);for(let i=0;i<6;i++){const x=600+i*96;el('rect',{x:x-14,y:198,width:28,height:9,fill:'#5e6865'},g);el('rect',{x:x-14,y:684,width:28,height:9,fill:'#5e6865'},g)}}
+{const g=hit('marchgate',S);el('path',{d:'M851 225 V212 A14 14 0 0 1 879 212 V225',fill:'none',stroke:'#7d6aa6','stroke-width':6},g)}
+{const g=hit('marchstart',S);el('circle',{cx:1110,cy:612,r:10,fill:'#fff',stroke:'#7d6aa6','stroke-width':4},g)}
+{const g=hit('bus');el('rect',{x:878,y:935,width:34,height:34,rx:7,fill:'#fff',stroke:'#7b8a96','stroke-width':3},g);
+ el('path',{d:'M886 945h18v14h-18z M889 962v3 M901 962v3',fill:'none',stroke:'#5d6b77','stroke-width':2.5},g)}
+
+const marchD='M1110 612 L1158 612 L1158 222 L527 222 L527 665 L1158 665 C1250 665 1300 600 1380 640 L1500 690';
+const marchL=el('path',{d:marchD,fill:'none',stroke:C.march,'stroke-width':4,opacity:0,class:'ns'},world);
+const routeL=el('g',{},world);
+
+// labels & markers keep a constant on-screen size
+const labels=el('g',{},world);const scalers=[];
+function lab(x,y,txt,cls='t',minor=false,key){const g=el('g',{class:minor?'minor':''},labels);
+  if(key){g.classList.add('hit');g.addEventListener('click',e=>{if(!moved){e.stopPropagation();showInfo(key)}})}
+  const t=el('text',{'text-anchor':'middle','dominant-baseline':'middle',class:cls},g);t.textContent=txt;scalers.push([g,x,y]);return g}
+function marker(o,isGate){const g=el('g',{class:'hit mk','data-k':o.id,tabindex:0,role:'button'},labels);
+  g.addEventListener('click',e=>{if(!moved){e.stopPropagation();showInfo(o.id)}});
+  el('circle',{r:11,fill:isGate?'#33413a':'#fff',stroke:isGate?'#fff':'#33413a','stroke-width':2},g);
+  const t=el('text',{'text-anchor':'middle','dominant-baseline':'central',style:`font-size:12px;font-weight:700;fill:${isGate?'#fff':'#33413a'}`},g);t.textContent=isGate?o.n:'⟵';
+  const l=el('text',{class:'t s minor',y:isGate?-21:22,'text-anchor':'middle','dominant-baseline':'middle'},g);l.textContent=isGate?`${o.name} (${o.side})`:o.name;
+  scalers.push([g,...o.at]);o.el=g;return g}
+lab(1150,-720,'شارع الجامعة','t s',true,'ublvd');
+lab(825,30,'المدرج الرئيسي','t s',true,'main');lab(825,116,'المقصورة','t s',true,'main');
+lab(825,820,'المدرج الجنوبي','t s',true,'south');
+lab(447,450,'المنصة','t s',true,'stage');
+lab(865,180,'بوابة المسيرة','t s',true,'marchgate');lab(1230,612,'بداية المسيرة','t s',true,'marchstart');
+lab(250,1360,'مواقف 60','t b',false,'p60');lab(1960,620,'مواقف 54','t b',false,'p54');lab(-570,-440,'مواقف 59 (تقريبي)','t b',false,'p59');
+lab(2180,1250,'مبنى 54','t b',false,'b54');lab(1500,1100,'مبنى 60','t b',false,'b60');
+lab(895,1005,'الباص','t s',true,'bus');
+gates.forEach(g=>{marker(g,true);info[g.id]={t:`${g.name} (${g.side})`,d:'لمين: '+g.who+'. مكان البوابة تقريبي من مخطط المنظمين.'}});
+exits.forEach(x=>{marker(x,false);info[x.id]={t:x.name,d:x.txt+' المكان تقريبي.'}});
+const comp=el('g',{},svg);const ct=el('g',{transform:'rotate(22)'},comp);
+el('circle',{r:17,fill:'#fff',stroke:'#cfc9bc'},comp);ct.parentNode.appendChild(ct);
+el('path',{d:'M0 -12 L5 3 L0 0 L-5 3Z',fill:'#8a3b2f'},ct);el('text',{y:10,'text-anchor':'middle',style:'font-size:9px;fill:#555'},ct).textContent='ش';
+
+/* ---------- UI ---------- */
+const sheet=document.getElementById('sheet'),chipsEl=document.getElementById('chips'),sel=document.getElementById('find');
+let active=null;
+personas.forEach(p=>{const b=document.createElement('button');b.className='chip';b.style.setProperty('--c',p.c);b.setAttribute('aria-pressed','false');b.textContent=p.label;b.onclick=()=>choose(p.id);p.btn=b;chipsEl.appendChild(b)});
+[...female,...colleges].forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;sel.appendChild(o)});
+function arrowHead(p,c){const a=p[p.length-2],b=p[p.length-1],ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
+  const g=el('g',{},routeL);scalers.push([g,b[0],b[1],ang]);el('path',{d:'M-8 -7 L5 0 L-8 7 Z',fill:c,stroke:'#fff','stroke-width':1.5},g);rescale()}
+function drawRoute(p,c){const d=smooth(p);el('path',{d,class:'routebg'},routeL);el('path',{d,class:'route',stroke:c},routeL);arrowHead(p,c)}
+function resetMarkers(){gates.forEach(g=>g.el.querySelector('circle').setAttribute('fill','#33413a'));exits.forEach(x=>x.el.querySelector('circle').setAttribute('fill','#fff'))}
+function clearSel(){routeL.innerHTML='';for(let i=scalers.length-1;i>=0;i--)if(!scalers[i][0].isConnected)scalers.splice(i,1);
+  svg.querySelectorAll('.on').forEach(n=>n.classList.remove('on'));svg.classList.remove('dim');marchL.setAttribute('opacity',0);resetMarkers()}
+function choose(id){clearSel();sel.value='';
+  personas.forEach(p=>p.btn.setAttribute('aria-pressed',String(p.id===id&&active!==id)));
+  if(active===id){active=null;home();fitHome();return}active=id;const p=personas.find(x=>x.id===id);
+  drawRoute(p.route,p.c);if(p.route2)drawRoute(p.route2,p.c);
+  gates.find(g=>g.id===p.gate).el.querySelector('circle').setAttribute('fill',p.c);
+  if(p.exit)exits.find(e=>e.id===p.exit).el.querySelector('circle').setAttribute('fill','#fde9a8');
+  if(id==='male'||id==='female'){svg.classList.add('dim');(id==='male'?colleges:female).forEach(c=>seats.querySelector(`[data-id=${c.id}]`).classList.add('on'))}
+  sheet.innerHTML=`<button class="close" aria-label="إغلاق">✕</button><h2>${p.title}</h2><p class="sub">${p.sub}</p>
+   <ol class="steps" style="--c:${p.c}">${p.steps.map(s=>`<li><b>${s[0]}</b>${s[1]}</li>`).join('')}</ol>${p.note?`<div class="note">${p.note}</div>`:''}`;
+  sheet.querySelector('.close').onclick=()=>choose(id);
+  fitTo(p.route.concat(p.route2||[],[[60,-10],[1510,890]]))}
+function showInfo(k){const i=info[k];if(!i)return;
+  sheet.innerHTML=`<button class="close" aria-label="إغلاق">✕</button><h2>${i.t}</h2><p class="sub" style="color:var(--ink)">${i.d}</p>${i.img?`<img class="photo" src="${i.img}" alt="${i.t} من حفل الدفعة 55" loading="lazy">`:''}`;
+  sheet.querySelector('.close').onclick=home}
+function home(){sheet.innerHTML=`<h2>كيف أستخدم الخريطة؟</h2><p class="sub">اختر من أنت فوق، ويطلع لك طريقك على الخريطة مع الخطوات. اضغط على أي مكان في الخريطة عشان تعرف وش هو.</p>
+  <div class="legend"><span><i style="background:#d0cdc5"></i>مدرجات (جلوس حر)</span><span><i style="background:#cbd7c0"></i>مقاعد الخريجين</span>
+  <span><i style="background:#e4e5e2;border:1px solid #cfcfc8"></i>مواقف</span><span><i style="background:#ddd8cd;border:1px solid #bdb6a7"></i>مباني</span>
+  <span><i style="background:#33413a;border-radius:50%;width:12px;height:12px"></i>بوابات الاستاد</span><span><i style="background:#fff;border:2px solid #33413a;border-radius:50%;width:12px;height:12px"></i>مخارج الخريجين</span></div>
+  <div class="note">الاستاد ومواقف 60 ومبنى 54 ومبنى 60 والطرق مرسومة من صور القمر الصناعي. أماكن البوابات ومواقف 54 و59 تقريبية لين يرسل المنظمين مخطط الدفعة 57.</div>`}
+home();
+sel.onchange=()=>{clearSel();active=null;personas.forEach(p=>p.btn.setAttribute('aria-pressed','false'));const id=sel.value;if(!id){home();fitHome();return}
+  svg.classList.add('dim');seats.querySelector(`[data-id=${id}]`).classList.add('on');
+  const isF=id.startsWith('f'),c=(isF?female:colleges).find(x=>x.id===id),north=isF||['cpg','ccm','cdb'].includes(id);
+  sheet.innerHTML=`<button class="close" aria-label="إغلاق">✕</button><h2>${c.name}</h2>
+   <p class="sub" style="color:var(--ink)">مكانهم ${north?'في الجهة الشمالية':'في الجهة الجنوبية'} من الملعب${isF?'':`، وعددهم تقريبًا ${c.n}`}.</p>
+   <ol class="steps" style="--c:${C.fam}"><li><b>اقعد في ${north?'المدرج الرئيسي (الشمالي)':'المدرج الجنوبي'}</b>عشان تكون أقرب لخريجك.</li>
+   <li><b>وقت المسيرة</b>${north?'يمرون قدام المدرج الرئيسي تحت بوابة المسيرة.':'يمرون قدام المدرج الجنوبي في آخر المسيرة.'}</li></ol>
+   <div class="note">ترتيب الكليات من مخطط الدفعة 56، ممكن يتغير.</div>`;
+  sheet.querySelector('.close').onclick=()=>{sel.value='';sel.onchange()};
+  fitTo([[520,c.y-120],[1130,c.y+c.h+120]])};
+
+const playBtn=document.getElementById('play');let anim=null;
+function stopAnim(){if(anim){cancelAnimationFrame(anim.raf);anim.g.remove();anim=null}playBtn.textContent='شوف مسار المسيرة'}
+playBtn.onclick=()=>{if(anim||marchL.getAttribute('opacity')!=='0'){stopAnim();clearSel();home();return}
+  clearSel();active=null;personas.forEach(p=>p.btn.setAttribute('aria-pressed','false'));sel.value='';
+  marchL.setAttribute('opacity',.9);fitTo([[300,150],[1550,720]]);showInfo('marchstart');playBtn.textContent='اخفِ المسيرة';
+  sheet.querySelector('.sub').textContent='المسيرة تبدأ من الزاوية الجنوبية الشرقية، تطلع شمال، تمر تحت بوابة المسيرة، تنزل قدام المنصة، وبعدين تطلع من الملعب. الخريجات أول، وبعدهم الكليات.';
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const g=el('g',{},world);const L=marchL.getTotalLength();const dots=[...Array(14)].map(()=>el('circle',{r:9,fill:C.march,stroke:'#fff','stroke-width':2},g));
+  const t0=performance.now();anim={g};
+  const step=now=>{const t=(now-t0)/20000;dots.forEach((d,i)=>{const s=Math.max(0,Math.min(1,t-i*0.012));const q=marchL.getPointAtLength(s*L);d.setAttribute('cx',q.x);d.setAttribute('cy',q.y);d.style.opacity=s<=0||s>=1?0:1});
+    if(t<1.2)anim.raf=requestAnimationFrame(step);else{g.remove();anim=null}};
+  anim.raf=requestAnimationFrame(step)};
+
+/* ---------- pan & zoom ---------- */
+let vb=[0,0,1,1];
+const ar=()=>Math.max(.2,svg.clientHeight/Math.max(1,svg.clientWidth));
+function rescale(){const k=vb[2]/Math.max(1,svg.clientWidth);
+  for(const [g,x,y,rot] of scalers)g.setAttribute('transform',`translate(${x} ${y}) scale(${k})${rot!==undefined?` rotate(${rot})`:''}`);
+  svg.classList.toggle('far',k>2.4);
+  comp.setAttribute('transform',`translate(${vb[0]+k*30} ${vb[1]+vb[3]-k*30}) scale(${k})`)}
+function setVB(){svg.setAttribute('viewBox',vb.join(' '));rescale()}
+function clamp(){const r=ar(),maxW=Math.max(WORLD[2],WORLD[3]/r);vb[2]=Math.max(250,Math.min(maxW,vb[2]));vb[3]=vb[2]*r;
+  for(const [i,o,L] of [[0,WORLD[0],WORLD[2]],[1,WORLD[1],WORLD[3]]]){const w=vb[i+2];vb[i]=w>=L?o+(L-w)/2:Math.max(o,Math.min(o+L-w,vb[i]))}}
+function zoomAt(f,cx,cy){const nw=vb[2]/f,k=nw/vb[2];vb=[cx-(cx-vb[0])*k,cy-(cy-vb[1])*k,nw,nw*ar()];clamp();setVB()}
+function fitTo(P,pad=.08){let[x0,y0,x1,y1]=[1e9,1e9,-1e9,-1e9];for(const[x,y]of P){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+  let w=(x1-x0)*(1+pad*2);const h=(y1-y0)*(1+pad*2),r=ar();if(h>w*r)w=h/r;vb=[(x0+x1)/2-w/2,(y0+y1)/2-w*r/2,w,w*r];clamp();setVB()}
+function fitHome(){fitTo(svg.clientWidth<600?[[-20,-60],[1580,900]]:[[-120,-160],[1700,1080]],.03)}
+const toSvg=(cx,cy)=>{const p=svg.createSVGPoint();p.x=cx;p.y=cy;return p.matrixTransform(svg.getScreenCTM().inverse())};
+document.getElementById('zin').onclick=()=>zoomAt(1.4,vb[0]+vb[2]/2,vb[1]+vb[3]/2);
+document.getElementById('zout').onclick=()=>zoomAt(1/1.4,vb[0]+vb[2]/2,vb[1]+vb[3]/2);
+document.getElementById('zreset').onclick=fitHome;
+svg.addEventListener('wheel',e=>{e.preventDefault();const p=toSvg(e.clientX,e.clientY);zoomAt(e.deltaY<0?1.15:1/1.15,p.x,p.y)},{passive:false});
+const ptrs=new Map();let last=null,pinch=null;
+svg.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;if(ptrs.size===1)last={x:e.clientX,y:e.clientY};if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
+svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===2&&pinch){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),m=toSvg((a.x+b.x)/2,(a.y+b.y)/2);zoomAt(d/pinch,m.x,m.y);pinch=d;moved=true;return}
+  if(ptrs.size===1&&last){const dx=e.clientX-last.x,dy=e.clientY-last.y;if(!moved&&Math.abs(dx)+Math.abs(dy)>4){moved=true;svg.classList.add('dragging');svg.setPointerCapture(e.pointerId)}
+    if(moved){const s=vb[2]/svg.clientWidth;vb[0]-=dx*s;vb[1]-=dy*s;clamp();setVB()}last={x:e.clientX,y:e.clientY}}});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size){last=null;svg.classList.remove('dragging')}};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+new ResizeObserver(()=>{if(vb[2]===1)fitHome();else{clamp();setVB()}}).observe(svg);
+const q=new URLSearchParams(location.search).get('who');if(q&&personas.some(p=>p.id===q))setTimeout(()=>choose(q),50);
+}
+</script>
+</body>
+</html>
