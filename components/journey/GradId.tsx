@@ -1,10 +1,10 @@
 'use client';
-import { Camera } from 'lucide-react';
+import { Camera, Palette } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { en, nameIn } from '@/lib/en';
 import { num, type Lang } from '@/lib/i18n';
 import type { Grad } from '@/lib/personalize';
-import { EMBLEM_TEAL, EMBLEM_WHITE, TOWER_PHOTO, WORD_TEAL, WORD_WHITE } from '@/lib/brand';
+import { EMBLEM_TEAL, EMBLEM_WHITE, HILL_PHOTO, TOWER_PHOTO, WORD_TEAL, WORD_WHITE } from '@/lib/brand';
 
 /** KFUPM emblem. `auto` = teal in light mode, white in dark mode; `white` for green backgrounds. */
 export function UniMark({ className = 'h-9', tone = 'auto' }: { className?: string; tone?: 'auto' | 'white' }) {
@@ -17,6 +17,38 @@ export function UniMark({ className = 'h-9', tone = 'auto' }: { className?: stri
 /** KFUPM emblem + wordmark. */
 export function UniWordmark({ className = 'h-7', tone = 'white' }: { className?: string; tone?: 'teal' | 'white' }) {
   return <img src={tone === 'white' ? WORD_WHITE : WORD_TEAL} alt="KFUPM" className={`w-auto ${className}`} />;
+}
+
+/** Three card designs. Each graduate gets one by chance (fixed by their ID), and can switch with the palette button. */
+const THEMES = [
+  { bg: 'from-brand-700 via-brand-800 to-brand-900', name: { ar: 'البرج والبحيرة', en: 'Tower and lake' } },
+  { bg: 'from-[#163f2d] via-[#0d2b1f] to-[#061710]', name: { ar: 'تلة KFUPM', en: 'KFUPM hill' } },
+  { bg: 'from-[#11666d] via-[#0b4b51] to-[#062f33]', name: { ar: 'نقش الشعار', en: 'Logo pattern' } },
+] as const;
+const pickTheme = (id: string) => [...id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % THEMES.length;
+
+function CardArt({ t }: { t: number }) {
+  if (t === 0) return (<>
+    <img src={TOWER_PHOTO} alt="" aria-hidden className="pointer-events-none absolute inset-0 size-full object-cover object-left-top opacity-60 mix-blend-screen" />
+    <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-900/85 via-brand-900/25 to-transparent" />
+  </>);
+  if (t === 1) return (<>
+    <img src={HILL_PHOTO} alt="" aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] w-full object-cover object-[0%_100%] opacity-75 mix-blend-screen [mask-image:linear-gradient(to_bottom,transparent,black_30%)]" />
+    <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#061710]/70" />
+  </>);
+  return (
+    <svg aria-hidden className="pointer-events-none absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 340">
+      <defs>
+        <pattern id="gc-emb" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+          <image href={EMBLEM_WHITE} x="12" y="12" width="20" height="20.5" opacity=".09" />
+        </pattern>
+        <radialGradient id="gc-gold" cx="15%" cy="95%" r="60%"><stop offset="0" stopColor="#e0c25e" stopOpacity=".22" /><stop offset="1" stopColor="#e0c25e" stopOpacity="0" /></radialGradient>
+      </defs>
+      <rect width="400" height="340" fill="url(#gc-emb)" />
+      <rect width="400" height="340" fill="url(#gc-gold)" />
+      <image href={EMBLEM_WHITE} x="-40" y="120" width="230" height="236" opacity=".10" />
+    </svg>
+  );
 }
 
 const PHOTO_KEY = (id: string) => `gc-photo-${id}`;
@@ -43,6 +75,9 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
   const ar = lang === 'ar';
   const L = (a: string, e: string) => (ar ? a : e);
   const [photo, setPhoto] = useState<string | null>(null);
+  const [theme, setTheme] = useState(() => pickTheme(grad.student_id));
+  useEffect(() => { try { const v = localStorage.getItem(`gc-card-${grad.graduate_id}`); if (v !== null) setTheme(+v % THEMES.length); } catch { /* blocked */ } }, [grad.graduate_id]);
+  const nextTheme = () => { const v = (theme + 1) % THEMES.length; setTheme(v); try { localStorage.setItem(`gc-card-${grad.graduate_id}`, String(v)); } catch { /* blocked */ } };
   const file = useRef<HTMLInputElement>(null);
   useEffect(() => { try { setPhoto(localStorage.getItem(PHOTO_KEY(grad.graduate_id))); } catch { /* blocked */ } }, [grad.graduate_id]);
   const pick = async (f?: File) => {
@@ -57,10 +92,9 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
 
   return (
     <section aria-label={L('بطاقة الخريج', 'Graduate card')}
-      className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-brand-700 via-brand-800 to-brand-900 p-5 text-white shadow-xl ring-1 ring-gold-500/40">
-      {/* The KFUPM water tower, faded into the card's green so the text stays readable */}
-      <img src={TOWER_PHOTO} alt="" aria-hidden className="pointer-events-none absolute inset-0 size-full object-cover object-left-top opacity-60 mix-blend-screen" />
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-900/85 via-brand-900/25 to-transparent" />
+      className={`relative overflow-hidden rounded-[28px] bg-gradient-to-br ${THEMES[theme].bg} p-5 text-white shadow-xl ring-1 ring-gold-500/40`}>
+      {/* Background art: one of three designs (tower photo, hill sign photo, logo pattern) */}
+      <CardArt t={theme} />
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-400 via-gold-500 to-gold-400" aria-hidden />
 
       <div className="relative flex items-center gap-3">
@@ -98,7 +132,10 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
       <div className="relative mt-4">
         <div className="flex items-baseline justify-between text-xs">
           <span className="font-bold">{L(`جاهزيتك للحفل ${num(pct, lang)}٪`, `Ready for the ceremony: ${pct}%`)}</span>
-          <span className="text-white/70">{L(`${num(done, lang)} من ${num(total, lang)} خطوات`, `${done} of ${total} steps`)}</span>
+          <span className="flex items-center gap-2 text-white/70">{L(`${num(done, lang)} من ${num(total, lang)} خطوات`, `${done} of ${total} steps`)}
+            <button onClick={nextTheme} aria-label={L(`غيّر تصميم البطاقة (الحالي: ${THEMES[theme].name.ar})`, `Change card design (now: ${THEMES[theme].name.en})`)} title={L('غيّر التصميم', 'Change design')}
+              className="grid size-8 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25"><Palette className="size-4" /></button>
+          </span>
         </div>
         <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={L('تقدّمك', 'Your progress')}>
           <div className="h-full rounded-full bg-gold-400 transition-all duration-700" style={{ width: `${pct}%` }} />
