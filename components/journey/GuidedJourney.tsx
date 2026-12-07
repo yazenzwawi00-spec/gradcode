@@ -264,7 +264,7 @@ export default function GuidedJourney(p: {
     <div className="flex min-h-dvh flex-col bg-sand-50">
       <header className="sticky top-0 z-30 border-b border-black/5 bg-sand-50/90 backdrop-blur">
         {p.live && <LiveBanner live={p.live} lang={lang} />}
-        <div className="mx-auto flex max-w-3xl items-center gap-1.5 px-2.5 py-2.5 sm:gap-2">
+        <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-1.5 px-2.5 py-2.5 sm:gap-2">
           <button onClick={p.onHome} disabled={!p.onHome} aria-label={L('بوابة الحفل', 'Ceremony portal')} title={L('بوابة الحفل', 'Ceremony portal')} className="shrink-0 rounded-lg p-0.5 ltr:order-last"><UniMark className="h-9" /></button>
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-semibold leading-tight text-ink-600">{L('الصفحة الرئيسية', 'Home')}</p>
@@ -272,7 +272,7 @@ export default function GuidedJourney(p: {
           </div>
           <button onClick={openInbox} aria-label={L(`الرسائل${unread ? `، ${unread} جديدة` : ''}`, `Messages${unread ? `, ${unread} new` : ''}`)} title={L('الرسائل', 'Messages')}
             className={`relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-bold shadow-sm ring-1 ${unread ? 'bg-brand-700 text-white ring-brand-700' : 'bg-card text-brand-700 ring-black/5'}`}>
-            <Mail className="size-4" /><span>{L('الرسائل', 'Messages')}</span>
+            <Mail className="size-4" /><span className="max-[300px]:sr-only">{L('الرسائل', 'Messages')}</span>
             {unread > 0 && <span className="absolute -end-1 -top-1 grid min-w-5 place-items-center rounded-full bg-[#c43c3c] px-1 text-xs font-bold leading-5 text-white">{num(unread, lang)}</span>}
           </button>
           <button onClick={() => setNearby(p.services.services[0]?.id ?? null)} aria-label={L('قريب منك يوم الحفل: ماء، حمامات، تصوير…', 'Near you on the day: water, restrooms, photos…')} title={L('قريب منك', 'Nearby')}

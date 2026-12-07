@@ -58,7 +58,7 @@ button { cursor: pointer; }
   --color-ink-400: #88a0a2;
   --color-brand-50: #10302f;
   --color-brand-100: #1a4446;
-  --color-brand-700: #1b8a95;
+  --color-brand-700: #157780; /* white text on it is 5.3:1 */
   --color-brand-600: #26a5b2;
   --color-gold-100: #3a3218;
   --color-sand-100: #12302f;
@@ -99,3 +99,6 @@ button { cursor: pointer; }
 .octa { clip-path: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%); }
 /* Brand 10.1 FAST Container: 5° slant from the wordmark, for short labels */
 .fast-tag { transform: skewX(-5deg); } .fast-tag > * { display: inline-block; transform: skewX(5deg); }
+/* Outside review: contrast measured in both themes. Error red text and teal buttons stay AA in night mode. */
+.dark .text-\[\#a3261b\] { color: #ff9a8f; }
+.dark .ring-\[\#a3261b\]\/30 { --tw-ring-color: rgb(255 154 143 / .35); }

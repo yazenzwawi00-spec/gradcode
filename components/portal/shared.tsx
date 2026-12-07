@@ -49,7 +49,7 @@ export function Shell({ lang, setLang, onBack, title, subtitle, children, right,
     <div className="min-h-dvh">
       <header className="sticky top-0 z-30 border-b border-black/5 bg-sand-50/85 backdrop-blur">
         {banner}
-        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-3 px-4 py-3">
           {onBack ? <button onClick={onBack} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-2xl bg-card px-3 text-sm font-bold shadow-sm ring-1 ring-black/5"><span aria-hidden>{ar ? '→' : '←'}</span>{ar ? 'رجوع' : 'Back'}</button>
             : <span className="ltr:order-last"><UniMark className="h-10" /></span>}
           <div className="min-w-0 flex-1">

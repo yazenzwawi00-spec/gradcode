@@ -223,8 +223,8 @@ function Skeleton() {
 function DemoBadge({ lang, onExit }: { lang: Lang; onExit: () => void }) {
   const ar = lang === 'ar';
   return (
-    <div role="status" className="fixed bottom-3 start-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-full bg-gold-500 py-1 ps-4 pe-1 text-sm font-bold text-brand-900 shadow-lg rtl:translate-x-1/2">
-      {ar ? 'معاينة تجريبية · بيانات وهمية' : 'Demo preview · fictional data'}
+    <div role="status" className="fixed bottom-3 start-1/2 z-40 flex max-w-[calc(100vw-16px)] -translate-x-1/2 items-center gap-2 rounded-full bg-gold-500 py-1 ps-4 pe-1 text-sm font-bold text-brand-900 shadow-lg rtl:translate-x-1/2">
+      <span className="truncate">{ar ? 'معاينة تجريبية · بيانات وهمية' : 'Demo preview · fictional data'}</span>
       <button onClick={onExit} className="min-h-9 rounded-full bg-brand-900 px-3 text-xs font-bold text-white">{ar ? 'خروج' : 'Exit'}</button>
     </div>
   );

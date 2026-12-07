@@ -126,7 +126,7 @@ export default function LiveControl({ lang, live, act, colleges, places }: {
 
       <section className="rounded-3xl bg-card p-4 shadow-sm ring-1 ring-black/5">
         <h3 className="mb-3 font-bold">🧮 {t('عدد الخريجين في منطقة الاصطفاف', 'Graduates checked into line-up')}</h3>
-        <div className="flex items-center justify-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-4">
           <button onClick={() => act({ type: 'checkin', delta: -1 })} className="size-14 rounded-2xl bg-sand-100 text-2xl font-bold ring-1 ring-black/10 active:scale-95" aria-label="-1">−</button>
           <motion.span key={live.checked_in} initial={{ scale: 1.25 }} animate={{ scale: 1 }} className="min-w-24 text-center text-4xl font-bold tabular-nums">{num(live.checked_in, lang)}</motion.span>
           <button onClick={() => act({ type: 'checkin', delta: 1 })} className="size-14 rounded-2xl bg-brand-700 text-2xl font-bold text-white active:scale-95" aria-label="+1">+</button>

@@ -105,7 +105,7 @@ export function TowerCountdown({ now, ceremony, lang, onTry, onLive }: { now: Da
   return (
     <div className="overflow-hidden rounded-3xl bg-brand-900 p-4 text-white shadow-md" role="region"
       aria-label={ar ? `باقي ${num(days, lang)} يوم على الحفل، البرج تعبّى ${num(pct, lang)}٪` : `${days} days to the ceremony, the tower is ${pct}% full`}>
-      <div className="flex items-center gap-3.5">
+      <div className="flex flex-wrap items-center gap-3.5">
         <div className="relative h-20 w-16 shrink-0" style={mask} aria-hidden>
           <div className="absolute inset-0 bg-white/15" />
           <motion.div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-500 to-[#3fb6c2]" initial={{ height: 0 }} animate={{ height: `${pct}%` }} transition={{ duration: 1.4, ease: 'easeOut' }} />
@@ -114,7 +114,7 @@ export function TowerCountdown({ now, ceremony, lang, onTry, onLive }: { now: Da
         <div className="min-w-0 flex-1">
           <p className="text-xs font-semibold text-white/70">{ar ? 'العدّ التنازلي لحفل الدفعة ٥٧' : 'Countdown to the Class of 57 ceremony'}</p>
           {days === 0 ? <p className="mt-1 text-2xl font-extrabold">{ar ? 'اليوم يومك! 🎉' : 'Today is the day! 🎉'}</p> : (
-            <div className="mt-1 flex gap-2" dir={ar ? 'rtl' : 'ltr'}>
+            <div className="mt-1 flex flex-wrap gap-2" dir={ar ? 'rtl' : 'ltr'}>
               {parts.map(([v, a, e]) => <div key={e} className="min-w-14 rounded-xl bg-white/10 px-2 py-1 text-center"><p className="text-2xl font-extrabold tabular-nums leading-tight text-gold-400">{num(v, lang)}</p><p className="text-xs text-white/70">{ar ? a : e}</p></div>)}
             </div>
           )}

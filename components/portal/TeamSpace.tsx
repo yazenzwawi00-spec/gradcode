@@ -49,7 +49,7 @@ export default function TeamSpace({ lang, account, doc, now, live, act, colleges
         {nextPlan && <p className="mt-3 rounded-2xl bg-black/20 px-3 py-2 text-sm">📅 {t('التدريب الجاي', 'Next session')}: <b>{tx(nextPlan.title, lang)}</b> · {day(nextPlan.at, lang)} {time(nextPlan.at, lang)}</p>}
       </div>
 
-      <div role="tablist" className="grid grid-cols-5 gap-1 rounded-2xl bg-card p-1 shadow-sm ring-1 ring-black/5">
+      <div role="tablist" className="grid grid-cols-5 gap-1 max-[340px]:grid-cols-3 rounded-2xl bg-card p-1 shadow-sm ring-1 ring-black/5">
         {tabs.map(([id, Icon, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`relative h-12 rounded-xl text-xs font-semibold transition sm:text-sm ${tab === id ? 'text-white' : 'text-ink-600'}`}>
             {tab === id && <motion.span layoutId="tab" className="absolute inset-0 rounded-xl bg-brand-700" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
