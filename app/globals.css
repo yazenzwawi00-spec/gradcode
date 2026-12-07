@@ -53,3 +53,12 @@ button { cursor: pointer; }
 .dark .bg-emerald-50 { background: #0f3b2a; } .dark .ring-emerald-200 { --tw-ring-color: #1f6b4c; } .dark .ring-amber-200 { --tw-ring-color: #6b5316; } .dark .text-brand-800 { color: #d5f0e1; } .dark .text-brand-700, .dark .text-brand-600 { color: #8fdcb2; } .dark .text-emerald-800, .dark .text-emerald-900 { color: #a7f3d0; }
 .dark .bg-amber-50 { background: #3d2f0c; } .dark .text-amber-800, .dark .text-amber-900 { color: #fde68a; }
 .dark .bg-red-50 { background: #431414; } .dark .text-red-800, .dark .text-red-900 { color: #fecaca; }
+
+/* GradLoader: the tossed graduation cap */
+@keyframes gl-toss { 0%, 100% { transform: translateY(0) rotate(0) } 18% { transform: translateY(2px) rotate(0) } 50% { transform: translateY(-30px) rotate(200deg) } 80% { transform: translateY(0) rotate(360deg) } }
+@keyframes gl-shadow { 0%, 100% { transform: translateX(-50%) scaleX(1); opacity: .35 } 50% { transform: translateX(-50%) scaleX(.55); opacity: .15 } }
+@keyframes gl-bar { 0% { width: 8% ; margin-inline-start: 0 } 50% { width: 60% } 100% { width: 8%; margin-inline-start: 92% } }
+.gl-toss { animation: gl-toss 1.4s cubic-bezier(.45,.05,.35,1) infinite; transform-origin: 50% 60% }
+.gl-shadow { animation: gl-shadow 1.4s cubic-bezier(.45,.05,.35,1) infinite }
+.gl-bar { animation: gl-bar 1.6s ease-in-out infinite }
+@media (prefers-reduced-motion: reduce) { .gl-toss, .gl-shadow { animation: none } .gl-bar { animation: none; width: 60% } }

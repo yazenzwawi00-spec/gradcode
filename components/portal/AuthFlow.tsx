@@ -1,4 +1,5 @@
 'use client';
+import GradLoader from '../ui/GradLoader';
 import { nameIn } from '@/lib/en';
 import type { DemoGrad } from '@/lib/demo';
 import { AnimatePresence, motion } from 'motion/react';
@@ -110,7 +111,7 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
             </div>
             <Field label={t('الرقم الجامعي', 'Student ID')} inputMode="numeric" autoComplete="username" maxLength={9} placeholder="2021xxxxx" value={id} onChange={(e) => setId(digits(e.target.value).slice(0, 9))} hint={idHint} dir="ltr" autoFocus />
             {err && <Alert tone="warn">{err}</Alert>}
-            <Btn disabled={busy || id.length < 9}>{busy ? '…' : t('تحقق', 'Check')}</Btn>
+            <Btn disabled={busy || id.length < 9}>{busy ? <GradLoader variant="inline" text={t('نتحقق…', 'Checking…')} /> : t('تحقق', 'Check')}</Btn>
             <button type="button" onClick={() => { setErr(''); setStep('login'); }} className="min-h-11 w-full text-sm font-semibold text-brand-700">{t('عندي حساب، تسجيل دخول', 'I have an account, log in')}</button>
             {grad && demo.grads?.length
               ? <DemoGrads lang={lang} grads={demo.grads} notOnList={demo.no} onPick={(v) => { setId(v); check(v); }} />
@@ -163,7 +164,7 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
               </fieldset>
             )}
             {err && <Alert tone="warn">{err}</Alert>}
-            <Btn disabled={busy}>{busy ? '…' : t('إنشاء الحساب', 'Create account')}</Btn>
+            <Btn disabled={busy}>{busy ? <GradLoader variant="inline" text={t('ننشئ حسابك…', 'Creating…')} /> : t('إنشاء الحساب', 'Create account')}</Btn>
           </form>
         )}
 
@@ -177,7 +178,7 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
             <Field label={t('الرقم الجامعي', 'Student ID')} inputMode="numeric" autoComplete="username" maxLength={9} dir="ltr" value={id} onChange={(e) => setId(digits(e.target.value).slice(0, 9))} required />
             <Field label={t('كلمة المرور', 'Password')} type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} required autoFocus={!!id} />
             {err && <Alert tone="warn">{err}</Alert>}
-            <Btn disabled={busy}>{busy ? '…' : t('دخول', 'Log in')}</Btn>
+            <Btn disabled={busy}>{busy ? <GradLoader variant="inline" text={t('ندخّلك…', 'Logging in…')} /> : t('دخول', 'Log in')}</Btn>
             <div className="flex items-center justify-between gap-3 text-sm font-semibold">
               <button type="button" onClick={() => { setErr(''); setNote(''); setStep('reset'); }} className="min-h-11 text-brand-700 underline-offset-4 hover:underline">{t('نسيت كلمة المرور؟', 'Forgot password?')}</button>
               <button type="button" onClick={() => { setErr(''); setNote(''); setStep('id'); }} className="min-h-11 text-brand-700 underline-offset-4 hover:underline">{t('ما عندي حساب، إنشاء حساب', 'No account yet, sign up')}</button>
@@ -195,7 +196,7 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
             <Field label={t('رقم الجوال', 'Mobile')} inputMode="tel" dir="ltr" placeholder="05xxxxxxxx" value={rs.phone} onChange={(e) => setRs({ ...rs, phone: e.target.value })} required />
             <Field label={t('كلمة المرور الجديدة', 'New password')} type="password" autoComplete="new-password" value={rs.pw} onChange={(e) => setRs({ ...rs, pw: e.target.value })} required />
             {err && <Alert tone="warn">{err}</Alert>}
-            <Btn disabled={busy}>{busy ? '…' : t('غيّر كلمة المرور', 'Change password')}</Btn>
+            <Btn disabled={busy}>{busy ? <GradLoader variant="inline" text={t('لحظة…', 'One moment…')} /> : t('غيّر كلمة المرور', 'Change password')}</Btn>
             <button type="button" onClick={() => { setErr(''); setStep('login'); }} className="min-h-11 w-full text-sm font-semibold text-brand-700">{t('رجوع لتسجيل الدخول', 'Back to log in')}</button>
           </form>
         )}

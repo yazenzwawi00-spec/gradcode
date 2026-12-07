@@ -3,11 +3,12 @@ import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import type { StadiumProps } from './Stadium3D';
 import Stadium2D from './Stadium2D';
+import GradLoader from '../ui/GradLoader';
 import SafeBoundary from '../ui/SafeBoundary';
 import { ui, type Lang } from '@/lib/i18n';
 
 // Three.js is loaded only when a stadium station is opened, keeping the first page load light.
-const Stadium3D = dynamic(() => import('./Stadium3D'), { ssr: false, loading: () => <div className="h-full w-full animate-pulse bg-brand-900" /> });
+const Stadium3D = dynamic(() => import('./Stadium3D'), { ssr: false, loading: () => <GradLoader variant="block" text="نجهّز لك الاستاد… · Building the stadium" /> });
 
 function canUse3D() {
   if (typeof window === 'undefined') return false;

@@ -1,6 +1,7 @@
 'use client';
 import { Maximize2, Minimize2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import GradLoader from '../ui/GradLoader';
 import type { Lang } from '@/lib/i18n';
 
 /** Where the 3D campus map lives (public/campus-3d, imported with scripts/import-campus3d.mjs). Relative so the preview works too. */
@@ -27,6 +28,7 @@ export default function CampusMap({ lang, group }: { lang: Lang; group?: 'fam' |
   // The URL only sets the first language; later switches go by message so the map keeps its place.
   const [src] = useState(() => `${MAP_SRC}?lang=${lang}${group ? `&g=${group}` : ''}`);
   const send = () => frame.current?.contentWindow?.postMessage({ type: 'gc-lang', lang }, '*');
+  const [loaded, setLoaded] = useState(false);
   useEffect(send, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!full) return;
@@ -44,7 +46,8 @@ export default function CampusMap({ lang, group }: { lang: Lang; group?: 'fam' |
         </button>
       </div>
       <div className={full ? 'fixed inset-0 z-50 bg-brand-900' : 'relative h-[68vh] min-h-[420px] overflow-hidden rounded-3xl ring-1 ring-black/10'}>
-        <iframe ref={frame} src={src} onLoad={send} title={t('خريطة الجامعة ثلاثية الأبعاد', '3D campus map')}
+        {!loaded && <div className="absolute inset-0 z-10"><GradLoader variant="block" text={t('نرسم لك خريطة الجامعة…', 'Drawing the campus map…')} /></div>}
+        <iframe ref={frame} src={src} onLoad={() => { setLoaded(true); send(); }} title={t('خريطة الجامعة ثلاثية الأبعاد', '3D campus map')}
           className="size-full border-0" allow="fullscreen" loading="lazy" />
         {full && (
           <button onClick={() => setFull(false)} className="absolute bottom-4 start-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-brand-900 px-4 py-2 text-sm font-bold text-white shadow-lg ring-1 ring-white/20 rtl:translate-x-1/2">

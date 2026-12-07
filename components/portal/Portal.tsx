@@ -25,6 +25,7 @@ import { LiveBanner, LiveStatus } from '../live/LiveBanner';
 import type { PlacesDoc } from '../live/LiveControl';
 import type { ServicesDoc } from '../journey/Nearby';
 import { UniWordmark } from '../journey/GradId';
+import GradLoader from '../ui/GradLoader';
 import type { DemoGrad } from '@/lib/demo';
 import type { BookletEntry } from '../live/Booklet';
 import { api, mkT, Shell, type Account, type TeamsDoc, type VisitorsDoc } from './shared';
@@ -193,11 +194,6 @@ function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour 
 
 function Skeleton() {
   return (
-    <div className="mx-auto max-w-md animate-pulse space-y-4 px-5 pt-24" aria-busy="true" aria-label="Loading">
-      <div className="mx-auto size-24 rounded-[28px] bg-sand-100" />
-      <div className="mx-auto h-8 w-48 rounded-full bg-sand-100" />
-      <div className="mx-auto h-4 w-64 rounded-full bg-sand-100" />
-      {[0, 1, 2].map((i) => <div key={i} className="h-24 rounded-3xl bg-sand-100" />)}
-    </div>
+    <GradLoader text="نجهّز لك رحلتك… · Getting your journey ready" />
   );
 }
