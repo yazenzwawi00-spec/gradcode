@@ -28,27 +28,29 @@ const THEMES = [
 const pickTheme = (id: string) => [...id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % THEMES.length;
 
 function CardArt({ t }: { t: number }) {
-  if (t === 0) return (<>
-    <img src={TOWER_PHOTO} alt="" aria-hidden className="pointer-events-none absolute inset-0 size-full object-cover object-left-top opacity-60 mix-blend-screen" />
-    <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-900/85 via-brand-900/25 to-transparent" />
-  </>);
-  if (t === 1) return (<>
-    <img src={HILL_PHOTO} alt="" aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] w-full object-cover object-[0%_100%] opacity-75 mix-blend-screen [mask-image:linear-gradient(to_bottom,transparent,black_30%)]" />
-    <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#061710]/70" />
-  </>);
+  // 0: the tower alone against a dark sky (buildings faded out), on the empty side of the card
+  if (t === 0) return (
+    <img src={TOWER_PHOTO} alt="" aria-hidden
+      className="pointer-events-none absolute inset-y-0 left-0 h-full w-auto max-w-none opacity-55 mix-blend-screen [mask-image:linear-gradient(to_bottom,black_45%,transparent_62%),linear-gradient(to_left,transparent,black_30%)] [mask-composite:intersect]" />
+  );
+  // 1: the KFUPM hill sign is shown whole in its own strip at the bottom (see HillStrip)
+  if (t === 1) return null;
+  // 2: the tower from the logo, large and centred behind the card, with gold rings around it
   return (
     <svg aria-hidden className="pointer-events-none absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 340">
       <defs>
-        <pattern id="gc-emb" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
-          <image href={EMBLEM_WHITE} x="12" y="12" width="20" height="20.5" opacity=".09" />
-        </pattern>
-        <radialGradient id="gc-gold" cx="15%" cy="95%" r="60%"><stop offset="0" stopColor="#e0c25e" stopOpacity=".22" /><stop offset="1" stopColor="#e0c25e" stopOpacity="0" /></radialGradient>
+        <radialGradient id="gc-halo" cx="50%" cy="55%" r="55%"><stop offset="0" stopColor="#e0c25e" stopOpacity=".18" /><stop offset="1" stopColor="#e0c25e" stopOpacity="0" /></radialGradient>
       </defs>
-      <rect width="400" height="340" fill="url(#gc-emb)" />
-      <rect width="400" height="340" fill="url(#gc-gold)" />
-      <image href={EMBLEM_WHITE} x="-40" y="120" width="230" height="236" opacity=".10" />
+      <rect width="400" height="340" fill="url(#gc-halo)" />
+      {[70, 100, 130, 160].map((r, i) => <circle key={r} cx="200" cy="185" r={r} fill="none" stroke="#e0c25e" strokeOpacity={0.16 - i * 0.03} strokeWidth="1.2" />)}
+      <image href={EMBLEM_WHITE} x="148" y="132" width="104" height="107" opacity=".09" />
     </svg>
   );
+}
+
+/** Design 1: the hill sign with the tower, fully visible under the card's details. */
+function HillStrip() {
+  return <img src={HILL_PHOTO} alt="" aria-hidden className="pointer-events-none relative -mx-5 -mb-5 mt-4 block w-[calc(100%+2.5rem)] max-w-none opacity-80 mix-blend-screen [mask-image:linear-gradient(to_bottom,transparent,black_28%)]" />;
 }
 
 const PHOTO_KEY = (id: string) => `gc-photo-${id}`;
@@ -144,6 +146,7 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
           <button onClick={onCard} className="mt-3 min-h-10 w-full rounded-xl bg-gold-500 text-sm font-extrabold text-brand-900">{L('شارك بطاقة تخرجك 🎉', 'Share your graduation card 🎉')}</button>
         )}
       </div>
+      {theme === 1 && <HillStrip />}
     </section>
   );
 }
