@@ -1,0 +1,15 @@
+{
+  "_note": "Social links: check with the university before launch. News items are SAMPLES. gallery_url stays empty until the organizers share the photo album (e.g. a Google Drive folder).",
+  "gallery_url": "",
+  "social": [
+    { "id": "web", "icon": "🌐", "name": { "ar": "موقع الجامعة", "en": "University website" }, "url": "https://www.kfupm.edu.sa" },
+    { "id": "x", "icon": "𝕏", "name": { "ar": "إكس", "en": "X" }, "url": "https://x.com/KFUPM" },
+    { "id": "ig", "icon": "📷", "name": { "ar": "إنستقرام", "en": "Instagram" }, "url": "https://www.instagram.com/kfupm/" },
+    { "id": "in", "icon": "💼", "name": { "ar": "لينكدإن", "en": "LinkedIn" }, "url": "https://www.linkedin.com/school/kfupm/" }
+  ],
+  "news": [
+    { "at": "2027-03-21", "title": { "ar": "فتح التسجيل في حفل تخرج الدفعة ٥٧", "en": "Class of 57 ceremony registration opens" }, "body": { "ar": "أكّد حضورك من بوابة العمادة واملأ مقاس الزي قبل ٣١ مارس.", "en": "Confirm attendance on the deanship portal and submit your gown size by 31 March." } },
+    { "at": "2027-04-01", "title": { "ar": "دعوتان مجانيتان لكل خريج، وتذكرة ثالثة لحضور البروفة", "en": "Two free invitations per graduate, a third for attending the rehearsal" }, "body": { "ar": "احجز كراسي أهلك جنب بعض من «كراسي أهلي».", "en": "Book your family’s seats together in “Family seats”." } },
+    { "at": "2027-04-10", "title": { "ar": "خطة الحافلات والمواقف المعتمدة ليوم الحفل", "en": "Approved bus and parking plan for the day" }, "body": { "ar": "كل فئة لها مواقفها ولون خطها. شوف خطوة «اختر موقفك».", "en": "Each group has its own lots and line colour. See the “Choose your parking” step." } }
+  ]
+}

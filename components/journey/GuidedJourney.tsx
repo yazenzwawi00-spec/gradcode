@@ -23,9 +23,10 @@ import { nameIn } from '@/lib/en';
 import { saveFile } from '@/lib/save-file';
 import { bgm, setSoundOn, sfx, soundOn } from '@/lib/sound';
 import GradCard from '../live/GradCard';
-import { CapToss, TowerCountdown, YearsIntro } from './Milestones';
+import { Stats, CapToss, TowerCountdown, YearsIntro } from './Milestones';
 import Store from '../store/Store';
 import Faq from './Faq';
+import News from './News';
 import SeatPicker from '../tickets/SeatPicker';
 import Service, { ticketWallet, type ServiceId } from '../services/Services';
 import TaskForm from './TaskForm';
@@ -280,6 +281,17 @@ export default function GuidedJourney(p: {
           <span className="hidden sm:contents"><ThemeButton lang={lang} /></span>
           <LangButton lang={lang} setLang={p.setLang} />
         </div>
+        <nav aria-label={L('أقسام الصفحة', 'Page sections')} className="mx-auto max-w-3xl overflow-x-auto px-2.5 pb-2 [scrollbar-width:none]">
+          <ul className="flex gap-1.5 whitespace-nowrap">
+            {([
+              ['home', L('الرئيسية', 'Home')], ['news', L('الأخبار', 'News')], ['services', L('الخدمات', 'Services')], ['nearby', L('المرافق', 'Facilities')],
+              ['store', L('المتجر', 'Store')], ['live', L('🔴 البث', '🔴 Live')], ['stats', L('بالأرقام', 'Numbers')],
+            ] as [string, string][]).map(([id, name]) => (
+              <li key={id}><button onClick={() => { sfx.tick(); if (id === 'store') setStore(''); else if (id === 'live') setService('stream'); else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
+                className={`min-h-9 rounded-full px-3.5 text-xs font-bold ring-1 ${id === 'live' ? 'bg-[#c81e1e]/10 text-[#b01818] ring-[#c81e1e]/25' : 'bg-card text-ink-800 ring-black/5 hover:ring-brand-600'}`}>{name}</button></li>
+            ))}
+          </ul>
+        </nav>
       </header>
 
       {/* ---- The step map ---- */}
@@ -287,7 +299,7 @@ export default function GuidedJourney(p: {
         {/* The graduation march: a road of milestones from the start to the stage.
             Green road = done, grey = still ahead. The cap sits on your step and is tossed to the next one. */}
         {now.getTime() < Date.parse(ceremony) + 86_400_000 && (
-          <div className="mb-5"><TowerCountdown now={now} ceremony={ceremony} lang={lang}
+          <div id="home" className="mb-5 scroll-mt-28"><TowerCountdown now={now} ceremony={ceremony} lang={lang} onLive={() => setService('stream')}
             onTry={!p.preview && now.getTime() < Date.parse(stations[0].opens_at) ? () => p.setPreview(new Date('2027-04-15T17:30:00+03:00').toISOString()) : undefined} /></div>
         )}
         <GradId grad={grad} lang={lang} done={doneCount} total={n} onCard={() => setCard(true)} />
@@ -379,7 +391,7 @@ export default function GuidedJourney(p: {
         </ol>
         {/* Optional services live after the steps, so they never interrupt "what do I do next" */}
         <div className="mx-1 mt-12 border-t border-black/10 pt-2" />
-        <section aria-labelledby="svc-h" className="mt-4">
+        <section id="services" aria-labelledby="svc-h" className="mt-4 scroll-mt-28">
           <h2 id="svc-h" className="text-lg font-extrabold">{L('خدمات يوم الحفل', 'Ceremony-day services')}</h2>
           <p className="text-xs text-ink-600">{L('اختيارية، تسهّل عليك وعلى أهلك اليوم.', 'Optional, to make the day easier for you and your family.')}</p>
           <div className="mt-3 grid grid-cols-3 gap-2.5">
@@ -398,7 +410,9 @@ export default function GuidedJourney(p: {
             ))}
           </div>
         </section>
-        <NearbyStrip doc={p.services} lang={lang} onOpen={setNearby} />
+        <div id="nearby" className="scroll-mt-28"><NearbyStrip doc={p.services} lang={lang} onOpen={setNearby} /></div>
+        <News lang={lang} now={now} ceremony={ceremony} onSoon={(m) => say(m)} />
+        <Stats lang={lang} college={grad.college_code} />
         <div className="mt-8"><DatePreview lang={lang} value={p.preview} onChange={p.setPreview} now={now} ceremony={ceremony}
           jumps={stations.map((st, i) => ({ label: `${num(i + 1, lang)}. ${label(st)}`, at: st.opens_at }))} /></div>
       </main>

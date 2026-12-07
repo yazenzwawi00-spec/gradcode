@@ -33,6 +33,23 @@
       }
     },
     {
+      "id": "essentials",
+      "icon": "🧴",
+      "name": {
+        "ar": "أساسيات من برا",
+        "en": "Essentials off campus"
+      },
+      "places": [
+        "es1",
+        "es2",
+        "es3"
+      ],
+      "tip": {
+        "ar": "نسيت الشماغ أو تحتاج صابون أو دوا؟ هذي محلات قريبة برا الجامعة (أماكن عيّنة لين نأكدها). المدة بالسيارة.",
+        "en": "Forgot your shemagh or need soap or medicine? Shops near campus (sample places until confirmed). Times are by car."
+      }
+    },
+    {
       "id": "restroom",
       "icon": "🚻",
       "name": {

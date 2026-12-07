@@ -44,6 +44,10 @@
     "book": {
       "ar": "الكتيّب",
       "en": "Booklet"
+    },
+    "store": {
+      "ar": "محلات خارج الجامعة",
+      "en": "Shops off campus"
     }
   },
   "places": [
@@ -430,6 +434,54 @@
       },
       "walk_min": 3,
       "crowd": "quiet"
+    },
+    {
+      "id": "es1",
+      "type": "store",
+      "x": 128,
+      "z": -70,
+      "name": {
+        "ar": "صيدلية (عيّنة) · طريق الظهران",
+        "en": "Pharmacy (sample) · Dhahran road"
+      },
+      "note": {
+        "ar": "صابون، مناديل، مسكّن، لاصق جروح. خارج الجامعة، بالسيارة.",
+        "en": "Soap, tissues, painkillers, plasters. Off campus, by car."
+      },
+      "walk_min": 7,
+      "crowd": "quiet"
+    },
+    {
+      "id": "es2",
+      "type": "store",
+      "x": -110,
+      "z": 88,
+      "name": {
+        "ar": "محل أشمغة وعقل (عيّنة) · الخبر",
+        "en": "Shemagh shop (sample) · Khobar"
+      },
+      "note": {
+        "ar": "شماغ، عقال، طاقية، ودبابيس للروب. خارج الجامعة، بالسيارة.",
+        "en": "Shemagh, agal, cap, and pins for the gown. Off campus, by car."
+      },
+      "walk_min": 10,
+      "crowd": "quiet"
+    },
+    {
+      "id": "es3",
+      "type": "store",
+      "x": 125,
+      "z": 85,
+      "name": {
+        "ar": "سوبرماركت (عيّنة) · الدوحة",
+        "en": "Supermarket (sample) · Doha"
+      },
+      "note": {
+        "ar": "كل الأساسيات، ومفتوح لين متأخر. خارج الجامعة، بالسيارة.",
+        "en": "All essentials, open late. Off campus, by car."
+      },
+      "walk_min": 8,
+      "crowd": "moderate"
     }
   ]
 }

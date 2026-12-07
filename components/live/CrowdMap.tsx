@@ -6,7 +6,7 @@ import type { LiveState } from '@/lib/live';
 import type { StadiumDoc } from '@/lib/stadium';
 import { CROWD, crowdOf, type Place, type PlacesDoc } from './LiveControl';
 
-const ICON: Record<string, string> = { gate: '🚪', parking: '🅿️', bus: '🚌', photo: '📸', restroom: '🚻', cafe: '☕', access: '♿', shop: '🛒', prayer: '🕌', aid: '⛑️', book: '📖' };
+const ICON: Record<string, string> = { gate: '🚪', parking: '🅿️', bus: '🚌', photo: '📸', restroom: '🚻', cafe: '☕', access: '♿', shop: '🛒', prayer: '🕌', aid: '⛑️', book: '📖', store: '🧴' };
 const FILTERS: { id: string; types: string[]; ar: string; en: string }[] = [
   { id: 'all', types: [], ar: 'الكل', en: 'All' },
   { id: 'parking', types: ['parking', 'bus'], ar: 'المواقف والحافلات', en: 'Parking' },

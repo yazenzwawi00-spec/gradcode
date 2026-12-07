@@ -53,7 +53,7 @@ export function NearbyPanel({ doc, places, stadium, live, lang, start }: { doc: 
       {best && (
         <div className="rounded-2xl bg-brand-50 p-4 ring-1 ring-brand-600/20">
           <p className="text-xs font-bold text-brand-700">{ar ? 'الأقرب لك' : 'Closest to you'}</p>
-          <p className="mt-1 flex items-center gap-1.5 text-base font-extrabold">{tx(best.name, lang)} <Arrow className="size-4 opacity-40" aria-hidden /> <span className="text-sm font-semibold text-ink-600">🚶 {num(best.walk_min, lang)} {ar ? 'دقايق مشي' : 'min walk'}</span></p>
+          <p className="mt-1 flex items-center gap-1.5 text-base font-extrabold">{tx(best.name, lang)} <Arrow className="size-4 opacity-40" aria-hidden /> <span className="text-sm font-semibold text-ink-600">{best.type === 'store' ? '🚗' : '🚶'} {num(best.walk_min, lang)} {best.type === 'store' ? (ar ? 'دقايق بالسيارة' : 'min drive') : ar ? 'دقايق مشي' : 'min walk'}</span></p>
           {best.note && <p className="mt-0.5 text-sm text-ink-600">{tx(best.note, lang)}</p>}
         </div>
       )}
