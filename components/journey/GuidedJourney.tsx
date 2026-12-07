@@ -242,21 +242,23 @@ export default function GuidedJourney(p: {
         <div className="mx-auto flex max-w-3xl items-center gap-1.5 px-2.5 py-2.5 sm:gap-2">
           <button onClick={p.onHome} disabled={!p.onHome} aria-label={L('بوابة الحفل', 'Ceremony portal')} title={L('بوابة الحفل', 'Ceremony portal')} className="shrink-0 rounded-lg p-0.5"><UniMark className="h-9" /></button>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold leading-tight text-ink-600">{L('الصفحة الرئيسية', 'Home')}</p>
+            <p className="truncate text-[11px] font-semibold leading-tight text-ink-600">{L('الصفحة الرئيسية', 'Home')}</p>
             <h1 className="truncate text-[15px] font-bold leading-tight">{L(`أهلًا ${grad.name.split(' ')[0]}`, `Hi ${nameIn(grad.name, lang).split(' ')[0]}`)}</h1>
           </div>
           <button onClick={openInbox} aria-label={L(`الرسائل${unread ? `، ${unread} جديدة` : ''}`, `Messages${unread ? `, ${unread} new` : ''}`)} title={L('الرسائل', 'Messages')}
-            className="relative grid size-9 shrink-0 place-items-center rounded-full bg-card shadow-sm ring-1 ring-black/5">
-            <Bell className="size-4" />
+            className={`relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-bold shadow-sm ring-1 ${unread ? 'bg-brand-700 text-white ring-brand-700' : 'bg-card text-brand-700 ring-black/5'}`}>
+            <Mail className="size-4" /><span>{L('الرسائل', 'Messages')}</span>
             {unread > 0 && <span className="absolute -end-1 -top-1 grid min-w-5 place-items-center rounded-full bg-[#c81e1e] px-1 text-[11px] font-bold leading-5 text-white">{num(unread, lang)}</span>}
           </button>
+          <button onClick={() => setNearby(p.services.services[0]?.id ?? null)} aria-label={L('قريب منك يوم الحفل: ماء، حمامات، تصوير…', 'Near you on the day: water, restrooms, photos…')} title={L('قريب منك', 'Nearby')}
+            className="hidden size-9 sm:grid shrink-0 place-items-center rounded-full bg-card shadow-sm ring-1 ring-black/5"><MapPin className="size-4 text-brand-700" /></button>
           <button onClick={() => setHelp(true)} aria-label={L('مساعدة', 'Help')} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-card px-3 text-xs font-bold text-brand-700 shadow-sm ring-1 ring-black/5">
             <LifeBuoy className="size-4" /><span className="hidden sm:inline">{L('مساعدة', 'Help')}</span>
           </button>
           <button onClick={() => { const v = !sound; if (!v) bgm.stop(0.3); setSound(v); setSoundOn(v); if (v) sfx.tick(); }} aria-pressed={sound}
             aria-label={sound ? L('الصوت والموسيقى شغّالة، اضغط للإيقاف', 'Sound and music on, tap to mute') : L('الصوت مطفي، اضغط للتشغيل', 'Sound off, tap to turn on')} title={sound ? L('إيقاف الصوت', 'Mute') : L('تشغيل الصوت', 'Sound on')}
             className="grid size-9 shrink-0 place-items-center rounded-full bg-card shadow-sm ring-1 ring-black/5">{sound ? <Volume2 className="size-4" /> : <VolumeX className="size-4 text-ink-600" />}</button>
-          <ThemeButton lang={lang} />
+          <span className="hidden sm:contents"><ThemeButton lang={lang} /></span>
           <LangButton lang={lang} setLang={p.setLang} />
         </div>
       </header>
@@ -277,7 +279,6 @@ export default function GuidedJourney(p: {
         {cur !== -1 && (isCeremonyDay(now, ceremony)
           ? <CeremonyHero s={stations[today.index]} grad={grad} now={now} lang={lang} ceremonyAt={ceremony} onGo={() => openNode(today.index, true)} onShare={shareFamily} />
           : next && <TodayCard s={next} open={stationState(next, now) !== 'upcoming'} now={now} lang={lang} onStart={() => openNode(cur)} onRemind={remindAll} onShare={shareFamily} />)}
-        <NearbyStrip doc={p.services} lang={lang} onOpen={setNearby} />
         <div className="h-8" />
         <ol className="relative">
           <li className="grid grid-cols-[1fr_56px_1fr] items-end">
@@ -360,7 +361,10 @@ export default function GuidedJourney(p: {
             </div>
           </li>
         </ol>
-        <div className="mt-2"><DatePreview lang={lang} value={p.preview} onChange={p.setPreview} now={now} ceremony={ceremony}
+        {/* Optional services live after the steps, so they never interrupt "what do I do next" */}
+        <div className="mx-1 mt-12 border-t border-black/10 pt-2" />
+        <NearbyStrip doc={p.services} lang={lang} onOpen={setNearby} />
+        <div className="mt-8"><DatePreview lang={lang} value={p.preview} onChange={p.setPreview} now={now} ceremony={ceremony}
           jumps={stations.map((st, i) => ({ label: `${num(i + 1, lang)}. ${label(st)}`, at: st.opens_at }))} /></div>
       </main>
 
@@ -377,7 +381,7 @@ export default function GuidedJourney(p: {
       )}
 
       {/* Left-edge tab for messages */}
-      <button onClick={openInbox} aria-label={L('الرسائل', 'Messages')} className="fixed left-0 top-1/2 z-20 hidden -translate-y-1/2 flex-col sm:flex items-center gap-1 rounded-r-2xl bg-brand-700 px-1.5 py-3 text-white shadow-md">
+      <button onClick={openInbox} aria-label={L('الرسائل', 'Messages')} className="fixed left-0 top-1/2 z-20 hidden -translate-y-1/2 flex-col items-center md:flex gap-1 rounded-r-2xl bg-brand-700 px-1.5 py-3 text-white shadow-md">
         <Mail className="size-4" />
         <span className="text-[11px] font-bold [writing-mode:vertical-rl]">{L('الرسائل', 'Messages')}</span>
         {unread > 0 && <span className="grid min-w-5 place-items-center rounded-full bg-[#c81e1e] px-1 text-[11px] font-bold leading-5">{num(unread, lang)}</span>}
@@ -441,6 +445,7 @@ export default function GuidedJourney(p: {
                 <li>🔒 {L('الرمادية: تنفتح لما تخلص اللي قبلها.', 'Grey: opens when you finish the one before.')}</li>
               </ul>
             </div>
+            <div className="mt-3 flex items-center justify-between rounded-2xl bg-card p-3 text-sm shadow-sm ring-1 ring-black/5 sm:hidden"><span className="font-semibold">{L('الوضع الليلي / النهاري', 'Dark / light mode')}</span><ThemeButton lang={lang} /></div>
             {p.onExit && <button onClick={p.onExit} className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-semibold text-ink-600 ring-1 ring-black/10"><LogOut className="size-4 rtl:-scale-x-100" />{L('تسجيل خروج', 'Log out')}</button>}
           </Sheet>
         )}
@@ -452,13 +457,13 @@ export default function GuidedJourney(p: {
           <motion.div key="shade" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setInbox(false)} className="fixed inset-0 z-40 bg-black/40" aria-hidden />
           <motion.aside key="inbox" role="dialog" aria-modal="true" aria-label={L('الرسائل', 'Messages')}
             initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ type: 'tween', duration: reduce ? 0 : 0.25 }}
-            className="fixed inset-y-0 left-0 z-50 flex w-[88%] max-w-sm flex-col bg-sand-50 shadow-2xl">
+            className="fixed inset-y-0 left-0 z-50 flex h-dvh w-[88%] max-w-sm flex-col bg-sand-50 shadow-2xl">
             <div className="flex items-center gap-2 border-b border-black/5 px-4 py-3">
               <Bell className="size-5 text-brand-700" />
               <p className="flex-1 text-lg font-bold">{L('الرسائل والتنبيهات', 'Messages and alerts')}</p>
               <button autoFocus onClick={() => setInbox(false)} aria-label={L('إغلاق', 'Close')} className="grid size-10 place-items-center rounded-full hover:bg-card"><X className="size-5" /></button>
             </div>
-            <div className="flex-1 space-y-2 overflow-y-auto p-3">
+            <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] [-webkit-overflow-scrolling:touch]">
               {msgs.length === 0 && <p className="p-6 text-center text-sm text-ink-600">{L('ما فيه رسائل للحين. لما الجامعة ترسل شي، بيطلع هنا.', 'No messages yet. When the university sends something, it shows here.')}</p>}
               {msgs.map((m) => {
                 const si = m.station ? stations.findIndex((x) => x.id === m.station) : -1;

@@ -14,10 +14,10 @@ export interface ServicesDoc { services: Service[] }
 export function NearbyStrip({ doc, lang, onOpen }: { doc: ServicesDoc; lang: Lang; onOpen: (id: string) => void }) {
   const ar = lang === 'ar';
   return (
-    <section aria-label={ar ? 'خدمات قريبة منك' : 'Nearby services'} className="mt-10">
+    <section aria-label={ar ? 'خدمات قريبة منك' : 'Nearby services'} className="mt-6">
       <div className="flex items-baseline justify-between px-1">
         <h2 className="text-[15px] font-extrabold">{ar ? 'قريب منك يوم الحفل' : 'Near you on the day'}</h2>
-        <span className="text-xs text-ink-600">{ar ? 'اختياري' : 'Optional'}</span>
+        <span className="text-xs text-ink-600">{ar ? 'اختياري · مو من الخطوات' : 'Optional · not a step'}</span>
       </div>
       <div className="no-scrollbar -mx-3 mt-3 flex gap-2.5 overflow-x-auto px-3 pb-1">
         {doc.services.map((s) => (

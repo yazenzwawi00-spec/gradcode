@@ -37,19 +37,23 @@ export function TodayCard({ s, open, now, lang, onStart, onRemind, onShare }: {
   const left = open ? Date.parse(s.closes_at) - now.getTime() : Date.parse(s.opens_at) - now.getTime();
   const urgent = open && left < 2 * DAY;
   return (
-    <section aria-label={L('خطوتك الجاية', 'Your next step')} className="rounded-3xl bg-card p-5 shadow-sm ring-1 ring-gold-500/50">
-      <p className="text-xs font-bold text-brand-700">{L('خطوتك الجاية', 'Your next step')}</p>
-      <p className="mt-1.5 flex items-start gap-2 text-xl font-extrabold leading-snug"><span aria-hidden>{s.icon}</span>{tx(s.label ?? s.title, lang)}</p>
-      <p className="mt-1.5 text-sm leading-relaxed text-ink-600">{tx(s.short ?? s.summary, lang)}</p>
-      <p className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${urgent ? 'bg-gold-500 text-brand-900' : 'bg-sand-100 text-ink-900'}`}>
-        ⏳ {open ? L(`باقي ${timeLeft(left, lang)} على آخر موعد`, `${timeLeft(left, lang)} left until the deadline`) : L(`موعدها يبدأ بعد ${timeLeft(left, lang)}، وتقدر تجهّز لها من الحين`, `Starts in ${timeLeft(left, lang)}; you can get ready now`)}
-      </p>
-      <button onClick={onStart} className="mt-5 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-2xl bg-brand-700 text-base font-extrabold text-white shadow-sm hover:bg-brand-800">
-        {L('ابدأ الخطوة', 'Start this step')}{ar ? <ChevronLeft className="size-5" /> : <ChevronRight className="size-5" />}
-      </button>
-      <div className="mt-3 flex justify-center gap-6 text-xs font-bold text-brand-700">
-        <button onClick={onRemind} className="inline-flex min-h-9 items-center gap-1.5"><BellRing className="size-4" />{L('ذكّرني بالمواعيد', 'Remind me')}</button>
-        <button onClick={onShare} className="inline-flex min-h-9 items-center gap-1.5"><Share2 className="size-4" />{L('شارك أهلك', 'Share with family')}</button>
+    <section aria-label={L('خطوتك الجاية', 'Your next step')} className="rounded-3xl bg-card p-4 shadow-sm ring-1 ring-gold-500/50">
+      <div className="flex items-center gap-3">
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gold-100 text-2xl" aria-hidden>{s.icon}</span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-bold text-brand-700">{L('خطوتك الجاية', 'Your next step')}</p>
+          <p className="truncate text-lg font-extrabold leading-snug">{tx(s.label ?? s.title, lang)}</p>
+          <p className={`mt-0.5 truncate text-xs font-semibold ${urgent ? 'text-[#a3261b]' : 'text-ink-600'}`}>
+            ⏳ {open ? L(`باقي ${timeLeft(left, lang)} على آخر موعد`, `${timeLeft(left, lang)} left`) : L(`موعدها بعد ${timeLeft(left, lang)}، تقدر تبدأ الحين`, `Opens in ${timeLeft(left, lang)}; start now`)}
+          </p>
+        </div>
+        <button onClick={onStart} className="flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-brand-700 px-3.5 text-sm font-extrabold text-white shadow-sm hover:bg-brand-800">
+          {L('ابدأ', 'Start')}{ar ? <ChevronLeft className="size-4" /> : <ChevronRight className="size-4" />}
+        </button>
+      </div>
+      <div className="mt-2.5 flex justify-center gap-6 border-t border-black/5 pt-2 text-xs font-bold text-brand-700">
+        <button onClick={onRemind} className="inline-flex min-h-8 items-center gap-1.5"><BellRing className="size-3.5" />{L('ذكّرني بالمواعيد', 'Remind me')}</button>
+        <button onClick={onShare} className="inline-flex min-h-8 items-center gap-1.5"><Share2 className="size-3.5" />{L('شارك أهلك', 'Share with family')}</button>
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 'use client';
 import GradLoader from '../ui/GradLoader';
+import { GradAvatar } from '../journey/GradId';
 import { nameIn } from '@/lib/en';
 import type { DemoGrad } from '@/lib/demo';
 import { AnimatePresence, motion } from 'motion/react';
@@ -231,7 +232,7 @@ function DemoGrads({ lang, grads, notOnList, onPick }: { lang: Lang; grads: Demo
       <div className="grid gap-2 sm:grid-cols-2">
         {grads.map((g) => (
           <button key={g.id} type="button" onClick={() => onPick(g.id)} className="flex min-h-14 items-center gap-3 rounded-xl bg-card px-3 py-2 text-start ring-1 ring-black/10 hover:ring-brand-600/50">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-50 text-sm font-bold text-brand-700">{g.name.split(' ').slice(0, 2).map((w) => w.replace(/^ال/, '')[0]).join(' ')}</span>
+            <span className="size-10 shrink-0 overflow-hidden rounded-full bg-brand-800"><GradAvatar badge={false} /></span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-bold text-ink-900">{ar ? g.name : nameIn(g.name, lang)}</span>
               <span className="block truncate text-[11px] text-ink-600">{ar ? g.ar : g.en}</span>

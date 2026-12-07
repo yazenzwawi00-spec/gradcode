@@ -22,7 +22,13 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
   const n = doc.phases.length;
   const ph = i > 0 ? doc.phases[i - 1] : null;
   const last = i === n;
-  const next = () => { sfx.tick(); if (last) onDone(); else setI(i + 1); };
+  // The button wakes up after a short read time (longer on screens with more steps), so nobody taps through unread.
+  const wait = i === 0 ? 1500 : 1200 + (ph?.steps.length ?? 0) * 450;
+  const [ready, setReady] = useState(false);
+  useEffect(() => { setReady(false); const t = setTimeout(() => setReady(true), wait); return () => clearTimeout(t); }, [i, wait]);
+  const [returning, setReturning] = useState(false);
+  useEffect(() => { try { setReturning(!!localStorage.getItem('gc-intro')); } catch { /* blocked */ } }, []);
+  const next = () => { if (!ready) return; sfx.tick(); if (last) onDone(); else setI(i + 1); };
   const back = () => setI(Math.max(0, i - 1));
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -40,7 +46,7 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
       <div className="relative mx-auto flex w-full max-w-md items-center justify-between px-5 pt-4">
         {i > 0 ? <button onClick={back} className="min-h-10 rounded-full px-3 text-sm font-semibold text-white/80 hover:bg-white/10">{ar ? '→ رجوع' : '← Back'}</button> : <span />}
         <div className="flex items-center gap-2">
-          {i > 0 && <button onClick={onDone} className="min-h-10 rounded-full px-3 text-sm text-white/60 hover:bg-white/10">{L('تخطَّ', 'Skip')}</button>}
+          {(returning || i === n) && <button onClick={onDone} className="min-h-10 rounded-full px-3 text-sm text-white/60 hover:bg-white/10">{L('تخطَّ', 'Skip')}</button>}
           <LangButton lang={lang} setLang={setLang} onDark />
         </div>
       </div>
@@ -89,10 +95,14 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
         <div className="mb-4 flex justify-center gap-2" aria-hidden>
           {Array.from({ length: n + 1 }, (_, k) => <span key={k} className={`h-2 rounded-full transition-all ${k === i ? 'w-7 bg-gold-400' : k < i ? 'w-2 bg-gold-400/60' : 'w-2 bg-white/25'}`} />)}
         </div>
-        <motion.button onClick={next} whileTap={{ scale: 0.97 }} autoFocus
-          className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-gold-500 text-lg font-extrabold text-brand-900 shadow-xl">
+        <motion.button onClick={next} whileTap={ready ? { scale: 0.97 } : undefined} autoFocus aria-disabled={!ready}
+          className={`relative flex h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl text-lg font-extrabold shadow-xl transition-colors ${ready ? 'bg-gold-500 text-brand-900' : 'bg-white/15 text-white/70'}`}>
+          {/* fills up while you read, then the button lights up */}
+          {!ready && <motion.span key={i} aria-hidden className="absolute inset-y-0 start-0 bg-gold-500/45" initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: wait / 1000, ease: 'linear' }} />}
+          <span className="relative flex items-center gap-2">
           {i === 0 ? L('ابدأ', 'Start') : last ? L('يلا ندخل', "Let's go") : L(`التالي: ${tx(doc.phases[i].name, lang)}`, `Next: ${tx(doc.phases[i].name, lang)}`)}
           {ar ? <ChevronLeft className="size-5" /> : <ChevronRight className="size-5" />}
+          </span>
         </motion.button>
       </div>
     </motion.div>

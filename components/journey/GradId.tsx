@@ -51,6 +51,23 @@ function CardStrip({ t }: { t: number }) {
   return <img src={t === 0 ? TOWER_PHOTO : HILL_PHOTO} alt="" aria-hidden className={`${STRIP} mix-blend-screen ${t === 0 ? "object-contain object-bottom opacity-95 [mask-image:linear-gradient(to_right,transparent,black_22%,black_78%,transparent)]" : "object-cover object-bottom opacity-85 [mask-image:linear-gradient(to_bottom,transparent,black_25%)]"}`} />;
 }
 
+/** Default photo until the graduate adds one: a graduate in cap and gown with a small KFUPM badge. */
+export function GradAvatar({ badge = true }: { badge?: boolean }) {
+  return (
+    <span className="relative grid size-full place-items-center bg-gradient-to-b from-white/15 to-white/5">
+      <svg viewBox="0 0 64 64" className="size-[78%]" aria-hidden>
+        <path d="M10 64 C10 48 20 42 32 42 C44 42 54 48 54 64 Z" fill="#e0c25e" opacity=".9" />
+        <path d="M26 42 L32 54 L38 42 Z" fill="#fff" opacity=".85" />
+        <circle cx="32" cy="29" r="10" fill="#f4efe2" />
+        <path d="M32 8 L52 16 L32 24 L12 16 Z" fill="#0b2a1c" stroke="#e0c25e" strokeWidth="1.2" strokeLinejoin="round" />
+        <path d="M21 19.5 V24 C21 25.5 26 27 32 27 C38 27 43 25.5 43 24 V19.5 L32 24 Z" fill="#103d29" />
+        <path d="M32 16 L47 19.5 V27" fill="none" stroke="#e0c25e" strokeWidth="1.2" strokeLinecap="round" />
+      </svg>
+      {badge && <img src={EMBLEM_WHITE} alt="" className="absolute end-1.5 top-1.5 h-5 w-auto opacity-90" />}
+    </span>
+  );
+}
+
 const PHOTO_KEY = (id: string) => `gc-photo-${id}`;
 
 /** Shrinks a picked photo to a small square so it fits in the browser's storage. */
@@ -85,7 +102,6 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
     try { const d = await shrink(f); setPhoto(d); localStorage.setItem(PHOTO_KEY(grad.graduate_id), d); } catch { /* too big or blocked */ }
   };
   const name = ar ? grad.name : nameIn(grad.name, lang);
-  const initials = name.split(/\s+/).slice(0, 2).map((w) => w.replace(/^ال/, '')[0]).join(ar ? ' ' : '');
   const major = ar ? grad.major : grad.major_en ?? grad.major;
   const degree = ar ? grad.degree : grad.degree_en ?? grad.degree;
   const pct = Math.round((done / total) * 100);
@@ -108,7 +124,7 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
           className="group relative size-24 shrink-0 overflow-hidden rounded-2xl bg-white/10 ring-2 ring-gold-400 sm:size-28">
           {photo
             ? <img src={photo} alt="" className="size-full object-cover" />
-            : <span className="grid size-full place-items-center text-3xl font-extrabold text-gold-400">{initials}</span>}
+            : <GradAvatar />}
           <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-black/45 py-1 text-[10px] font-bold">
             <Camera className="size-3" />{photo ? L('غيّر', 'Change') : L('أضف صورتك', 'Add photo')}
           </span>
