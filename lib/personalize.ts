@@ -1,4 +1,4 @@
-import { num, type Lang } from './i18n';
+import { num, tx, type Lang, type Text } from './i18n';
 import { en } from './en';
 
 /** The graduate record as the client sees it (organizers' fields). */
@@ -52,4 +52,27 @@ export function personalFacts(stationId: string, g: Grad | null, lang: Lang): Fa
     after: [{ icon: '🚶', label: L('مخرجك', 'Your exit'), value: en(g.stadium_exit, lang) }],
   };
   return F[stationId] ?? [];
+}
+
+/**
+ * The three things a graduate needs on every step, personalised from their record:
+ * when, where, and what to bring. Station text is the fallback (data/stations.json `when`/`where`/`bring`).
+ */
+export function keyFacts(s: { id: string; when?: Text; where?: Text; where_m?: Text; where_f?: Text; bring?: Text[] }, g: Grad | null, lang: Lang) {
+  const L = (ar: string, en: string) => (lang === 'ar' ? ar : en);
+  let when = s.when ? tx(s.when, lang) : '';
+  let where = tx((g?.female ? s.where_f : s.where_m) ?? s.where ?? '', lang);
+  if (g) {
+    if (s.id === 'gown-appointment' || s.id === 'gown-pickup') {
+      when = fmtDate(g.gown_pickup_date, lang) + (s.id === 'gown-pickup' ? L('، من ٩:٠٠ ص إلى ٣:٠٠ م', ', 9 AM to 3 PM') : '');
+      where = en(g.gown_pickup_location, lang);
+    }
+    if (s.id === 'rehearsal') when = `${fmtDate(g.rehearsal_date, lang)}${L('، ٨:٣٠ إلى ١٠:٣٠ م', ', 8:30 to 10:30 PM')}`;
+    if (s.id === 'route-to-gate') where = en(g.gathering_point, lang);
+    if (s.id === 'seating') where = L(`منطقة ${g.seat_zone} · صف ${num(g.seat_row, lang)} · مقعد ${num(g.seat_number, lang)}`, `Zone ${g.seat_zone} · row ${g.seat_row} · seat ${g.seat_number}`);
+    if (s.id === 'march') where = L(`${en(g.march_group, lang)} · كليتك رقم ${num(g.college_order_in_march, lang)} بالترتيب`, `${en(g.march_group, lang)} · your college walks ${g.college_order_in_march}${['st', 'nd', 'rd'][g.college_order_in_march - 1] ?? 'th'}`);
+    if (s.id === 'after') where = en(g.stadium_exit, lang);
+  }
+  const bring = (s.bring ?? []).map((b) => tx(b, lang)).join('، ');
+  return { when, where, bring: lang === 'en' ? bring.replace(/،/g, ',') : bring };
 }

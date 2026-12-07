@@ -20,8 +20,8 @@
       "opens_at": "2027-03-21T08:00:00+03:00",
       "closes_at": "2027-03-27T23:59:00+03:00",
       "summary": {
-        "ar": "تأكد أن اسمك في قائمة الخريجين، ثم أكّد حضورك واملأ استبيان المقاس.",
-        "en": "Check that you are on the graduation list, then confirm attendance and fill in the size survey."
+        "ar": "العمادة تنشر قائمة اللي بيتخرجون هالفصل. تأكد إن اسمك فيها، وقل لهم إنك بتحضر الحفل.",
+        "en": "The Registrar publishes the list of this term’s graduates. Check your name is on it and tell them you will attend."
       },
       "steps": [
         {
@@ -29,16 +29,12 @@
           "en": "Check your name is on the graduates list"
         },
         {
-          "ar": "أكّد حضورك للحفل من موقع العمادة",
-          "en": "Confirm attendance on the Deanship site"
+          "ar": "أكّد حضورك من بوابة العمادة",
+          "en": "Confirm on the Registrar’s portal"
         },
         {
-          "ar": "املأ استبيان مقاس الزي",
-          "en": "Fill in the gown size form"
-        },
-        {
-          "ar": "اكتب أسماء ضيوفك",
-          "en": "Write your guests’ names"
+          "ar": "اختر مقاس الزي",
+          "en": "Choose your gown size"
         }
       ],
       "male": {
@@ -51,8 +47,8 @@
       },
       "bring": [
         {
-          "ar": "الرقم الجامعي",
-          "en": "Student ID"
+          "ar": "حسابك الجامعي",
+          "en": "Your university account"
         }
       ],
       "next_deadline": {
@@ -62,8 +58,8 @@
       "source": "تعليمات حفلي الدفعتين ٥٥ و٥٦",
       "view": "card",
       "short": {
-        "ar": "تأكّد إن اسمك في قائمة الخريجين، وأكّد حضورك",
-        "en": "Check you are on the graduates list, then confirm attendance"
+        "ar": "العمادة تنشر قائمة اللي بيتخرجون هالفصل. تأكد إن اسمك فيها، وقل لهم إنك بتحضر الحفل.",
+        "en": "The Registrar publishes the list of this term’s graduates. Check your name is on it and tell them you will attend."
       },
       "check": {
         "ar": "تأكد إن حضورك انحفظ واستبيان المقاس انرسل",
@@ -84,8 +80,8 @@
         }
       },
       "label": {
-        "ar": "قدّم على التخرج",
-        "en": "Apply to graduate"
+        "ar": "أكّد حضورك للحفل",
+        "en": "Confirm you will attend"
       },
       "icon": "📝",
       "stage": "before",
@@ -93,11 +89,11 @@
         {
           "text": {
             "ar": "تأكّد إن اسمك في [قائمة الخريجين]",
-            "en": "Check your name is on the [graduates list]"
+            "en": "Check your name is on [the graduates list]"
           },
           "how": {
-            "ar": "تأكدنا لك لما سجّلت برقمك الجامعي ✓ اضغط الكلمة وشوف بياناتك.",
-            "en": "We checked when you signed up with your student ID ✓ Tap to see your record."
+            "ar": "تأكدنا لك لما سجّلت برقمك الجامعي ✓",
+            "en": "We checked when you signed up with your ID ✓"
           },
           "act": {
             "type": "form",
@@ -106,48 +102,46 @@
         },
         {
           "text": {
-            "ar": "أكّد حضورك للحفل من [موقع العمادة]",
-            "en": "Confirm attendance on the [Deanship site]"
+            "ar": "أكّد حضورك من [بوابة العمادة]",
+            "en": "Confirm on [the Registrar’s portal]"
           },
           "how": {
-            "ar": "اضغط الكلمة، يفتح موقع عمادة القبول والتسجيل. ادخل بحسابك الجامعي وأكّد حضورك.",
-            "en": "Tap to open the Deanship of Registration site. Sign in with your university account and confirm."
+            "ar": "ادخل بحسابك الجامعي، ثم «حفل التخرج»، ثم «تأكيد الحضور».",
+            "en": "Log in, open “Graduation ceremony”, then “Confirm attendance”."
           },
           "act": {
             "type": "link",
-            "url": "https://registrar.kfupm.edu.sa"
+            "url": "https://www.kfupm.edu.sa"
           }
         },
         {
           "text": {
-            "ar": "املأ [استبيان مقاس الزي]",
-            "en": "Fill in the [gown size form]"
+            "ar": "اختر [مقاس الزي]",
+            "en": "Choose [your gown size]"
           },
           "how": {
-            "ar": "اضغط الكلمة، واختر طولك ومقاسك. ياخذ دقيقة.",
-            "en": "Tap it and pick your height and size. Takes a minute."
+            "ar": "طولك ومقاسك. ياخذ دقيقة.",
+            "en": "Your height and size. Takes a minute."
           },
           "act": {
             "type": "form",
             "form": "size"
           }
-        },
-        {
-          "text": {
-            "ar": "اكتب [أسماء ضيوفك]",
-            "en": "Write your [guests’ names]"
-          },
-          "how": {
-            "ar": "اضغط الكلمة واكتب اسم كل ضيف. نستخدمها بعدين لما ترسل الدعوات.",
-            "en": "Tap it and write each guest’s name. We use them later to send invitations."
-          },
-          "act": {
-            "type": "form",
-            "form": "guests"
-          }
         }
       ],
-      "updated_at": "2026-12-07"
+      "updated_at": "2026-12-07",
+      "when": {
+        "ar": "من ٢١ إلى ٢٧ مارس",
+        "en": "21 to 27 March"
+      },
+      "where": {
+        "ar": "أونلاين، من بوابة عمادة القبول والتسجيل",
+        "en": "Online, on the Registrar’s portal"
+      },
+      "happens": {
+        "ar": "بعد ما تأكّد، ينحجز لك مقعد وزي باسمك.",
+        "en": "Once you confirm, a seat and a gown are reserved in your name."
+      }
     },
     {
       "id": "gown-appointment",
@@ -167,21 +161,13 @@
       "opens_at": "2027-03-28T08:00:00+03:00",
       "closes_at": "2027-04-03T23:59:00+03:00",
       "summary": {
-        "ar": "لكل خريج يوم محدد لاستلام الزي خلال فترة ٤ إلى ٨ أبريل. يومك يظهر هنا.",
-        "en": "Each graduate has a set day between 4 and 8 April. Yours is shown here."
+        "ar": "لكل خريج يوم محدد يستلم فيه الروب والقبعة. هذا يومك.",
+        "en": "Every graduate has a set day to collect the gown and cap. This is yours."
       },
       "steps": [
         {
-          "ar": "شوف يومك المكتوب فوق",
-          "en": "See your day shown above"
-        },
-        {
-          "ar": "أضف الموعد لتقويمك",
-          "en": "Add it to your calendar"
-        },
-        {
-          "ar": "لو اليوم ما يناسبك، كلّم العمادة قبل ٣ أبريل",
-          "en": "If it does not suit you, contact the Deanship before 3 April"
+          "ar": "حط يوم الاستلام في تقويمك",
+          "en": "Add the pickup day to your calendar"
         }
       ],
       "male": {
@@ -200,8 +186,8 @@
       "source": "تعليمات حفل الدفعة ٥٦",
       "view": "card",
       "short": {
-        "ar": "اعرف يومك لاستلام الزي، وحطّه في تقويمك",
-        "en": "Find your gown pickup day and add it to your calendar"
+        "ar": "لكل خريج يوم محدد يستلم فيه الروب والقبعة. هذا يومك.",
+        "en": "Every graduate has a set day to collect the gown and cap. This is yours."
       },
       "check": {
         "ar": "تأكد إنك حفظت يوم وموعد الاستلام",
@@ -222,51 +208,39 @@
         }
       },
       "label": {
-        "ar": "اعرف يوم استلام الزي",
-        "en": "Find your gown day"
+        "ar": "اعرف يوم استلام زيّك",
+        "en": "Find your gown pickup day"
       },
       "icon": "⏰",
       "stage": "before",
       "tasks": [
         {
           "text": {
-            "ar": "شوف يومك المكتوب فوق",
-            "en": "See your day shown above"
+            "ar": "حط [يوم الاستلام في تقويمك]",
+            "en": "Add [the pickup day to your calendar]"
           },
           "how": {
-            "ar": "يومك ومكان الاستلام مكتوبة فوق في بياناتك.",
-            "en": "Your day and place are shown above."
-          }
-        },
-        {
-          "text": {
-            "ar": "أضف الموعد [لتقويمك]",
-            "en": "Add it to [your calendar]"
-          },
-          "how": {
-            "ar": "اضغط الكلمة، وافتح الملف اللي ينزل، ويضيفه جوالك مع تذكير قبلها بيوم.",
-            "en": "Tap it, open the downloaded file, and your phone adds it with a reminder the day before."
+            "ar": "ينضاف لجوالك مع تذكير قبلها بيوم.",
+            "en": "It goes into your phone with a reminder the day before."
           },
           "act": {
             "type": "calendar"
           }
-        },
-        {
-          "text": {
-            "ar": "لو اليوم ما يناسبك، [كلّم العمادة] قبل ٣ أبريل",
-            "en": "If it does not suit you, [contact the Deanship] before 3 April"
-          },
-          "how": {
-            "ar": "اضغط الكلمة، يفتح دليل الجامعة. ابحث عن «القبول والتسجيل» وبتلاقي الإيميل والرقم.",
-            "en": "Tap to open the university directory. Search “Admissions and Registration” for their email and phone."
-          },
-          "act": {
-            "type": "link",
-            "url": "https://dalil.kfupm.edu.sa"
-          }
         }
       ],
-      "updated_at": "2026-12-07"
+      "updated_at": "2026-12-07",
+      "when": {
+        "ar": "يظهر يومك هنا",
+        "en": "Your day shows here"
+      },
+      "where": {
+        "ar": "مكان الاستلام يظهر هنا",
+        "en": "Pickup place shows here"
+      },
+      "happens": {
+        "ar": "يوصلك تذكير قبلها بيوم.",
+        "en": "You get a reminder the day before."
+      }
     },
     {
       "id": "gown-pickup",
@@ -286,21 +260,21 @@
       "opens_at": "2027-04-04T08:00:00+03:00",
       "closes_at": "2027-04-08T23:59:00+03:00",
       "summary": {
-        "ar": "استلم الروب والقبعة في يومك المحدد. الزي المعتمد فقط، وأي تعديل عليه مخالفة.",
-        "en": "Collect the gown and cap on your day. Only the approved gown is allowed; altering it is a violation."
+        "ar": "روح في يومك لمكان الاستلام، ووقّع واستلم زيّك.",
+        "en": "Go on your day, sign and collect your gown."
       },
       "steps": [
         {
-          "ar": "روح في يومك للمكان",
-          "en": "Go on your day to the place"
+          "ar": "روح لمكان الاستلام في يومك",
+          "en": "Go to the pickup place on your day"
         },
         {
-          "ar": "خذ معك بطاقتك الجامعية",
-          "en": "Bring your university ID"
+          "ar": "جرّب الروب قبل ما تطلع",
+          "en": "Try the gown on before you leave"
         },
         {
-          "ar": "جرّب المقاس قبل ما تطلع",
-          "en": "Try it on before you leave"
+          "ar": "اعرف وش تلبس يوم الحفل",
+          "en": "See what to wear on the day"
         }
       ],
       "male": {
@@ -324,8 +298,8 @@
       "source": "تعليمات حفل الدفعة ٥٦",
       "view": "card",
       "short": {
-        "ar": "روح في يومك، واستلم الروب والقبعة",
-        "en": "Go on your day and pick up your gown and cap"
+        "ar": "روح في يومك لمكان الاستلام، ووقّع واستلم زيّك.",
+        "en": "Go on your day, sign and collect your gown."
       },
       "check": {
         "ar": "تأكد إنك استلمت الزي وإن مقاسه مضبوط",
@@ -346,20 +320,20 @@
         }
       },
       "label": {
-        "ar": "استلم الزي",
-        "en": "Pick up your gown"
+        "ar": "استلم الروب والقبعة",
+        "en": "Collect your gown and cap"
       },
       "icon": "🥼",
       "stage": "before",
       "tasks": [
         {
           "text": {
-            "ar": "روح في يومك [للمكان]",
-            "en": "Go on your day to [the place]"
+            "ar": "روح [لمكان الاستلام] في يومك",
+            "en": "Go to [the pickup place] on your day"
           },
           "how": {
-            "ar": "اضغط الكلمة، تفتح الخريطة وتشوف المبنى.",
-            "en": "Tap to open the map and find the building."
+            "ar": "اضغط وتشوف المبنى على الخريطة.",
+            "en": "Tap to see the building on the map."
           },
           "act": {
             "type": "map"
@@ -367,39 +341,41 @@
         },
         {
           "text": {
-            "ar": "خذ معك بطاقتك الجامعية",
-            "en": "Bring your university ID"
+            "ar": "جرّب الروب قبل ما تطلع",
+            "en": "Try the gown on before you leave"
           },
           "how": {
-            "ar": "بدونها ما يسلمونك الزي.",
-            "en": "You cannot collect the gown without it."
+            "ar": "لو ما ضبط، اطلب تبديله في نفس المكان.",
+            "en": "If it doesn’t fit, ask to swap it there."
           }
         },
         {
           "text": {
-            "ar": "جرّب المقاس قبل ما تطلع",
-            "en": "Try it on before you leave"
-          },
-          "how": {
-            "ar": "لو المقاس ما ضبط، اطلب تبديله في نفس المكان.",
-            "en": "If it does not fit, ask to swap it right there."
-          }
-        },
-        {
-          "text": {
-            "ar": "شوف [وش تلبس يوم الحفل]",
+            "ar": "اعرف [وش تلبس يوم الحفل]",
             "en": "See [what to wear on the day]"
           },
           "how": {
-            "ar": "الثوب أو العباية، الروب، القبعة والشرّابة، والحذاء.",
-            "en": "Thobe or abaya, gown, cap and tassel, shoes."
+            "ar": "الثوب أو العباية، الروب، القبعة، والحذاء.",
+            "en": "Thobe or abaya, gown, cap and shoes."
           },
           "act": {
             "type": "dress"
           }
         }
       ],
-      "updated_at": "2026-12-07"
+      "updated_at": "2026-12-07",
+      "when": {
+        "ar": "يومك، من ٩:٠٠ ص إلى ٣:٠٠ م",
+        "en": "Your day, 9 AM to 3 PM"
+      },
+      "where": {
+        "ar": "مكان الاستلام",
+        "en": "Pickup place"
+      },
+      "happens": {
+        "ar": "تجرّب المقاس هناك، ولو ما ضبط يبدلونه لك على طول.",
+        "en": "You try it on there; if it doesn’t fit they swap it on the spot."
+      }
     },
     {
       "id": "invitations",
@@ -419,21 +395,17 @@
       "opens_at": "2027-04-01T08:00:00+03:00",
       "closes_at": "2027-04-10T23:59:00+03:00",
       "summary": {
-        "ar": "لك دعوتين مجانًا لشخصين تختارهم. كل دعوة لشخص واحد، فيها باركود يُمسح عند البوابة مرة وحدة.",
-        "en": "You can invite two people for free. Each invitation is for one person and has a barcode scanned once at the gate."
+        "ar": "لك دعوتين مجانية. كل دعوة لشخص واحد، وفيها باركود يدخل فيه من البوابة.",
+        "en": "You have two free invitations. Each is for one person, with a barcode for the gate."
       },
       "steps": [
         {
-          "ar": "ادعُ شخصين مجانًا وأرسل لكل واحد تذكرته",
-          "en": "Invite two people for free and send each their ticket"
+          "ar": "أرسل الدعوتين",
+          "en": "Send the two invitations"
         },
         {
           "ar": "قل لأهلك وين يدخلون",
           "en": "Tell your family where to enter"
-        },
-        {
-          "ar": "لو أحد من ضيوفك من ذوي الإعاقة، قل له يدخل من البوابة الجنوبية (٤)",
-          "en": "Guests with disabilities use the South Gate (4)"
         }
       ],
       "male": {
@@ -452,8 +424,8 @@
       "source": "تحديث المنظمين ٧ ديسمبر: دعوتان مجانيتان لكل خريج",
       "view": "invitations",
       "short": {
-        "ar": "ادعُ شخصين مجانًا قبل ١٠ أبريل",
-        "en": "Invite two people for free before 10 April"
+        "ar": "لك دعوتين مجانية. كل دعوة لشخص واحد، وفيها باركود يدخل فيه من البوابة.",
+        "en": "You have two free invitations. Each is for one person, with a barcode for the gate."
       },
       "check": {
         "ar": "تأكد إن الدعوات وصلت لأهلك",
@@ -474,20 +446,20 @@
         }
       },
       "label": {
-        "ar": "ادعُ شخصين مجانًا",
-        "en": "Invite two guests free"
+        "ar": "أرسل دعوتين لأهلك",
+        "en": "Send two invitations to your family"
       },
       "icon": "💌",
       "stage": "before",
       "tasks": [
         {
           "text": {
-            "ar": "[ادعُ شخصين مجانًا] وأرسل لكل واحد تذكرته",
-            "en": "[Invite two people for free] and send each their ticket"
+            "ar": "[أرسل الدعوتين]",
+            "en": "[Send the two invitations]"
           },
           "how": {
-            "ar": "اضغط الكلمة، اكتب اسم كل ضيف ورقمه، وأرسل له تذكرته بالباركود.",
-            "en": "Tap it, type each guest’s name and number, and send them their barcode ticket."
+            "ar": "اكتب اسم كل ضيف ورقمه، ونجهّز لك رسالة واتساب فيها تذكرته.",
+            "en": "Type each guest’s name and number; we prepare a WhatsApp message with their ticket."
           },
           "act": {
             "type": "form",
@@ -500,28 +472,27 @@
             "en": "Tell your family [where to enter]"
           },
           "how": {
-            "ar": "العوائل من البوابة الغربية (١)، والأفراد من الشمالية (٢). اضغط الكلمة وشوفها على الخريطة.",
-            "en": "Families: West Gate (1). Individuals: North Gate (2). Tap to see them on the map."
-          },
-          "act": {
-            "type": "map"
-          }
-        },
-        {
-          "text": {
-            "ar": "لو أحد من ضيوفك من ذوي الإعاقة، قل له يدخل من [البوابة الجنوبية (٤)]",
-            "en": "Guests with disabilities use the [South Gate (4)]"
-          },
-          "how": {
-            "ar": "المواقف القريبة منها (VIP) مخصصة لهم. اضغط الكلمة وشوفها على الخريطة.",
-            "en": "The nearby VIP lots are for them. Tap to see it on the map."
+            "ar": "العوائل من البوابة الغربية (١)، والأفراد من الشمالية (٢)، وذوي الإعاقة من الجنوبية (٤).",
+            "en": "Families: West gate (1). Individuals: North (2). Guests with disabilities: South (4)."
           },
           "act": {
             "type": "map"
           }
         }
       ],
-      "updated_at": "2026-12-07"
+      "updated_at": "2026-12-07",
+      "when": {
+        "ar": "من ١ إلى ١٠ أبريل",
+        "en": "1 to 10 April"
+      },
+      "where": {
+        "ar": "هنا في الموقع",
+        "en": "Right here on the site"
+      },
+      "happens": {
+        "ar": "كل ضيف يوصله رابط فيه تذكرته والبوابة اللي يدخل منها.",
+        "en": "Each guest gets a link with their ticket and their gate."
+      }
     },
     {
       "id": "rehearsal",
@@ -541,21 +512,17 @@
       "opens_at": "2027-04-11T08:00:00+03:00",
       "closes_at": "2027-04-14T22:30:00+03:00",
       "summary": {
-        "ar": "البروفة الأربعاء ١٤ أبريل من ٨:٣٠ إلى ١٠:٣٠ مساءً في الاستاد. حضورها يجعل يوم الحفل أسهل.",
-        "en": "The rehearsal is Wednesday 14 April, 8:30 to 10:30 PM in the stadium. It makes ceremony day much easier."
+        "ar": "تدريب على المسيرة في الاستاد. تعرف فيه مقعدك ودور كليتك.",
+        "en": "A practice of the march in the stadium. You learn your seat and your college’s turn."
       },
       "steps": [
         {
-          "ar": "روح الاستاد الأربعاء ١٤ أبريل قبل ٨:٣٠ م (أضفها لتقويمك)",
-          "en": "Be at the stadium Wed 14 April before 8:30 PM (add to calendar)"
+          "ar": "حط البروفة في تقويمك",
+          "en": "Add the rehearsal to your calendar"
         },
         {
-          "ar": "اعرف صفك ومقعدك ودورك في المسيرة",
-          "en": "Learn your row and seat and your turn in the march"
-        },
-        {
-          "ar": "لا تجيب الروب، ما تحتاجه",
-          "en": "Leave the gown at home"
+          "ar": "احضر، واعرف مقعدك ودورك في المسيرة",
+          "en": "Attend, and learn your seat and march turn"
         }
       ],
       "male": {
@@ -570,6 +537,10 @@
         {
           "ar": "البطاقة الجامعية",
           "en": "University ID"
+        },
+        {
+          "ar": "بدون الروب، بملابسك العادية",
+          "en": "No gown, normal clothes"
         }
       ],
       "next_deadline": {
@@ -579,8 +550,8 @@
       "source": "تعليمات حفلي الدفعتين ٥٥ و٥٦",
       "view": "calendar",
       "short": {
-        "ar": "احضر البروفة في الاستاد، الأربعاء ٨:٣٠ م",
-        "en": "Attend the rehearsal at the stadium, Wednesday 8:30 PM"
+        "ar": "تدريب على المسيرة في الاستاد. تعرف فيه مقعدك ودور كليتك.",
+        "en": "A practice of the march in the stadium. You learn your seat and your college’s turn."
       },
       "check": {
         "ar": "تأكد إنك عرفت مكانك ودورك في المسيرة",
@@ -613,12 +584,12 @@
       "tasks": [
         {
           "text": {
-            "ar": "روح الاستاد الأربعاء ١٤ أبريل قبل ٨:٣٠ م ([أضفها لتقويمك])",
-            "en": "Be at the stadium Wed 14 April before 8:30 PM ([add to calendar])"
+            "ar": "حط [البروفة في تقويمك]",
+            "en": "Add [the rehearsal to your calendar]"
           },
           "how": {
-            "ar": "ادخل من البوابة الشرقية (٣)، نفس بوابة يوم الحفل.",
-            "en": "Enter by the East Gate (3), the same as on ceremony day."
+            "ar": "مع تذكير قبلها بيوم وقبلها بساعتين.",
+            "en": "With reminders a day and two hours before."
           },
           "act": {
             "type": "calendar"
@@ -626,29 +597,31 @@
         },
         {
           "text": {
-            "ar": "اعرف [صفك ومقعدك] ودورك في المسيرة",
-            "en": "Learn [your row and seat] and your turn in the march"
+            "ar": "احضر، واعرف [مقعدك ودورك في المسيرة]",
+            "en": "Attend, and learn [your seat and march turn]"
           },
           "how": {
-            "ar": "اضغط الكلمة وشوف مكانك في الاستاد.",
+            "ar": "اضغط وتشوف مكانك في الاستاد.",
             "en": "Tap to see your place in the stadium."
           },
           "act": {
             "type": "detail"
           }
-        },
-        {
-          "text": {
-            "ar": "لا تجيب الروب، ما تحتاجه",
-            "en": "Leave the gown at home"
-          },
-          "how": {
-            "ar": "البروفة بملابسك العادية.",
-            "en": "Wear your normal clothes to the rehearsal."
-          }
         }
       ],
-      "updated_at": "2026-12-07"
+      "updated_at": "2026-12-07",
+      "when": {
+        "ar": "الأربعاء ١٤ أبريل، ٨:٣٠ إلى ١٠:٣٠ م",
+        "en": "Wed 14 April, 8:30 to 10:30 PM"
+      },
+      "where": {
+        "ar": "الاستاد، من البوابة الشرقية (٣)",
+        "en": "The stadium, East gate (3)"
+      },
+      "happens": {
+        "ar": "حضورك يعطيك تذكرة ثالثة مجانية لأهلك.",
+        "en": "Attending earns you a third free ticket for your family."
+      }
     },
     {
       "id": "parking",
@@ -668,8 +641,8 @@
       "opens_at": "2027-04-14T22:30:00+03:00",
       "closes_at": "2027-04-15T14:59:00+03:00",
       "summary": {
-        "ar": "حسب الخطة المعتمدة: كل فئة لها مواقفها، وخط حافلات يوصلها لنقطة الملعب ١ أو ٢.",
-        "en": "Per the approved plan: each group has its own lots and a bus line to stadium stop 1 or 2."
+        "ar": "يوم الحفل كل فئة لها مواقف، ومنها حافلة توصلها للاستاد.",
+        "en": "On the day each group has its own lots, with a shuttle to the stadium."
       },
       "steps": [
         {
@@ -677,12 +650,8 @@
           "en": "See the approved parking map"
         },
         {
-          "ar": "وقّف في مواقف فئتك",
-          "en": "Park in your group’s lots"
-        },
-        {
-          "ar": "لو معك كبار سن، استخدم العربات",
-          "en": "With elderly guests, use the carts"
+          "ar": "شوف طريقك يوم الحفل خطوة بخطوة",
+          "en": "See your route on the day step by step"
         }
       ],
       "male": {
@@ -701,8 +670,8 @@
       "source": "خريطة المواقف وحركة الحافلات المعتمدة (تحديث المنظمين ٧ ديسمبر)",
       "view": "map",
       "short": {
-        "ar": "اختر وين توقف سيارتك يوم الحفل",
-        "en": "Choose where to park on ceremony day"
+        "ar": "يوم الحفل كل فئة لها مواقف، ومنها حافلة توصلها للاستاد.",
+        "en": "On the day each group has its own lots, with a shuttle to the stadium."
       },
       "check": {
         "ar": "تأكد إنك عارف موقفك والبوابة اللي تدخل منها",
@@ -723,8 +692,8 @@
         }
       },
       "label": {
-        "ar": "اختر موقفك",
-        "en": "Choose your parking"
+        "ar": "اعرف وين توقف سيارتك",
+        "en": "Know where to park"
       },
       "icon": "🅿️",
       "stage": "during",
@@ -735,12 +704,12 @@
       "tasks": [
         {
           "text": {
-            "ar": "شوف [خريطة المواقف والحافلات المعتمدة]",
-            "en": "See [the approved parking and bus map]"
+            "ar": "شوف [خريطة المواقف المعتمدة]",
+            "en": "See [the approved parking map]"
           },
           "how": {
-            "ar": "كل لون فئة: العوائل أزرق، الطلاب أخضر، الطالبات وردي، الأساتذة برتقالي، كبار الزوار ذهبي.",
-            "en": "Each colour is a group: families blue, male students green, female students pink, faculty orange, VIPs gold."
+            "ar": "لونك: الطلاب أخضر، الطالبات وردي. أهلك أزرق.",
+            "en": "Your colour: male students green, female students pink. Families blue."
           },
           "act": {
             "type": "image",
@@ -749,42 +718,35 @@
         },
         {
           "text": {
-            "ar": "وقّف في [مواقف فئتك]",
-            "en": "Park in [your group’s lots]"
-          },
-          "how": {
-            "ar": "مواقفك مكتوبة فوق. أهلك يوقفون في مواقف العوائل (١٠، ٤٢، ٤٨، ٥٨، ٥٩، ٧٢، ٧٣، ٨١) أو مواقف القنصلية.",
-            "en": "Your lots are listed above. Your family parks in the family lots (10, 42, 48, 58, 59, 72, 73, 81) or the consulate lots."
-          },
-          "act": {
-            "type": "map"
-          }
-        },
-        {
-          "text": {
-            "ar": "لو معك كبار سن، استخدم العربات",
-            "en": "With elderly guests, use the carts"
-          },
-          "how": {
-            "ar": "العربات تنتظر عند المواقف وتوصلهم للبوابة.",
-            "en": "Carts wait at the lots and take them to the gate."
-          }
-        },
-        {
-          "text": {
             "ar": "شوف [طريقك يوم الحفل] خطوة بخطوة",
             "en": "See [your route on the day] step by step"
           },
           "how": {
-            "ar": "٨ خطوات بالوقت: الموقف، الحافلة، نقطة النزول، المبنى ٥٤ أو ٦٠، البوابة ٣، المسيرة، الطلعة، الحافلة للرجعة.",
-            "en": "8 timed steps: lot, bus, stop, building 54 or 60, gate 3, march, exit, bus back."
+            "ar": "من موقفك لين مقعدك، بالوقت.",
+            "en": "From your lot to your seat, with times."
           },
           "act": {
             "type": "route"
           }
         }
       ],
-      "updated_at": "2026-12-07"
+      "updated_at": "2026-12-07",
+      "when": {
+        "ar": "الخميس ١٥ أبريل، تعال الساعة ٣:٠٠ م",
+        "en": "Thu 15 April, arrive at 3 PM"
+      },
+      "where_m": {
+        "ar": "مواقف الطلاب: ١٤، ١٨، ١٩، ٢٠، ٢٣، ٢٥، ٦٣، ٦٤، ٧١، ٧٧",
+        "en": "Male student lots: 14, 18, 19, 20, 23, 25, 63, 64, 71, 77"
+      },
+      "where_f": {
+        "ar": "مواقف الطالبات عند مجمع المدارس",
+        "en": "Female student lots by the schools complex"
+      },
+      "happens": {
+        "ar": "توقف، وتركب حافلة خطك للاستاد.",
+        "en": "Park, then take your line’s shuttle to the stadium."
+      }
     },
     {
       "id": "buses",
@@ -804,21 +766,17 @@
       "opens_at": "2027-04-15T15:00:00+03:00",
       "closes_at": "2027-04-15T16:59:00+03:00",
       "summary": {
-        "ar": "عند كل مجموعة مواقف نقطة حافلات. الحافلات توصلك لنقطة الملعب (١ أو ٢) وترجعك بعد الحفل.",
-        "en": "Each group of lots has a bus stop. Buses take you to stadium stop 1 or 2 and bring you back after the ceremony."
+        "ar": "الحافلة توصلك من موقفك لقرب الاستاد، وترجعك بعد الحفل.",
+        "en": "The shuttle takes you from your lot to the stadium, and back after."
       },
       "steps": [
         {
-          "ar": "روح لأقرب نقطة حافلات لموقفك",
-          "en": "Go to the bus stop nearest your lot"
+          "ar": "روح لأقرب نقطة حافلات",
+          "en": "Go to the nearest shuttle stop"
         },
         {
-          "ar": "اركب خط فئتك",
-          "en": "Take your group’s line"
-        },
-        {
-          "ar": "انزل عند نقطة الملعب، وامشِ لمكان تجمعك",
-          "en": "Get off at the stadium stop and walk to your gathering point"
+          "ar": "انزل عند نقطة الملعب، وامشِ لمبنى تجمعك",
+          "en": "Get off at the stadium stop and walk to your building"
         }
       ],
       "male": {
@@ -837,8 +795,8 @@
       "source": "خريطة المواقف وحركة الحافلات المعتمدة (تحديث المنظمين ٧ ديسمبر)",
       "view": "map",
       "short": {
-        "ar": "اركب خط حافلات فئتك لنقطة الملعب",
-        "en": "Take your group’s bus line to the stadium"
+        "ar": "الحافلة توصلك من موقفك لقرب الاستاد، وترجعك بعد الحفل.",
+        "en": "The shuttle takes you from your lot to the stadium, and back after."
       },
       "check": {
         "ar": "تأكد إنك راكب قبل ٥:٠٠ م",
@@ -859,8 +817,8 @@
         }
       },
       "label": {
-        "ar": "اركب الحافلة",
-        "en": "Take the shuttle"
+        "ar": "اركب حافلة خطك للاستاد",
+        "en": "Take your line’s shuttle"
       },
       "icon": "🚌",
       "stage": "during",
@@ -871,12 +829,12 @@
       "tasks": [
         {
           "text": {
-            "ar": "روح لأقرب [نقطة حافلات] لموقفك",
-            "en": "Go to the [bus stop] nearest your lot"
+            "ar": "روح لأقرب [نقطة حافلات]",
+            "en": "Go to the nearest [shuttle stop]"
           },
           "how": {
-            "ar": "النقاط عليها علامة 🚌 في الخريطة المعتمدة. اضغط الكلمة وشوفها.",
-            "en": "Stops are marked 🚌 on the approved map. Tap to see them."
+            "ar": "عليها علامة 🚌 في الخريطة المعتمدة.",
+            "en": "Marked 🚌 on the approved map."
           },
           "act": {
             "type": "image",
@@ -885,39 +843,35 @@
         },
         {
           "text": {
-            "ar": "اركب خط فئتك بين ٣:٠٠ و٥:٠٠ م",
-            "en": "Take your group’s line between 3:00 and 5:00 PM"
+            "ar": "انزل عند نقطة الملعب، وامشِ [لمبنى تجمعك]",
+            "en": "Get off at the stadium stop and walk [to your building]"
           },
           "how": {
-            "ar": "الطلاب أخضر، الطالبات وردي، الساكنين من محطة ٣٠٣ بني.",
-            "en": "Male students green, female students pink, housing residents brown from station 303."
-          }
-        },
-        {
-          "text": {
-            "ar": "انزل عند نقطة الملعب، وامشِ لمكان تجمعك",
-            "en": "Get off at the stadium stop and walk to your gathering point"
-          },
-          "how": {
-            "ar": "نقطة ١ جنوب غرب الملعب، ونقطة ٢ جنوب شرقه.",
-            "en": "Stop 1 is south-west of the stadium, stop 2 south-east."
-          }
-        },
-        {
-          "text": {
-            "ar": "شوف [طريقك يوم الحفل] خطوة بخطوة",
-            "en": "See [your route on the day] step by step"
-          },
-          "how": {
-            "ar": "٨ خطوات بالوقت: الموقف، الحافلة، نقطة النزول، المبنى ٥٤ أو ٦٠، البوابة ٣، المسيرة، الطلعة، الحافلة للرجعة.",
-            "en": "8 timed steps: lot, bus, stop, building 54 or 60, gate 3, march, exit, bus back."
+            "ar": "الطريق كامل بالوقت.",
+            "en": "The whole route with times."
           },
           "act": {
             "type": "route"
           }
         }
       ],
-      "updated_at": "2026-12-07"
+      "updated_at": "2026-12-07",
+      "when": {
+        "ar": "من ٣:٠٠ إلى ٥:٠٠ م",
+        "en": "3 to 5 PM"
+      },
+      "where_m": {
+        "ar": "الخط الأخضر، من نقاط الحافلات عند مواقف الطلاب",
+        "en": "Green line, from the stops at the student lots"
+      },
+      "where_f": {
+        "ar": "الخط الوردي، من نقاط الحافلات عند مواقف الطالبات",
+        "en": "Pink line, from the stops at the female lots"
+      },
+      "happens": {
+        "ar": "تنزل عند نقطة الملعب، وتمشي لمبنى تجمعك.",
+        "en": "You get off at the stadium stop and walk to your gathering building."
+      }
     },
     {
       "id": "route-to-gate",
@@ -937,21 +891,17 @@
       "opens_at": "2027-04-15T17:00:00+03:00",
       "closes_at": "2027-04-15T18:59:00+03:00",
       "summary": {
-        "ar": "تجمّع قبل ٥:٠٠ مساءً، ثم قرابة ٧:٠٠ تتجه مع كليتك إلى الاستاد عبر البوابة الشرقية (٣).",
-        "en": "Gather before 5:00 PM. Around 7:00 PM you walk with your college to the stadium through the East Gate (3)."
+        "ar": "قبل الحفل تتجمع مع كليتك في مبنى قريب، وبعدها تدخلون الاستاد مع بعض.",
+        "en": "Before the ceremony you gather with your college nearby, then enter the stadium together."
       },
       "steps": [
         {
           "ar": "وصّل مبنى التجمع قبل ٥:٠٠ م",
-          "en": "Reach your gathering building before 5:00 PM"
+          "en": "Reach your gathering building by 5 PM"
         },
         {
-          "ar": "مرّ على التفتيش عند باب المبنى",
-          "en": "Pass the security check at the door"
-        },
-        {
-          "ar": "انتظر لين ينادون كليتك، وادخل من البوابة الشرقية (٣)",
-          "en": "Wait for your college, then enter by the East Gate (3)"
+          "ar": "البس الروب والقبعة، والشرّابة على اليمين",
+          "en": "Wear the gown and cap, tassel on the right"
         }
       ],
       "male": {
@@ -979,8 +929,8 @@
       "source": "وصف يوم الحفل",
       "view": "stadium-route",
       "short": {
-        "ar": "روح لمبنى التجمع قبل ٥:٠٠ م",
-        "en": "Go to your gathering building before 5:00 PM"
+        "ar": "قبل الحفل تتجمع مع كليتك في مبنى قريب، وبعدها تدخلون الاستاد مع بعض.",
+        "en": "Before the ceremony you gather with your college nearby, then enter the stadium together."
       },
       "check": {
         "ar": "تأكد إنك وصلت التجمع قبل ٥:٠٠ م",
@@ -1001,8 +951,8 @@
         }
       },
       "label": {
-        "ar": "روح لنقطة التجمع",
-        "en": "Go to your gathering point"
+        "ar": "تجمّع مع كليتك لابس الروب",
+        "en": "Gather with your college in your gown"
       },
       "icon": "🚶",
       "stage": "during",
@@ -1010,11 +960,11 @@
         {
           "text": {
             "ar": "وصّل [مبنى التجمع] قبل ٥:٠٠ م",
-            "en": "Reach [your gathering building] before 5:00 PM"
+            "en": "Reach [your gathering building] by 5 PM"
           },
           "how": {
-            "ar": "مبناك مكتوب فوق. اضغط الكلمة وشوف الطريق.",
-            "en": "Your building is shown above. Tap to see the way."
+            "ar": "فيه تفتيش عند الباب، خلّ شنطتك خفيفة.",
+            "en": "There is a bag check; travel light."
           },
           "act": {
             "type": "detail"
@@ -1022,42 +972,24 @@
         },
         {
           "text": {
-            "ar": "مرّ على التفتيش عند باب المبنى",
-            "en": "Pass the security check at the door"
-          },
-          "how": {
-            "ar": "جهّز بطاقتك الجامعية، وخلّ شنطتك خفيفة.",
-            "en": "Have your ID ready and keep your bag light."
-          }
-        },
-        {
-          "text": {
-            "ar": "انتظر لين ينادون كليتك، وادخل من [البوابة الشرقية (٣)]",
-            "en": "Wait for your college, then enter by the [East Gate (3)]"
-          },
-          "how": {
-            "ar": "اضغط الكلمة وشوف الطريق للبوابة.",
-            "en": "Tap to see the way to the gate."
-          },
-          "act": {
-            "type": "detail"
-          }
-        },
-        {
-          "text": {
-            "ar": "شوف [طريقك يوم الحفل] خطوة بخطوة",
-            "en": "See [your route on the day] step by step"
-          },
-          "how": {
-            "ar": "٨ خطوات بالوقت: الموقف، الحافلة، نقطة النزول، المبنى ٥٤ أو ٦٠، البوابة ٣، المسيرة، الطلعة، الحافلة للرجعة.",
-            "en": "8 timed steps: lot, bus, stop, building 54 or 60, gate 3, march, exit, bus back."
-          },
-          "act": {
-            "type": "route"
+            "ar": "البس الروب والقبعة، والشرّابة على اليمين",
+            "en": "Wear the gown and cap, tassel on the right"
           }
         }
       ],
-      "updated_at": "2026-12-07"
+      "updated_at": "2026-12-07",
+      "when": {
+        "ar": "قبل ٥:٠٠ م",
+        "en": "Before 5 PM"
+      },
+      "where": {
+        "ar": "مبنى التجمع",
+        "en": "Gathering building"
+      },
+      "happens": {
+        "ar": "قرابة ٧:٠٠ م ينادون كليتك، وتمشون للبوابة الشرقية (٣).",
+        "en": "Around 7 PM your college is called and you walk to the East gate (3)."
+      }
     },
     {
       "id": "seating",
@@ -1077,21 +1009,17 @@
       "opens_at": "2027-04-15T19:00:00+03:00",
       "closes_at": "2027-04-15T19:59:00+03:00",
       "summary": {
-        "ar": "مقاعد كل كلية محددة مسبقًا. منطقتك وصفك ومقعدك هنا.",
-        "en": "Each college's seats are set in advance. Your zone, row and seat are here."
+        "ar": "كل كلية لها منطقة، ولك صف ومقعد محدد باسمك.",
+        "en": "Each college has a zone, and you have a set row and seat."
       },
       "steps": [
         {
-          "ar": "امشِ في الممر من المدخل الشرقي",
-          "en": "Follow the aisle from the east entrance"
+          "ar": "شوف مكان مقعدك في الاستاد",
+          "en": "See your seat in the stadium"
         },
         {
-          "ar": "دوّر على لوحة منطقتك",
-          "en": "Find your zone sign"
-        },
-        {
-          "ar": "اجلس في صفك ومقعدك",
-          "en": "Sit in your row and seat"
+          "ar": "اجلس في صفك ومقعدك، وانتظر بداية الحفل",
+          "en": "Sit in your row and seat until it starts"
         }
       ],
       "male": {
@@ -1110,8 +1038,8 @@
       "source": "مخطط التجليس V5",
       "view": "stadium-seat",
       "short": {
-        "ar": "اجلس في مقعدك مع كليتك",
-        "en": "Sit in your seat with your college"
+        "ar": "كل كلية لها منطقة، ولك صف ومقعد محدد باسمك.",
+        "en": "Each college has a zone, and you have a set row and seat."
       },
       "check": {
         "ar": "تأكد من رقم الصف والمقعد",
@@ -1133,29 +1061,15 @@
       },
       "label": {
         "ar": "اجلس في مقعدك",
-        "en": "Take your seat"
+        "en": "Sit in your seat"
       },
       "icon": "💺",
       "stage": "during",
       "tasks": [
         {
           "text": {
-            "ar": "امشِ في الممر من المدخل الشرقي",
-            "en": "Follow the aisle from the east entrance"
-          },
-          "how": {
-            "ar": "المنظمين واقفين على الطريق ويوجهونك.",
-            "en": "Organizers along the way will guide you."
-          }
-        },
-        {
-          "text": {
-            "ar": "دوّر على [لوحة منطقتك]",
-            "en": "Find [your zone sign]"
-          },
-          "how": {
-            "ar": "اضغط الكلمة وشوف منطقتك في الاستاد.",
-            "en": "Tap to see your zone in the stadium."
+            "ar": "شوف [مكان مقعدك في الاستاد]",
+            "en": "See [your seat in the stadium]"
           },
           "act": {
             "type": "detail"
@@ -1163,16 +1077,24 @@
         },
         {
           "text": {
-            "ar": "اجلس في صفك ومقعدك",
-            "en": "Sit in your row and seat"
-          },
-          "how": {
-            "ar": "رقم صفك ومقعدك مكتوب فوق.",
-            "en": "Your row and seat are shown above."
+            "ar": "اجلس في صفك ومقعدك، وانتظر بداية الحفل",
+            "en": "Sit in your row and seat until it starts"
           }
         }
       ],
-      "updated_at": "2026-12-07"
+      "updated_at": "2026-12-07",
+      "when": {
+        "ar": "قرابة ٧:٠٠ م",
+        "en": "Around 7 PM"
+      },
+      "where": {
+        "ar": "مقعدك",
+        "en": "Your seat"
+      },
+      "happens": {
+        "ar": "المنظمين يوجهونك من البوابة لين مقعدك.",
+        "en": "Ushers guide you from the gate to your seat."
+      }
     },
     {
       "id": "march",
@@ -1192,21 +1114,17 @@
       "opens_at": "2027-04-15T20:00:00+03:00",
       "closes_at": "2027-04-15T22:29:00+03:00",
       "summary": {
-        "ar": "ما فيه استلام شهادات. تصطف مع كليتك بالترتيب، وتمشي لفة كاملة حول الملعب خلف علم كليتك وتمر قدام المنصة، وبعدها ترجع لمكانك وتنتظر لين تخلص كل المجموعات. أهلك يشوفون وين كليتك الحين من رابطهم.",
-        "en": "No certificate handover. Line up with your college, walk a full lap of the field behind your college flag past the stage, then return to your place and wait until every group is done. Your family sees where your college is right now on their link."
+        "ar": "بدل استلام الشهادة، تمشي مع كليتك لفة كاملة حول الملعب وتمر قدام المنصة.",
+        "en": "Instead of a certificate handover, you walk a full lap with your college past the stage."
       },
       "steps": [
         {
-          "ar": "اصطف مع كليتك في مكان الاصطفاف",
-          "en": "Line up with your college"
+          "ar": "اصطف مع كليتك لما ينادونها",
+          "en": "Line up with your college when called"
         },
         {
-          "ar": "امشِ خلف علم كليتك لما ينادونها",
-          "en": "Walk behind your college flag when it is called"
-        },
-        {
-          "ar": "كمّل اللفة كاملة، وارجع لمكانك لين تخلص كل المجموعات",
-          "en": "Finish the full lap and return to your place until all groups finish"
+          "ar": "كمّل اللفة كاملة وارجع لمقعدك",
+          "en": "Finish the full lap and return to your seat"
         }
       ],
       "male": {
@@ -1225,8 +1143,8 @@
       "source": "تحديث المنظمين ٧ ديسمبر: لا يوجد استلام للشهادات، يُستبدل بالمسيرة والاصطفاف",
       "view": "stadium-march",
       "short": {
-        "ar": "اصطف مع كليتك، وامشِ في المسيرة",
-        "en": "Line up with your college and walk in the march"
+        "ar": "بدل استلام الشهادة، تمشي مع كليتك لفة كاملة حول الملعب وتمر قدام المنصة.",
+        "en": "Instead of a certificate handover, you walk a full lap with your college past the stage."
       },
       "check": {
         "ar": "تأكد إنك واقف بترتيب كليتك",
@@ -1247,20 +1165,20 @@
         }
       },
       "label": {
-        "ar": "اصطف وامشِ في المسيرة",
-        "en": "Line up and march"
+        "ar": "امشِ في مسيرة التخرج",
+        "en": "Walk in the graduation march"
       },
       "icon": "🚩",
       "stage": "during",
       "tasks": [
         {
           "text": {
-            "ar": "اصطف مع [كليتك] في مكان الاصطفاف",
-            "en": "Line up with [your college]"
+            "ar": "اصطف مع [كليتك] لما ينادونها",
+            "en": "Line up with [your college] when called"
           },
           "how": {
-            "ar": "ترتيب كليتك ومجموعتك مكتوب فوق. المنظمين يوقفونكم بالترتيب.",
-            "en": "Your college order and group are shown above. Organizers line you up in order."
+            "ar": "يوصلك تنبيه هنا لما يقرب دوركم.",
+            "en": "You get an alert here when your turn is near."
           },
           "act": {
             "type": "detail"
@@ -1268,45 +1186,31 @@
         },
         {
           "text": {
-            "ar": "امشِ خلف [علم كليتك] لما ينادونها",
-            "en": "Walk behind [your college flag] when it is called"
+            "ar": "كمّل [اللفة كاملة] وارجع لمقعدك",
+            "en": "Finish [the full lap] and return to your seat"
           },
           "how": {
-            "ar": "بيوصلك تنبيه هنا لما يقرب دور كليتك. اضغط الكلمة وشوف مسار المسيرة.",
-            "en": "You get an alert here when your college is next. Tap to see the march route."
+            "ar": "ما أحد يطلعك برا بعد نص لفة.",
+            "en": "Nobody sends you out halfway."
           },
           "act": {
             "type": "detail"
-          }
-        },
-        {
-          "text": {
-            "ar": "كمّل [اللفة كاملة]، وارجع لمكانك لين تخلص كل المجموعات",
-            "en": "Finish [the full lap] and return to your place until all groups finish"
-          },
-          "how": {
-            "ar": "ما أحد يطلعك برا بعد نص لفة. ترجع لمكانك وتطلعون بعدين بالموجات، كل كلية بدورها.",
-            "en": "Nobody sends you out after half a lap. You go back to your place and leave later in waves, one college at a time."
-          },
-          "act": {
-            "type": "detail"
-          }
-        },
-        {
-          "text": {
-            "ar": "شوف [وش تلبس يوم الحفل]",
-            "en": "See [what to wear on the day]"
-          },
-          "how": {
-            "ar": "الثوب أو العباية، الروب، القبعة والشرّابة، والحذاء.",
-            "en": "Thobe or abaya, gown, cap and tassel, shoes."
-          },
-          "act": {
-            "type": "dress"
           }
         }
       ],
-      "updated_at": "2026-12-07"
+      "updated_at": "2026-12-07",
+      "when": {
+        "ar": "بعد الكلمات، قرابة ٨:٣٠ م",
+        "en": "After the speeches, around 8:30 PM"
+      },
+      "where": {
+        "ar": "دور كليتك",
+        "en": "Your college’s turn"
+      },
+      "happens": {
+        "ar": "بعد اللفة ترجع لمقعدك لين تخلص كل المجموعات.",
+        "en": "After the lap you return to your seat until every group is done."
+      }
     },
     {
       "id": "after",
@@ -1326,21 +1230,25 @@
       "opens_at": "2027-04-15T22:30:00+03:00",
       "closes_at": "2027-05-15T23:59:00+03:00",
       "summary": {
-        "ar": "مبروك! التقِ بأهلك في الساحات قرب مبنيي ٥٤ و٦٠ للتصوير. المغادرة قد تأخذ ساعتين، فلا تستعجل.",
-        "en": "Congratulations! Meet your family near buildings 54 and 60 for photos. Leaving can take two hours, take your time."
+        "ar": "تطلعون على موجات، كل كلية بدورها، عشان ما تصير زحمة.",
+        "en": "You leave in waves, one college at a time, so there is no crush."
       },
       "steps": [
         {
-          "ar": "اطلع من مخرجك",
-          "en": "Leave by your exit"
+          "ar": "انتظر موجة كليتك",
+          "en": "Wait for your college’s wave"
         },
         {
           "ar": "قابل أهلك في نقطة اللقاء",
-          "en": "Meet your family at the meeting spot"
+          "en": "Meet your family at the meeting point"
         },
         {
           "ar": "رجّع الزي حسب التعليمات",
-          "en": "Return the gown as instructed"
+          "en": "Return the gown per the instructions"
+        },
+        {
+          "ar": "لاقِ صورتك الرسمية",
+          "en": "Find your official photo"
         }
       ],
       "male": {
@@ -1359,8 +1267,8 @@
       "source": "وصف يوم الحفل، ورسالة رئيس الجامعة",
       "view": "after",
       "short": {
-        "ar": "قابل أهلك للتصوير، ورجّع الزي",
-        "en": "Meet your family for photos, then return the gown"
+        "ar": "تطلعون على موجات، كل كلية بدورها، عشان ما تصير زحمة.",
+        "en": "You leave in waves, one college at a time, so there is no crush."
       },
       "check": {
         "ar": "تأكد إنك رجعت الزي إذا مطلوب",
@@ -1381,20 +1289,20 @@
         }
       },
       "label": {
-        "ar": "قابل أهلك ورجّع الزي",
-        "en": "Meet family, return the gown"
+        "ar": "اطلع بهدوء وقابل أهلك",
+        "en": "Leave calmly and meet your family"
       },
       "icon": "📸",
       "stage": "after",
       "tasks": [
         {
           "text": {
-            "ar": "شوف [فيديو خطة الخروج] قبل الحفل",
-            "en": "Watch [the exit plan video] before the day"
+            "ar": "انتظر [موجة كليتك]",
+            "en": "Wait for [your college’s wave]"
           },
           "how": {
-            "ar": "يوضح كيف يطلع الناس على موجات من البوابات للحافلات بدون زحمة.",
-            "en": "Shows how people leave in waves from the gates to the buses without a crush."
+            "ar": "يوصلك تنبيه لما يجي دوركم. الفيديو يوضح الخطة.",
+            "en": "You get an alert when it’s your turn. The video shows the plan."
           },
           "act": {
             "type": "video",
@@ -1403,25 +1311,12 @@
         },
         {
           "text": {
-            "ar": "اطلع من [مخرجك]",
-            "en": "Leave by [your exit]"
-          },
-          "how": {
-            "ar": "مخرجك مكتوب في بياناتك. اضغط الكلمة وشوفه على الخريطة.",
-            "en": "Your exit is in your details. Tap to see it on the map."
-          },
-          "act": {
-            "type": "map"
-          }
-        },
-        {
-          "text": {
             "ar": "قابل أهلك في [نقطة اللقاء]",
-            "en": "Meet your family at [the meeting spot]"
+            "en": "Meet your family at [the meeting point]"
           },
           "how": {
             "ar": "اتفقوا عليها قبل، قرب مبنى ٥٤ أو ٦٠.",
-            "en": "Agree on it beforehand, near Building 54 or 60."
+            "en": "Agree on it beforehand, near building 54 or 60."
           },
           "act": {
             "type": "map"
@@ -1429,12 +1324,12 @@
         },
         {
           "text": {
-            "ar": "رجّع الزي حسب التعليمات",
-            "en": "Return the gown as instructed"
+            "ar": "رجّع الزي حسب [التعليمات]",
+            "en": "Return the gown per [the instructions]"
           },
           "how": {
-            "ar": "التعليمات بتوصلك في [الرسائل].",
-            "en": "Instructions will arrive in [Messages]."
+            "ar": "توصلك في الرسائل.",
+            "en": "They arrive in your messages."
           },
           "act": {
             "type": "inbox"
@@ -1442,19 +1337,31 @@
         },
         {
           "text": {
-            "ar": "لاقِ [صورتك الرسمية] على المنصة",
-            "en": "Find [your official photo] on stage"
+            "ar": "لاقِ [صورتك الرسمية]",
+            "en": "Find [your official photo]"
           },
           "how": {
-            "ar": "المصور الرسمي يرفع الصور مرتبة بالكلية خلال أيام.",
-            "en": "The official photographer uploads photos by college within days."
+            "ar": "المصور الرسمي يرفعها مرتبة بالكلية خلال أيام.",
+            "en": "The official photographer uploads them by college within days."
           },
           "act": {
             "type": "photo"
           }
         }
       ],
-      "updated_at": "2026-12-07"
+      "updated_at": "2026-12-07",
+      "when": {
+        "ar": "بعد ١٠:٣٠ م",
+        "en": "After 10:30 PM"
+      },
+      "where": {
+        "ar": "مخرجك",
+        "en": "Your exit"
+      },
+      "happens": {
+        "ar": "الطلعة ممكن تاخذ ساعتين، فلا تستعجل.",
+        "en": "Leaving can take two hours, so take your time."
+      }
     }
   ]
 }

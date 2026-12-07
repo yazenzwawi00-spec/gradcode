@@ -28,7 +28,7 @@ import Store from '../store/Store';
 import Faq from './Faq';
 import News from './News';
 import OfflinePack from './OfflinePack';
-type Tab = 'home' | 'news' | 'services' | 'nearby' | 'stats';
+type Tab = 'home' | 'path' | 'news' | 'services' | 'nearby' | 'stats';
 import { DressCode, ExitVideo, GradRoute, OfficialPhoto, StepIcon, isFemale } from './RouteMedia';
 import SeatPicker from '../tickets/SeatPicker';
 import Service, { ticketWallet, type ServiceId } from '../services/Services';
@@ -43,11 +43,11 @@ import { EMPTY_LIVE, withDates } from '@/lib/live';
 import { CeremonyHero, Confetti, TodayCard, isCeremonyDay } from './TodayCard';
 import { buildICS, stationState, todaysStation, type JStation } from '@/lib/journey';
 import { num, tx, type Lang, type Text } from '@/lib/i18n';
-import { personalFacts, type Grad } from '@/lib/personalize';
+import { keyFacts, type Grad } from '@/lib/personalize';
 import type { LiveState } from '@/lib/live';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Armchair, Bell, CalendarPlus, Car, PenLine, Radio, ShoppingBag, Ticket, UtensilsCrossed, Check, ChevronLeft, ChevronRight, ExternalLink, LifeBuoy, Lock, LogOut, Mail, Map as MapIcon, MapPin, Volume2, VolumeX, X } from 'lucide-react';
+import { Armchair, Backpack, Route, Bell, CalendarClock, CalendarPlus, Car, PenLine, Radio, ShoppingBag, Ticket, UtensilsCrossed, Check, ChevronLeft, ChevronRight, ExternalLink, LifeBuoy, Lock, LogOut, Mail, Map as MapIcon, MapPin, Volume2, VolumeX, X } from 'lucide-react';
 
 export interface ContactsDoc {
   contacts: { id: string; icon: string; name: Text; for: Text; url?: string; email?: string; phone?: string; sample?: boolean }[];
@@ -289,7 +289,7 @@ export default function GuidedJourney(p: {
         <nav aria-label={L('أقسام الموقع', 'Site sections')} className="mx-auto max-w-3xl overflow-x-auto px-2.5 pb-2 [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_88%,transparent)] rtl:[mask-image:linear-gradient(to_left,black_88%,transparent)]">
           <ul className="flex gap-1.5 whitespace-nowrap">
             {([
-              ['home', L('الرئيسية', 'Home')], ['news', L('الأخبار', 'News')], ['services', L('الخدمات', 'Services')], ['nearby', L('المرافق', 'Facilities')],
+              ['home', L('الرئيسية', 'Home')], ['path', L('مسار التخرج', 'Graduation path')], ['news', L('الأخبار', 'News')], ['services', L('الخدمات', 'Services')], ['nearby', L('المرافق', 'Facilities')],
               ['store', L('المتجر', 'Store')], ['live', L('🔴 البث', '🔴 Live')], ['stats', L('بالأرقام', 'Numbers')],
             ] as [string, string][]).map(([id, name]) => (
               <li key={id}><button onClick={() => { sfx.tick(); if (id === 'store') setStore(''); else if (id === 'live') setService('stream'); else { setTab(id as Tab); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } }}
@@ -305,20 +305,20 @@ export default function GuidedJourney(p: {
         {/* The graduation march: a road of milestones from the start to the stage.
             Green road = done, grey = still ahead. The cap sits on your step and is tossed to the next one. */}
         {tab === 'home' && <>
+        <GradId grad={grad} lang={lang} done={doneCount} total={n} onCard={() => setCard(true)} />
+        <div className="h-4" />
         {now.getTime() < Date.parse(ceremony) + 86_400_000 && (
-          <div id="home" className="mb-5 scroll-mt-28"><TowerCountdown now={now} ceremony={ceremony} lang={lang} onLive={() => setService('stream')}
+          <div id="home" className="mb-5"><TowerCountdown now={now} ceremony={ceremony} lang={lang} onLive={() => setService('stream')}
             onTry={!p.preview && now.getTime() < Date.parse(stations[0].opens_at) ? () => p.setPreview(new Date('2027-04-15T17:30:00+03:00').toISOString()) : undefined} /></div>
         )}
-        <GradId grad={grad} lang={lang} done={doneCount} total={n} onCard={() => setCard(true)} />
-        <div className="h-6" />
         {cur !== -1 && (isCeremonyDay(now, ceremony)
           ? <CeremonyHero s={stations[today.index]} grad={grad} now={now} lang={lang} ceremonyAt={ceremony} onGo={() => openNode(today.index, true)} onShare={shareFamily} />
           : next && <TodayCard s={next} open={stationState(next, now) !== 'upcoming'} now={now} lang={lang} onStart={() => openNode(cur)} onRemind={remindAll} onShare={shareFamily} />)}
         {/* Four shortcuts; everything else lives in the tabs above */}
         <div className="mt-4 grid grid-cols-4 gap-2">
           {([
+            [Route, L('مسار التخرج', 'Graduation path'), () => { setTab('path'); window.scrollTo({ top: 0 }); }],
             [Ticket, L('تذاكري', 'Tickets'), () => setService('exchange')],
-            [MapIcon, L('طريقي', 'My route'), () => { setMapTab('route'); setMapOpen(true); }],
             [Radio, L('البث', 'Live'), () => setService('stream')],
             [LifeBuoy, L('مساعدة', 'Help'), () => setHelp(true)],
           ] as [typeof Ticket, string, () => void][]).map(([Icon, name, go]) => (
@@ -327,13 +327,17 @@ export default function GuidedJourney(p: {
             </button>
           ))}
         </div>
+        </>}
+        {tab === 'path' && <>
+        <h2 className="text-xl font-extrabold">{L('مسار التخرج', 'Graduation path')}</h2>
+        <p className="mt-1 text-sm text-ink-600">{L(`${num(n, lang)} خطوات من تأكيد حضورك لين ما تطلع من الحفل. اضغط الخطوة الذهبية وتشوف وش تسوي.`, `${n} steps from confirming you’ll attend to leaving the ceremony. Tap the gold step to see what to do.`)}</p>
         <OfflinePack lang={lang} />
-        <div className="h-8" />
+        <div className="h-6" />
         <ol className="relative">
           <li className="grid grid-cols-[1fr_56px_1fr] items-end">
             <span />
             <span className="flex flex-col items-center">
-              <span className="rounded-full bg-brand-900 px-3 py-1 text-[11px] font-bold text-white shadow-sm">{L('بدايتك', 'Start')}</span>
+              <span className="rounded-full bg-brand-900 px-3 py-1 text-[11px] font-bold text-white shadow-sm">{L('أول خطوة', 'First step')}</span>
               <span className={`h-5 w-2 ${cur !== 0 ? 'bg-brand-600' : 'bg-ink-400/25'}`} />
             </span>
             <span />
@@ -632,12 +636,11 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
   const [ticks, setTicks] = useState<number[]>(() => readTicks(s.id));
   useEffect(() => { const r = () => setTicks(readTicks(s.id)); window.addEventListener('gc-steps', r); return () => window.removeEventListener('gc-steps', r); }, [s.id]);
   const waiting = false; // steps are never blocked by their date
-  const early = stationState(s, now) === 'upcoming';
   void st;
   const all = s.steps.length > 0 && s.steps.every((_, k) => ticks.includes(k));
   const left = s.steps.length - s.steps.filter((_, k) => ticks.includes(k)).length;
   const toggle = (k: number) => { if (waiting) return; (ticks.includes(k) ? sfx.untick : sfx.tick)(); writeTicks(s.id, ticks.includes(k) ? ticks.filter((x) => x !== k) : [...ticks, k]); };
-  const facts = personalFacts(s.id, grad, lang).slice(0, 3);
+  const kf = keyFacts(s, grad, lang);
   const [form, setForm] = useState<number | null>(null);
   const runHow = (h: { type: string; label: unknown; url?: string }) => {
     if (h.type === 'link' && h.url) openUrl(h.url);
@@ -696,29 +699,29 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
 
   return (
     <Sheet title={tx(s.label ?? s.title, lang)} onClose={onClose} lang={lang} reduce={reduce} top={top}>
-      <p className="text-base leading-relaxed text-ink-600">{tx(s.short ?? s.summary, lang)}</p>
-      {early && (
-        <p className="mt-3 text-xs font-semibold text-ink-600">⏰ {L(`موعدها الرسمي: ${new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-arab', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long' }).format(new Date(s.opens_at))}. تقدر تجهّز لها من الحين.`, `Official date: ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long' }).format(new Date(s.opens_at))}. You can get ready now.`)}</p>
+      {/* 1. What this step is, in one plain sentence */}
+      <p className="text-[17px] font-semibold leading-relaxed">{tx(s.short ?? s.summary, lang)}</p>
+      {/* 2. The facts that matter: when, where, what to bring, then what happens */}
+      {(kf.when || kf.where || kf.bring) && (
+        <dl className="mt-4 divide-y divide-black/5 rounded-2xl bg-card shadow-sm ring-1 ring-black/5">
+          {([[CalendarClock, L('متى', 'When'), kf.when], [MapPin, L('وين', 'Where'), kf.where], [Backpack, L('وش تجيب', 'Bring'), kf.bring]] as [typeof MapPin, string, string][]).filter(([, , v]) => v).map(([Icon, k, v]) => (
+            <div key={k} className="flex items-start gap-3 px-4 py-3">
+              <Icon className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
+              <dt className="w-16 shrink-0 text-sm text-ink-600">{k}</dt>
+              <dd className="min-w-0 flex-1 text-[15px] font-bold leading-snug">{v}</dd>
+            </div>
+          ))}
+        </dl>
       )}
-      {facts.length > 0 && (
-        <details className="group mt-4 rounded-2xl bg-card ring-1 ring-black/5">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm font-bold">
-            <span aria-hidden>📋</span>{L('بياناتك لهذي الخطوة', 'Your details for this step')}<span className="ms-auto text-ink-400 transition group-open:rotate-180">▾</span>
-          </summary>
-          <ul className="space-y-2 px-4 pb-4">
-            {facts.map((f) => (
-              <li key={f.label} className="flex items-center gap-2.5 text-sm"><span aria-hidden>{f.icon}</span><span className="text-ink-600">{f.label}</span><b className="ms-auto text-end">{f.value}</b></li>
-            ))}
-          </ul>
-        </details>
-      )}
+      {s.happens && <p className="mt-2.5 px-1 text-sm leading-relaxed text-ink-600">{L('بعدها: ', 'Then: ')}{tx(s.happens, lang)}</p>}
 
-      <p className="mt-6 text-sm font-extrabold">{L('المطلوب منك:', 'What to do:')}</p>
-      <ol className="mt-3 space-y-4">
+      {/* 3. The actions, smallest text last */}
+      <h3 className="mt-6 text-sm font-extrabold">{L('سوّ هذي', 'Do this')}</h3>
+      <ol className="mt-2.5 space-y-2.5">
         {tasks.map((task, k) => {
           const on = ticks.includes(k);
           return (
-            <li key={k} className={`rounded-2xl p-4 ring-1 transition ${on ? 'bg-brand-50 ring-brand-600/30' : 'bg-card shadow-sm ring-black/5'}`}>
+            <li key={k} className={`rounded-2xl p-3.5 ring-1 transition ${on ? 'bg-brand-50 ring-brand-600/30' : 'bg-card shadow-sm ring-black/5'}`}>
               <div className="flex items-start gap-3">
                 <motion.button onClick={() => toggle(k)} aria-pressed={on} aria-label={on ? L('علّمتها، اضغط لإلغاء العلامة', 'Ticked, tap to untick') : L('علّم عليها لما تخلص', 'Tick when done')}
                   animate={on && !reduce ? { scale: [1, 1.25, 1] } : {}} className={`mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border-2 ${on ? 'border-brand-600 bg-brand-600 text-white' : 'border-ink-400/60 bg-card'}`}>
@@ -726,7 +729,7 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
                 </motion.button>
                 <div className="min-w-0 flex-1">
                   <p className={`text-[15px] leading-relaxed ${on ? 'text-ink-600' : 'font-semibold'}`}>{rich(k, tx(task.text, lang))}</p>
-                  {task.how && <p className="mt-1.5 text-[13px] leading-relaxed text-ink-600">{rich(k, tx(task.how, lang))}</p>}
+                  {task.how && <p className="mt-1 text-[13px] leading-relaxed text-ink-600">{rich(k, tx(task.how, lang))}</p>}
                 </div>
               </div>
               {form === k && task.act?.type === 'image' && task.act.url && (
