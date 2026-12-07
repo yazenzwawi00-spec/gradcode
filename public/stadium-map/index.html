@@ -57,6 +57,18 @@ svg#map.dragging{cursor:grabbing}
 .route{fill:none;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .routebg{fill:none;stroke:#fff;stroke-width:8.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .ns{vector-effect:non-scaling-stroke}
+.ctl[aria-pressed="true"]{background:#33413a;color:#fff;border-color:#33413a}
+.waves{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.waves li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:13.5px;background:#fff}
+.waves li b.l{min-width:28px;padding:0 5px;box-sizing:border-box;height:28px;border-radius:7px;border:2px solid #33413a;display:grid;place-items:center;font-size:13px}
+.waves li small{color:var(--muted)}
+.waves li.now{border-color:#33413a;box-shadow:inset -4px 0 0 #33413a}
+.waves li.done{opacity:.55}
+.status{background:#33413a;color:#fff;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.6;margin:6px 0 4px}
+.status.wait{background:#f1eee6;color:var(--ink)}
+.demo{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-top:10px}
+.demo button{border:1px solid var(--line);background:#fff;border-radius:8px;min-width:34px;min-height:32px;font:inherit;cursor:pointer}
+.exsel{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff;width:100%;margin:4px 0 6px}
 @media (max-width:600px){.sheet{max-height:42dvh}.ctlbar{top:auto;bottom:10px;right:10px;flex-direction:row}.ctl{padding:8px 10px;font-size:13px}.ctl select{max-width:110px}}
 @media (min-width:900px){
   .app{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto auto minmax(0,1fr)}
@@ -82,6 +94,7 @@ svg#map.dragging{cursor:grabbing}
     </div>
     <div class="ctlbar">
       <button class="ctl" id="play">شوف مسار المسيرة</button>
+      <button class="ctl" id="exitBtn" aria-pressed="false">بعد الحفل</button>
       <label class="ctl">وين يقعد خريجي؟
         <select id="find"><option value="">اختر الكلية</option></select>
       </label>
@@ -339,6 +352,74 @@ svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set
 const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size){last=null;svg.classList.remove('dragging')}};
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 new ResizeObserver(()=>{if(vb[2]===1)fitHome();else{clamp();setVB()}}).observe(svg);
+
+/* ---------- after the ceremony: meeting points + exit waves ----------
+   Live wave comes from the site: ?wave=N or postMessage({type:'exit-wave',n:N}). 0 = exit not started. */
+const WAVES=[{n:1,ids:['cep'],from:0,to:15},{n:2,ids:['ccs'],from:15,to:30},{n:3,ids:['cbs'],from:30,to:38},
+  {n:4,ids:['cdb','ccm','cpg'],from:38,to:57},{n:5,ids:['ffb','ffg'],from:57,to:72}];
+const MP={cep:['أ',[1230,880]],ccs:['ب',[1330,880]],cbs:['ج',[1430,880]],cdb:['د',[1080,985]],ccm:['هـ',[1180,985]],cpg:['و',[1280,985]],ffb:['ز',[1880,985]],ffg:['ز',[1880,985]]};
+const allC=[...colleges,...female];const cName=id=>allC.find(c=>c.id===id).name;
+const waveOf=id=>WAVES.find(w=>w.ids.includes(id));
+const exitL=el('g',{style:'display:none'},world);const mpEl={};
+{const y=el('g',{},exitL);
+ el('path',{d:smooth([[1040,1020],[1150,915],[1240,830],[1420,820],[1470,860],[1420,940],[1330,1020],[1180,1040]],true),fill:'#f3efe4',stroke:'#b9b19c','stroke-width':2,'stroke-dasharray':'8 7'},y);
+ el('circle',{cx:1880,cy:985,r:70,fill:'#f3efe4',stroke:'#b9b19c','stroke-width':2,'stroke-dasharray':'8 7'},y)}
+const exLab=(x,y,t)=>{const g=el('g',{class:'minor'},exitL);const e=el('text',{'text-anchor':'middle','dominant-baseline':'middle',class:'t s'},g);e.textContent=t;scalers.push([g,x,y])};
+exLab(1250,1065,'ساحة لقاء الخريجين وأهلهم');exLab(1880,1080,'ساحة لقاء الخريجات');
+Object.entries(MP).forEach(([id,[L,at]])=>{if(mpEl[L])return;const g=el('g',{class:'hit mp',role:'button',tabindex:0},exitL);
+  el('rect',{x:-14,y:-14,width:28,height:28,rx:6,fill:'#fff',stroke:'#33413a','stroke-width':2},g);
+  const t=el('text',{'text-anchor':'middle','dominant-baseline':'central',style:'font-size:14px;font-weight:700;fill:#33413a'},g);t.textContent=L;
+  scalers.push([g,...at]);mpEl[L]=g;g.addEventListener('click',e=>{if(!moved){e.stopPropagation();exitPick(id)}})});
+const exitBtn=document.getElementById('exitBtn');let exitMode=false,exitId='';
+let curWave=Math.max(0,Math.min(5,+new URLSearchParams(location.search).get('wave')||0));
+function paintMP(){Object.values(mpEl).forEach(g=>{g.querySelector('rect').setAttribute('fill','#fff');g.querySelector('text').style.fill='#33413a'});
+  const w=WAVES[curWave-1];if(w)w.ids.forEach(id=>{const g=mpEl[MP[id][0]];g.querySelector('rect').setAttribute('fill','#33413a');g.querySelector('text').style.fill='#fff'});
+  if(exitId){const g=mpEl[MP[exitId][0]];g.querySelector('rect').setAttribute('fill','#fde9a8');g.querySelector('text').style.fill='#33413a'}}
+function statusHTML(){const now=WAVES[curWave-1];
+  if(!exitId)return now?`<div class="status">الحين تطلع الموجة ${now.n}: ${now.ids.map(cName).join('، ')}. الباقين يقعدون مكانهم.</div>`
+    :`<div class="status wait">الخروج ما بدأ. بعد المسيرة اقعد مكانك لين يعلنون موجتك.</div>`;
+  const w=waveOf(exitId);
+  if(!curWave)return `<div class="status wait">موجتك رقم ${w.n}. بعد المسيرة اقعد مكانك لين نعلنها.</div>`;
+  if(curWave===w.n)return `<div class="status">موجتك طالعة الحين. تحرّكوا لنقطة ${MP[exitId][0]}.</div>`;
+  if(curWave<w.n)return `<div class="status wait">الحين تطلع الموجة ${curWave}. موجتك (${w.n}) بعد تقريبًا ${w.from-WAVES[curWave-1].from} دقيقة. خلك مكانك.</div>`;
+  return `<div class="status">موجتك طلعت. تقدرون تطلعون الحين لنقطة ${MP[exitId][0]}.</div>`}
+function exitSheet(){
+  const opts=allC.map(c=>`<option value="${c.id}"${c.id===exitId?' selected':''}>${c.name}</option>`).join('');
+  let body;
+  if(!exitId){body=`<p class="sub">ما نطلع كلنا مرة وحدة. كل كلية لها نقطة لقاء بحرف، والناس يطلعون على 5 موجات بترتيب المسيرة. الخريج وأهله يتقابلون عند حرف كليتهم، مو عند البوابات.</p>
+   <ol class="waves">${WAVES.map(w=>`<li class="${w.n===curWave?'now':w.n<curWave?'done':''}"><b class="l">${[...new Set(w.ids.map(i=>MP[i][0]))].join(' ')}</b><span>الموجة ${w.n}: ${w.n===5?'الخريجات':w.ids.map(cName).join('، ')}</span><small>${w.from}–${w.to} د</small></li>`).join('')}</ol>`}
+  else{const w=waveOf(exitId),L=MP[exitId][0],isF=exitId.startsWith('f');
+   body=`<ol class="steps" style="--c:${C.fam}">
+    <li><b>اقعدوا مكانكم لين تجي الموجة ${w.n}</b>تقريبًا من الدقيقة ${w.from} إلى ${w.to} بعد نهاية المسيرة. الإعلان يوصلكم هنا وفي الاستاد.</li>
+    <li><b>${isF?'الخريجة تطلع من مخرج الخريجات (شرق)':'الخريج يطلع من مخرج الخريجين (جنوب غرب)'}</b>ويمشي للنقطة ${L}.</li>
+    <li><b>الأهل يطلعون من ${isF?'البوابة 3':'البوابة 4'}</b>ويمشون للنقطة ${L}. لا توقفون عند البوابة.</li>
+    <li><b>تقابلوا عند لوحة الحرف ${L}</b>${isF?'في الساحة جنب مبنى 54.':'في الساحة بين الاستاد ومبنى 60.'}</li>
+    <li><b>بعدها</b>بالسيارة: ${isF?'مواقف 54':'مواقف 60'}. بالباص: موقف الباص جنب مبنى 60، يطلع باص كل دقيقة تقريبًا.</li></ol>`}
+  sheet.innerHTML=`<button class="close" aria-label="إغلاق">✕</button><h2>بعد الحفل: نطلع بهدوء</h2>${statusHTML()}
+   <label class="sub" style="display:block;margin:6px 0 0">كلية خريجك:</label><select class="exsel" id="exsel"><option value="">اختر الكلية</option>${opts}</select>${body}
+   <div class="note">خطة مقترحة: ترتيب الموجات وأماكن نقاط اللقاء وعدد الباصات (20) لازم نتأكد منها مع المنظمين.</div>
+   <div class="demo">تجربة: الموجة الحالية <button id="wm" aria-label="الموجة السابقة">−</button><b>${curWave||'ما بدأت'}</b><button id="wp" aria-label="الموجة الجاية">+</button></div>`;
+  sheet.querySelector('.close').onclick=()=>exitBtn.click();
+  sheet.querySelector('#exsel').onchange=e=>exitPick(e.target.value);
+  sheet.querySelector('#wm').onclick=()=>setWave(curWave-1);sheet.querySelector('#wp').onclick=()=>setWave(curWave+1)}
+const R={m:{g:[[192,758],[130,900],[400,965],[800,975],[1000,1000],[1100,985]],f:[[640,890],[760,930],[950,930],[1080,925]]},
+  f:{g:[[1503,518],[1600,700],[1720,880],[1830,960]],f:[[1429,698],[1560,830],[1760,940],[1850,1000]]}};
+function exitPick(id){exitId=id||'';routeL.innerHTML='';for(let i=scalers.length-1;i>=0;i--)if(!scalers[i][0].isConnected)scalers.splice(i,1);
+  resetMarkers();paintMP();exitSheet();
+  if(!exitId){fitTo(svg.clientWidth<600?[[980,700],[1980,1130]]:[[60,500],[1960,1090]]);return}
+  const isF=exitId.startsWith('f'),r=R[isF?'f':'m'],end=MP[exitId][1];
+  drawRoute([...r.g.slice(0,-1),end],isF?C.female:C.male);drawRoute([...r.f.slice(0,-1),end],C.fam);
+  (isF?exits[1]:exits[0]).el.querySelector('circle').setAttribute('fill','#fde9a8');
+  gates.find(g=>g.id===(isF?'g3':'g4')).el.querySelector('circle').setAttribute('fill',C.fam);
+  fitTo([...r.g,...r.f,end,[end[0]+160,end[1]+60],[895,952]])}
+function setWave(n){curWave=Math.max(0,Math.min(5,n));if(exitMode){paintMP();exitSheet()}}
+window.addEventListener('message',e=>{const d=e.data;if(d&&d.type==='exit-wave')setWave(+d.n||0)});
+function exitOff(){exitMode=false;exitId='';exitL.style.display='none';exitBtn.setAttribute('aria-pressed','false')}
+const _clear=clearSel;clearSel=function(){_clear();exitOff()};
+exitBtn.onclick=()=>{if(exitMode){clearSel();home();fitHome();return}
+  stopAnim();clearSel();active=null;personas.forEach(p=>p.btn.setAttribute('aria-pressed','false'));sel.value='';
+  exitMode=true;exitL.style.display='';exitBtn.setAttribute('aria-pressed','true');exitPick('')};
+{const u=new URLSearchParams(location.search);if(u.get('mode')==='exit')setTimeout(()=>{exitBtn.click();const c=u.get('college');if(c&&MP[c])exitPick(c)},60)}
 const q=new URLSearchParams(location.search).get('who');if(q&&personas.some(p=>p.id===q))setTimeout(()=>choose(q),50);
 }
 </script>

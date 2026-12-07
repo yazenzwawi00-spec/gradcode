@@ -18,6 +18,16 @@ describe('live state', () => {
     expect(applyLive(s, { type: 'reset' }).broadcast).toBeNull();
   });
 
+  it('reducer: exit waves are clamped and announce each wave', () => {
+    let s = applyLive(EMPTY_LIVE, { type: 'exit_wave', n: 1 });
+    expect(s.exit_wave).toBe(1);
+    expect(s.messages[0].text).toContain('الموجة 1');
+    s = applyLive(s, { type: 'exit_wave', n: 99 });
+    expect(s.exit_wave).toBe(5);
+    s = applyLive(s, { type: 'exit_wave', n: 0 });
+    expect([s.exit_wave, s.messages.length]).toEqual([0, 2]);
+  });
+
   it('march queue: men first, largest college first; countdown to my turn', () => {
     const q = marchQueue(colleges());
     expect(q[0].group).toBe('M');

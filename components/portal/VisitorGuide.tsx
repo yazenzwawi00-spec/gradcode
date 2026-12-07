@@ -1,13 +1,13 @@
 'use client';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
-import type { LiveState } from '@/lib/live';
+import { EXIT_WAVES, type LiveState } from '@/lib/live';
 import CrowdMap from '../live/CrowdMap';
 import CampusMap, { StadiumMap } from '../live/CampusMap';
 import FindGraduate from '../live/FindGraduate';
 import Booklet, { type BookletEntry } from '../live/Booklet';
 import type { PlacesDoc } from '../live/LiveControl';
-import { tx, type Lang } from '@/lib/i18n';
+import { num, tx, type Lang } from '@/lib/i18n';
 import type { CollegesDoc, StadiumDoc } from '@/lib/stadium';
 import { Compass, Map as MapIcon, Search, Tv, type LucideIcon } from 'lucide-react';
 import { mkT, time, type VisitorsDoc } from './shared';
@@ -67,7 +67,7 @@ export default function VisitorGuide(p: {
   );
 }
 
-function Guide({ lang, doc, type, now }: { lang: Lang; doc: VisitorsDoc; type: string; stadium: StadiumDoc; colleges: CollegesDoc; now: Date }) {
+function Guide({ lang, doc, type, now, live }: { lang: Lang; doc: VisitorsDoc; type: string; stadium: StadiumDoc; colleges: CollegesDoc; now: Date; live: LiveState }) {
   const t = mkT(lang);
   const v = doc.types.find((x) => x.id === type) ?? doc.types[0];
   const nextIdx = doc.agenda.findIndex((a) => new Date(a.at) > now);
@@ -111,6 +111,13 @@ function Guide({ lang, doc, type, now }: { lang: Lang; doc: VisitorsDoc; type: s
         </ol>
       </section>
 
+      <section aria-labelledby="exit-h">
+        <h2 id="exit-h" className="text-lg font-bold">{t('بعد الحفل: كيف تطلع بدون زحمة', 'After the ceremony: leaving without the crush')}</h2>
+        <p className="mb-2 mt-1 text-sm text-ink-600">{t('الخريجين يطلعون على موجات حسب الكلية. اختر كلية خريجك وتشوف وين تلاقونه ومتى دوركم. لما تبدأ موجتكم توصلك رسالة.', 'Graduates leave in waves by college. Pick your graduate’s college to see where to meet and when it’s your turn. You get a message when your wave starts.')}</p>
+        {(live.exit_wave ?? 0) > 0 && <p className="mb-2 rounded-xl bg-gold-100 px-3 py-2 text-sm font-bold">🚌 {t(`الحين تطلع الموجة ${num(live.exit_wave ?? 0, 'ar')}: ${EXIT_WAVES[(live.exit_wave ?? 1) - 1]?.who ?? ''}`, `Now leaving, wave ${live.exit_wave}: ${EXIT_WAVES[(live.exit_wave ?? 1) - 1]?.whoEn ?? ''}`)}</p>}
+        <StadiumMap lang={lang} exit wave={live.exit_wave ?? 0} />
+      </section>
+
       {v.tips.length > 0 && (
         <section className="rounded-2xl bg-gold-100 p-4">
           <h2 className="mb-1 font-bold">💡 {t('نصائح', 'Tips')}</h2>
@@ -132,7 +139,7 @@ function Maps(p: { lang: Lang; live: LiveState; places: PlacesDoc; stadium: Stad
             {w === 'campus' ? t('الجامعة والمواقف', 'Campus & parking') : w === 'inside' ? t('داخل الاستاد', 'Inside the stadium') : t('الزحام مباشر', 'Live crowds')}</button>
         ))}
       </div>
-      {which === 'inside' ? <StadiumMap lang={p.lang} who={p.type === 'family' ? 'fam' : undefined} /> : which === 'campus' ? <CampusMap lang={p.lang} group={p.type === 'vip' ? 'vip' : p.type === 'family' ? 'fam' : undefined} /> : <CrowdMap lang={p.lang} live={p.live} places={p.places} stadium={p.stadium} />}
+      {which === 'inside' ? <StadiumMap lang={p.lang} who={p.type === 'family' ? 'fam' : undefined} wave={p.live.exit_wave ?? 0} /> : which === 'campus' ? <CampusMap lang={p.lang} group={p.type === 'vip' ? 'vip' : p.type === 'family' ? 'fam' : undefined} /> : <CrowdMap lang={p.lang} live={p.live} places={p.places} stadium={p.stadium} />}
     </div>
   );
 }

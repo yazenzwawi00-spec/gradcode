@@ -68,11 +68,20 @@ export type StadiumWho = 'fam' | 'single' | 'male' | 'female' | 'access';
  * the stadium from above, gates, stands, the field by college, and each group's way in and out.
  * The page itself is in Arabic.
  */
-export function StadiumMap({ lang, who }: { lang: Lang; who?: StadiumWho }) {
+export function StadiumMap({ lang, who, exit, college, wave }: { lang: Lang; who?: StadiumWho; exit?: boolean; college?: string; wave?: number }) {
+  const frame = useRef<HTMLIFrameElement>(null);
   const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
   const [full, setFull] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const src = `stadium-map/index.html${who ? `?who=${who}` : ''}`;
+  // The address is fixed on first render; later wave changes go by message so the map keeps its place.
+  const [src] = useState(() => {
+    const q = new URLSearchParams();
+    if (exit) { q.set('mode', 'exit'); if (college) q.set('college', college); } else if (who) q.set('who', who);
+    if (wave) q.set('wave', String(wave));
+    return `stadium-map/index.html${q.size ? `?${q}` : ''}`;
+  });
+  const sendWave = () => frame.current?.contentWindow?.postMessage({ type: 'exit-wave', n: wave ?? 0 }, '*');
+  useEffect(sendWave, [wave]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!full) return;
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && setFull(false);
@@ -89,7 +98,7 @@ export function StadiumMap({ lang, who }: { lang: Lang; who?: StadiumWho }) {
       </div>
       <div className={full ? 'fixed inset-0 z-50 bg-brand-900' : 'relative h-[72vh] min-h-[460px] overflow-hidden rounded-3xl ring-1 ring-black/10'}>
         {!loaded && <div className="absolute inset-0 z-10"><GradLoader variant="block" text={t('نجهّز لك خريطة الاستاد…', 'Getting the stadium map ready…')} /></div>}
-        <iframe key={src} src={src} onLoad={() => setLoaded(true)} title={t('خريطة الاستاد للحضور', 'Stadium map for attendees')}
+        <iframe ref={frame} src={src} onLoad={() => { setLoaded(true); sendWave(); }} title={t('خريطة الاستاد للحضور', 'Stadium map for attendees')}
           className="size-full border-0" allow="fullscreen" loading="lazy" />
         {full && (
           <button onClick={() => setFull(false)} className="absolute bottom-4 start-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-brand-900 px-4 py-2 text-sm font-bold text-white shadow-lg ring-1 ring-white/20 rtl:translate-x-1/2">

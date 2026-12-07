@@ -2,7 +2,7 @@
 import { motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { num, tx, type Lang, type Text } from '@/lib/i18n';
-import type { Crowd, LiveAction, LiveState } from '@/lib/live';
+import { EXIT_WAVES, type Crowd, type LiveAction, type LiveState } from '@/lib/live';
 import { marchQueue } from '@/lib/march';
 import type { CollegesDoc } from '@/lib/stadium';
 
@@ -100,6 +100,26 @@ export default function LiveControl({ lang, live, act, colleges, places }: {
               </div>
             </li>); })}
         </ul>
+      </section>
+
+      <section className="rounded-3xl bg-card p-4 shadow-sm ring-1 ring-black/5">
+        <h3 className="font-bold">🚌 {t('الطلعة بعد الحفل (موجات)', 'Leaving after the ceremony (waves)')}</h3>
+        <p className="mt-1 text-xs text-ink-600">{t('كل موجة تطلع لساحة اللقاء والباصات، والباقي ينتظر. كل ضغطة توصل رسالة للخريجين والأهالي.', 'Each wave goes to the meeting area and shuttles while the rest wait. Each tap messages graduates and families.')}</p>
+        <ol className="mt-3 space-y-1.5">
+          {EXIT_WAVES.map((w, i) => { const n = i + 1, cur = live.exit_wave ?? 0; return (
+            <li key={n} className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm ring-1 ${n === cur ? 'bg-gold-100 font-bold ring-gold-500' : n < cur ? 'opacity-50 ring-black/5' : 'ring-black/5'}`}>
+              <span className="grid size-7 place-items-center rounded-lg bg-brand-50 font-bold text-brand-700">{num(n, lang)}</span>
+              <span className="flex-1">{lang === 'ar' ? w.who : w.whoEn}</span>
+              <span className="text-xs">{n === cur ? t('تطلع الحين', 'leaving now') : n < cur ? t('طلعت', 'left') : t('تنتظر', 'waiting')}</span>
+            </li>); })}
+        </ol>
+        <div className="mt-3 flex gap-2">
+          {(live.exit_wave ?? 0) < EXIT_WAVES.length && (
+            <button onClick={() => act({ type: 'exit_wave', n: (live.exit_wave ?? 0) + 1 })} className="h-12 flex-1 rounded-2xl bg-brand-700 font-bold text-white active:scale-[.98]">
+              {t(`ابدأ الموجة التالية (${num((live.exit_wave ?? 0) + 1, 'ar')})`, `Start next wave (${(live.exit_wave ?? 0) + 1})`)}
+            </button>)}
+          {(live.exit_wave ?? 0) > 0 && <button onClick={() => act({ type: 'exit_wave', n: 0 })} className="h-12 rounded-2xl px-4 text-sm font-semibold text-ink-600 ring-1 ring-black/10">{t('من جديد', 'Restart')}</button>}
+        </div>
       </section>
 
       <section className="rounded-3xl bg-card p-4 shadow-sm ring-1 ring-black/5">

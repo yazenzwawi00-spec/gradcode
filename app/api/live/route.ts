@@ -19,6 +19,7 @@ const Action = z.discriminatedUnion('type', [
   z.object({ type: z.literal('on_stage'), college: z.string().max(10).nullable() }),
   z.object({ type: z.literal('crowd'), place: z.string().max(20), level: Level }),
   z.object({ type: z.literal('checkin'), delta: z.number().int().min(-50).max(50) }),
+  z.object({ type: z.literal('exit_wave'), n: z.number().int().min(0).max(5) }),
   z.object({ type: z.literal('reset') }),
 ]);
 
