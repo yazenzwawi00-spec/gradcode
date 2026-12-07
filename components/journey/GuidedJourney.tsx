@@ -22,6 +22,8 @@ import { LiveBanner } from '../live/LiveBanner';
 import { nameIn } from '@/lib/en';
 import { saveFile } from '@/lib/save-file';
 import { setSoundOn, sfx, soundOn } from '@/lib/sound';
+import GradCard from '../live/GradCard';
+import { CeremonyHero, Confetti, TodayCard, isCeremonyDay } from './TodayCard';
 import { buildICS, stationState, todaysStation, type JStation } from '@/lib/journey';
 import { num, tx, type Lang, type Text } from '@/lib/i18n';
 import { personalFacts, type Grad } from '@/lib/personalize';
@@ -100,7 +102,7 @@ export default function GuidedJourney(p: {
     if (sheet !== null) return;
     const t = setTimeout(() => {
       const prev = charRef.current;
-      if (cur !== prev && (cur > prev || cur === -1) && prev !== -1) (cur === -1 ? sfx.graduate : sfx.hop)();
+      if (cur !== prev && (cur > prev || cur === -1) && prev !== -1) { (cur === -1 ? sfx.graduate : sfx.hop)(); if (cur === -1) { setConfetti(true); setTimeout(() => { setConfetti(false); setCard(true); }, 2200); } }
       charRef.current = cur; setCharAt(cur);
     }, 250);
     return () => clearTimeout(t);
@@ -126,14 +128,49 @@ export default function GuidedJourney(p: {
     setTimeout(() => nodeRefs.current[today.index]?.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }), 400);
   }, [p.preview, stations, today.index, reduce]);
 
-  const openNode = (i: number) => {
+  const openNode = (i: number, force = false) => {
     const s = state(i);
-    if (s === 'locked') { sfx.nope(); say(L(`خلّص «${label(stations[cur])}» أول، بعدها تنفتح هذي`, `Finish “${label(stations[cur])}” first; this opens after`)); return; }
+    if (s === 'locked' && !force) { sfx.nope(); say(L(`خلّص «${label(stations[cur])}» أول، بعدها تنفتح هذي`, `Finish “${label(stations[cur])}” first; this opens after`)); return; }
     let first = false; try { first = !sessionStorage.getItem('gc-fanfare'); sessionStorage.setItem('gc-fanfare', '1'); } catch { /* blocked */ }
     (first ? sfx.fanfare : sfx.open)();
     setClosure(false); setWasDone(s === 'done'); setSheet(i);
   };
   const closeSheet = () => { setSheet(null); setClosure(false); };
+
+  // Remind me: every date in one calendar file, with your own gown and rehearsal days, and alerts a day before and 2 hours before.
+  const remindAll = () => {
+    const at = (s: JStation) => s.id === 'gown-pickup' ? `${grad.gown_pickup_date}T09:00:00+03:00` : s.id === 'rehearsal' ? `${grad.rehearsal_date}T20:30:00+03:00` : s.opens_at;
+    const ics = buildICS(stations.map((s) => {
+      const start = new Date(at(s));
+      return { uid: `${s.id}-${grad.graduate_id}`, title: `${s.icon ?? ''} ${label(s)}`.trim(), location: L('جامعة الملك فهد للبترول والمعادن', 'KFUPM, Dhahran'),
+        description: tx(s.short ?? s.summary, lang), start, end: new Date(start.getTime() + 2 * 3600_000), alarms: ['-P1D', '-PT2H'] };
+    }));
+    void saveFile('graduation-57-reminders.ics', new Blob([ics], { type: 'text/calendar' }));
+    sfx.tick(); say(L('افتح الملف، وبتنضاف كل المواعيد لتقويمك مع تذكير قبلها بيوم وقبلها بساعتين', 'Open the file: every date goes into your calendar with alerts a day and 2 hours before'));
+  };
+  // Share with family: their own link to follow the graduate, with their gate and times.
+  const shareFamily = async () => {
+    const url = new URL(window.location.href.split('#')[0].split('?')[0]); url.searchParams.set('g', grad.graduate_id);
+    const text = L(`تابعوا رحلة تخرجي هنا 🎓 الحفل الخميس ١٥ أبريل ٨:٠٠ م. العائلة تدخل من البوابة الغربية (١)، الدخول من ٤:٠٠ م ولازم تكونون داخل قبل ٧:٠٠ م.`,
+      `Follow my graduation here 🎓 Ceremony Thu 15 April, 8:00 PM. Families enter by the West Gate (1), from 4:00 PM, seated by 7:00 PM.`);
+    try {
+      if (navigator.share) await navigator.share({ title: L('حفل تخرجي', 'My graduation'), text, url: url.toString() });
+      else { await navigator.clipboard.writeText(`${text}\n${url}`); say(L('نسخنا الرابط والرسالة، الصقها في واتساب لأهلك', 'Link and message copied; paste it to your family')); }
+    } catch { /* cancelled */ }
+  };
+
+  // A whole section finished → confetti.
+  const [confetti, setConfetti] = useState(false);
+  const [card, setCard] = useState(false);
+  const stageDone = STAGES.map((stg) => { const it = stations.filter((s) => (s.stage ?? 'before') === stg.id); return it.length > 0 && it.every(finished); });
+  const doneKey = stageDone.join();
+  const prevDone = useRef<boolean[] | null>(null);
+  useEffect(() => {
+    const prev = prevDone.current; prevDone.current = stageDone;
+    if (!prev || sheet !== null) { if (sheet !== null) prevDone.current = prev; return; }
+    if (stageDone.some((d, k) => d && !prev[k])) { setConfetti(true); const t = setTimeout(() => setConfetti(false), 2600); return () => clearTimeout(t); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doneKey, sheet]);
 
   // Shortcut: Enter opens the current step; Escape closes whatever is open.
   useEffect(() => {
@@ -209,6 +246,9 @@ export default function GuidedJourney(p: {
       <main className="mx-auto w-full max-w-lg flex-1 overflow-x-clip px-3 pb-32 pt-4">
         {/* The graduation march: a road of milestones from the start to the stage.
             Green road = done, grey = still ahead. The cap sits on your step and is tossed to the next one. */}
+        {cur !== -1 && (isCeremonyDay(now, ceremony)
+          ? <CeremonyHero s={stations[today.index]} grad={grad} now={now} lang={lang} ceremonyAt={ceremony} onGo={() => openNode(today.index, true)} onShare={shareFamily} />
+          : next && <TodayCard s={next} open={nextState === 'open'} now={now} lang={lang} onStart={() => openNode(cur)} onRemind={remindAll} onShare={shareFamily} />)}
         <ol className="relative">
           <li className="grid grid-cols-[1fr_56px_1fr] items-end">
             <span />
@@ -254,7 +294,8 @@ export default function GuidedJourney(p: {
                   </button>
                 );
                 return (
-                  <li key={s.id} className="grid min-h-[104px] grid-cols-[1fr_56px_1fr] items-center">
+                  <motion.li key={s.id} className="grid min-h-[104px] grid-cols-[1fr_56px_1fr] items-center"
+                    initial={reduce ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.06, duration: 0.35 }}>
                     <div className="py-2">{i % 2 === 0 && card}</div>
                     <div className="relative flex h-full items-center justify-center" aria-hidden>
                       {/* road: top half / bottom half */}
@@ -273,7 +314,7 @@ export default function GuidedJourney(p: {
                       )}
                     </div>
                     <div className="py-2">{i % 2 === 1 && card}</div>
-                  </li>
+                  </motion.li>
                 );
               }),
             ];
@@ -285,6 +326,7 @@ export default function GuidedJourney(p: {
               <p className="text-3xl" aria-hidden>{cur === -1 ? '🎓✨' : '🏟️'}</p>
               <p className="mt-1 text-lg font-extrabold">{cur === -1 ? L('مبروك يا خريج!', 'Congratulations, graduate!') : L('المنصة', 'The stage')}</p>
               <p className={`text-xs ${cur === -1 ? 'text-white/85' : 'text-ink-600'}`}>{L('حفل تخرج الدفعة ٥٧ · الخميس ١٥ أبريل · ٨:٠٠ م', 'Batch 57 ceremony · Thu 15 April · 8:00 PM')}</p>
+              {cur === -1 && <button onClick={() => setCard(true)} className="mt-3 min-h-11 w-full rounded-xl bg-gold-500 text-sm font-extrabold text-brand-900">{L('🎓 بطاقة تخرجك الرقمية', '🎓 Your digital graduation card')}</button>}
             </div>
           </li>
         </ol>
@@ -410,6 +452,9 @@ export default function GuidedJourney(p: {
           <div className="flex-1 overflow-y-auto p-3"><CampusMap lang={lang} /></div>
         </div>
       )}
+
+      {confetti && <Confetti reduce={!!reduce} />}
+      {card && <GradCard grad={grad} lang={lang} onClose={() => setCard(false)} />}
 
       {/* Feedback toast (with undo) */}
       <AnimatePresence>
