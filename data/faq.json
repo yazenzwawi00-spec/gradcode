@@ -1,0 +1,159 @@
+{
+  "_note": "Seeded from past graduates’ real complaints (team chat, 7 Dec). Rules list is a draft until the organizers confirm.",
+  "faq": [
+    {
+      "tag": "tickets",
+      "q": {
+        "ar": "كم تذكرة لأهلي؟",
+        "en": "How many tickets for my family?"
+      },
+      "a": {
+        "ar": "تذكرتين مجانًا من الجامعة، و+١ لو حضرت البروفة، وتقدر تشتري ٣ زيادة من الجامعة بس. المجموع ٦ كحد أقصى. كلها في «تذاكري».",
+        "en": "Two free from the university, +1 if you attend the rehearsal, and up to 3 more bought from the university only: 6 at most. All in “My tickets”."
+      }
+    },
+    {
+      "tag": "tickets",
+      "q": {
+        "ar": "أبغى أبيع تذكرة ما أحتاجها، كيف؟",
+        "en": "I want to sell a ticket I do not need. How?"
+      },
+      "a": {
+        "ar": "من «تذاكري» اضغط «رجّعها للجامعة». الجامعة تبيعها للي في قائمة الانتظار بنفس السعر. البيع بين الناس برا الموقع ما ينفع، لأن الباركود ينلغى.",
+        "en": "In “My tickets” tap “Sell back”. The university resells it to the waiting list at the same price. Selling outside the site does not work: the barcode is cancelled."
+      }
+    },
+    {
+      "tag": "tickets",
+      "q": {
+        "ar": "ليش الشراء بنفاذ؟",
+        "en": "Why verify with Nafath to buy?"
+      },
+      "a": {
+        "ar": "عشان كل تذكرة مربوطة بهوية، فما فيه سوق سوداء ولا أحد يدخل بتذكرة منسوخة.",
+        "en": "So each ticket is tied to an identity: no black market and no copied tickets at the gate."
+      }
+    },
+    {
+      "tag": "seats",
+      "q": {
+        "ar": "أهلي لازم يدورون كراسي؟",
+        "en": "Does my family have to hunt for seats?"
+      },
+      "a": {
+        "ar": "لا. احجز كراسيهم جنب بعض من «كراسي أهلي»، زي حجز المباريات: مربع، صف، كرسي. يطلع على تذكرتهم مع البوابة.",
+        "en": "No. Book their seats together in “Family seats”, like a match: block, row, seat. It shows on their ticket with the gate."
+      }
+    },
+    {
+      "tag": "march",
+      "q": {
+        "ar": "كيف المسيرة؟ بيطلعونا بعد نص لفة؟",
+        "en": "How does the march go? Will they send us out after half a lap?"
+      },
+      "a": {
+        "ar": "لا. تمشون لفة كاملة حول الملعب قدام المنصة، وبعدها ترجعون لأماكنكم لين تخلص كل المجموعات، وبعدين تطلعون بالموجات.",
+        "en": "No. You walk a full lap past the stage, then return to your places until every group finishes, then leave in waves."
+      }
+    },
+    {
+      "tag": "march",
+      "q": {
+        "ar": "أهلي كيف يعرفون وين كليتي في المسيرة؟",
+        "en": "How will my family know where my college is in the march?"
+      },
+      "a": {
+        "ar": "من الرابط اللي ترسله لهم بـ«شارك أهلك»: يطلع لهم مين على المنصة الحين وكم كلية قبلكم.",
+        "en": "On the link you send with “Share with family”: who is on stage now and how many colleges are ahead."
+      }
+    },
+    {
+      "tag": "exit",
+      "q": {
+        "ar": "ليش الطلعة بالموجات؟",
+        "en": "Why leave in waves?"
+      },
+      "a": {
+        "ar": "عشان ما يطلع الكل مرة وحدة. كل كلية لها موجة وحرف لقاء وحافلة. لما تبدأ موجتك توصلك رسالة.",
+        "en": "So not everyone leaves at once. Each college has a wave, a meeting letter and a bus. You get a message when yours starts."
+      }
+    },
+    {
+      "tag": "parking",
+      "q": {
+        "ar": "نسيت وين وقفت، وش أسوي؟",
+        "en": "I forgot where I parked. What now?"
+      },
+      "a": {
+        "ar": "أول ما توقف احفظ رقم الموقف في «وين وقفت؟». بعد الحفل يقول لك أي خط حافلة يرجعك له.",
+        "en": "Save the lot number in “My parking” when you park. After the ceremony it tells you which bus line takes you back."
+      }
+    },
+    {
+      "tag": "parking",
+      "q": {
+        "ar": "وين أوقف؟",
+        "en": "Where do I park?"
+      },
+      "a": {
+        "ar": "كل فئة لها مواقفها ولون خطها في الخريطة المعتمدة (خطوة «اختر موقفك»). الطلاب أخضر، الطالبات وردي، العوائل أزرق.",
+        "en": "Each group has its lots and bus colour on the approved map (step “Choose your parking”). Male students green, female students pink, families blue."
+      }
+    },
+    {
+      "tag": "store",
+      "q": {
+        "ar": "أقدر أشتري الكتاب قبل الحفل؟",
+        "en": "Can I buy the book before the ceremony?"
+      },
+      "a": {
+        "ar": "إيه، من «المتجر» تدفع الحين وتستلمه يوم الحفل بدون طابور. فيه نسخة رقمية بعد.",
+        "en": "Yes, pay now in the “Store” and pick it up on the day with no queue. There is a digital copy too."
+      }
+    },
+    {
+      "tag": "store",
+      "q": {
+        "ar": "فيه أكل داخل الملعب؟",
+        "en": "Is there food inside the stadium?"
+      },
+      "a": {
+        "ar": "اطلب من «أكل لكرسيك» ويوصلك لكرسيك في المدرج.",
+        "en": "Order from “Food to seat” and it is brought to your seat in the stands."
+      }
+    },
+    {
+      "tag": "rules",
+      "q": {
+        "ar": "وش الممنوع أجيبه؟",
+        "en": "What is not allowed?"
+      },
+      "a": {
+        "ar": "الحقائب الكبيرة، والمأكولات من برا، والبالونات، والأشياء الحادة، والطائرات المسيّرة. ممنوع تقف في ممر المسيرة. الكاميرات العادية مسموحة.",
+        "en": "Large bags, outside food, balloons, sharp objects and drones. Do not stand in the march path. Normal cameras are fine."
+      }
+    },
+    {
+      "tag": "rules",
+      "q": {
+        "ar": "متى لازم أوصل؟",
+        "en": "When must I arrive?"
+      },
+      "a": {
+        "ar": "الخريجين في مكان التجمع قبل ٥:٠٠ م. الأهل يدخلون من ٤:٠٠ م ولازم يكونون داخل قبل ٧:٠٠ م. الحفل ٨:٠٠ م.",
+        "en": "Graduates at the gathering point by 5:00 PM. Families from 4:00 PM, seated by 7:00 PM. Ceremony at 8:00 PM."
+      }
+    },
+    {
+      "tag": "rules",
+      "q": {
+        "ar": "ما قدروا أهلي يجون، فيه بث؟",
+        "en": "My family cannot come. Is there a stream?"
+      },
+      "a": {
+        "ar": "إيه، «البث المباشر» في الرئيسية.",
+        "en": "Yes, “Live stream” on the home page."
+      }
+    }
+  ]
+}

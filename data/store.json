@@ -1,21 +1,144 @@
 {
   "_note": "SAMPLE items and prices for the demo. Real items, prices and payment come from the organizers.",
-  "currency": { "ar": "ريال", "en": "SAR" },
+  "currency": {
+    "ar": "ريال",
+    "en": "SAR"
+  },
   "items": [
     {
-      "id": "book-print", "icon": "📘", "price": 75, "max": 3,
-      "name": { "ar": "كتاب التخرج (مطبوع)", "en": "Graduation book (printed)" },
-      "desc": { "ar": "أسماء كل خريجي وخريجات الدفعة ٥٧، فقرات الحفل، وصور وتفاصيل اليوم. تستلمه يوم الحفل من نقطة الكتيّب.", "en": "Every Class of 57 graduate’s name, the ceremony programme, photos and details of the day. Pick it up on the day at the booklet point." }
+      "id": "book-print",
+      "icon": "📘",
+      "price": 75,
+      "max": 3,
+      "name": {
+        "ar": "كتاب التخرج (مطبوع)",
+        "en": "Graduation book (printed)"
+      },
+      "desc": {
+        "ar": "أسماء كل خريجي وخريجات الدفعة ٥٧، فقرات الحفل، وصور وتفاصيل اليوم. تستلمه يوم الحفل من نقطة الكتيّب.",
+        "en": "Every Class of 57 graduate’s name, the ceremony programme, photos and details of the day. Pick it up on the day at the booklet point."
+      },
+      "cat": "shop"
     },
     {
-      "id": "book-digital", "icon": "📱", "price": 25, "max": 1,
-      "name": { "ar": "كتاب التخرج (نسخة رقمية)", "en": "Graduation book (digital)" },
-      "desc": { "ar": "نفس الكتاب بصيغة PDF، يوصلك بعد الحفل على جوالك.", "en": "The same book as a PDF, sent to your phone after the ceremony." }
+      "id": "book-digital",
+      "icon": "📱",
+      "price": 25,
+      "max": 1,
+      "name": {
+        "ar": "كتاب التخرج (نسخة رقمية)",
+        "en": "Graduation book (digital)"
+      },
+      "desc": {
+        "ar": "نفس الكتاب بصيغة PDF، يوصلك بعد الحفل على جوالك.",
+        "en": "The same book as a PDF, sent to your phone after the ceremony."
+      },
+      "cat": "shop"
     },
     {
-      "id": "ticket", "icon": "🎟️", "price": 50, "max": 4,
-      "name": { "ar": "تذكرة ضيف إضافية", "en": "Extra guest ticket" },
-      "desc": { "ar": "فوق دعوتيك المجانية. كل تذكرة لشخص واحد ولها باركود يُمسح عند البوابة.", "en": "On top of your two free invitations. Each ticket is for one person with a barcode scanned at the gate." }
+      "id": "hoodie",
+      "cat": "shop",
+      "icon": "🧥",
+      "price": 120,
+      "max": 2,
+      "name": {
+        "ar": "هودي الدفعة ٥٧",
+        "en": "Class of 57 hoodie"
+      },
+      "desc": {
+        "ar": "ادفع الحين واستلمه يوم الحفل من نقطة الاستلام بدون طابور.",
+        "en": "Pay now and pick it up on the day at the pickup point, no queue."
+      }
+    },
+    {
+      "id": "flowers",
+      "cat": "shop",
+      "icon": "💐",
+      "price": 90,
+      "max": 3,
+      "name": {
+        "ar": "باقة ورد للخريج",
+        "en": "Bouquet for the graduate"
+      },
+      "desc": {
+        "ar": "تنتظركم جاهزة عند نقطة اللقاء بعد الحفل.",
+        "en": "Ready for you at the meeting point after the ceremony."
+      }
+    },
+    {
+      "id": "photos",
+      "cat": "shop",
+      "icon": "📸",
+      "price": 150,
+      "max": 1,
+      "name": {
+        "ar": "باقة صور المسيرة",
+        "en": "March photo package"
+      },
+      "desc": {
+        "ar": "صورك وأنت تمر قدام المنصة، توصلك على جوالك بعد الحفل.",
+        "en": "Your photos passing the stage, sent to your phone after the ceremony."
+      }
+    },
+    {
+      "id": "water",
+      "cat": "food",
+      "icon": "💧",
+      "price": 3,
+      "max": 10,
+      "name": {
+        "ar": "موية باردة",
+        "en": "Cold water"
+      },
+      "desc": {
+        "ar": "توصلك لكرسيك في المدرج.",
+        "en": "Delivered to your seat in the stands."
+      }
+    },
+    {
+      "id": "juice",
+      "cat": "food",
+      "icon": "🧃",
+      "price": 6,
+      "max": 10,
+      "name": {
+        "ar": "عصير",
+        "en": "Juice"
+      },
+      "desc": {
+        "ar": "برتقال أو تفاح، يوصلك لكرسيك.",
+        "en": "Orange or apple, delivered to your seat."
+      }
+    },
+    {
+      "id": "coffee",
+      "cat": "food",
+      "icon": "☕",
+      "price": 12,
+      "max": 6,
+      "name": {
+        "ar": "قهوة عربية وتمر",
+        "en": "Arabic coffee and dates"
+      },
+      "desc": {
+        "ar": "دلة صغيرة وتمر للعائلة.",
+        "en": "A small pot with dates for the family."
+      }
+    },
+    {
+      "id": "sandwich",
+      "cat": "food",
+      "icon": "🥪",
+      "price": 15,
+      "max": 6,
+      "name": {
+        "ar": "ساندويتش",
+        "en": "Sandwich"
+      },
+      "desc": {
+        "ar": "خفيف لين يخلص الحفل.",
+        "en": "Something light until the ceremony ends."
+      }
     }
   ]
 }

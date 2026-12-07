@@ -1131,8 +1131,8 @@
       "opens_at": "2027-04-15T20:00:00+03:00",
       "closes_at": "2027-04-15T22:29:00+03:00",
       "summary": {
-        "ar": "ما فيه استلام شهادات في الحفل. بدالها تصطف مع كليتك بالترتيب، وتمشي في المسيرة خلف علم كليتك وتمر قدام المنصة.",
-        "en": "There is no certificate handover at the ceremony. Instead you line up with your college in order and walk in the march behind your college flag, past the stage."
+        "ar": "ما فيه استلام شهادات. تصطف مع كليتك بالترتيب، وتمشي لفة كاملة حول الملعب خلف علم كليتك وتمر قدام المنصة، وبعدها ترجع لمكانك وتنتظر لين تخلص كل المجموعات. أهلك يشوفون وين كليتك الحين من رابطهم.",
+        "en": "No certificate handover. Line up with your college, walk a full lap of the field behind your college flag past the stage, then return to your place and wait until every group is done. Your family sees where your college is right now on their link."
       },
       "steps": [
         {
@@ -1144,17 +1144,17 @@
           "en": "Walk behind your college flag when it is called"
         },
         {
-          "ar": "مرّ قدام المنصة وكمّل مع مجموعتك",
-          "en": "Pass in front of the stage and keep going with your group"
+          "ar": "كمّل اللفة كاملة، وارجع لمكانك لين تخلص كل المجموعات",
+          "en": "Finish the full lap and return to your place until all groups finish"
         }
       ],
       "male": {
-        "ar": "الخريجون يخرجون مباشرة بعد مسيرتهم نحو مواقف مبنى ٦٠",
-        "en": "Men leave right after their march toward the Building 60 lots"
+        "ar": "بعد مسيرتكم ترجعون لأماكنكم، وتطلعون مع موجة كليتكم بعد ما تخلص مسيرة الخريجات.",
+        "en": "After your march, return to your places and leave with your college’s wave once the women’s march ends."
       },
       "female": {
-        "ar": "الخريجات يخرجن بعد مسيرتهن نحو المواقف القريبة من مبنى ٥٤",
-        "en": "Women leave after their march toward the lots near Building 54"
+        "ar": "بعد مسيرتكن ترجعن لأماكنكن، وتطلعن مع آخر موجة.",
+        "en": "After your march, return to your places and leave with the last wave."
       },
       "bring": [],
       "next_deadline": {
@@ -1220,12 +1220,15 @@
         },
         {
           "text": {
-            "ar": "مرّ قدام المنصة وكمّل مع مجموعتك",
-            "en": "Pass in front of the stage and keep going with your group"
+            "ar": "كمّل [اللفة كاملة]، وارجع لمكانك لين تخلص كل المجموعات",
+            "en": "Finish [the full lap] and return to your place until all groups finish"
           },
           "how": {
-            "ar": "امشِ بهدوء وابتسم للكاميرا 📸، والمنظمين يوجهونك لنهاية المسار.",
-            "en": "Walk calmly and smile for the camera 📸; organizers guide you to the end of the route."
+            "ar": "ما أحد يطلعك برا بعد نص لفة. ترجع لمكانك وتطلعون بعدين بالموجات، كل كلية بدورها.",
+            "en": "Nobody sends you out after half a lap. You go back to your place and leave later in waves, one college at a time."
+          },
+          "act": {
+            "type": "detail"
           }
         }
       ]

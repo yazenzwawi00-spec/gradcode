@@ -137,8 +137,8 @@ function InviteForm({ L, box, btn, onDone, grad, lang }: Common & { grad: Grad }
           );
         })}
       </ul>
-      <button onClick={() => window.dispatchEvent(new CustomEvent('gc-open-store', { detail: 'ticket' }))} className="mt-3 w-full rounded-xl py-2 text-sm font-bold text-brand-700 underline underline-offset-4">
-        {L('تبغى تدعو أكثر من شخصين؟ اشترِ تذكرة إضافية 🎟️', 'Need more than two? Buy an extra ticket 🎟️')}
+      <button onClick={() => window.dispatchEvent(new CustomEvent('gc-open-service', { detail: 'exchange' }))} className="mt-3 w-full rounded-xl py-2 text-sm font-bold text-brand-700 underline underline-offset-4">
+        {L('تبغى أكثر من شخصين؟ «تذاكري»: +١ للبروفة و+٣ للشراء 🎟️', 'Need more? “My tickets”: +1 for the rehearsal, +3 to buy 🎟️')}
       </button>
       <ShareSheet msg={msg?.m ?? null} lang={lang} onClose={() => setMsg(null)} onSent={() => msg && markSent(msg.no)} />
       <button disabled={!all} onClick={onDone} className={btn}>{all ? L('أرسلت الدعوات ✓', 'Invitations sent ✓') : L('أرسل الدعوات أول', 'Send the invitations first')}</button>

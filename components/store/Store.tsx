@@ -11,10 +11,10 @@ import storeDoc from '@/data/store.json';
 import { num, tx, type Lang, type Text } from '@/lib/i18n';
 import type { Grad } from '@/lib/personalize';
 import { sfx } from '@/lib/sound';
-import Ticket from '../ui/Ticket';
+import { readBooking } from '../tickets/SeatPicker';
 
-interface Item { id: string; icon: string; price: number; max: number; name: Text; desc: Text }
-interface Order { no: string; at: string; lines: { id: string; qty: number }[]; total: number }
+interface Item { id: string; cat: 'shop' | 'food'; icon: string; price: number; max: number; name: Text; desc: Text }
+interface Order { no: string; at: string; lines: { id: string; qty: number }[]; total: number; to?: string }
 const ITEMS = (storeDoc as { items: Item[] }).items;
 const CUR = (storeDoc as { currency: Text }).currency;
 const read = (): Order[] => { try { return JSON.parse(localStorage.getItem('gc-orders') ?? '[]'); } catch { return []; } };
@@ -34,7 +34,8 @@ function OrderCode({ value }: { value: string }) {
   );
 }
 
-export default function Store({ grad, lang, onClose, focus }: { grad: Grad; lang: Lang; onClose: () => void; focus?: string }) {
+/** `cat`: 'shop' (pre-order and pay, pick up with no queue) or 'food' (delivered to your seat in the stands). */
+export default function Store({ grad, lang, onClose, focus, cat = 'shop' }: { grad: Grad; lang: Lang; onClose: () => void; focus?: string; cat?: 'shop' | 'food' }) {
   const ar = lang === 'ar';
   const L = (a: string, e: string) => (ar ? a : e);
   const [qty, setQty] = useState<Record<string, number>>(() => (focus ? { [focus]: 1 } : {}));
@@ -42,24 +43,27 @@ export default function Store({ grad, lang, onClose, focus }: { grad: Grad; lang
   const [order, setOrder] = useState<Order | null>(null);
   const [past, setPast] = useState<Order[]>([]);
   useEffect(() => { setPast(read()); }, []);
-  const lines = ITEMS.filter((i) => (qty[i.id] ?? 0) > 0);
+  const items = ITEMS.filter((i) => i.cat === cat);
+  const food = cat === 'food';
+  const [to, setTo] = useState('');
+  useEffect(() => { const b = readBooking(); if (b) setTo(ar ? `مربع ${b.section} · صف ${b.row} · كرسي ${b.seats[0]}` : `Block ${b.section} · Row ${b.row} · Seat ${b.seats[0]}`); }, [ar]);
+  const lines = items.filter((i) => (qty[i.id] ?? 0) > 0);
   const total = lines.reduce((a, i) => a + i.price * qty[i.id], 0);
   const count = lines.reduce((a, i) => a + qty[i.id], 0);
   const money = (v: number) => `${num(v, lang)} ${tx(CUR, lang)}`;
   const set = (id: string, v: number, max: number) => { sfx.tick(); setQty({ ...qty, [id]: Math.max(0, Math.min(max, v)) }); };
   const place = () => {
-    const o: Order = { no: `GC57-${grad.graduate_id.replace(/\D/g, '').slice(-4)}-${String(Date.now()).slice(-5)}`, at: new Date().toISOString(), lines: lines.map((i) => ({ id: i.id, qty: qty[i.id] })), total };
+    const o: Order = { no: `GC57-${grad.graduate_id.replace(/\D/g, '').slice(-4)}-${String(Date.now()).slice(-5)}`, at: new Date().toISOString(), lines: lines.map((i) => ({ id: i.id, qty: qty[i.id] })), total, to: food ? to.trim() : undefined };
     try { localStorage.setItem('gc-orders', JSON.stringify([o, ...read()].slice(0, 10))); } catch { /* blocked */ }
     setOrder(o); setPast(read()); setStep('done'); sfx.done();
   };
-  const tickets = order?.lines.find((l) => l.id === 'ticket')?.qty ?? 0;
 
   return (
     <motion.div role="dialog" aria-modal="true" aria-label={L('متجر الحفل', 'Ceremony store')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       className="fixed inset-0 z-[75] flex flex-col bg-sand-50">
       <header className="flex items-center gap-2 border-b border-black/5 px-4 py-3">
         <ShoppingBag className="size-5 text-brand-700" />
-        <p className="flex-1 text-lg font-extrabold">{L('متجر الحفل', 'Ceremony store')}</p>
+        <p className="flex-1 text-lg font-extrabold">{food ? L('أكل لكرسيك', 'Food to your seat') : L('متجر الحفل', 'Ceremony store')}</p>
         <span className="rounded-full bg-gold-100 px-2.5 py-1 text-[11px] font-bold text-ink-900">{L('تجريبي · أسعار مثال', 'Demo · sample prices')}</span>
         <button onClick={onClose} aria-label={L('إغلاق', 'Close')} className="grid size-10 place-items-center rounded-full bg-card ring-1 ring-black/5"><X className="size-5" /></button>
       </header>
@@ -67,8 +71,8 @@ export default function Store({ grad, lang, onClose, focus }: { grad: Grad; lang
         <AnimatePresence mode="wait">
           {step === 'shop' && (
             <motion.div key="shop" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-3">
-              <p className="text-sm text-ink-600">{L('كل شي لليوم الكبير في مكان واحد. اختر الكمية، وكمّل الطلب تحت.', 'Everything for the big day in one place. Pick quantities, then check out below.')}</p>
-              {ITEMS.map((i) => {
+              <p className="text-sm text-ink-600">{food ? L('اطلب وأنت جالس، ويوصلك لكرسيك في المدرج وقت الحفل.', 'Order from your seat; it is brought to you in the stands during the ceremony.') : L('ادفع من الحين، ويوم الحفل تستلم بس بدون طابور.', 'Pay now; on the day you just pick it up, no queue.')}</p>
+              {items.map((i) => {
                 const q = qty[i.id] ?? 0;
                 return (
                   <article key={i.id} className={`rounded-3xl bg-card p-4 shadow-sm ring-1 ${q ? 'ring-2 ring-brand-600' : 'ring-black/5'}`}>
@@ -109,6 +113,14 @@ export default function Store({ grad, lang, onClose, focus }: { grad: Grad; lang
               <div className="rounded-2xl bg-gold-100 p-3.5 text-sm leading-relaxed">
                 <b>{L('هذا متجر تجريبي.', 'This is a demo store.')}</b> {L('ما فيه دفع حقيقي ولا نطلب بيانات بطاقة. في النسخة الحقيقية يكون الدفع من بوابة الجامعة الرسمية.', 'No real payment and no card details. In the real version payment goes through the university’s official gateway.')}
               </div>
+              {food && (
+                <label className="block">
+                  <span className="text-sm font-bold">{L('يوصل لـ', 'Deliver to')}</span>
+                  <input value={to} onChange={(e) => setTo(e.target.value.slice(0, 60))} placeholder={L('مثال: مربع S1 · صف 3 · كرسي 2', 'e.g. Block S1 · Row 3 · Seat 2')}
+                    className="mt-1 min-h-11 w-full rounded-xl bg-card px-3 text-sm ring-1 ring-black/10 focus:ring-2 focus:ring-brand-600" />
+                  <span className="text-xs text-ink-600">{L('أخذناه من حجز كراسيك إذا حجزت.', 'Filled from your seat booking if you made one.')}</span>
+                </label>
+              )}
               <p className="text-xs text-ink-600">{L(`الطلب باسم ${grad.name} · ${grad.student_id}`, `Order for ${grad.name} · ${grad.student_id}`)}</p>
             </motion.div>
           )}
@@ -116,17 +128,10 @@ export default function Store({ grad, lang, onClose, focus }: { grad: Grad; lang
             <motion.div key="done" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col items-center text-center">
               <p className="text-4xl" aria-hidden>✅</p>
               <h2 className="mt-2 text-2xl font-extrabold">{L('تم طلبك!', 'Order placed!')}</h2>
-              <p className="mt-1 text-sm text-ink-600">{L('ورّ هذا الرمز عند نقطة الكتيّب يوم الحفل.', 'Show this code at the booklet point on the day.')}</p>
+              <p className="mt-1 text-sm text-ink-600">{order.to ? L(`يوصلك لـ ${order.to} خلال ٢٠ دقيقة تقريبًا (تجريبي).`, `On its way to ${order.to} in about 20 minutes (demo).`) : L('ورّ هذا الرمز عند نقطة الاستلام يوم الحفل، وتستلم على طول بدون طابور.', 'Show this code at the pickup point on the day and collect it straight away.')}</p>
               <div className="mt-4 rounded-3xl bg-white p-3 shadow-sm ring-1 ring-black/10"><OrderCode value={order.no} /></div>
               <p className="mt-2 font-mono text-sm tracking-wider" dir="ltr">{order.no}</p>
               <p className="text-xs text-ink-400">{L('رمز تجريبي', 'Demo code')} · {money(order.total)}</p>
-              {tickets > 0 && (
-                <div className="mt-6 w-full space-y-3 text-start">
-                  <p className="text-sm font-bold">🎟️ {L('تذاكرك الإضافية', 'Your extra tickets')}</p>
-                  <button onClick={() => { onClose(); setTimeout(() => window.dispatchEvent(new Event('gc-open-seats')), 250); }} className="min-h-11 w-full rounded-xl bg-brand-700 text-sm font-bold text-white">{L('🏟️ احجز كراسي كل الضيوف جنب بعض', '🏟️ Book seats for all your guests together')}</button>
-                  {Array.from({ length: tickets }, (_, k) => <Ticket key={k} name={L(`ضيف إضافي ${num(k + 1, lang)}`, `Extra guest ${k + 1}`)} no={`${order.no}-${k + 1}`} lang={lang} paid />)}
-                </div>
-              )}
             </motion.div>
           )}
         </AnimatePresence>
@@ -137,7 +142,7 @@ export default function Store({ grad, lang, onClose, focus }: { grad: Grad; lang
             <span>{count ? L(`كمّل الطلب (${num(count, lang)})`, `Check out (${count})`) : L('اختر شي من فوق', 'Pick something above')}</span><span>{money(total)}</span></button>}
           {step === 'check' && <div className="flex gap-2">
             <button onClick={() => setStep('shop')} className="min-h-14 rounded-2xl px-5 text-sm font-bold ring-1 ring-black/10">{L('رجوع', 'Back')}</button>
-            <button onClick={place} className="min-h-14 flex-1 rounded-2xl bg-brand-700 text-base font-extrabold text-white">{L(`أكّد الطلب التجريبي · ${money(total)}`, `Confirm demo order · ${money(total)}`)}</button>
+            <button onClick={place} disabled={food && !to.trim()} className="min-h-14 flex-1 disabled:opacity-40 rounded-2xl bg-brand-700 text-base font-extrabold text-white">{L(`أكّد الطلب التجريبي · ${money(total)}`, `Confirm demo order · ${money(total)}`)}</button>
           </div>}
           {step === 'done' && <button onClick={onClose} className="min-h-14 w-full rounded-2xl bg-brand-700 text-base font-extrabold text-white">{L('تم، ارجع للرئيسية', 'Done, back home')}</button>}
         </div>

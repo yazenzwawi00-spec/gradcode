@@ -25,7 +25,9 @@ import { bgm, setSoundOn, sfx, soundOn } from '@/lib/sound';
 import GradCard from '../live/GradCard';
 import { CapToss, TowerCountdown, YearsIntro } from './Milestones';
 import Store from '../store/Store';
+import Faq from './Faq';
 import SeatPicker from '../tickets/SeatPicker';
+import Service, { ticketWallet, type ServiceId } from '../services/Services';
 import TaskForm from './TaskForm';
 import ShareSheet, { type ShareMsg } from '../ui/ShareSheet';
 import { copyText, openUrl } from '@/lib/share';
@@ -196,9 +198,11 @@ export default function GuidedJourney(p: {
   // The ceremony store opens from home, or from the invitations step (extra tickets).
   const [store, setStore] = useState<string | false>(false);
   const [seats, setSeats] = useState(false);
+  const [service, setService] = useState<ServiceId | null>(null);
+  useEffect(() => { const o = (e: Event) => setService((e as CustomEvent<ServiceId>).detail); window.addEventListener('gc-open-service', o); return () => window.removeEventListener('gc-open-service', o); }, []);
   useEffect(() => { const o = () => setSeats(true); window.addEventListener('gc-open-seats', o); return () => window.removeEventListener('gc-open-seats', o); }, []);
   // Family seats: the 2 free invitations plus any extra tickets bought in the store.
-  const seatCount = () => { try { return 2 + (JSON.parse(localStorage.getItem('gc-orders') ?? '[]') as { lines: { id: string; qty: number }[] }[]).reduce((a, o) => a + (o.lines.find((l) => l.id === 'ticket')?.qty ?? 0), 0); } catch { return 2; } };
+  const seatCount = () => Math.max(1, ticketWallet(grad).active.length);
   useEffect(() => { const o = (e: Event) => setStore((e as CustomEvent<string>).detail || ''); window.addEventListener('gc-open-store', o); return () => window.removeEventListener('gc-open-store', o); }, []);
   // "Your journey at the university": once per graduate, the first time they land here.
   const [years, setYears] = useState(false);
@@ -375,11 +379,25 @@ export default function GuidedJourney(p: {
         </ol>
         {/* Optional services live after the steps, so they never interrupt "what do I do next" */}
         <div className="mx-1 mt-12 border-t border-black/10 pt-2" />
-        <button onClick={() => setStore('')} className="mt-4 flex w-full items-center gap-3 rounded-3xl bg-card p-4 text-start shadow-sm ring-1 ring-black/5 transition hover:ring-brand-600">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gold-100 text-2xl" aria-hidden>🛍️</span>
-          <span className="min-w-0 flex-1"><span className="block font-extrabold">{L('متجر الحفل', 'Ceremony store')}</span><span className="block text-xs text-ink-600">{L('كتاب التخرج، وتذاكر ضيوف إضافية', 'The graduation book and extra guest tickets')}</span></span>
-          <span className="text-xs font-bold text-brand-700">{L('تسوّق', 'Shop')}</span>
-        </button>
+        <section aria-labelledby="svc-h" className="mt-4">
+          <h2 id="svc-h" className="text-lg font-extrabold">{L('خدمات يوم الحفل', 'Ceremony-day services')}</h2>
+          <p className="text-xs text-ink-600">{L('اختيارية، تسهّل عليك وعلى أهلك اليوم.', 'Optional, to make the day easier for you and your family.')}</p>
+          <div className="mt-3 grid grid-cols-3 gap-2.5">
+            {([
+              ['🎟️', L('تذاكري', 'My tickets'), () => setService('exchange')],
+              ['🏟️', L('كراسي أهلي', 'Family seats'), () => setSeats(true)],
+              ['🛍️', L('المتجر', 'Store'), () => setStore('')],
+              ['🍽️', L('أكل لكرسيك', 'Food to seat'), () => setStore('food:')],
+              ['📺', L('البث المباشر', 'Live stream'), () => setService('stream')],
+              ['🚗', L('وين وقفت؟', 'My parking'), () => setService('parking')],
+              ['✍️', L('طلب خاص', 'Special request'), () => setService('request')],
+            ] as [string, string, () => void][]).map(([icon, name, go]) => (
+              <button key={name} onClick={() => { sfx.tick(); go(); }} className="flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-2xl bg-card p-2 text-center shadow-sm ring-1 ring-black/5 transition hover:ring-brand-600 active:scale-[.98]">
+                <span className="text-2xl" aria-hidden>{icon}</span><span className="text-xs font-bold leading-tight">{name}</span>
+              </button>
+            ))}
+          </div>
+        </section>
         <NearbyStrip doc={p.services} lang={lang} onOpen={setNearby} />
         <div className="mt-8"><DatePreview lang={lang} value={p.preview} onChange={p.setPreview} now={now} ceremony={ceremony}
           jumps={stations.map((st, i) => ({ label: `${num(i + 1, lang)}. ${label(st)}`, at: st.opens_at }))} /></div>
@@ -419,6 +437,8 @@ export default function GuidedJourney(p: {
       <AnimatePresence>
         {help && (
           <Sheet onClose={() => setHelp(false)} title={L('تحتاج مساعدة؟', 'Need help?')} lang={lang} reduce={!!reduce}>
+            <Faq lang={lang} />
+            <h3 className="font-extrabold">{L('تكلّم مع أحد', 'Talk to someone')}</h3>
             <p className="text-sm text-ink-600">{L('هنا تلاقي مين تكلّم، ووين تجيك إيميلات التخرج.', 'Who to contact, and where graduation emails arrive.')}</p>
             <ul className="mt-3 space-y-2">
               {p.contacts.contacts.map((c) => {
@@ -526,8 +546,9 @@ export default function GuidedJourney(p: {
       )}
 
       {confetti && <Confetti reduce={!!reduce} />}
-      <AnimatePresence>{seats && <SeatPicker count={Math.min(6, seatCount())} lang={lang} grad={grad} onClose={() => setSeats(false)} onBooked={(b) => { setSeats(false); window.dispatchEvent(new Event('gc-seats')); say(L(`تم! مربع ${b.section} صف ${b.row}`, `Booked! Block ${b.section} row ${b.row}`)); }} />}</AnimatePresence>
-      <AnimatePresence>{store !== false && <Store grad={grad} lang={lang} focus={store || undefined} onClose={() => setStore(false)} />}</AnimatePresence>
+      <AnimatePresence>{seats && <SeatPicker count={Math.min(6, seatCount())} lang={lang} grad={grad} onClose={() => setSeats(false)} onBooked={(b) => { setSeats(false); setService(null); window.dispatchEvent(new Event('gc-seats')); say(L(`تم! مربع ${b.section} صف ${b.row}`, `Booked! Block ${b.section} row ${b.row}`)); }} />}</AnimatePresence>
+      <AnimatePresence>{store !== false && <Store grad={grad} lang={lang} cat={store.startsWith('food:') ? 'food' : 'shop'} focus={store.replace('food:', '') || undefined} onClose={() => setStore(false)} />}</AnimatePresence>
+      <AnimatePresence>{service && <Service id={service} grad={grad} lang={lang} now={now} ceremony={ceremony} onClose={() => setService(null)} />}</AnimatePresence>
       <AnimatePresence>{toss && <CapToss grad={grad} lang={lang} onClose={() => setToss(false)} onCard={() => { setToss(false); setCard(true); }} />}</AnimatePresence>
       <AnimatePresence>{years && <YearsIntro grad={grad} lang={lang} onDone={endYears} />}</AnimatePresence>
       {card && <GradCard grad={grad} lang={lang} onClose={() => setCard(false)} />}
