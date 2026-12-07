@@ -99,7 +99,7 @@ export default function FindGraduate({ lang, colleges, stadium, live, list = [] 
             <p className="mt-1 text-sm text-ink-600">{t(`خريجك يجلس في ${zone.z + zone.h / 2 < 0 ? 'الجزء الشمالي' : zone.z + zone.h / 2 > 15 ? 'الجزء الجنوبي' : 'وسط'} أرض الملعب، وهذا القسم هو الأقرب لمقعده.`, `Your graduate sits in the ${cz < 0 ? 'northern' : cz > 15 ? 'southern' : 'middle'} part of the field; this section is closest to their seat.`)}</p>
           </div>
           <div className="rounded-2xl bg-card p-4 ring-1 ring-black/5">
-            <p className="font-bold">📸 {t('لأجمل صورة وقت استلام الشهادة: القسم A', 'Best certificate photo: Section A')}</p>
+            <p className="font-bold">📸 {t('لأجمل صورة وقت مرور المسيرة قدام المنصة: القسم A', 'Best photo as the march passes the stage: Section A')}</p>
             <p className="mt-1 text-sm text-ink-600">{t('المدرج الغربي بجانب المنصة، وهو قريب من بوابة العوائل (١). المسيرة تمر من أمامه.', 'The west stand beside the stage, close to the family gate (1). The march passes right in front of it.')}</p>
           </div>
           {turn && (

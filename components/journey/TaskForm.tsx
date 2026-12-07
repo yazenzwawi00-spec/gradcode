@@ -1,5 +1,6 @@
 'use client';
 import ShareSheet, { type ShareMsg } from '../ui/ShareSheet';
+import Ticket, { ticketNo } from '../ui/Ticket';
 /**
  * Small in-app forms for tasks that have no real university page yet (sample, saved on the phone only):
  * - record: your graduate record (we already found you on the list)
@@ -81,36 +82,53 @@ function GuestsForm({ L, box, btn, sample, onDone, count, lang }: Common & { sam
 }
 
 function InviteForm({ L, box, btn, onDone, grad, lang }: Common & { grad: Grad }) {
-  const [names, setNames] = useState<string[]>([]);
-  const [sent, setSent] = useState<string[]>(() => read('gc-invited', []));
+  // Every graduate can invite two people for free (organizers' rule). Each gets their own ticket with a barcode.
+  const FREE = 2;
+  const [guests, setGuests] = useState<{ name: string; phone: string }[]>(() => Array.from({ length: FREE }, () => ({ name: '', phone: '' })));
+  const [sent, setSent] = useState<string[]>([]);
   useEffect(() => {
-    const g = read<string[]>('gc-guests', []).filter(Boolean);
-    setNames(g.length ? g : Array.from({ length: grad.guest_tickets || 2 }, (_, k) => L(`الضيف ${num(k + 1, lang)}`, `Guest ${k + 1}`)));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const saved = read<{ name: string; phone: string }[]>('gc-guests2', []);
+    const old = read<string[]>('gc-guests', []);
+    setGuests(Array.from({ length: FREE }, (_, k) => saved[k] ?? { name: old[k] ?? '', phone: '' }));
+    setSent(read<string[]>('gc-invited2', []));
   }, []);
-  const send = async (name: string) => {
-    const url = new URL(window.location.href.split('#')[0].split('?')[0]); url.searchParams.set('g', grad.graduate_id);
-    const text = L(`${name}، أدعوك لحفل تخرجي 🎓 الخميس ١٥ أبريل ٨:٠٠ م في استاد الجامعة. العائلة تدخل من البوابة الغربية (١)، الدخول من ٤:٠٠ م. رابطك:`,
-      `${name}, you are invited to my graduation 🎓 Thu 15 April, 8:00 PM at the university stadium. Families use the West Gate (1), doors from 4:00 PM. Your link:`);
-    setMsg({ name, m: { title: L(`دعوة ${name}`, `Invite ${name}`), text, url: url.toString() } });
+  const edit = (k: number, f: 'name' | 'phone', v: string) => { const g = guests.map((x, j) => (j === k ? { ...x, [f]: f === 'phone' ? v.replace(/[^\d+ ]/g, '').slice(0, 15) : v.slice(0, 40) } : x)); setGuests(g); write('gc-guests2', g); };
+  const [msg, setMsg] = useState<{ no: string; m: ShareMsg } | null>(null);
+  const send = (k: number) => {
+    const g = guests[k]; const no = ticketNo(grad.graduate_id, k);
+    const url = new URL(window.location.href.split('#')[0].split('?')[0]); url.searchParams.set('g', grad.graduate_id); url.searchParams.set('t', `${k + 1}`); url.searchParams.set('n', g.name.trim());
+    const text = L(`${g.name.trim()}، أدعوك لحفل تخرجي 🎓 الخميس ١٥ أبريل ٨:٠٠ م في استاد الجامعة. دعوتك مجانية ولشخص واحد، رقم تذكرتك \u2066${no}\u2069. افتح الرابط وتطلع لك التذكرة بالباركود، والدخول من ٤:٠٠ م:`,
+      `${g.name.trim()}, you are invited to my graduation 🎓 Thu 15 April, 8:00 PM at the university stadium. Your invitation is free, for one person, ticket ${no}. Open the link for your barcode ticket; doors open at 4:00 PM:`);
+    setMsg({ no, m: { title: L(`دعوة ${g.name.trim()}`, `Invite ${g.name.trim()}`), text, url: url.toString() } });
   };
-  const [msg, setMsg] = useState<{ name: string; m: ShareMsg } | null>(null);
-  const markSent = (name: string) => { const next = [...new Set([...read<string[]>('gc-invited', []), name])]; setSent(next); write('gc-invited', next); };
-  const all = names.length > 0 && names.every((n) => sent.includes(n));
+  const markSent = (no: string) => { const next = [...new Set([...read<string[]>('gc-invited2', []), no])]; setSent(next); write('gc-invited2', next); };
+  const named = guests.filter((g) => g.name.trim());
+  const all = named.length > 0 && guests.every((g, k) => !g.name.trim() || sent.includes(ticketNo(grad.graduate_id, k)));
   return (
     <div className={box}>
-      <p className="text-sm font-bold">{L('اضغط «أرسل» جنب كل ضيف:', 'Tap “Send” next to each guest:')}</p>
-      <ul className="mt-3 space-y-2">
-        {names.map((n) => (
-          <li key={n} className="flex items-center gap-3 rounded-xl bg-card px-3 py-2 ring-1 ring-black/5">
-            <span className="flex-1 text-sm font-semibold">{n}</span>
-            {sent.includes(n) ? <span className="text-xs font-bold text-emerald-800">✓ {L('انرسلت', 'Sent')}</span>
-              : <button onClick={() => send(n)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-brand-700 px-3 text-xs font-bold text-white"><Send className="size-3.5 rtl:-scale-x-100" />{L('أرسل', 'Send')}</button>}
-          </li>
-        ))}
+      <p className="text-sm font-bold">{L('لك دعوتين مجانًا 🎁 اكتب اسم كل ضيف ورقمه، واضغط «أرسل»:', 'You have two free invitations 🎁 Type each guest’s name and number, then tap “Send”:')}</p>
+      <ul className="mt-3 space-y-3">
+        {guests.map((g, k) => {
+          const no = ticketNo(grad.graduate_id, k); const done = sent.includes(no);
+          return (
+            <li key={k} className="rounded-2xl bg-card p-3 ring-1 ring-black/5">
+              <p className="text-xs font-bold text-ink-600">{L(`الدعوة ${num(k + 1, lang)}`, `Invitation ${k + 1}`)}</p>
+              {done ? <div className="mt-2"><Ticket name={g.name} no={no} lang={lang} /><p className="mt-2 text-xs font-bold text-emerald-800">✓ {L('انرسلت', 'Sent')}</p></div> : (<>
+                <input value={g.name} onChange={(e) => edit(k, 'name', e.target.value)} placeholder={L('الاسم (مثال: أمي)', 'Name (e.g. Mum)')} aria-label={L(`اسم الضيف ${num(k + 1, lang)}`, `Guest ${k + 1} name`)}
+                  className="mt-2 min-h-11 w-full rounded-xl bg-sand-50 px-3 text-sm ring-1 ring-black/10 focus:ring-2 focus:ring-brand-600" />
+                <input value={g.phone} onChange={(e) => edit(k, 'phone', e.target.value)} inputMode="tel" dir="ltr" placeholder="05xxxxxxxx" aria-label={L(`جوال الضيف ${num(k + 1, lang)} (اختياري)`, `Guest ${k + 1} mobile (optional)`)}
+                  className="mt-2 min-h-11 w-full rounded-xl bg-sand-50 px-3 text-sm ring-1 ring-black/10 focus:ring-2 focus:ring-brand-600" />
+                <button disabled={!g.name.trim()} onClick={() => send(k)} className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-700 text-sm font-bold text-white disabled:opacity-40"><Send className="size-4 rtl:-scale-x-100" />{L('أرسل التذكرة', 'Send the ticket')}</button>
+              </>)}
+            </li>
+          );
+        })}
       </ul>
-      <ShareSheet msg={msg?.m ?? null} lang={lang} onClose={() => setMsg(null)} onSent={() => msg && markSent(msg.name)} />
-      <button disabled={!all} onClick={onDone} className={btn}>{all ? L('أرسلتها كلها ✓', 'All sent ✓') : L(`باقي ${num(names.filter((n) => !sent.includes(n)).length, lang)}`, `${names.filter((n) => !sent.includes(n)).length} left`)}</button>
+      <button onClick={() => window.dispatchEvent(new CustomEvent('gc-open-store', { detail: 'ticket' }))} className="mt-3 w-full rounded-xl py-2 text-sm font-bold text-brand-700 underline underline-offset-4">
+        {L('تبغى تدعو أكثر من شخصين؟ اشترِ تذكرة إضافية 🎟️', 'Need more than two? Buy an extra ticket 🎟️')}
+      </button>
+      <ShareSheet msg={msg?.m ?? null} lang={lang} onClose={() => setMsg(null)} onSent={() => msg && markSent(msg.no)} />
+      <button disabled={!all} onClick={onDone} className={btn}>{all ? L('أرسلت الدعوات ✓', 'Invitations sent ✓') : L('أرسل الدعوات أول', 'Send the invitations first')}</button>
     </div>
   );
 }

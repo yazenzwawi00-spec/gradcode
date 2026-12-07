@@ -23,6 +23,8 @@ import { nameIn } from '@/lib/en';
 import { saveFile } from '@/lib/save-file';
 import { bgm, setSoundOn, sfx, soundOn } from '@/lib/sound';
 import GradCard from '../live/GradCard';
+import { CapToss, TowerCountdown, YearsIntro } from './Milestones';
+import Store from '../store/Store';
 import TaskForm from './TaskForm';
 import ShareSheet, { type ShareMsg } from '../ui/ShareSheet';
 import { copyText, openUrl } from '@/lib/share';
@@ -114,7 +116,7 @@ export default function GuidedJourney(p: {
     if (sheet !== null) return;
     const t = setTimeout(() => {
       const prev = charRef.current;
-      if (cur !== prev && (cur > prev || cur === -1) && prev !== -1) { (cur === -1 ? sfx.graduate : sfx.hop)(); if (cur === -1) { setConfetti(true); setTimeout(() => { setConfetti(false); setCard(true); }, 2200); } }
+      if (cur !== prev && (cur > prev || cur === -1) && prev !== -1) { if (cur !== -1) sfx.hop(); if (cur === -1) setToss(true); }
       charRef.current = cur; setCharAt(cur);
     }, 250);
     return () => clearTimeout(t);
@@ -183,12 +185,20 @@ export default function GuidedJourney(p: {
     const url = new URL(window.location.href.split('#')[0].split('?')[0]); url.searchParams.set('g', grad.graduate_id);
     const text = L(`تابعوا رحلة تخرجي هنا 🎓 الحفل الخميس ١٥ أبريل ٨:٠٠ م. العائلة تدخل من البوابة الغربية (١)، الدخول من ٤:٠٠ م ولازم تكونون داخل قبل ٧:٠٠ م.`,
       `Follow my graduation here 🎓 Ceremony Thu 15 April, 8:00 PM. Families enter by the West Gate (1), from 4:00 PM, seated by 7:00 PM.`);
-    setShareMsg({ title: L('شارك أهلك', 'Share with your family'), text, url: url.toString() });
+    setShareMsg({ title: L('شارك أهلك', 'Share with your family'), text, url: url.toString(), noteKey: `gc-note-${grad.graduate_id}` });
   };
 
   // A whole section finished → confetti.
   const [confetti, setConfetti] = useState(false);
   const [card, setCard] = useState(false);
+  const [toss, setToss] = useState(false);
+  // The ceremony store opens from home, or from the invitations step (extra tickets).
+  const [store, setStore] = useState<string | false>(false);
+  useEffect(() => { const o = (e: Event) => setStore((e as CustomEvent<string>).detail || ''); window.addEventListener('gc-open-store', o); return () => window.removeEventListener('gc-open-store', o); }, []);
+  // "Your journey at the university": once per graduate, the first time they land here.
+  const [years, setYears] = useState(false);
+  useEffect(() => { try { if (!localStorage.getItem(`gc-years-${grad.graduate_id}`)) { setYears(true); localStorage.setItem(`gc-years-${grad.graduate_id}`, '1'); } } catch { /* blocked */ } }, [grad.graduate_id]);
+  const endYears = useCallback(() => setYears(false), []);
   const stageDone = STAGES.map((stg) => { const it = stations.filter((s) => (s.stage ?? 'before') === stg.id); return it.length > 0 && it.every(finished); });
   const doneKey = stageDone.join();
   const prevDone = useRef<boolean[] | null>(null);
@@ -267,12 +277,9 @@ export default function GuidedJourney(p: {
       <main className="mx-auto w-full max-w-lg flex-1 overflow-x-clip px-3 pb-32 pt-4">
         {/* The graduation march: a road of milestones from the start to the stage.
             Green road = done, grey = still ahead. The cap sits on your step and is tossed to the next one. */}
-        {!p.preview && now.getTime() < Date.parse(stations[0].opens_at) && (
-          <section className="mb-5 flex items-center gap-2.5 rounded-full bg-gold-100 py-1.5 pe-1.5 ps-4 ring-1 ring-gold-500/40">
-            <span aria-hidden>🎬</span>
-            <p className="flex-1 text-xs font-semibold leading-snug text-ink-900">{L(`الحفل بعد ${num(Math.ceil((Date.parse(ceremony) - now.getTime()) / 86_400_000), lang)} يوم. شوف كيف بيكون يومها`, `Ceremony in ${Math.ceil((Date.parse(ceremony) - now.getTime()) / 86_400_000)} days. Preview the day`)}</p>
-            <button onClick={() => p.setPreview(new Date('2027-04-15T17:30:00+03:00').toISOString())} className="min-h-9 shrink-0 rounded-full bg-brand-700 px-3.5 text-xs font-extrabold text-white">{L('جرّب', 'Try it')}</button>
-          </section>
+        {now.getTime() < Date.parse(ceremony) + 86_400_000 && (
+          <div className="mb-5"><TowerCountdown now={now} ceremony={ceremony} lang={lang}
+            onTry={!p.preview && now.getTime() < Date.parse(stations[0].opens_at) ? () => p.setPreview(new Date('2027-04-15T17:30:00+03:00').toISOString()) : undefined} /></div>
         )}
         <GradId grad={grad} lang={lang} done={doneCount} total={n} onCard={() => setCard(true)} />
         <div className="h-6" />
@@ -357,12 +364,17 @@ export default function GuidedJourney(p: {
               <p className="text-3xl" aria-hidden>{cur === -1 ? '🎓✨' : '🏟️'}</p>
               <p className="mt-1 text-lg font-extrabold">{cur === -1 ? L('مبروك يا خريج!', 'Congratulations, graduate!') : L('المنصة', 'The stage')}</p>
               <p className={`text-xs ${cur === -1 ? 'text-white/85' : 'text-ink-600'}`}>{L('حفل تخرج الدفعة ٥٧ · الخميس ١٥ أبريل · ٨:٠٠ م', 'Batch 57 ceremony · Thu 15 April · 8:00 PM')}</p>
-              {cur === -1 && <button onClick={() => setCard(true)} className="mt-3 min-h-11 w-full rounded-xl bg-gold-500 text-sm font-extrabold text-brand-900">{L('🎓 بطاقة تخرجك الرقمية', '🎓 Your digital graduation card')}</button>}
+              {cur === -1 && <button onClick={() => setToss(true)} className="mt-3 min-h-11 w-full rounded-xl bg-gold-500 text-sm font-extrabold text-brand-900">{L('🎓 ارمِ قبعتك من جديد', '🎓 Throw your cap again')}</button>}
             </div>
           </li>
         </ol>
         {/* Optional services live after the steps, so they never interrupt "what do I do next" */}
         <div className="mx-1 mt-12 border-t border-black/10 pt-2" />
+        <button onClick={() => setStore('')} className="mt-4 flex w-full items-center gap-3 rounded-3xl bg-card p-4 text-start shadow-sm ring-1 ring-black/5 transition hover:ring-brand-600">
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gold-100 text-2xl" aria-hidden>🛍️</span>
+          <span className="min-w-0 flex-1"><span className="block font-extrabold">{L('متجر الحفل', 'Ceremony store')}</span><span className="block text-xs text-ink-600">{L('كتاب التخرج، وتذاكر ضيوف إضافية', 'The graduation book and extra guest tickets')}</span></span>
+          <span className="text-xs font-bold text-brand-700">{L('تسوّق', 'Shop')}</span>
+        </button>
         <NearbyStrip doc={p.services} lang={lang} onOpen={setNearby} />
         <div className="mt-8"><DatePreview lang={lang} value={p.preview} onChange={p.setPreview} now={now} ceremony={ceremony}
           jumps={stations.map((st, i) => ({ label: `${num(i + 1, lang)}. ${label(st)}`, at: st.opens_at }))} /></div>
@@ -509,6 +521,9 @@ export default function GuidedJourney(p: {
       )}
 
       {confetti && <Confetti reduce={!!reduce} />}
+      <AnimatePresence>{store !== false && <Store grad={grad} lang={lang} focus={store || undefined} onClose={() => setStore(false)} />}</AnimatePresence>
+      <AnimatePresence>{toss && <CapToss grad={grad} lang={lang} onClose={() => setToss(false)} onCard={() => { setToss(false); setCard(true); }} />}</AnimatePresence>
+      <AnimatePresence>{years && <YearsIntro grad={grad} lang={lang} onDone={endYears} />}</AnimatePresence>
       {card && <GradCard grad={grad} lang={lang} onClose={() => setCard(false)} />}
 
       {/* Feedback toast (with undo) */}
@@ -593,7 +608,7 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
   const tasks = s.tasks ?? s.steps.map((x) => ({ text: x, how: undefined, act: undefined }));
   const runAct = (k: number) => {
     const a = tasks[k]?.act; if (!a) return;
-    if (a.type === 'form') { setForm(form === k ? null : k); return; }
+    if (a.type === 'form' || a.type === 'image') { setForm(form === k ? null : k); return; }
     if (a.type === 'link' && a.url) openUrl(a.url);
     else if (a.type === 'map') onMap();
     else if (a.type === 'inbox') onInbox();
@@ -648,6 +663,12 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
                   {task.how && <p className="mt-1.5 text-[13px] leading-relaxed text-ink-600">{rich(k, tx(task.how, lang))}</p>}
                 </div>
               </div>
+              {form === k && task.act?.type === 'image' && task.act.url && (
+                <figure className="mt-3 overflow-hidden rounded-2xl bg-card ring-1 ring-black/10">
+                  <a href={task.act.url} target="_blank" rel="noopener noreferrer"><img src={task.act.url} alt={tx(task.text, lang).replace(/[[\]]/g, '')} className="block w-full" loading="lazy" /></a>
+                  <figcaption className="p-2.5 text-xs text-ink-600">{L('الخريطة المعتمدة من المنظمين. اضغطها تكبر.', 'The organizers’ approved map. Tap to enlarge.')}</figcaption>
+                </figure>
+              )}
               {form === k && task.act?.form && (
                 <TaskForm kind={task.act.form} grad={grad} lang={lang} onDone={() => { tickOn(k); setForm(null); }} />
               )}

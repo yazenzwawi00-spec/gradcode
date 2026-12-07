@@ -1,0 +1,146 @@
+'use client';
+/**
+ * The ceremony-day store: the graduation book (printed or digital) and extra guest tickets.
+ * DEMO ONLY: sample items and prices from data/store.json, no real payment and no card fields.
+ * Orders are kept on this device (gc-orders) so the confirmation and tickets can be shown again.
+ */
+import { AnimatePresence, motion } from 'motion/react';
+import { Minus, Plus, ShoppingBag, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import storeDoc from '@/data/store.json';
+import { num, tx, type Lang, type Text } from '@/lib/i18n';
+import type { Grad } from '@/lib/personalize';
+import { sfx } from '@/lib/sound';
+import Ticket from '../ui/Ticket';
+
+interface Item { id: string; icon: string; price: number; max: number; name: Text; desc: Text }
+interface Order { no: string; at: string; lines: { id: string; qty: number }[]; total: number }
+const ITEMS = (storeDoc as { items: Item[] }).items;
+const CUR = (storeDoc as { currency: Text }).currency;
+const read = (): Order[] => { try { return JSON.parse(localStorage.getItem('gc-orders') ?? '[]'); } catch { return []; } };
+
+/** A small QR-style square drawn from the order number (a stand-in for the real receipt code). */
+function OrderCode({ value }: { value: string }) {
+  const n = 21; let h = 2166136261;
+  const cells: boolean[] = [];
+  for (let k = 0; k < n * n; k++) { h ^= value.charCodeAt(k % value.length) + k; h = Math.imul(h, 16777619) >>> 0; cells.push((h & 7) > 3); }
+  const finder = (x: number, y: number) => [[0, 0], [n - 7, 0], [0, n - 7]].some(([a, b]) => x >= a && x < a + 7 && y >= b && y < b + 7);
+  const inFinder = (x: number, y: number) => { for (const [a, b] of [[0, 0], [n - 7, 0], [0, n - 7]]) { if (x >= a && x < a + 7 && y >= b && y < b + 7) { const dx = x - a, dy = y - b; return dx === 0 || dy === 0 || dx === 6 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4); } } return false; };
+  return (
+    <svg viewBox={`-1 -1 ${n + 2} ${n + 2}`} className="size-36" role="img" aria-label={value}>
+      <rect x="-1" y="-1" width={n + 2} height={n + 2} fill="#fff" />
+      {Array.from({ length: n * n }, (_, k) => { const x = k % n, y = Math.floor(k / n); const on = finder(x, y) ? inFinder(x, y) : cells[k]; return on ? <rect key={k} x={x} y={y} width="1" height="1" fill="#0b2a1c" /> : null; })}
+    </svg>
+  );
+}
+
+export default function Store({ grad, lang, onClose, focus }: { grad: Grad; lang: Lang; onClose: () => void; focus?: string }) {
+  const ar = lang === 'ar';
+  const L = (a: string, e: string) => (ar ? a : e);
+  const [qty, setQty] = useState<Record<string, number>>(() => (focus ? { [focus]: 1 } : {}));
+  const [step, setStep] = useState<'shop' | 'check' | 'done'>('shop');
+  const [order, setOrder] = useState<Order | null>(null);
+  const [past, setPast] = useState<Order[]>([]);
+  useEffect(() => { setPast(read()); }, []);
+  const lines = ITEMS.filter((i) => (qty[i.id] ?? 0) > 0);
+  const total = lines.reduce((a, i) => a + i.price * qty[i.id], 0);
+  const count = lines.reduce((a, i) => a + qty[i.id], 0);
+  const money = (v: number) => `${num(v, lang)} ${tx(CUR, lang)}`;
+  const set = (id: string, v: number, max: number) => { sfx.tick(); setQty({ ...qty, [id]: Math.max(0, Math.min(max, v)) }); };
+  const place = () => {
+    const o: Order = { no: `GC57-${grad.graduate_id.replace(/\D/g, '').slice(-4)}-${String(Date.now()).slice(-5)}`, at: new Date().toISOString(), lines: lines.map((i) => ({ id: i.id, qty: qty[i.id] })), total };
+    try { localStorage.setItem('gc-orders', JSON.stringify([o, ...read()].slice(0, 10))); } catch { /* blocked */ }
+    setOrder(o); setPast(read()); setStep('done'); sfx.done();
+  };
+  const tickets = order?.lines.find((l) => l.id === 'ticket')?.qty ?? 0;
+
+  return (
+    <motion.div role="dialog" aria-modal="true" aria-label={L('متجر الحفل', 'Ceremony store')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[75] flex flex-col bg-sand-50">
+      <header className="flex items-center gap-2 border-b border-black/5 px-4 py-3">
+        <ShoppingBag className="size-5 text-brand-700" />
+        <p className="flex-1 text-lg font-extrabold">{L('متجر الحفل', 'Ceremony store')}</p>
+        <span className="rounded-full bg-gold-100 px-2.5 py-1 text-[11px] font-bold text-ink-900">{L('تجريبي · أسعار مثال', 'Demo · sample prices')}</span>
+        <button onClick={onClose} aria-label={L('إغلاق', 'Close')} className="grid size-10 place-items-center rounded-full bg-card ring-1 ring-black/5"><X className="size-5" /></button>
+      </header>
+      <div className="mx-auto w-full max-w-lg flex-1 overflow-y-auto overscroll-contain px-4 pb-32 pt-4">
+        <AnimatePresence mode="wait">
+          {step === 'shop' && (
+            <motion.div key="shop" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-3">
+              <p className="text-sm text-ink-600">{L('كل شي لليوم الكبير في مكان واحد. اختر الكمية، وكمّل الطلب تحت.', 'Everything for the big day in one place. Pick quantities, then check out below.')}</p>
+              {ITEMS.map((i) => {
+                const q = qty[i.id] ?? 0;
+                return (
+                  <article key={i.id} className={`rounded-3xl bg-card p-4 shadow-sm ring-1 ${q ? 'ring-2 ring-brand-600' : 'ring-black/5'}`}>
+                    <div className="flex gap-3">
+                      <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gold-100 text-3xl" aria-hidden>{i.icon}</span>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="font-extrabold leading-snug">{tx(i.name, lang)}</h3>
+                        <p className="mt-0.5 text-xs leading-relaxed text-ink-600">{tx(i.desc, lang)}</p>
+                      </div>
+                    </div>
+                    <div className="mt-3 flex items-center justify-between">
+                      <p className="text-lg font-extrabold text-brand-700">{money(i.price)}</p>
+                      <div className="flex items-center gap-2" role="group" aria-label={tx(i.name, lang)}>
+                        <button onClick={() => set(i.id, q - 1, i.max)} disabled={!q} aria-label={L('أنقص', 'Less')} className="grid size-10 place-items-center rounded-xl bg-sand-100 ring-1 ring-black/10 disabled:opacity-35"><Minus className="size-4" /></button>
+                        <span className="w-8 text-center text-lg font-bold tabular-nums" aria-live="polite">{num(q, lang)}</span>
+                        <button onClick={() => set(i.id, q + 1, i.max)} disabled={q >= i.max} aria-label={L('زِد', 'More')} className="grid size-10 place-items-center rounded-xl bg-brand-700 text-white disabled:opacity-35"><Plus className="size-4" /></button>
+                      </div>
+                    </div>
+                    {q >= i.max && <p className="mt-1 text-xs text-ink-600">{L(`الحد ${num(i.max, lang)} لكل خريج`, `Limit ${i.max} per graduate`)}</p>}
+                  </article>
+                );
+              })}
+              {past.length > 0 && (
+                <details className="rounded-2xl bg-card p-3 text-sm ring-1 ring-black/5">
+                  <summary className="cursor-pointer font-bold">{L(`طلباتك السابقة (${num(past.length, lang)})`, `Your past orders (${past.length})`)}</summary>
+                  <ul className="mt-2 space-y-1 text-ink-600">{past.map((o) => <li key={o.no} dir="ltr" className="text-end">{o.no} · {money(o.total)}</li>)}</ul>
+                </details>
+              )}
+            </motion.div>
+          )}
+          {step === 'check' && (
+            <motion.div key="check" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-3">
+              <h2 className="text-xl font-extrabold">{L('راجع طلبك', 'Review your order')}</h2>
+              <ul className="divide-y divide-black/5 rounded-3xl bg-card px-4 ring-1 ring-black/5">
+                {lines.map((i) => <li key={i.id} className="flex items-center gap-3 py-3"><span aria-hidden>{i.icon}</span><span className="flex-1 text-sm font-semibold">{tx(i.name, lang)} × {num(qty[i.id], lang)}</span><b>{money(i.price * qty[i.id])}</b></li>)}
+                <li className="flex items-center py-3 text-lg"><span className="flex-1 font-extrabold">{L('المجموع', 'Total')}</span><b className="text-brand-700">{money(total)}</b></li>
+              </ul>
+              <div className="rounded-2xl bg-gold-100 p-3.5 text-sm leading-relaxed">
+                <b>{L('هذا متجر تجريبي.', 'This is a demo store.')}</b> {L('ما فيه دفع حقيقي ولا نطلب بيانات بطاقة. في النسخة الحقيقية يكون الدفع من بوابة الجامعة الرسمية.', 'No real payment and no card details. In the real version payment goes through the university’s official gateway.')}
+              </div>
+              <p className="text-xs text-ink-600">{L(`الطلب باسم ${grad.name} · ${grad.student_id}`, `Order for ${grad.name} · ${grad.student_id}`)}</p>
+            </motion.div>
+          )}
+          {step === 'done' && order && (
+            <motion.div key="done" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col items-center text-center">
+              <p className="text-4xl" aria-hidden>✅</p>
+              <h2 className="mt-2 text-2xl font-extrabold">{L('تم طلبك!', 'Order placed!')}</h2>
+              <p className="mt-1 text-sm text-ink-600">{L('ورّ هذا الرمز عند نقطة الكتيّب يوم الحفل.', 'Show this code at the booklet point on the day.')}</p>
+              <div className="mt-4 rounded-3xl bg-white p-3 shadow-sm ring-1 ring-black/10"><OrderCode value={order.no} /></div>
+              <p className="mt-2 font-mono text-sm tracking-wider" dir="ltr">{order.no}</p>
+              <p className="text-xs text-ink-400">{L('رمز تجريبي', 'Demo code')} · {money(order.total)}</p>
+              {tickets > 0 && (
+                <div className="mt-6 w-full space-y-3 text-start">
+                  <p className="text-sm font-bold">🎟️ {L('تذاكرك الإضافية', 'Your extra tickets')}</p>
+                  {Array.from({ length: tickets }, (_, k) => <Ticket key={k} name={L(`ضيف إضافي ${num(k + 1, lang)}`, `Extra guest ${k + 1}`)} no={`${order.no}-${k + 1}`} lang={lang} paid />)}
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+      <div className="fixed inset-x-0 bottom-0 border-t border-black/5 bg-sand-50/95 px-4 pb-6 pt-3 backdrop-blur">
+        <div className="mx-auto max-w-lg">
+          {step === 'shop' && <button disabled={!count} onClick={() => setStep('check')} className="flex min-h-14 w-full items-center justify-between rounded-2xl bg-brand-700 px-5 text-base font-extrabold text-white disabled:opacity-40">
+            <span>{count ? L(`كمّل الطلب (${num(count, lang)})`, `Check out (${count})`) : L('اختر شي من فوق', 'Pick something above')}</span><span>{money(total)}</span></button>}
+          {step === 'check' && <div className="flex gap-2">
+            <button onClick={() => setStep('shop')} className="min-h-14 rounded-2xl px-5 text-sm font-bold ring-1 ring-black/10">{L('رجوع', 'Back')}</button>
+            <button onClick={place} className="min-h-14 flex-1 rounded-2xl bg-brand-700 text-base font-extrabold text-white">{L(`أكّد الطلب التجريبي · ${money(total)}`, `Confirm demo order · ${money(total)}`)}</button>
+          </div>}
+          {step === 'done' && <button onClick={onClose} className="min-h-14 w-full rounded-2xl bg-brand-700 text-base font-extrabold text-white">{L('تم، ارجع للرئيسية', 'Done, back home')}</button>}
+        </div>
+      </div>
+    </motion.div>
+  );
+}

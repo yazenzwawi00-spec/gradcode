@@ -45,7 +45,7 @@ export function personalFacts(stationId: string, g: Grad | null, lang: Lang): Fa
       { icon: '↔️', label: L('الصف', 'Row'), value: num(g.seat_row, lang) },
       { icon: '💺', label: L('المقعد', 'Seat'), value: num(g.seat_number, lang) },
     ],
-    certificate: [
+    march: [
       { icon: '🚩', label: L('مجموعتك', 'Your group'), value: en(g.march_group, lang) },
       { icon: '🔢', label: L('ترتيب كليتك', 'College order'), value: num(g.college_order_in_march, lang) },
     ],

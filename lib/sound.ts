@@ -62,6 +62,24 @@ export const sfx = {
     seq.forEach(([f, at, d]) => brass(f, at, d));
     [N.C4, N.E4, N.G4].forEach((f) => note(f, 1.62, 0.9, 'triangle', 0.18));
   },
+  /** A crowd clapping for ~2.5 s: many short bursts of filtered noise at random moments (made in code, no recording). */
+  applause: (seconds = 2.6) => {
+    const c = ac(); if (!c || !master) return;
+    const len = Math.floor(c.sampleRate * 0.05), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let k = 0; k < len; k++) d[k] = (Math.random() * 2 - 1) * Math.exp(-k / (len / 6));
+    const out = c.createGain(); out.connect(master);
+    const t0 = c.currentTime;
+    out.gain.setValueAtTime(0.0001, t0); out.gain.exponentialRampToValueAtTime(0.9, t0 + 0.35);
+    out.gain.setValueAtTime(0.9, t0 + seconds * 0.6); out.gain.exponentialRampToValueAtTime(0.0001, t0 + seconds);
+    const claps = Math.round(seconds * 70);
+    for (let k = 0; k < claps; k++) {
+      const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      src.buffer = buf; f.type = 'bandpass'; f.frequency.value = 900 + Math.random() * 1800; f.Q.value = 0.9;
+      g.gain.value = 0.25 + Math.random() * 0.35;
+      src.connect(f); f.connect(g); g.connect(out);
+      src.start(t0 + Math.random() * seconds);
+    }
+  },
   /** Everything finished: a big chord. */
   graduate: () => {
     sfx.fanfare();

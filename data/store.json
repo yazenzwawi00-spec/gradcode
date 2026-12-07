@@ -1,0 +1,21 @@
+{
+  "_note": "SAMPLE items and prices for the demo. Real items, prices and payment come from the organizers.",
+  "currency": { "ar": "ريال", "en": "SAR" },
+  "items": [
+    {
+      "id": "book-print", "icon": "📘", "price": 75, "max": 3,
+      "name": { "ar": "كتاب التخرج (مطبوع)", "en": "Graduation book (printed)" },
+      "desc": { "ar": "أسماء كل خريجي وخريجات الدفعة ٥٧، فقرات الحفل، وصور وتفاصيل اليوم. تستلمه يوم الحفل من نقطة الكتيّب.", "en": "Every Class of 57 graduate’s name, the ceremony programme, photos and details of the day. Pick it up on the day at the booklet point." }
+    },
+    {
+      "id": "book-digital", "icon": "📱", "price": 25, "max": 1,
+      "name": { "ar": "كتاب التخرج (نسخة رقمية)", "en": "Graduation book (digital)" },
+      "desc": { "ar": "نفس الكتاب بصيغة PDF، يوصلك بعد الحفل على جوالك.", "en": "The same book as a PDF, sent to your phone after the ceremony." }
+    },
+    {
+      "id": "ticket", "icon": "🎟️", "price": 50, "max": 4,
+      "name": { "ar": "تذكرة ضيف إضافية", "en": "Extra guest ticket" },
+      "desc": { "ar": "فوق دعوتيك المجانية. كل تذكرة لشخص واحد ولها باركود يُمسح عند البوابة.", "en": "On top of your two free invitations. Each ticket is for one person with a barcode scanned at the gate." }
+    }
+  ]
+}

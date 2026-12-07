@@ -22,4 +22,5 @@ console.log(`preview/dist/index.html ${(html.length / 1024).toFixed(0)} KB`);
 // The 3D campus map is its own small page; ship it next to index.html (publish both).
 cpSync('public/campus-3d', 'preview/dist/campus-3d', { recursive: true });
 cpSync('public/stadium-map', 'preview/dist/stadium-map', { recursive: true });
+cpSync('public/official', 'preview/dist/official', { recursive: true });
 for (const f of ['tour.mp4', 'icon-192.png', 'og.png']) cpSync(`public/${f}`, `preview/dist/${f}`);

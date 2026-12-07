@@ -397,19 +397,19 @@
         "en": "Invitations"
       },
       "question": {
-        "ar": "من أدعو، وكيف؟",
-        "en": "Who can I invite, and how?"
+        "ar": "من أدعو مجانًا، وكيف؟",
+        "en": "Who can I invite for free, and how?"
       },
       "opens_at": "2027-04-01T08:00:00+03:00",
       "closes_at": "2027-04-10T23:59:00+03:00",
       "summary": {
-        "ar": "لكل خريج دعوتان للضيوف. كل دعوة لشخص واحد وتُمسح عند البوابة مرة واحدة.",
-        "en": "Each graduate gets two guest invitations. Each is for one person and is scanned once at the gate."
+        "ar": "لك دعوتين مجانًا لشخصين تختارهم. كل دعوة لشخص واحد، فيها باركود يُمسح عند البوابة مرة وحدة.",
+        "en": "You can invite two people for free. Each invitation is for one person and has a barcode scanned once at the gate."
       },
       "steps": [
         {
-          "ar": "أرسل لكل ضيف رابطه",
-          "en": "Send each guest their link"
+          "ar": "ادعُ شخصين مجانًا وأرسل لكل واحد تذكرته",
+          "en": "Invite two people for free and send each their ticket"
         },
         {
           "ar": "قل لأهلك وين يدخلون",
@@ -433,11 +433,11 @@
         "ar": "آخر موعد لتسجيل الضيوف ١٠ أبريل",
         "en": "Register guests by 10 April"
       },
-      "source": "تعليمات حفل الدفعة ٥٦",
+      "source": "تحديث المنظمين ٧ ديسمبر: دعوتان مجانيتان لكل خريج",
       "view": "invitations",
       "short": {
-        "ar": "أرسل دعواتك لأهلك قبل ١٠ أبريل",
-        "en": "Send your invitations to your family before 10 April"
+        "ar": "ادعُ شخصين مجانًا قبل ١٠ أبريل",
+        "en": "Invite two people for free before 10 April"
       },
       "check": {
         "ar": "تأكد إن الدعوات وصلت لأهلك",
@@ -458,20 +458,20 @@
         }
       },
       "label": {
-        "ar": "أرسل الدعوات",
-        "en": "Send invitations"
+        "ar": "ادعُ شخصين مجانًا",
+        "en": "Invite two guests free"
       },
       "icon": "💌",
       "stage": "before",
       "tasks": [
         {
           "text": {
-            "ar": "[أرسل لكل ضيف رابطه]",
-            "en": "[Send each guest their link]"
+            "ar": "[ادعُ شخصين مجانًا] وأرسل لكل واحد تذكرته",
+            "en": "[Invite two people for free] and send each their ticket"
           },
           "how": {
-            "ar": "اضغط الكلمة، واضغط «أرسل» جنب كل ضيف، واختر واتساب.",
-            "en": "Tap it, then “Send” next to each guest, and pick WhatsApp."
+            "ar": "اضغط الكلمة، اكتب اسم كل ضيف ورقمه، وأرسل له تذكرته بالباركود.",
+            "en": "Tap it, type each guest’s name and number, and send them their barcode ticket."
           },
           "act": {
             "type": "form",
@@ -650,17 +650,17 @@
       "opens_at": "2027-04-14T22:30:00+03:00",
       "closes_at": "2027-04-15T14:59:00+03:00",
       "summary": {
-        "ar": "أمن الجامعة يوجه كل فئة إلى مواقفها. أقرب المواقف للاستاد ٥٤ و٥٩ و٦٠.",
-        "en": "Security guides each group to its lots. The closest to the stadium are 54, 59 and 60."
+        "ar": "حسب الخطة المعتمدة: كل فئة لها مواقفها، وخط حافلات يوصلها لنقطة الملعب ١ أو ٢.",
+        "en": "Per the approved plan: each group has its own lots and a bus line to stadium stop 1 or 2."
       },
       "steps": [
         {
-          "ar": "ادخل الجامعة من البوابة المخصصة لك",
-          "en": "Enter campus by your assigned gate"
+          "ar": "شوف خريطة المواقف المعتمدة",
+          "en": "See the approved parking map"
         },
         {
-          "ar": "وقّف في موقفك",
-          "en": "Park in your lot"
+          "ar": "وقّف في مواقف فئتك",
+          "en": "Park in your group’s lots"
         },
         {
           "ar": "لو معك كبار سن، استخدم العربات",
@@ -668,19 +668,19 @@
         }
       ],
       "male": {
-        "ar": "الطلاب الساكنون خارج الجامعة: موقف P71",
-        "en": "Men living off campus: lot P71"
+        "ar": "الطلاب: مواقف ١٤، ١٨، ١٩، ٢٠، ٢٣، ٢٥، ٦٣، ٦٤، ٧١، ٧٧ (الأخضر)، والخط الأخضر يوصلكم لنقطة الملعب ١.",
+        "en": "Male students: lots 14, 18, 19, 20, 23, 25, 63, 64, 71, 77 (green); the green line takes you to stadium stop 1."
       },
       "female": {
-        "ar": "الطالبات الساكنات خارج الجامعة: موقف P1",
-        "en": "Women living off campus: lot P1"
+        "ar": "الطالبات: مواقف المدارس (الوردي)، والخط الوردي يوصلكم لنقطة الملعب ٢.",
+        "en": "Female students: the schools lots (pink); the pink line takes you to stadium stop 2."
       },
       "bring": [],
       "next_deadline": {
         "ar": "الحافلات تبدأ ٣:٠٠ م",
         "en": "Buses start at 3:00 PM"
       },
-      "source": "خطة دخول المركبات للدفعة ٥٦",
+      "source": "خريطة المواقف وحركة الحافلات المعتمدة (تحديث المنظمين ٧ ديسمبر)",
       "view": "map",
       "short": {
         "ar": "اختر وين توقف سيارتك يوم الحفل",
@@ -700,8 +700,8 @@
           "en": "Good! Come early; traffic starts at 3 PM."
         },
         "no": {
-          "ar": "أقرب موقف لك مكتوب فوق. أهلك يوقفون في المواقف ٥٤ و٥٩ و٦٠. اضغط «افتح الخريطة» وشوف الطريق.",
-          "en": "Your closest lot is shown above. Families use lots 54, 59 and 60. Tap “Open the map” to see the way."
+          "ar": "مواقفك مكتوبة فوق. اضغط «خريطة المواقف والحافلات المعتمدة» وشوف لون فئتك.",
+          "en": "Your lots are listed above. Tap “the approved parking and bus map” and find your colour."
         }
       },
       "label": {
@@ -717,25 +717,26 @@
       "tasks": [
         {
           "text": {
-            "ar": "ادخل الجامعة من [البوابة المخصصة لك]",
-            "en": "Enter campus by [your assigned gate]"
+            "ar": "شوف [خريطة المواقف والحافلات المعتمدة]",
+            "en": "See [the approved parking and bus map]"
           },
           "how": {
-            "ar": "اضغط الكلمة وشوف طريق السيارات على الخريطة.",
-            "en": "Tap to see the car routes on the map."
+            "ar": "كل لون فئة: العوائل أزرق، الطلاب أخضر، الطالبات وردي، الأساتذة برتقالي، كبار الزوار ذهبي.",
+            "en": "Each colour is a group: families blue, male students green, female students pink, faculty orange, VIPs gold."
           },
           "act": {
-            "type": "map"
+            "type": "image",
+            "url": "official/parking-buses.jpg"
           }
         },
         {
           "text": {
-            "ar": "وقّف في [موقفك]",
-            "en": "Park in [your lot]"
+            "ar": "وقّف في [مواقف فئتك]",
+            "en": "Park in [your group’s lots]"
           },
           "how": {
-            "ar": "أقرب موقف لك مكتوب فوق. تعال قبل ٣ العصر لأن الزحمة تبدأ بعدها.",
-            "en": "Your closest lot is shown above. Arrive before 3 PM; traffic builds after."
+            "ar": "مواقفك مكتوبة فوق. أهلك يوقفون في مواقف العوائل (١٠، ٤٢، ٤٨، ٥٨، ٥٩، ٧٢، ٧٣، ٨١) أو مواقف القنصلية.",
+            "en": "Your lots are listed above. Your family parks in the family lots (10, 42, 48, 58, 59, 72, 73, 81) or the consulate lots."
           },
           "act": {
             "type": "map"
@@ -771,41 +772,41 @@
       "opens_at": "2027-04-15T15:00:00+03:00",
       "closes_at": "2027-04-15T16:59:00+03:00",
       "summary": {
-        "ar": "حافلات ترددية من السكن ومن المواقف من ٣:٠٠ إلى ٥:٠٠ مساءً.",
-        "en": "Shuttle buses from housing and the lots, 3:00 to 5:00 PM."
+        "ar": "عند كل مجموعة مواقف نقطة حافلات. الحافلات توصلك لنقطة الملعب (١ أو ٢) وترجعك بعد الحفل.",
+        "en": "Each group of lots has a bus stop. Buses take you to stadium stop 1 or 2 and bring you back after the ceremony."
       },
       "steps": [
         {
-          "ar": "روح لمحطة ٣٠٣",
-          "en": "Go to stop 303"
+          "ar": "روح لأقرب نقطة حافلات لموقفك",
+          "en": "Go to the bus stop nearest your lot"
         },
         {
-          "ar": "اركب بين ٣:٠٠ و٥:٠٠ م",
-          "en": "Board between 3:00 and 5:00 PM"
+          "ar": "اركب خط فئتك",
+          "en": "Take your group’s line"
         },
         {
-          "ar": "انزل عند مبنى ٦٠",
-          "en": "Get off at Building 60"
+          "ar": "انزل عند نقطة الملعب، وامشِ لمكان تجمعك",
+          "en": "Get off at the stadium stop and walk to your gathering point"
         }
       ],
       "male": {
-        "ar": "",
-        "en": ""
+        "ar": "الطلاب: الخط الأخضر لنقطة الملعب ١. الساكنين: الخط البني من محطة ٣٠٣ لنقطة الملعب ٢.",
+        "en": "Male students: green line to stadium stop 1. Housing residents: brown line from station 303 to stadium stop 2."
       },
       "female": {
-        "ar": "",
-        "en": ""
+        "ar": "الطالبات: الخط الوردي من مواقف المدارس لنقطة الملعب ٢.",
+        "en": "Female students: pink line from the schools lots to stadium stop 2."
       },
       "bring": [],
       "next_deadline": {
         "ar": "التجمع قبل ٥:٠٠ م",
         "en": "Gather before 5:00 PM"
       },
-      "source": "خطة النقل للدفعة ٥٦",
+      "source": "خريطة المواقف وحركة الحافلات المعتمدة (تحديث المنظمين ٧ ديسمبر)",
       "view": "map",
       "short": {
-        "ar": "اركب الحافلة من محطة ٣٠٣ لو ما عندك سيارة",
-        "en": "Take the shuttle from stop 303 if you have no car"
+        "ar": "اركب خط حافلات فئتك لنقطة الملعب",
+        "en": "Take your group’s bus line to the stadium"
       },
       "check": {
         "ar": "تأكد إنك راكب قبل ٥:٠٠ م",
@@ -814,15 +815,15 @@
       "ask": {
         "q": {
           "ar": "بتجي بالحافلة؟",
-          "en": "Are you coming by shuttle bus?"
+          "en": "Are you coming by bus?"
         },
         "yes": {
-          "ar": "اركب من محطة ٣٠٣ بين ٣:٠٠ و٥:٠٠ م، وانزل عند مبنى ٦٠.",
-          "en": "Board at stop 303 between 3:00 and 5:00 PM and get off at Building 60."
+          "ar": "اركب خط فئتك من أقرب نقطة لموقفك بين ٣:٠٠ و٥:٠٠ م، وانزل عند نقطة الملعب.",
+          "en": "Take your line from the stop nearest your lot between 3:00 and 5:00 PM, and get off at the stadium stop."
         },
         "no": {
-          "ar": "تمام، روح على طول لمبنى التجمع قبل ٥:٠٠ م.",
-          "en": "Fine, go straight to your gathering building before 5:00 PM."
+          "ar": "تمام، روح على طول لمكان تجمعك قبل ٥:٠٠ م.",
+          "en": "Fine, go straight to your gathering point before 5:00 PM."
         }
       },
       "label": {
@@ -838,35 +839,36 @@
       "tasks": [
         {
           "text": {
-            "ar": "روح [لمحطة ٣٠٣]",
-            "en": "Go to [stop 303]"
+            "ar": "روح لأقرب [نقطة حافلات] لموقفك",
+            "en": "Go to the [bus stop] nearest your lot"
           },
           "how": {
-            "ar": "الطالبات: من مواقف مدارس الجامعة. اضغط الكلمة وشوف المحطة على الخريطة.",
-            "en": "Female students: the university schools lot. Tap to see the stop on the map."
+            "ar": "النقاط عليها علامة 🚌 في الخريطة المعتمدة. اضغط الكلمة وشوفها.",
+            "en": "Stops are marked 🚌 on the approved map. Tap to see them."
           },
           "act": {
-            "type": "map"
+            "type": "image",
+            "url": "official/parking-buses.jpg"
           }
         },
         {
           "text": {
-            "ar": "اركب بين ٣:٠٠ و٥:٠٠ م",
-            "en": "Board between 3:00 and 5:00 PM"
+            "ar": "اركب خط فئتك بين ٣:٠٠ و٥:٠٠ م",
+            "en": "Take your group’s line between 3:00 and 5:00 PM"
           },
           "how": {
-            "ar": "الحافلات تمشي طول هالوقت، لا تتأخر بعد ٥.",
-            "en": "Buses run the whole time; do not be later than 5."
+            "ar": "الطلاب أخضر، الطالبات وردي، الساكنين من محطة ٣٠٣ بني.",
+            "en": "Male students green, female students pink, housing residents brown from station 303."
           }
         },
         {
           "text": {
-            "ar": "انزل عند مبنى ٦٠",
-            "en": "Get off at Building 60"
+            "ar": "انزل عند نقطة الملعب، وامشِ لمكان تجمعك",
+            "en": "Get off at the stadium stop and walk to your gathering point"
           },
           "how": {
-            "ar": "ومنه امشِ لمبنى تجمعك.",
-            "en": "Then walk to your gathering building."
+            "ar": "نقطة ١ جنوب غرب الملعب، ونقطة ٢ جنوب شرقه.",
+            "en": "Stop 1 is south-west of the stadium, stop 2 south-east."
           }
         }
       ]
@@ -1112,38 +1114,38 @@
       ]
     },
     {
-      "id": "certificate",
+      "id": "march",
       "order": 10,
       "phase": {
         "ar": "داخل الاستاد وبعده",
         "en": "In the stadium and after"
       },
       "title": {
-        "ar": "الشهادة",
-        "en": "Certificate"
+        "ar": "المسيرة والاصطفاف",
+        "en": "The march and line-up"
       },
       "question": {
-        "ar": "كيف أصل للمنصة وأستلمها؟",
-        "en": "How do I reach the stage?"
+        "ar": "وين أصطف، وكيف أمشي في المسيرة؟",
+        "en": "Where do I line up, and how does the march go?"
       },
       "opens_at": "2027-04-15T20:00:00+03:00",
       "closes_at": "2027-04-15T22:29:00+03:00",
       "summary": {
-        "ar": "تبدأ المسيرة من الركن الجنوبي الشرقي وتدور عكس عقارب الساعة حتى تمر أمام المنصة. تابع موقع كليتك في الترتيب.",
-        "en": "The march starts at the south-east corner and goes counter-clockwise past the stage. See where your college walks."
+        "ar": "ما فيه استلام شهادات في الحفل. بدالها تصطف مع كليتك بالترتيب، وتمشي في المسيرة خلف علم كليتك وتمر قدام المنصة.",
+        "en": "There is no certificate handover at the ceremony. Instead you line up with your college in order and walk in the march behind your college flag, past the stage."
       },
       "steps": [
         {
-          "ar": "انتظر لين ينادون كليتك",
-          "en": "Wait for your college to be called"
+          "ar": "اصطف مع كليتك في مكان الاصطفاف",
+          "en": "Line up with your college"
         },
         {
-          "ar": "امشِ خلف علم كليتك",
-          "en": "Walk behind your college flag"
+          "ar": "امشِ خلف علم كليتك لما ينادونها",
+          "en": "Walk behind your college flag when it is called"
         },
         {
-          "ar": "استلم شهادتك قدام المنصة، وكمّل للمخرج",
-          "en": "Receive your certificate at the stage, then go to the exit"
+          "ar": "مرّ قدام المنصة وكمّل مع مجموعتك",
+          "en": "Pass in front of the stage and keep going with your group"
         }
       ],
       "male": {
@@ -1159,55 +1161,45 @@
         "ar": "",
         "en": ""
       },
-      "source": "حركة المسيرة",
+      "source": "تحديث المنظمين ٧ ديسمبر: لا يوجد استلام للشهادات، يُستبدل بالمسيرة والاصطفاف",
       "view": "stadium-march",
       "short": {
-        "ar": "امشِ في المسيرة، واستلم شهادتك",
-        "en": "Walk in the march and receive your certificate"
+        "ar": "اصطف مع كليتك، وامشِ في المسيرة",
+        "en": "Line up with your college and walk in the march"
       },
       "check": {
-        "ar": "تأكد إنك ماشي بترتيب كليتك",
-        "en": "Make sure you walk in your college order"
+        "ar": "تأكد إنك واقف بترتيب كليتك",
+        "en": "Make sure you stand in your college order"
       },
       "ask": {
         "q": {
-          "ar": "استلمت شهادتك؟",
-          "en": "Did you receive your certificate?"
+          "ar": "عرفت وين تصطف ومتى دور كليتك؟",
+          "en": "Do you know where to line up and when your college goes?"
         },
         "yes": {
-          "ar": "ألف مبروك يا خريج! 🎓 كمّل للمخرج.",
-          "en": "Congratulations, graduate! 🎓 Continue to the exit."
+          "ar": "ممتاز! خلك مع كليتك، ولما ينادونكم امشوا خلف العلم.",
+          "en": "Great! Stay with your college and walk behind the flag when called."
         },
         "no": {
-          "ar": "انتظر لين ينادون كليتك، وامشِ خلف علمها، واستلم شهادتك قدام المنصة.",
-          "en": "Wait for your college to be called, walk behind its flag and receive your certificate at the stage."
+          "ar": "شوف «بياناتك لهذي الخطوة» فوق: مجموعتك وترتيب كليتك. اضغط «علم كليتك» وشوف مسار المسيرة.",
+          "en": "See “Your details for this step” above: your group and college order. Tap “your college flag” to see the march route."
         }
       },
       "label": {
-        "ar": "استلم شهادتك",
-        "en": "Receive your certificate"
+        "ar": "اصطف وامشِ في المسيرة",
+        "en": "Line up and march"
       },
-      "icon": "📜",
+      "icon": "🚩",
       "stage": "during",
       "tasks": [
         {
           "text": {
-            "ar": "انتظر لين ينادون كليتك",
-            "en": "Wait for your college to be called"
+            "ar": "اصطف مع [كليتك] في مكان الاصطفاف",
+            "en": "Line up with [your college]"
           },
           "how": {
-            "ar": "بيوصلك تنبيه هنا في الموقع، وتشوف الدور على الشاشات.",
-            "en": "You get an alert here, and the screens show whose turn it is."
-          }
-        },
-        {
-          "text": {
-            "ar": "امشِ خلف [علم كليتك]",
-            "en": "Walk behind [your college flag]"
-          },
-          "how": {
-            "ar": "اضغط الكلمة وشوف كيف تمشي المسيرة.",
-            "en": "Tap to see how the march goes."
+            "ar": "ترتيب كليتك ومجموعتك مكتوب فوق. المنظمين يوقفونكم بالترتيب.",
+            "en": "Your college order and group are shown above. Organizers line you up in order."
           },
           "act": {
             "type": "detail"
@@ -1215,12 +1207,25 @@
         },
         {
           "text": {
-            "ar": "استلم شهادتك قدام المنصة، وكمّل للمخرج",
-            "en": "Receive your certificate at the stage, then go to the exit"
+            "ar": "امشِ خلف [علم كليتك] لما ينادونها",
+            "en": "Walk behind [your college flag] when it is called"
           },
           "how": {
-            "ar": "سلّم، وابتسم للكاميرا 📸، وكمّل بنفس الاتجاه.",
-            "en": "Shake hands, smile for the camera 📸, keep walking the same way."
+            "ar": "بيوصلك تنبيه هنا لما يقرب دور كليتك. اضغط الكلمة وشوف مسار المسيرة.",
+            "en": "You get an alert here when your college is next. Tap to see the march route."
+          },
+          "act": {
+            "type": "detail"
+          }
+        },
+        {
+          "text": {
+            "ar": "مرّ قدام المنصة وكمّل مع مجموعتك",
+            "en": "Pass in front of the stage and keep going with your group"
+          },
+          "how": {
+            "ar": "امشِ بهدوء وابتسم للكاميرا 📸، والمنظمين يوجهونك لنهاية المسار.",
+            "en": "Walk calmly and smile for the camera 📸; organizers guide you to the end of the route."
           }
         }
       ]

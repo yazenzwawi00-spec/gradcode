@@ -1,4 +1,5 @@
 'use client';
+import Ticket, { ticketNo } from '../ui/Ticket';
 import LangButton from '@/components/ui/LangButton';
 import { saveFile } from '@/lib/save-file';
 import { en, nameIn } from '@/lib/en';
@@ -49,6 +50,14 @@ export default function Journey(p: JourneyProps) {
   const [toast, setToast] = useState<string | null>(null);
   const [shareMsg, setShareMsg] = useState<ShareMsg | null>(null);
   const restored = useRef(false);
+  // A thank-you note the graduate wrote for the family (?note= on the shared link).
+  const [familyNote, setFamilyNote] = useState('');
+  const [guestTicket, setGuestTicket] = useState<{ k: number; name: string } | null>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    setFamilyNote((q.get('note') ?? '').slice(0, 180));
+    const k = Number(q.get('t')); if (k === 1 || k === 2) setGuestTicket({ k: k - 1, name: (q.get('n') ?? '').slice(0, 40) });
+  }, []);
 
   // Restore language and identity; a shared family link (?g=) opens that graduate's journey.
   useEffect(() => {
@@ -185,6 +194,18 @@ export default function Journey(p: JourneyProps) {
       </header>
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-36 pt-4">
+        {p.family && grad && guestTicket && (
+          <section className="mb-4">
+            <p className="mb-2 text-sm font-bold">🎟️ {lang === 'ar' ? 'تذكرتك للحفل، ورّها عند البوابة' : 'Your ceremony ticket, show it at the gate'}</p>
+            <Ticket name={guestTicket.name || (lang === 'ar' ? 'ضيف' : 'Guest')} no={ticketNo(grad.graduate_id, guestTicket.k)} lang={lang} />
+          </section>
+        )}
+        {p.family && grad && familyNote && (
+          <section className="mb-4 rounded-3xl bg-brand-800 p-5 text-white shadow-md ring-1 ring-gold-500/50">
+            <p className="text-xs font-semibold text-gold-400">💌 {lang === 'ar' ? `رسالة من ${grad.name.split(' ')[0]} لكم` : `A note from ${grad.name.split(' ')[0]}`}</p>
+            <p className="mt-2 whitespace-pre-wrap text-lg font-bold leading-relaxed">{familyNote}</p>
+          </section>
+        )}
         {p.live && grad && <GradLiveCard grad={grad} live={p.live} colleges={p.colleges} lang={lang} stationTitle={tx(stations[today.index]?.title, lang)} family={p.family} now={now} />}
         {today.phase === 'finished' && idx === today.index && (
           <p className="mb-3 rounded-2xl bg-gold-100 px-4 py-2.5 text-sm text-ink-900">
@@ -218,7 +239,7 @@ export default function Journey(p: JourneyProps) {
               <section className="space-y-2">
                 <StadiumView className="h-[340px] sm:h-[420px]" stadium={p.stadium} zones={zones} lang={lang} mode={stadiumMode}
                   highlightZone={myZone?.code ?? null} highlightCollege={grad?.college_code ?? null} seat={seat} route={route} playKey={playKey}
-                  labels={{ seat: ui('yourSeat', lang), stage: ui('stage', lang), you: lang === 'ar' ? 'أنت' : 'You', certificate: lang === 'ar' ? '🎓 هنا تستلم شهادتك' : '🎓 Receive your certificate' }} />
+                  labels={{ seat: ui('yourSeat', lang), stage: ui('stage', lang), you: lang === 'ar' ? 'أنت' : 'You', certificate: lang === 'ar' ? '🎓 هنا تمر قدام المنصة' : '🎓 You pass the stage here' }} />
                 <div className="flex flex-wrap items-center gap-2">
                   {(stadiumMode === 'route' || stadiumMode === 'march') && (
                     <button onClick={() => setPlayKey((k) => k + 1)} className="rounded-full bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm active:scale-[.98]">

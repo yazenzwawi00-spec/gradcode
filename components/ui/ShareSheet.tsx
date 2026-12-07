@@ -3,9 +3,10 @@ import { Check, Copy, Share2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { canNativeShare, copyText, whatsapp } from '@/lib/share';
-import type { Lang } from '@/lib/i18n';
+import { num, type Lang } from '@/lib/i18n';
 
-export interface ShareMsg { title: string; text: string; url?: string }
+/** `noteKey`: let the sender add a short personal note (kept on this device under that key); it is added to the text and to the link (?note=). */
+export interface ShareMsg { title: string; text: string; url?: string; noteKey?: string }
 
 /**
  * One share sheet for the whole site. Every button here visibly does something, wherever the site runs:
@@ -16,10 +17,15 @@ export default function ShareSheet({ msg, lang, onClose, onSent }: { msg: ShareM
   const L = (a: string, e: string) => (ar ? a : e);
   const [copied, setCopied] = useState<'idle' | 'ok' | 'fail'>('idle');
   const [native, setNative] = useState(false);
-  useEffect(() => { setCopied('idle'); setNative(canNativeShare()); }, [msg]);
-  const full = msg ? (msg.url ? `${msg.text}\n${msg.url}` : msg.text) : '';
+  const [note, setNote] = useState('');
+  useEffect(() => { setCopied('idle'); setNative(canNativeShare()); try { setNote(msg?.noteKey ? localStorage.getItem(msg.noteKey) ?? '' : ''); } catch { /* blocked */ } }, [msg]);
+  const keep = (v: string) => { setNote(v); try { if (msg?.noteKey) localStorage.setItem(msg.noteKey, v); } catch { /* blocked */ } };
+  const n = note.trim();
+  const url = msg?.url && n ? (() => { const u = new URL(msg.url!); u.searchParams.set('note', n); return u.toString(); })() : msg?.url;
+  const text = msg ? (n ? `💌 ${n}\n\n${msg.text}` : msg.text) : '';
+  const full = msg ? (url ? `${text}\n${url}` : text) : '';
   const copy = async () => { const ok = await copyText(full); setCopied(ok ? 'ok' : 'fail'); if (ok) onSent?.(); };
-  const share = async () => { try { await navigator.share({ title: msg!.title, text: msg!.text, url: msg!.url }); onSent?.(); onClose(); } catch { /* cancelled */ } };
+  const share = async () => { try { await navigator.share({ title: msg!.title, text, url }); onSent?.(); onClose(); } catch { /* cancelled */ } };
   return (
     <AnimatePresence>
       {msg && (<>
@@ -30,6 +36,15 @@ export default function ShareSheet({ msg, lang, onClose, onSent }: { msg: ShareM
             <p className="flex-1 text-lg font-extrabold">{msg.title}</p>
             <button autoFocus onClick={onClose} aria-label={L('إغلاق', 'Close')} className="grid size-10 place-items-center rounded-full bg-card ring-1 ring-black/5"><X className="size-5" /></button>
           </div>
+          {msg.noteKey && (
+            <label className="mt-2 block">
+              <span className="text-sm font-bold">{L('💌 كلمة شكر لأهلك (اختياري)', '💌 A thank-you note for your family (optional)')}</span>
+              <textarea value={note} onChange={(e) => keep(e.target.value.slice(0, 180))} rows={2} maxLength={180}
+                placeholder={L('مثال: شكرًا يمه ويبه، هذا التخرج لكم قبل لي ❤️', 'e.g. Mom, Dad: this graduation is yours before it is mine ❤️')}
+                className="mt-1 w-full resize-none rounded-2xl bg-card p-3 text-sm ring-1 ring-black/10 focus:outline-none focus:ring-2 focus:ring-brand-600" />
+              <span className="text-xs text-ink-600">{L('تطلع لهم أول ما يفتحون الرابط.', 'They see it first when they open the link.')} {num(note.length, lang)}/{num(180, lang)}</span>
+            </label>
+          )}
           <p className="mt-1 text-sm text-ink-600">{L('هذي الرسالة اللي بتوصلهم:', 'This is the message they will get:')}</p>
           <div className="mt-2 max-h-40 select-all overflow-y-auto whitespace-pre-wrap rounded-2xl bg-card p-3.5 text-sm leading-relaxed ring-1 ring-black/5">{full}</div>
           <div className="mt-4 grid gap-2.5">
