@@ -322,23 +322,6 @@ export default function GuidedJourney(p: {
         <GradId grad={grad} lang={lang} done={doneCount} total={n} onCard={() => setCard(true)} />
         <div className="h-4" />
         {cur !== -1 && !isCeremonyDay(now, ceremony) && next && <div className="mb-4"><TodayCard s={next} open={stationState(next, now) !== 'upcoming'} now={now} lang={lang} onStart={() => openNode(cur)} onRemind={remindAll} onShare={shareFamily} /></div>}
-        {now.getTime() < Date.parse(ceremony) + 86_400_000 && (
-          <div id="home" className="mb-5"><TowerCountdown now={now} ceremony={ceremony} lang={lang} onLive={() => setService('stream')}
-            onTry={!p.preview && now.getTime() < Date.parse(stations[0].opens_at) ? () => p.setPreview(new Date('2027-04-15T17:30:00+03:00').toISOString()) : undefined} /></div>
-        )}
-        {/* Four shortcuts; everything else lives in the tabs above */}
-        <div className="mt-4 grid grid-cols-4 gap-2">
-          {([
-            [Route, L('مسار التخرج', 'Graduation path'), () => { setTab('path'); window.scrollTo({ top: 0 }); }],
-            [Ticket, L('تذاكري', 'Tickets'), () => setService('exchange')],
-            [Radio, L('البث', 'Live'), () => setService('stream')],
-            [LifeBuoy, L('مساعدة', 'Help'), () => setHelp(true)],
-          ] as [typeof Ticket, string, () => void][]).map(([Icon, name, go]) => (
-            <button key={name} onClick={() => { sfx.tick(); go(); }} className="flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl bg-card p-2 text-center shadow-sm ring-1 ring-black/5 hover:ring-brand-600 active:scale-[.98]">
-              <span className="octa grid size-11 place-items-center bg-brand-50"><Icon className="size-[22px] text-brand-700" aria-hidden strokeWidth={1.8} /></span><span className="text-xs font-bold leading-tight">{name}</span>
-            </button>
-          ))}
-        </div>
         </>}
         {tab === 'path' && <>
         <h2 className="text-xl font-extrabold">{L('مسار التخرج', 'Graduation path')}</h2>
@@ -604,8 +587,8 @@ export default function GuidedJourney(p: {
 
       {confetti && <Confetti reduce={!!reduce} />}
       <AnimatePresence>{pathIntro && <PathPreview stations={stations} lang={lang} onClose={() => setPathIntro(false)} />}</AnimatePresence>
-      {/* Outside the path, one pill always brings you back to it (above the demo badge when that is showing). */}
-      {tab !== 'path' && (
+      {/* On news, services and the other tabs, one pill brings you back to the path (home already has the next-step card). */}
+      {tab !== 'path' && tab !== 'home' && (
         <button onClick={goPath} style={{ bottom: `calc(${demoOn ? 64 : 16}px + env(safe-area-inset-bottom))` }}
           className="fixed start-1/2 z-30 inline-flex min-h-12 -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-brand-700 px-5 text-base font-bold text-white shadow-lg ring-2 ring-white/70 rtl:translate-x-1/2">
           <Route className="size-5" aria-hidden />{L('ارجع للمسار', 'Back to my path')}{next ? <span className="font-medium text-white/85">· {L(`الخطوة ${num(cur + 1, lang)}`, `step ${cur + 1}`)}</span> : null}
