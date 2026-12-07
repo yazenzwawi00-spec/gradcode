@@ -4,18 +4,19 @@ import { useEffect, useRef, useState } from 'react';
 import { en, nameIn } from '@/lib/en';
 import { num, type Lang } from '@/lib/i18n';
 import type { Grad } from '@/lib/personalize';
+import { EMBLEM_TEAL, EMBLEM_WHITE, WORD_TEAL, WORD_WHITE } from '@/lib/brand';
 
-/** University mark. A drawn placeholder: swap it for the official KFUPM logo before launch. */
-export function UniMark({ className = 'size-10' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 64 64" className={className} role="img" aria-label="KFUPM">
-      <circle cx="32" cy="32" r="30" fill="#00843d" stroke="#d4af37" strokeWidth="3" />
-      <circle cx="32" cy="32" r="23" fill="none" stroke="#ffffff55" strokeWidth="1" />
-      <path d="M32 15 L44 21 V33 C44 41 38 46 32 49 C26 46 20 41 20 33 V21 Z" fill="#fff" />
-      <path d="M26 34 L32 22 L38 34 M28 30 H36" fill="none" stroke="#00843d" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M24 40 H40" stroke="#d4af37" strokeWidth="2.4" strokeLinecap="round" />
-    </svg>
-  );
+/** KFUPM emblem. `auto` = teal in light mode, white in dark mode; `white` for green backgrounds. */
+export function UniMark({ className = 'h-9', tone = 'auto' }: { className?: string; tone?: 'auto' | 'white' }) {
+  if (tone === 'white') return <img src={EMBLEM_WHITE} alt="KFUPM" className={`w-auto ${className}`} />;
+  return (<>
+    <img src={EMBLEM_TEAL} alt="KFUPM" className={`w-auto dark:hidden ${className}`} />
+    <img src={EMBLEM_WHITE} alt="KFUPM" className={`hidden w-auto dark:block ${className}`} />
+  </>);
+}
+/** KFUPM emblem + wordmark. */
+export function UniWordmark({ className = 'h-7', tone = 'white' }: { className?: string; tone?: 'teal' | 'white' }) {
+  return <img src={tone === 'white' ? WORD_WHITE : WORD_TEAL} alt="KFUPM" className={`w-auto ${className}`} />;
 }
 
 const PHOTO_KEY = (id: string) => `gc-photo-${id}`;
@@ -63,13 +64,12 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
       </svg>
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-400 via-gold-500 to-gold-400" aria-hidden />
 
-      <div className="relative flex items-center gap-2.5">
-        <UniMark className="size-9 shrink-0" />
-        <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate text-[13px] font-bold">{L('جامعة الملك فهد للبترول والمعادن', 'King Fahd University of Petroleum & Minerals')}</p>
+      <div className="relative flex items-center gap-3">
+        <UniWordmark className="h-6 shrink-0 sm:h-7" />
+        <div className="min-w-0 flex-1 border-s border-white/25 ps-3 leading-tight">
+          <p className="text-[12px] font-bold leading-snug">{L('جامعة الملك فهد للبترول والمعادن', 'King Fahd University of Petroleum & Minerals')}</p>
           <p className="text-[11px] text-white/70">{L('بطاقة خريج · الدفعة ٥٧', 'Graduate card · Class 57')}</p>
         </div>
-        <span className="shrink-0 rounded-full bg-gold-500 px-2.5 py-1 text-[11px] font-extrabold text-brand-900">🎓 {L('خريج', 'Graduate')}</span>
       </div>
 
       <div className="relative mt-5 flex items-center gap-4">

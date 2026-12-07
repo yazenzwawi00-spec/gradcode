@@ -1,4 +1,5 @@
 'use client';
+import { UniMark } from '../journey/GradId';
 import LangButton from '@/components/ui/LangButton';
 import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
@@ -44,7 +45,7 @@ export function Shell({ lang, setLang, onBack, title, subtitle, children, right,
         {banner}
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
           {onBack ? <button onClick={onBack} aria-label={lang === 'ar' ? 'رجوع' : 'Back'} className="grid size-10 place-items-center rounded-2xl bg-card text-lg shadow-sm ring-1 ring-black/5">{lang === 'ar' ? '→' : '←'}</button>
-            : <div className="grid size-10 place-items-center rounded-2xl bg-brand-700 text-xl text-white shadow-sm" aria-hidden>🎓</div>}
+            : <UniMark className="h-10" />}
           <div className="min-w-0 flex-1">
             <p className="truncate text-[15px] font-bold leading-tight">{title}</p>
             {subtitle && <p className="truncate text-xs text-ink-600">{subtitle}</p>}

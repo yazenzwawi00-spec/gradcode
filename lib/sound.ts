@@ -70,58 +70,91 @@ export const sfx = {
 };
 
 /**
- * Soft background music for the home page: an original, gentle loop made in code (warm pad chords + a light bell
- * arpeggio, D major, ~72 BPM). It fades in after the first tap, fades out when a step opens, and obeys the sound button.
+ * Upbeat background music for the home page: an original, celebratory loop made in code
+ * (124 BPM, D major, I–V–vi–IV): kick + clap + hi-hats, a bouncy bass, brass stabs and a fanfare lead.
+ * It fades in after the first tap, fades out when a step opens, and obeys the sound button.
  */
-const BAR = 60 / 72 * 4; // seconds per bar
+const BPM = 124;
+const S16 = 60 / BPM / 4; // one 16th note in seconds
 const MIDI = (m: number) => 440 * 2 ** ((m - 69) / 12);
-// D – Bm – G – A  (I–vi–IV–V), voiced low and close
-const CHORDS = [[50, 57, 62, 66], [47, 54, 59, 62], [43, 55, 59, 62], [45, 52, 57, 61]];
-const ARP = [[74, 78, 81, 78], [71, 74, 78, 74], [67, 71, 74, 79], [69, 73, 76, 73]];
+// D – A – Bm – G
+const ROOT = [38, 45, 47, 43];
+const CHORD = [[62, 66, 69], [61, 64, 69], [62, 66, 71], [62, 67, 71]];
+// Fanfare lead: [16th step, midi, length in 16ths] per bar; 8 bars, the last 4 answer the first 4
+const LEAD: [number, number, number][][] = [
+  [[0, 74, 2], [3, 74, 1], [4, 78, 2], [6, 81, 4], [12, 78, 2], [14, 81, 2]],
+  [[0, 81, 3], [3, 79, 1], [4, 78, 2], [6, 76, 2], [8, 73, 6]],
+  [[0, 74, 2], [3, 74, 1], [4, 78, 2], [6, 83, 4], [12, 81, 2], [14, 78, 2]],
+  [[0, 79, 3], [3, 78, 1], [4, 76, 2], [6, 74, 2], [8, 76, 6]],
+  [[0, 78, 2], [2, 81, 2], [4, 86, 6], [12, 85, 2], [14, 83, 2]],
+  [[0, 81, 3], [3, 78, 1], [4, 76, 4], [8, 73, 2], [10, 76, 2], [12, 81, 4]],
+  [[0, 83, 2], [2, 81, 2], [4, 78, 2], [6, 83, 4], [12, 81, 2], [14, 83, 2]],
+  [[0, 86, 3], [3, 83, 1], [4, 85, 4], [8, 86, 8]],
+];
 let bgGain: GainNode | null = null;
+let noise: AudioBuffer | null = null;
 let bgTimer: ReturnType<typeof setInterval> | null = null;
-let bgNext = 0, bgBar = 0;
+let bgNext = 0, bgStep = 0;
 
 function bgBus(c: AudioContext) {
   if (!bgGain) { bgGain = c.createGain(); bgGain.gain.value = 0.0001; bgGain.connect(master!); }
+  if (!noise) { noise = c.createBuffer(1, c.sampleRate * 0.5, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   return bgGain;
 }
-function pad(c: AudioContext, out: AudioNode, m: number, t: number, dur: number) {
-  for (const det of [-6, 6]) {
-    const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
-    o.type = 'sawtooth'; o.frequency.value = MIDI(m); o.detune.value = det;
-    f.type = 'lowpass'; f.frequency.value = 700; f.Q.value = 0.3;
-    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.035, t + 1.2); g.gain.setValueAtTime(0.035, t + dur - 1); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.6);
-    o.connect(f); f.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.7);
-  }
+function env(c: AudioContext, out: AudioNode, t: number, peak: number, dur: number, attack = 0.005) {
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); g.connect(out); return g;
 }
-function bell(c: AudioContext, out: AudioNode, m: number, t: number) {
-  const o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain();
-  o.type = 'sine'; o.frequency.value = MIDI(m); o2.type = 'sine'; o2.frequency.value = MIDI(m) * 2.01;
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
-  o.connect(g); o2.connect(g); g.connect(out); o.start(t); o2.start(t); o.stop(t + 1.7); o2.stop(t + 1.7);
+function kick(c: AudioContext, out: AudioNode, t: number) {
+  const o = c.createOscillator(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+  o.connect(env(c, out, t, 0.55, 0.22, 0.002)); o.start(t); o.stop(t + 0.25);
 }
-function scheduleBars() {
+function hit(c: AudioContext, out: AudioNode, t: number, type: 'clap' | 'hat' | 'open') {
+  const src = c.createBufferSource(), f = c.createBiquadFilter(); src.buffer = noise;
+  if (type === 'clap') { f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 0.8; }
+  else { f.type = 'highpass'; f.frequency.value = 7000; }
+  const vol = type === 'clap' ? 0.32 : type === 'open' ? 0.07 : 0.05, dur = type === 'clap' ? 0.16 : type === 'open' ? 0.18 : 0.04;
+  src.connect(f); f.connect(env(c, out, t, vol, dur, 0.001)); src.start(t); src.stop(t + dur + 0.02);
+  if (type === 'clap') { const s2 = c.createBufferSource(); s2.buffer = noise; const f2 = c.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 1200; s2.connect(f2); f2.connect(env(c, out, t + 0.012, 0.22, 0.1, 0.001)); s2.start(t + 0.012); s2.stop(t + 0.15); }
+}
+function synth(c: AudioContext, out: AudioNode, m: number, t: number, dur: number, vol: number, cutoff: number, type: OscillatorType = 'sawtooth', detune = 0) {
+  const o = c.createOscillator(), f = c.createBiquadFilter(); o.type = type; o.frequency.value = MIDI(m); o.detune.value = detune;
+  f.type = 'lowpass'; f.frequency.setValueAtTime(cutoff * 0.5, t); f.frequency.exponentialRampToValueAtTime(cutoff, t + 0.03); f.frequency.exponentialRampToValueAtTime(cutoff * 0.6, t + dur);
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.setValueAtTime(vol, t + dur * 0.75); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(f); f.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
+}
+function scheduleSteps() {
   const c = ctx; if (!c || !bgGain) return;
-  while (bgNext < c.currentTime + BAR * 1.5) {
-    const k = bgBar % 4, t = bgNext;
-    for (const m of CHORDS[k]) pad(c, bgGain, m, t, BAR);
-    ARP[k].forEach((m, j) => bell(c, bgGain!, m, t + j * (BAR / 4) + (j % 2 ? 0.02 : 0)));
-    if (bgBar % 8 === 7) bell(c, bgGain, ARP[k][0] + 12, t + BAR * 0.875);
-    bgNext += BAR; bgBar++;
+  const out = bgGain;
+  while (bgNext < c.currentTime + 0.35) {
+    const t = bgNext, st = bgStep % 16, bar = Math.floor(bgStep / 16), k = bar % 4, phrase = bar % 8;
+    const intro = bgStep < 32; // first 2 bars: drums + bass only, then the brass joins
+    // drums: four-on-the-floor kick, clap on 2 and 4, 8th hats, open hat on the off-beat
+    if (st % 4 === 0) kick(c, out, t);
+    if (st === 4 || st === 12) hit(c, out, t, 'clap');
+    if (st % 2 === 0) hit(c, out, t, st % 4 === 2 ? 'open' : 'hat');
+    if (phrase === 7 && st >= 12) hit(c, out, t, 'clap'); // little fill into the next loop
+    // bouncy bass: root and octave on 8ths
+    if (st % 2 === 0) synth(c, out, ROOT[k] + (st % 4 === 2 ? 12 : 0), t, S16 * 1.7, 0.16, 900);
+    if (!intro) {
+      // brass stabs on the syncopated off-beats
+      if (st === 2 || st === 6 || st === 10 || st === 14 && k % 2) for (const m of CHORD[k]) { synth(c, out, m, t, S16 * 1.4, 0.045, 2600, 'sawtooth', -7); synth(c, out, m, t, S16 * 1.4, 0.045, 2600, 'sawtooth', 7); }
+      // fanfare lead
+      for (const [at, m, len] of LEAD[phrase]) if (at === st) { synth(c, out, m, t, S16 * len, 0.07, 3200, 'square'); synth(c, out, m - 12, t, S16 * len, 0.04, 1800, 'sawtooth'); }
+    }
+    bgNext += S16; bgStep++;
   }
 }
 export const bgm = {
-  /** Start (or bring back) the home-page music with a slow fade-in. Call from a tap or after one. */
+  /** Start (or bring back) the home-page music with a short fade-in. Call from a tap or after one. */
   start() {
     const c = ac(); if (!c || !master) return;
     const g = bgBus(c);
-    if (!bgTimer) { bgNext = c.currentTime + 0.1; bgBar = 0; scheduleBars(); bgTimer = setInterval(scheduleBars, 400); }
+    if (!bgTimer) { bgNext = c.currentTime + 0.1; bgStep = 0; scheduleSteps(); bgTimer = setInterval(scheduleSteps, 100); }
     g.gain.cancelScheduledValues(c.currentTime); g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), c.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.55, c.currentTime + 2.5);
+    g.gain.exponentialRampToValueAtTime(0.75, c.currentTime + 1.2);
   },
   /** Fade out and stop (a step opened, or sound turned off). */
-  stop(fade = 0.8) {
+  stop(fade = 0.6) {
     if (!ctx || !bgGain) return;
     const c = ctx, g = bgGain;
     g.gain.cancelScheduledValues(c.currentTime); g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), c.currentTime);
