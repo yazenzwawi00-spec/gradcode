@@ -85,7 +85,7 @@ export default function SeatPicker({ count, lang, grad, onClose, onBooked, acces
               <svg viewBox="40 -30 1490 940" className="mt-2 w-full rounded-3xl bg-card ring-1 ring-black/5" direction="ltr" role="group" aria-label={L('خريطة المدرجات', 'Stands map')}>
                 <rect x="458" y="150" width="660" height="585" rx="60" fill="#0f7a43" opacity=".9" />
                 <text x="788" y="450" textAnchor="middle" fill="#fff" fontSize="34" fontWeight="700">{L('أرض الملعب · الخريجين', 'Field · graduates')}</text>
-                <rect x="470" y="330" width="40" height="230" rx="8" fill="#d4af37" />
+                <rect x="470" y="330" width="40" height="230" rx="8" fill="#f0ba4f" />
                 <text x="490" y="445" textAnchor="middle" fontSize="22" fontWeight="700" fill="#08363a" transform="rotate(-90 490 445)">{L('المنصة', 'Stage')}</text>
                 {DOC.sections.map((x) => {
                   const pref = col.preferredSections.includes(x.id), cx = x.poly.reduce((a, p) => a + p[0], 0) / x.poly.length, cy = x.poly.reduce((a, p) => a + p[1], 0) / x.poly.length;

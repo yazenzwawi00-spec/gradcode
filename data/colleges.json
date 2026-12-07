@@ -1,23 +1,148 @@
 {
-  "_note": "Counts from the track guide (batch 56). Female per-college split is approximate. Business code CBM is a guess.",
-  "field_order_north_to_south": ["CPG", "CCH", "CDB", "CBM", "CCM", "CEP"],
-  "colleges": [
-    { "code": "CEP", "name": { "ar": "كلية الهندسة والفيزياء", "en": "College of Engineering and Physics" }, "color": "#1f6feb", "counts": { "MB": 352, "MG": 272, "FB": 71, "FG": 35 } },
-    { "code": "CCM", "name": { "ar": "كلية الحوسبة والرياضيات", "en": "College of Computing and Mathematics" }, "color": "#8957e5", "counts": { "MB": 430, "MG": 176, "FB": 101, "FG": 102 } },
-    { "code": "CBM", "name": { "ar": "كلية إدارة الأعمال", "en": "College of Business" }, "color": "#d29922", "counts": { "MB": 141, "MG": 207, "FB": 49, "FG": 27 } },
-    { "code": "CDB", "name": { "ar": "كلية التصميم والبيئة المبنية", "en": "College of Design and Built Environment" }, "color": "#db6d28", "counts": { "MB": 32, "MG": 305, "FB": 3, "FG": 68 } },
-    { "code": "CCH", "name": { "ar": "كلية الكيمياء والمواد", "en": "College of Chemicals and Materials" }, "color": "#2ea043", "counts": { "MB": 146, "MG": 131, "FB": 58, "FG": 72 } },
-    { "code": "CPG", "name": { "ar": "كلية البترول وعلوم الأرض", "en": "College of Petroleum Engineering and Geosciences" }, "color": "#a0522d", "counts": { "MB": 96, "MG": 69, "FB": 25, "FG": 18 } }
-  ],
-  "groups": {
-    "MB": { "ar": "خريجون بكالوريوس", "en": "Male bachelor's" },
-    "MG": { "ar": "خريجون دراسات عليا", "en": "Male postgraduate" },
-    "FB": { "ar": "خريجات بكالوريوس", "en": "Female bachelor's" },
-    "FG": { "ar": "خريجات دراسات عليا", "en": "Female postgraduate" }
+ "_note": "Counts from the track guide (batch 56). Female per-college split is approximate. Business code CBM is a guess. Colours: official college colours from KFUPM Brand Guidelines 6.3.",
+ "field_order_north_to_south": [
+  "CPG",
+  "CCH",
+  "CDB",
+  "CBM",
+  "CCM",
+  "CEP"
+ ],
+ "colleges": [
+  {
+   "code": "CEP",
+   "name": {
+    "ar": "كلية الهندسة والفيزياء",
+    "en": "College of Engineering and Physics"
+   },
+   "color": "#f58220",
+   "counts": {
+    "MB": 352,
+    "MG": 272,
+    "FB": 71,
+    "FG": 35
+   }
   },
-  "march_groups": [
-    { "id": "M", "groups": ["MB", "MG"], "name": { "ar": "الخريجون", "en": "Male graduates" } },
-    { "id": "FB", "groups": ["FB"], "name": { "ar": "الخريجات بكالوريوس", "en": "Female bachelor's graduates" } },
-    { "id": "FG", "groups": ["FG"], "name": { "ar": "الخريجات دراسات عليا", "en": "Female postgraduate graduates" } }
-  ]
+  {
+   "code": "CCM",
+   "name": {
+    "ar": "كلية الحوسبة والرياضيات",
+    "en": "College of Computing and Mathematics"
+   },
+   "color": "#6bbdbe",
+   "counts": {
+    "MB": 430,
+    "MG": 176,
+    "FB": 101,
+    "FG": 102
+   }
+  },
+  {
+   "code": "CBM",
+   "name": {
+    "ar": "كلية إدارة الأعمال",
+    "en": "College of Business"
+   },
+   "color": "#004a81",
+   "counts": {
+    "MB": 141,
+    "MG": 207,
+    "FB": 49,
+    "FG": 27
+   }
+  },
+  {
+   "code": "CDB",
+   "name": {
+    "ar": "كلية التصميم والبيئة المبنية",
+    "en": "College of Design and Built Environment"
+   },
+   "color": "#8d5035",
+   "counts": {
+    "MB": 32,
+    "MG": 305,
+    "FB": 3,
+    "FG": 68
+   }
+  },
+  {
+   "code": "CCH",
+   "name": {
+    "ar": "كلية الكيمياء والمواد",
+    "en": "College of Chemicals and Materials"
+   },
+   "color": "#f0ba4f",
+   "counts": {
+    "MB": 146,
+    "MG": 131,
+    "FB": 58,
+    "FG": 72
+   }
+  },
+  {
+   "code": "CPG",
+   "name": {
+    "ar": "كلية البترول وعلوم الأرض",
+    "en": "College of Petroleum Engineering and Geosciences"
+   },
+   "color": "#a31f34",
+   "counts": {
+    "MB": 96,
+    "MG": 69,
+    "FB": 25,
+    "FG": 18
+   }
+  }
+ ],
+ "groups": {
+  "MB": {
+   "ar": "خريجون بكالوريوس",
+   "en": "Male bachelor's"
+  },
+  "MG": {
+   "ar": "خريجون دراسات عليا",
+   "en": "Male postgraduate"
+  },
+  "FB": {
+   "ar": "خريجات بكالوريوس",
+   "en": "Female bachelor's"
+  },
+  "FG": {
+   "ar": "خريجات دراسات عليا",
+   "en": "Female postgraduate"
+  }
+ },
+ "march_groups": [
+  {
+   "id": "M",
+   "groups": [
+    "MB",
+    "MG"
+   ],
+   "name": {
+    "ar": "الخريجون",
+    "en": "Male graduates"
+   }
+  },
+  {
+   "id": "FB",
+   "groups": [
+    "FB"
+   ],
+   "name": {
+    "ar": "الخريجات بكالوريوس",
+    "en": "Female bachelor's graduates"
+   }
+  },
+  {
+   "id": "FG",
+   "groups": [
+    "FG"
+   ],
+   "name": {
+    "ar": "الخريجات دراسات عليا",
+    "en": "Female postgraduate graduates"
+   }
+  }
+ ]
 }

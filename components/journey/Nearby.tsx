@@ -26,7 +26,7 @@ export function NearbyStrip({ doc, lang, onOpen }: { doc: ServicesDoc; lang: Lan
         {doc.services.map((s) => { const Icon = SVC_ICON[s.id] ?? MapPin; return (
           <button key={s.id} onClick={() => onOpen(s.id)}
             className="flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-2xl bg-card p-2 text-center shadow-sm ring-1 ring-black/5 transition hover:ring-brand-600 active:scale-[.98]">
-            <Icon className="size-7 text-brand-700" aria-hidden strokeWidth={1.8} />
+            <span className="octa grid size-12 place-items-center bg-brand-50"><Icon className="size-6 text-brand-700" aria-hidden strokeWidth={1.8} /></span>
             <span className="text-xs font-bold leading-tight">{tx(s.name, lang)}</span>
           </button>
         ); })}

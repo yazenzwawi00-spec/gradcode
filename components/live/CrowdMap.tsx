@@ -35,7 +35,7 @@ export default function CrowdMap({ lang, live, places, stadium, focus }: { lang:
           <ellipse cx="0" cy="0" rx={S.stands.rx + S.stands.depth} ry={S.stands.rz + S.stands.depth} fill="#3b5a4a" />
           <ellipse cx="0" cy="0" rx={S.stands.rx} ry={S.stands.rz} fill="#7a4a3c" />
           <rect x={S.field.x} y={S.field.z} width={S.field.w} height={S.field.h} rx="2" fill="#2f7a4a" />
-          <rect x={S.stage.x} y={S.stage.z} width={S.stage.w} height={S.stage.h} rx="1" fill="#d4af37" />
+          <rect x={S.stage.x} y={S.stage.z} width={S.stage.w} height={S.stage.h} rx="1" fill="#f0ba4f" />
           <text x="0" y="3" fontSize="7" textAnchor="middle" fill="#ffffffcc" fontWeight="700">{t('الاستاد (مبنى ٣٦)', 'Stadium (Bldg 36)')}</text>
           {S.buildings.map((b) => (
             <g key={b.id}><rect x={b.x - (b.w ?? 12) / 2} y={b.z - (b.h ?? 12) / 2} width={b.w ?? 12} height={b.h ?? 12} rx="1.5" fill="#64748b" />

@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { IBM_Plex_Sans_Arabic, Inter } from 'next/font/google';
+import { IBM_Plex_Sans_Arabic } from 'next/font/google';
 import './globals.css';
 import RegisterSW from '@/components/ui/RegisterSW';
 
 const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '500', '600', '700'], variable: '--font-plex-arabic', display: 'swap' });
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 
 export const metadata: Metadata = {
   title: 'حفل تخرج ٥٧ · GradCode',
@@ -21,7 +20,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, them
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={`${plex.variable} ${inter.variable}`} suppressHydrationWarning>
+    <html lang="ar" dir="rtl" className={plex.variable} suppressHydrationWarning>
       <head>
         {/* Apply night mode before the first paint, so there is no white flash. */}
         <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('gc-theme');if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')}catch(e){}" }} />

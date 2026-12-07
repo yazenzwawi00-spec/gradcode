@@ -14,10 +14,10 @@ function CapOutline({ className, size }: { className?: string; size: number }) {
         <path d="M16 30 V41 C16 46 24 49 32 49 C40 49 48 46 48 41 V30" />
       </g>
       <g className="gs-tassel" style={{ transformOrigin: '32px 24px' }}>
-        <path d="M32 24 L50 29 V41" fill="none" stroke="#e0c25e" strokeWidth="1.6" strokeLinecap="round" />
-        <path d="M47.5 41 L50 50 L52.5 41 Z" fill="#e0c25e" />
+        <path d="M32 24 L50 29 V41" fill="none" stroke="#f2c56c" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M47.5 41 L50 50 L52.5 41 Z" fill="#f2c56c" />
       </g>
-      <circle cx="32" cy="24" r="2" fill="#e0c25e" />
+      <circle cx="32" cy="24" r="2" fill="#f2c56c" />
     </svg>
   );
 }
@@ -33,7 +33,7 @@ export default function GradSky() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       {/* soft light from above, like stadium lights */}
-      <div className="absolute inset-0" style={{ background: 'radial-gradient(70% 45% at 50% -5%, #177782 0%, transparent 70%), radial-gradient(50% 30% at 50% 105%, #d4af3730 0%, transparent 70%)' }} />
+      <div className="absolute inset-0" style={{ background: 'radial-gradient(70% 45% at 50% -5%, #177782 0%, transparent 70%), radial-gradient(50% 30% at 50% 105%, #f0ba4f30 0%, transparent 70%)' }} />
       {CAPS.map(([x, s, d, o, dir, a], k) => (
         <div key={k} className="gs-rise absolute bottom-0" style={{ left: `${x}%`, animationDuration: `${d}s`, animationDelay: `-${o}s` }}>
           <div className="gs-sway text-gold-400" style={{ animationDuration: `${5 + (k % 3)}s`, ['--spin' as string]: `${dir * 24}deg`, opacity: Math.min(0.6, a * 1.7) }}>

@@ -23,12 +23,12 @@ export default function GradCard({ grad, lang, onClose, congrats }: { grad: Grad
     const draw = () => {
       const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#115f66'); bg.addColorStop(1, '#08363a');
       g.fillStyle = bg; g.fillRect(0, 0, W, H);
-      g.strokeStyle = '#d4af37'; g.lineWidth = 6; g.strokeRect(40, 40, W - 80, H - 80);
+      g.strokeStyle = '#f0ba4f'; g.lineWidth = 6; g.strokeRect(40, 40, W - 80, H - 80);
       g.lineWidth = 2; g.strokeRect(58, 58, W - 116, H - 116);
-      for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(212,175,55,${0.15 + (i % 5) * 0.08})`; g.beginPath(); g.arc((i * 263) % W, ((i * 151) % 380) + 70, 4 + (i % 4) * 2, 0, Math.PI * 2); g.fill(); }
+      for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(240,186,79,${0.15 + (i % 5) * 0.08})`; g.beginPath(); g.arc((i * 263) % W, ((i * 151) % 380) + 70, 4 + (i % 4) * 2, 0, Math.PI * 2); g.fill(); }
       g.textAlign = 'center'; g.direction = 'rtl';
       const font = (w: number, s: number) => `${w} ${s}px "IBM Plex Sans Arabic", system-ui, sans-serif`;
-      g.fillStyle = '#d4af37'; g.font = font(600, 40); g.fillText(ar ? 'جامعة الملك فهد للبترول والمعادن' : 'KFUPM', W / 2, 170);
+      g.fillStyle = '#f0ba4f'; g.font = font(600, 40); g.fillText(ar ? 'جامعة الملك فهد للبترول والمعادن' : 'KFUPM', W / 2, 170);
       g.fillStyle = '#fff'; g.font = font(700, 92); g.fillText(congrats ? (ar ? 'مبروك التخرج 🎉' : 'Congratulations!') : ar ? 'خريج الدفعة ٥٧' : 'Class of 57', W / 2, 290);
       const cy = 610, r = 210;
       g.save(); g.beginPath(); g.arc(W / 2, cy, r, 0, Math.PI * 2); g.closePath();
@@ -36,12 +36,12 @@ export default function GradCard({ grad, lang, onClose, congrats }: { grad: Grad
       if (photo) { const s = Math.max((2 * r) / photo.width, (2 * r) / photo.height); g.drawImage(photo, W / 2 - (photo.width * s) / 2, cy - (photo.height * s) / 2, photo.width * s, photo.height * s); }
       else { g.font = font(400, 200); g.fillText('🎓', W / 2, cy + 70); }
       g.restore();
-      g.strokeStyle = '#d4af37'; g.lineWidth = 8; g.beginPath(); g.arc(W / 2, cy, r + 6, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = '#f0ba4f'; g.lineWidth = 8; g.beginPath(); g.arc(W / 2, cy, r + 6, 0, Math.PI * 2); g.stroke();
       g.fillStyle = '#fff'; g.font = font(700, 76); g.fillText(nameIn(grad.name, lang), W / 2, 930);
-      g.fillStyle = '#e0c25e'; g.font = font(500, 42); g.fillText(en(grad.college, lang), W / 2, 1005);
+      g.fillStyle = '#f2c56c'; g.font = font(500, 42); g.fillText(en(grad.college, lang), W / 2, 1005);
       g.fillStyle = '#d6eedf'; g.font = font(400, 38); g.fillText(`${ar ? grad.major : grad.major_en ?? grad.major} · ${ar ? grad.degree : grad.degree_en ?? grad.degree}`, W / 2, 1065);
       g.fillStyle = '#ffffffaa'; g.font = font(400, 34); g.fillText(ar ? 'الخميس ١٥ أبريل ٢٠٢٧ · حفل تخرج الدفعة ٥٧' : 'Thursday 15 April 2027 · Batch 57 ceremony', W / 2, 1180);
-      g.fillStyle = '#d4af37'; g.font = font(600, 30); g.fillText(congrats && from.trim() ? (ar ? `بكل فخر، من ${from.trim()}` : `With pride, from ${from.trim()}`) : '#حفل_تخرج_57', W / 2, 1250);
+      g.fillStyle = '#f0ba4f'; g.font = font(600, 30); g.fillText(congrats && from.trim() ? (ar ? `بكل فخر، من ${from.trim()}` : `With pride, from ${from.trim()}`) : '#حفل_تخرج_57', W / 2, 1250);
       setUrl(c.toDataURL('image/png'));
     };
     (document.fonts?.ready ?? Promise.resolve()).then(draw);

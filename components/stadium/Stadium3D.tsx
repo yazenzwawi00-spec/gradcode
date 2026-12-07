@@ -114,7 +114,7 @@ export default function Stadium3D(p: StadiumProps) {
     // Stage, official seats, screens
     const stage = new THREE.Mesh(new THREE.BoxGeometry(S.stage.w, 2.2, S.stage.h), new THREE.MeshLambertMaterial({ color: '#1d2a24' }));
     stage.position.set(S.stage.x + S.stage.w / 2, 1.1, S.stage.z + S.stage.h / 2); stage.castShadow = true; scene.add(stage);
-    const stageTop = new THREE.Mesh(new THREE.BoxGeometry(S.stage.w, 0.2, S.stage.h), new THREE.MeshStandardMaterial({ color: '#d4af37', metalness: 0.6, roughness: 0.35 }));
+    const stageTop = new THREE.Mesh(new THREE.BoxGeometry(S.stage.w, 0.2, S.stage.h), new THREE.MeshStandardMaterial({ color: '#f0ba4f', metalness: 0.6, roughness: 0.35 }));
     stageTop.position.set(stage.position.x, 2.3, stage.position.z); scene.add(stageTop);
     const backdrop = new THREE.Mesh(new THREE.BoxGeometry(0.6, 9, S.stage.h * 1.1), new THREE.MeshStandardMaterial({ color: '#115f66', emissive: '#115f66', emissiveIntensity: 0.6 }));
     backdrop.position.set(S.stage.x - 0.5, 4.5, stage.position.z); scene.add(backdrop);
@@ -154,9 +154,9 @@ export default function Stadium3D(p: StadiumProps) {
     // Dynamic layer: seat pin, route line, walker
     const dyn = new THREE.Group(); scene.add(dyn);
     const pin = new THREE.Group();
-    const pinStem = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 4), new THREE.MeshStandardMaterial({ color: '#d4af37' }));
+    const pinStem = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 4), new THREE.MeshStandardMaterial({ color: '#f0ba4f' }));
     pinStem.position.y = 2;
-    const pinHead = new THREE.Mesh(new THREE.SphereGeometry(1.1, 24, 16), new THREE.MeshStandardMaterial({ color: '#f5d36b', emissive: '#d4af37', emissiveIntensity: 0.9 }));
+    const pinHead = new THREE.Mesh(new THREE.SphereGeometry(1.1, 24, 16), new THREE.MeshStandardMaterial({ color: '#f5d36b', emissive: '#f0ba4f', emissiveIntensity: 0.9 }));
     pinHead.position.y = 4.6;
     const pinLabel = label(p.labels.seat, 'gold big'); pinLabel.position.y = 7.2;
     pin.add(pinStem, pinHead, pinLabel);

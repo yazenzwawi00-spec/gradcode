@@ -265,7 +265,7 @@ export default function GuidedJourney(p: {
       <header className="sticky top-0 z-30 border-b border-black/5 bg-sand-50/90 backdrop-blur">
         {p.live && <LiveBanner live={p.live} lang={lang} />}
         <div className="mx-auto flex max-w-3xl items-center gap-1.5 px-2.5 py-2.5 sm:gap-2">
-          <button onClick={p.onHome} disabled={!p.onHome} aria-label={L('بوابة الحفل', 'Ceremony portal')} title={L('بوابة الحفل', 'Ceremony portal')} className="shrink-0 rounded-lg p-0.5"><UniMark className="h-9" /></button>
+          <button onClick={p.onHome} disabled={!p.onHome} aria-label={L('بوابة الحفل', 'Ceremony portal')} title={L('بوابة الحفل', 'Ceremony portal')} className="shrink-0 rounded-lg p-0.5 ltr:order-last"><UniMark className="h-9" /></button>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[11px] font-semibold leading-tight text-ink-600">{L('الصفحة الرئيسية', 'Home')}</p>
             <h1 className="truncate text-[15px] font-bold leading-tight">{L(`أهلًا ${grad.name.split(' ')[0]}`, `Hi ${nameIn(grad.name, lang).split(' ')[0]}`)}</h1>
@@ -273,7 +273,7 @@ export default function GuidedJourney(p: {
           <button onClick={openInbox} aria-label={L(`الرسائل${unread ? `، ${unread} جديدة` : ''}`, `Messages${unread ? `, ${unread} new` : ''}`)} title={L('الرسائل', 'Messages')}
             className={`relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-bold shadow-sm ring-1 ${unread ? 'bg-brand-700 text-white ring-brand-700' : 'bg-card text-brand-700 ring-black/5'}`}>
             <Mail className="size-4" /><span>{L('الرسائل', 'Messages')}</span>
-            {unread > 0 && <span className="absolute -end-1 -top-1 grid min-w-5 place-items-center rounded-full bg-[#c81e1e] px-1 text-[11px] font-bold leading-5 text-white">{num(unread, lang)}</span>}
+            {unread > 0 && <span className="absolute -end-1 -top-1 grid min-w-5 place-items-center rounded-full bg-[#c43c3c] px-1 text-[11px] font-bold leading-5 text-white">{num(unread, lang)}</span>}
           </button>
           <button onClick={() => setNearby(p.services.services[0]?.id ?? null)} aria-label={L('قريب منك يوم الحفل: ماء، حمامات، تصوير…', 'Near you on the day: water, restrooms, photos…')} title={L('قريب منك', 'Nearby')}
             className="hidden size-9 sm:grid shrink-0 place-items-center rounded-full bg-card shadow-sm ring-1 ring-black/5"><MapPin className="size-4 text-brand-700" /></button>
@@ -286,7 +286,7 @@ export default function GuidedJourney(p: {
           <span className="hidden sm:contents"><ThemeButton lang={lang} /></span>
           <LangButton lang={lang} setLang={p.setLang} />
         </div>
-        <nav aria-label={L('أقسام الموقع', 'Site sections')} className="mx-auto max-w-3xl overflow-x-auto px-2.5 pb-2 [scrollbar-width:none]">
+        <nav aria-label={L('أقسام الموقع', 'Site sections')} className="mx-auto max-w-3xl overflow-x-auto px-2.5 pb-2 [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_88%,transparent)] rtl:[mask-image:linear-gradient(to_left,black_88%,transparent)]">
           <ul className="flex gap-1.5 whitespace-nowrap">
             {([
               ['home', L('الرئيسية', 'Home')], ['news', L('الأخبار', 'News')], ['services', L('الخدمات', 'Services')], ['nearby', L('المرافق', 'Facilities')],
@@ -294,7 +294,7 @@ export default function GuidedJourney(p: {
             ] as [string, string][]).map(([id, name]) => (
               <li key={id}><button onClick={() => { sfx.tick(); if (id === 'store') setStore(''); else if (id === 'live') setService('stream'); else { setTab(id as Tab); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } }}
                 aria-current={tab === id ? 'page' : undefined}
-                className={`min-h-9 rounded-full px-3.5 text-xs font-bold ring-1 ${tab === id ? 'bg-brand-700 text-white ring-brand-700' : id === 'live' ? 'bg-[#c81e1e]/10 text-[#b01818] ring-[#c81e1e]/25' : 'bg-card text-ink-800 ring-black/5 hover:ring-brand-600'}`}>{name}</button></li>
+                className={`min-h-9 rounded-full px-3.5 text-xs font-bold ring-1 ${tab === id ? 'bg-brand-700 text-white ring-brand-700' : id === 'live' ? 'bg-[#c43c3c]/10 text-[#a83232] ring-[#c43c3c]/25' : 'bg-card text-ink-800 ring-black/5 hover:ring-brand-600'}`}>{name}</button></li>
             ))}
           </ul>
         </nav>
@@ -323,7 +323,7 @@ export default function GuidedJourney(p: {
             [LifeBuoy, L('مساعدة', 'Help'), () => setHelp(true)],
           ] as [typeof Ticket, string, () => void][]).map(([Icon, name, go]) => (
             <button key={name} onClick={() => { sfx.tick(); go(); }} className="flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl bg-card p-2 text-center shadow-sm ring-1 ring-black/5 hover:ring-brand-600 active:scale-[.98]">
-              <Icon className="size-6 text-brand-700" aria-hidden strokeWidth={1.8} /><span className="text-xs font-bold leading-tight">{name}</span>
+              <span className="octa grid size-11 place-items-center bg-brand-50"><Icon className="size-[22px] text-brand-700" aria-hidden strokeWidth={1.8} /></span><span className="text-xs font-bold leading-tight">{name}</span>
             </button>
           ))}
         </div>
@@ -383,7 +383,7 @@ export default function GuidedJourney(p: {
                       <span className={`absolute bottom-0 left-1/2 h-1/2 w-2 -translate-x-1/2 ${cur === -1 || i < cur ? 'bg-brand-600' : 'bg-ink-400/25'}`} />
                       {/* milestone */}
                       <span className={`relative grid size-10 rotate-45 place-items-center rounded-lg shadow-sm ring-4 ring-sand-50 ${
-                        done ? 'bg-brand-600 text-white' : st === 'open' ? 'bg-gold-500 text-brand-900 shadow-[0_0_0_10px_rgba(212,175,55,.22)]' : st === 'waiting' ? 'bg-card text-brand-900 outline outline-2 outline-gold-500' : 'bg-ink-400/30 text-ink-600'}`}>
+                        done ? 'bg-brand-600 text-white' : st === 'open' ? 'bg-gold-500 text-brand-900 shadow-[0_0_0_10px_rgba(240,186,79,.22)]' : st === 'waiting' ? 'bg-card text-brand-900 outline outline-2 outline-gold-500' : 'bg-ink-400/30 text-ink-600'}`}>
                         <span className="-rotate-45 text-sm font-extrabold">{done ? <Check className="size-5" strokeWidth={3} /> : st === 'locked' ? <Lock className="size-4" /> : num(i + 1, lang)}</span>
                       </span>
                       {/* the cap: thrown to your next step each time you finish one */}
@@ -427,7 +427,7 @@ export default function GuidedJourney(p: {
               [PenLine, L('طلب خاص', 'Special request'), () => setService('request')],
             ] as [typeof Ticket, string, () => void][]).map(([Icon, name, go]) => (
               <button key={name} onClick={() => { sfx.tick(); go(); }} className="flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-2xl bg-card p-2 text-center shadow-sm ring-1 ring-black/5 transition hover:ring-brand-600 active:scale-[.98]">
-                <Icon className="size-7 text-brand-700" aria-hidden strokeWidth={1.8} /><span className="text-xs font-bold leading-tight">{name}</span>
+                <span className="octa grid size-12 place-items-center bg-brand-50"><Icon className="size-6 text-brand-700" aria-hidden strokeWidth={1.8} /></span><span className="text-xs font-bold leading-tight">{name}</span>
               </button>
             ))}
           </div>
@@ -453,7 +453,7 @@ export default function GuidedJourney(p: {
       <button onClick={openInbox} aria-label={L('الرسائل', 'Messages')} className="fixed left-0 top-1/2 z-20 hidden -translate-y-1/2 flex-col items-center md:flex gap-1 rounded-r-2xl bg-brand-700 px-1.5 py-3 text-white shadow-md">
         <Mail className="size-4" />
         <span className="text-[11px] font-bold [writing-mode:vertical-rl]">{L('الرسائل', 'Messages')}</span>
-        {unread > 0 && <span className="grid min-w-5 place-items-center rounded-full bg-[#c81e1e] px-1 text-[11px] font-bold leading-5">{num(unread, lang)}</span>}
+        {unread > 0 && <span className="grid min-w-5 place-items-center rounded-full bg-[#c43c3c] px-1 text-[11px] font-bold leading-5">{num(unread, lang)}</span>}
       </button>
 
       {/* ---- One step: the walkthrough ---- */}

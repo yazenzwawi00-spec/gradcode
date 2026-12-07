@@ -47,7 +47,7 @@ function Stream({ L, lang, now, ceremony }: { L: LFn; lang: Lang; now: Date; cer
     <div className="relative grid aspect-video place-items-center overflow-hidden rounded-3xl bg-brand-900 text-center text-white shadow-lg">
       <div aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(60% 50% at 50% 0%, #177782 0%, transparent 70%)' }} />
       <div className="relative px-6">
-        {live ? <p className="inline-flex items-center gap-2 rounded-full bg-[#c81e1e] px-3 py-1 text-sm font-bold"><span className="size-2 animate-pulse rounded-full bg-white" />{L('مباشر الحين', 'Live now')}</p>
+        {live ? <p className="inline-flex items-center gap-2 rounded-full bg-[#c43c3c] px-3 py-1 text-sm font-bold"><span className="size-2 animate-pulse rounded-full bg-white" />{L('مباشر الحين', 'Live now')}</p>
           : <p className="text-sm text-white/75">{mins > 1440 ? L(`البث يبدأ بعد ${num(Math.ceil(mins / 1440), lang)} يوم`, `Starts in ${Math.ceil(mins / 1440)} days`) : L(`البث يبدأ بعد ${num(mins, lang)} دقيقة`, `Starts in ${mins} minutes`)}</p>}
         <p className="mt-2 text-xl font-extrabold">{L('حفل تخرج الدفعة ٥٧', 'Class of 57 ceremony')}</p>
         <p className="text-sm text-white/75">{L('الخميس ١٥ أبريل · ٨:٠٠ م', 'Thu 15 April · 8:00 PM')}</p>

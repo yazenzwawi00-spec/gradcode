@@ -10,9 +10,9 @@
 /* VOICE: calm wayfinding, like a phone maps app on ceremony night
    IDEA: the organizers' paper traffic plan, lifted into a 3D model you can turn in your hand
    PICTURE: the map itself fills the screen; chrome floats on frosted cards
-   COLOUR and TYPE: GradCode navy #053d22 + gold #D4AF37 chrome; route colours copied from the plan; IBM Plex Sans Arabic
+   COLOUR and TYPE: GradCode navy #053d22 + gold #f0ba4f chrome; route colours copied from the plan; IBM Plex Sans Arabic
    LAYOUT: full-bleed map, mode tabs + group chips on top, info sheet slides from the bottom */
-:root{color-scheme:light dark;--navy:#053d22;--gold:#D4AF37;--card:light-dark(rgba(255,255,255,.86),rgba(14,24,42,.86));--ink:light-dark(#053d22,#EEF2F8);--mut:light-dark(#5B6678,#9AA6B8);--line:light-dark(rgba(11,31,58,.12),rgba(255,255,255,.14));--bg:light-dark(#EEF0F2,#0E1626)}
+:root{color-scheme:light dark;--navy:#053d22;--gold:#f0ba4f;--card:light-dark(rgba(255,255,255,.86),rgba(14,24,42,.86));--ink:light-dark(#053d22,#EEF2F8);--mut:light-dark(#5B6678,#9AA6B8);--line:light-dark(rgba(11,31,58,.12),rgba(255,255,255,.14));--bg:light-dark(#EEF0F2,#0E1626)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.45 "IBM Plex Sans Arabic",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -301,7 +301,7 @@ const routePts = r=> offsetLine(r.p, (LANE[mode]||{})[r.g]||0);
 // ---------- places index (for the search list) ----------
 function placeList(){
   const P=[];
-  P.push({cat:'cVenue',ar:LOTMETA.STADIUM.ar,en:LOTMETA.STADIUM.en,px:ST.c,info:()=>infoLot('STADIUM'),c:'#D4AF37',z:380});
+  P.push({cat:'cVenue',ar:LOTMETA.STADIUM.ar,en:LOTMETA.STADIUM.en,px:ST.c,info:()=>infoLot('STADIUM'),c:'#f0ba4f',z:380});
   SG.forEach(g=>{const a=g.a*Math.PI/180; P.push({cat:'cVenue',ar:g.ar,en:g.en,px:[ST.c[0]+Math.cos(a)*ST.r,ST.c[1]+Math.sin(a)*ST.r],info:()=>sgInfo(g),c:g.k==='gate'?'#0E7A55':'#C0392B',z:300});});
   CG.forEach(g=>P.push({cat:'cGates',ar:g.ar,en:g.en,px:g.p,info:()=>({...g,kindText:L(G[g.g])}),c:G[g.g].color,z:420}));
   Object.keys(T.lots).filter(k=>k!=='STADIUM').forEach(k=>P.push({cat:'cLots',ar:LOTMETA[k].ar,en:LOTMETA[k].en,px:centroid(T.lots[k]),info:()=>infoLot(k),c:lotColor(k),z:420}));
@@ -534,12 +534,12 @@ async function init3D(){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.castShadow=shadows;m.receiveShadow=shadows;scene.add(m);m.userData.info=stInfo;pick.push(m);return m;}
   const wallM=new THREE.MeshStandardMaterial({color:'#E3E6EA',roughness:.6,side:THREE.DoubleSide});
   const seatM=new THREE.MeshStandardMaterial({color:'#2F5D8A',roughness:.75,side:THREE.DoubleSide});
-  const rimM=new THREE.MeshStandardMaterial({color:'#D4AF37',roughness:.5,metalness:.2,side:THREE.DoubleSide});
+  const rimM=new THREE.MeshStandardMaterial({color:'#f0ba4f',roughness:.5,metalness:.2,side:THREE.DoubleSide});
   band(ringAt(1,0),ringAt(1,30),wallM); band(ringAt(1,30),ringAt(.97,30),rimM); band(ringAt(.97,30),ringAt(.74,6),seatM); band(ringAt(.74,6),ringAt(.74,0),wallM);
   const ovalShape=f=>{const sh=new THREE.Shape();ringAt(f,0).forEach((v,i)=>i?sh.lineTo(v.x,-v.z):sh.moveTo(v.x,-v.z));return sh;};
   const track=extrude(ovalShape(.74),0.8,new THREE.MeshStandardMaterial({color:'#C8694E',roughness:.9}),0); track.userData.info=stInfo; pick.push(track);
   const field=extrude(ovalShape(.6),1.0,new THREE.MeshStandardMaterial({color:'#5FAE5C',roughness:.9}),0); field.userData.info=stInfo; pick.push(field);
-  const stg=new THREE.Mesh(new THREE.BoxGeometry(22,3,10),new THREE.MeshStandardMaterial({color:'#D4AF37',metalness:.3,roughness:.4})); stg.position.set(sc[0],2.5,sc[1]-18); scene.add(stg);
+  const stg=new THREE.Mesh(new THREE.BoxGeometry(22,3,10),new THREE.MeshStandardMaterial({color:'#f0ba4f',metalness:.3,roughness:.4})); stg.position.set(sc[0],2.5,sc[1]-18); scene.add(stg);
   labels.push({k:'big',p:new THREE.Vector3(sc[0],62,sc[1]),pri:9,txt:()=>lang==='ar'?'موقع الحفل · الملعب':'Ceremony · Stadium'});
   // stadium gates and graduate exits
   for(const g of SG){ const a=g.a*Math.PI/180; const px=[ST.c[0]+Math.cos(a)*ST.r*1.02, ST.c[1]+Math.sin(a)*ST.r*1.02];

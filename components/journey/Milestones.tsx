@@ -15,6 +15,7 @@ import { num, type Lang } from '@/lib/i18n';
 import type { Grad } from '@/lib/personalize';
 import { sfx } from '@/lib/sound';
 import { Cap } from '../ui/GradLoader';
+import FastMatrix from '../ui/FastMatrix';
 import { UniWordmark } from './GradId';
 import { Confetti } from './TodayCard';
 
@@ -120,7 +121,7 @@ export function TowerCountdown({ now, ceremony, lang, onTry, onLive }: { now: Da
         </div>
       </div>
       <div className="mt-3 flex gap-2">
-        {onLive && <button onClick={onLive} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#c81e1e] text-sm font-extrabold text-white"><span className="size-2 animate-pulse rounded-full bg-white" aria-hidden />{ar ? 'البث المباشر' : 'Live stream'}</button>}
+        {onLive && <button onClick={onLive} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#c43c3c] text-sm font-extrabold text-white"><span className="size-2 animate-pulse rounded-full bg-white" aria-hidden />{ar ? 'البث المباشر' : 'Live stream'}</button>}
         {onTry && <button onClick={onTry} className="min-h-11 flex-1 rounded-xl bg-white/15 text-sm font-extrabold text-white">{ar ? '🎬 جرّب يوم الحفل' : '🎬 Preview the day'}</button>}
       </div>
     </div>
@@ -145,10 +146,10 @@ export function Stats({ lang, college }: { lang: Lang; college?: string }) {
         {cols.map((c) => (
           <li key={c.code}>
             <div className="flex justify-between text-xs"><span className={c.code === college ? 'font-extrabold text-brand-700' : 'font-semibold'}>{ar ? c.name.ar : c.name.en}{c.code === college ? (ar ? ' · كليتك' : ' · your college') : ''}</span><span className="tabular-nums text-ink-600">{num(c.n, lang)}</span></div>
-            <div className="mt-1 h-2 overflow-hidden rounded-full bg-black/5"><motion.div className="h-full rounded-full" style={{ background: c.code === college ? '#177782' : '#17778255' }} initial={{ width: 0 }} whileInView={{ width: `${(100 * c.n) / max}%` }} viewport={{ once: true }} transition={{ duration: 0.8 }} /></div>
+            <div className="mt-1 h-2 overflow-hidden rounded-full bg-black/5"><motion.div className="h-full rounded-full" style={{ background: c.color, opacity: !college || c.code === college ? 1 : 0.55 }} initial={{ width: 0 }} whileInView={{ width: `${(100 * c.n) / max}%` }} viewport={{ once: true }} transition={{ duration: 0.8 }} /></div>
           </li>
         ))}
-        <li className="pt-1 text-[11px] text-ink-600">{ar ? `منهم ${num(women, lang)} خريجة · الأرقام من ملف المنظمين (تقريبية)` : `${women.toLocaleString('en')} of them women · numbers from the organizers' file (approximate)`}</li>
+        <li className="pt-1 text-[11px] text-ink-600">{ar ? `منهم ${num(women, lang)} خريجة · ألوان الكليات الرسمية · الأرقام من ملف المنظمين (تقريبية)` : `${women.toLocaleString('en')} of them women · official college colours · numbers from the organizers' file (approximate)`}</li>
       </ul>
     </section>
   );
@@ -168,7 +169,7 @@ export function CapToss({ grad, lang, onClose, onCard }: { grad: Grad; lang: Lan
   return (
     <motion.div role="dialog" aria-modal="true" aria-label={L('ارمِ قبعتك', 'Throw your cap')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       className="fixed inset-0 z-[85] flex flex-col overflow-hidden bg-brand-900 text-white">
-      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(70% 45% at 50% 0%, #177782 0%, transparent 70%), radial-gradient(50% 30% at 50% 105%, #d4af3730 0%, transparent 70%)' }} />
+      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(70% 45% at 50% 0%, #177782 0%, transparent 70%), radial-gradient(50% 30% at 50% 105%, #f0ba4f30 0%, transparent 70%)' }} />
       <button onClick={onClose} className="absolute end-4 top-4 z-10 min-h-10 rounded-full px-3 text-sm text-white/70 hover:bg-white/10">{L('إغلاق', 'Close')}</button>
       <AnimatePresence mode="wait">
         {phase !== 'thanks' ? (
@@ -207,6 +208,7 @@ export function ThankYou({ grad, lang, onCard }: { grad: Grad; lang: Lang; onCar
     <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 110, damping: 18 }}
       className="relative mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-6 text-center">
       <UniWordmark className="h-10" />
+      <FastMatrix cols={30} rows={1} fill={1} className="mt-5 h-6 w-48" seed={3} />
       <h2 className="mt-6 text-4xl font-extrabold">{L('شكرًا KFUPM 💚', 'Thank you, KFUPM 💚')}</h2>
       <p className="mt-3 text-white/80">{L(`${num(years, lang)} ${yearsWord(years, true)}، وهذي النهاية اللي تستاهلها يا ${nameIn(grad.name, lang).split(' ')[0]}.`, `${years} ${yearsWord(years, false)}, and this is the ending you earned, ${nameIn(grad.name, lang).split(' ')[0]}.`)}</p>
       <div className="mt-7 grid w-full grid-cols-2 gap-3">

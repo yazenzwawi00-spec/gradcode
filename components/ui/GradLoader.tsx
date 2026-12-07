@@ -6,11 +6,11 @@
 export function Cap({ className = 'size-12', light = false }: { className?: string; light?: boolean }) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden>
-      <path d="M32 10 L60 22 L32 34 L4 22 Z" fill={light ? '#ffffff' : '#0b2a1c'} stroke="#d4af37" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M32 10 L60 22 L32 34 L4 22 Z" fill={light ? '#ffffff' : '#0b2a1c'} stroke="#f0ba4f" strokeWidth="1.5" strokeLinejoin="round" />
       <path d="M16 28 V40 C16 45 24 48 32 48 C40 48 48 45 48 40 V28 L32 35 Z" fill={light ? '#dfe9e3' : '#103d29'} />
-      <path d="M32 22 L52 27 V40" fill="none" stroke="#d4af37" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M49 40 L52 49 L55 40 Z" fill="#e0c25e" />
-      <circle cx="32" cy="22" r="2.2" fill="#e0c25e" />
+      <path d="M32 22 L52 27 V40" fill="none" stroke="#f0ba4f" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M49 40 L52 49 L55 40 Z" fill="#f2c56c" />
+      <circle cx="32" cy="22" r="2.2" fill="#f2c56c" />
     </svg>
   );
 }

@@ -95,6 +95,15 @@ db/migrations/                SQL: accounts, sessions, team chat, task ticks, li
 
 Decisions: Next.js (pages and API in one app, deploys to Vercel); plain SQL migrations with rules as constraints; polling every 4 s plus a browser channel for the live panel (works on serverless); Three.js loaded only on stadium steps; motion respects `prefers-reduced-motion`; a crash in a 3D view falls back to the 2D view.
 
+## Brand (KFUPM Brand Guidelines v1.2)
+
+- Colours (6.1, 6.7): KFUPM Turquoise `#115F66` leads, KFUPM Beige `#ECE0C7` is the calm page base, KFUPM Yellow `#F0BA4F` is the accent for the main celebratory actions, KFUPM Green `#009767` marks finished steps. Web feedback colours for success, error, warning and info. Tokens live in `app/globals.css`.
+- College colours (6.3) colour each college in the stats, stadium and seat maps (`data/colleges.json`).
+- Type (7.3/7.4): IBM Plex Sans Arabic for Arabic and Latin, Segoe UI as the fallback. KFUPM Display is licensed and not public, so headings use Plex Bold.
+- Logo (3.x): the official lockup and icon (`public/brand/`), top right in both languages, white on dark, turquoise on light.
+- FAST Matrix (8.x) in `components/ui/FastMatrix.tsx`: the 5° skewed units. On the ID card they light up with your readiness, so the pattern carries meaning. Icons sit on the logo's octagon (11.1).
+- Contrast: every screen passes axe-core WCAG 2.2 AA at 360 and 390 px, with no sideways scrolling.
+
 ## Data and privacy
 
 All names, IDs and dates are fictional, made for the hackathon. Passwords are hashed with scrypt; sessions are random tokens stored only as hashes.

@@ -1,5 +1,6 @@
 'use client';
 import { Camera, Palette } from 'lucide-react';
+import FastMatrix from '../ui/FastMatrix';
 import { useEffect, useRef, useState } from 'react';
 import { en, nameIn } from '@/lib/en';
 import { num, type Lang } from '@/lib/i18n';
@@ -23,30 +24,21 @@ export function UniWordmark({ className = 'h-7', tone = 'white' }: { className?:
 const THEMES = [
   { bg: 'from-brand-700 via-brand-800 to-brand-900', name: { ar: 'البرج والبحيرة', en: 'Tower and lake' } },
   { bg: 'from-[#10474d] via-[#0a3236] to-[#051b1e]', name: { ar: 'تلة KFUPM', en: 'KFUPM hill' } },
-  { bg: 'from-[#11666d] via-[#0b4b51] to-[#062f33]', name: { ar: 'نقش الشعار', en: 'Logo pattern' } },
+  { bg: 'from-[#11666d] via-[#0b4b51] to-[#062f33]', name: { ar: 'نمط KFUPM يتعبّى مع جاهزيتك', en: 'KFUPM matrix, fills as you get ready' } },
 ] as const;
 const pickTheme = (id: string) => [...id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % THEMES.length;
 
 /**
  * Every design has the same layout: the card's details on top, and one picture strip of the same size at the bottom.
- * 0: the water tower, 1: the KFUPM hill sign with the tower, 2: the tower from the university logo.
+ * 0: the water tower, 1: the KFUPM hill sign with the tower, 2: the KFUPM FAST Matrix lit by readiness.
  */
 const STRIP = 'pointer-events-none relative -mx-5 -mb-5 mt-3 block aspect-[21/5] w-[calc(100%+2.5rem)] max-w-none';
-function CardStrip({ t }: { t: number }) {
+function CardStrip({ t, pct }: { t: number; pct: number }) {
+  // KFUPM FAST Matrix (brand 8.x): its lit units follow your readiness, so the pattern fills as you finish steps.
   if (t === 2) return (
-    <svg aria-hidden viewBox="0 0 878 263" preserveAspectRatio="xMidYMax slice" className={STRIP}>
-      <defs>
-        <radialGradient id="gc-halo" cx="50%" cy="100%" r="70%"><stop offset="0" stopColor="#e0c25e" stopOpacity=".35" /><stop offset="1" stopColor="#e0c25e" stopOpacity="0" /></radialGradient>
-        <linearGradient id="gc-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".35" stopColor="#fff" stopOpacity="1" /></linearGradient>
-        <mask id="gc-m"><rect width="878" height="263" fill="url(#gc-fade)" /></mask>
-      </defs>
-      <g mask="url(#gc-m)">
-        <rect width="878" height="263" fill="url(#gc-halo)" />
-        {[110, 160, 210, 260].map((r, i) => <circle key={r} cx="439" cy="263" r={r} fill="none" stroke="#e0c25e" strokeOpacity={0.4 - i * 0.08} strokeWidth="2" />)}
-        <image href={EMBLEM_WHITE} x="384" y="105" width="110" height="113" opacity=".85" />
-        <rect x="0" y="250" width="878" height="13" fill="#e0c25e" opacity=".25" />
-      </g>
-    </svg>
+    <span aria-hidden className={`${STRIP} overflow-hidden`}>
+      <FastMatrix cols={34} rows={3} fill={pct / 100} on="#f0ba4f" off="rgb(255 255 255 / .16)" className="absolute inset-0 size-full" seed={7} />
+    </span>
   );
   return <img src={t === 0 ? TOWER_PHOTO : HILL_PHOTO} alt="" aria-hidden className={`${STRIP} mix-blend-screen ${t === 0 ? "object-contain object-bottom opacity-95 [mask-image:linear-gradient(to_right,transparent,black_22%,black_78%,transparent)]" : "object-cover object-bottom opacity-85 [mask-image:linear-gradient(to_bottom,transparent,black_25%)]"}`} />;
 }
@@ -56,12 +48,12 @@ export function GradAvatar({ badge = true }: { badge?: boolean }) {
   return (
     <span className="relative grid size-full place-items-center bg-gradient-to-b from-white/15 to-white/5">
       <svg viewBox="0 0 64 64" className="size-[78%]" aria-hidden>
-        <path d="M10 64 C10 48 20 42 32 42 C44 42 54 48 54 64 Z" fill="#e0c25e" opacity=".9" />
+        <path d="M10 64 C10 48 20 42 32 42 C44 42 54 48 54 64 Z" fill="#f2c56c" opacity=".9" />
         <path d="M26 42 L32 54 L38 42 Z" fill="#fff" opacity=".85" />
         <circle cx="32" cy="29" r="10" fill="#f4efe2" />
-        <path d="M32 8 L52 16 L32 24 L12 16 Z" fill="#0b2a1c" stroke="#e0c25e" strokeWidth="1.2" strokeLinejoin="round" />
+        <path d="M32 8 L52 16 L32 24 L12 16 Z" fill="#0b2a1c" stroke="#f2c56c" strokeWidth="1.2" strokeLinejoin="round" />
         <path d="M21 19.5 V24 C21 25.5 26 27 32 27 C38 27 43 25.5 43 24 V19.5 L32 24 Z" fill="#103d29" />
-        <path d="M32 16 L47 19.5 V27" fill="none" stroke="#e0c25e" strokeWidth="1.2" strokeLinecap="round" />
+        <path d="M32 16 L47 19.5 V27" fill="none" stroke="#f2c56c" strokeWidth="1.2" strokeLinecap="round" />
       </svg>
       {badge && <img src={EMBLEM_WHITE} alt="" className="absolute end-1.5 top-1.5 h-5 w-auto opacity-90" />}
     </span>
@@ -112,8 +104,8 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-400 via-gold-500 to-gold-400" aria-hidden />
 
       <div className="relative flex items-center gap-3">
-        <UniWordmark className="h-6 shrink-0 sm:h-7" />
-        <div className="min-w-0 flex-1 border-s border-white/25 ps-3 leading-tight">
+        <span className="shrink-0 ltr:order-last"><UniWordmark className="h-6 sm:h-7" /></span>
+        <div className="min-w-0 flex-1 border-s border-white/25 ps-3 leading-tight ltr:border-s-0 ltr:border-e ltr:ps-0 ltr:pe-3">
           <p className="text-[12px] font-bold leading-snug">{L('جامعة الملك فهد للبترول والمعادن', 'King Fahd University of Petroleum & Minerals')}</p>
           <p className="text-[11px] text-white/70">{L('بطاقة خريج · الدفعة ٥٧', 'Graduate card · Class 57')}</p>
         </div>
@@ -158,7 +150,7 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
           <button onClick={onCard} className="mt-3 min-h-10 w-full rounded-xl bg-gold-500 text-sm font-extrabold text-brand-900">{L('شارك بطاقة تخرجك 🎉', 'Share your graduation card 🎉')}</button>
         )}
       </div>
-      <CardStrip t={theme} />
+      <CardStrip t={theme} pct={pct} />
     </section>
   );
 }

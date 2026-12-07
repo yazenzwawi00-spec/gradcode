@@ -77,13 +77,13 @@ export default function FindGraduate({ lang, colleges, stadium, live, list = [] 
             const isBest = s === best, isPhoto = s === 'A';
             const [lx, lz] = labelPt(i);
             return (<g key={s}>
-              <path d={arc(i)} fill={isBest ? '#d4af37' : isPhoto && zone ? '#e0c25e66' : '#3b5a4a'} stroke="#08363a" strokeWidth="0.8" />
+              <path d={arc(i)} fill={isBest ? '#f0ba4f' : isPhoto && zone ? '#f2c56c66' : '#3b5a4a'} stroke="#08363a" strokeWidth="0.8" />
               <text x={lx} y={lz + 2} fontSize="6" textAnchor="middle" fontWeight="700" fill={isBest ? '#08363a' : '#fff'}>{s}</text>
             </g>);
           })}
           <ellipse cx="0" cy="0" rx={R.rx} ry={R.rz} fill="#7a4a3c" />
           <rect x={S.field.x} y={S.field.z} width={S.field.w} height={S.field.h} rx="2" fill="#2f7a4a" />
-          <rect x={S.stage.x} y={S.stage.z} width={S.stage.w} height={S.stage.h} rx="1" fill="#d4af37" />
+          <rect x={S.stage.x} y={S.stage.z} width={S.stage.w} height={S.stage.h} rx="1" fill="#f0ba4f" />
           {zones.map((z) => (
             <rect key={z.code} x={z.x + 0.3} y={z.z + 0.3} width={Math.max(z.w - 0.6, 0.2)} height={Math.max(z.h - 0.6, 0.2)} rx="0.6" fill={z.color}
               opacity={zone ? (z === zone ? 1 : 0.18) : 0.85} stroke={z === zone ? '#fff' : 'none'} strokeWidth="1" />

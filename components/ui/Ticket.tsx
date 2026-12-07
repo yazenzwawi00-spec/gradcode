@@ -60,7 +60,7 @@ function LiveClock({ ar }: { ar: boolean }) {
   if (!t) return null;
   return (
     <p className="mt-1.5 flex items-center justify-center gap-1.5 text-[11px] font-bold text-brand-700">
-      <span className="size-1.5 animate-pulse rounded-full bg-[#c81e1e]" aria-hidden />
+      <span className="size-1.5 animate-pulse rounded-full bg-[#c43c3c]" aria-hidden />
       {ar ? 'تذكرة حيّة' : 'Live ticket'} · <span dir="ltr" className="tabular-nums">{t.toLocaleTimeString('en-GB', { timeZone: 'Asia/Riyadh' })}</span>
     </p>
   );
