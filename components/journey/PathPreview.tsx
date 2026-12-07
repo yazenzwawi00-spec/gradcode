@@ -49,7 +49,7 @@ export default function PathPreview({ stations, lang, onClose }: { stations: JSt
         </div>
         <button autoFocus onClick={onClose} className="min-h-11 shrink-0 rounded-full px-4 text-sm font-bold ring-1 ring-white/30">{L('تخطَّ', 'Skip')}</button>
       </div>
-      <ol ref={list} className="relative mx-auto w-full max-w-md flex-1 overflow-y-auto px-5 pb-4">
+      <ol ref={list} tabIndex={0} aria-label={L("المحطات", "Stops")} className="relative mx-auto w-full max-w-md flex-1 overflow-y-auto px-5 pb-4">
         {/* the road draws itself from top to bottom */}
         <motion.span aria-hidden className="absolute start-[38px] top-2 w-1.5 origin-top rounded-full bg-gold-500/80" style={{ bottom: 16 }}
           initial={{ scaleY: reduce ? 1 : 0 }} animate={{ scaleY: 1 }} transition={{ duration: reduce ? 0 : endAt, ease: 'linear' }} />
