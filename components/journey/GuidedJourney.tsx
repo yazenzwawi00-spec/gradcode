@@ -21,7 +21,7 @@ import { useFinished, opensLabel } from './StagesPanel';
 import { LiveBanner } from '../live/LiveBanner';
 import { nameIn } from '@/lib/en';
 import { saveFile } from '@/lib/save-file';
-import { setSoundOn, sfx, soundOn } from '@/lib/sound';
+import { bgm, setSoundOn, sfx, soundOn } from '@/lib/sound';
 import GradCard from '../live/GradCard';
 import TaskForm from './TaskForm';
 import ShareSheet, { type ShareMsg } from '../ui/ShareSheet';
@@ -149,6 +149,24 @@ export default function GuidedJourney(p: {
   };
   const closeSheet = () => { setSheet(null); setClosure(false); };
 
+  // Soft background music on the home page only. Browsers need a first tap before any sound,
+  // so it starts after that tap; opening a step fades it out, closing the step brings it back.
+  const home = sheet === null;
+  const homeRef = useRef(home); homeRef.current = home;
+  const tapped = useRef(false);
+  useEffect(() => {
+    const first = () => { tapped.current = true; setTimeout(() => { if (homeRef.current && soundOn()) bgm.start(); }, 60); };
+    window.addEventListener('pointerdown', first, { once: true }); window.addEventListener('keydown', first, { once: true });
+    const vis = () => { if (document.hidden) bgm.stop(0.3); else if (tapped.current && homeRef.current && soundOn()) bgm.start(); };
+    document.addEventListener('visibilitychange', vis);
+    return () => { window.removeEventListener('pointerdown', first); window.removeEventListener('keydown', first); document.removeEventListener('visibilitychange', vis); bgm.stop(0.3); };
+  }, []);
+  useEffect(() => {
+    if (!sound) { bgm.stop(0.3); return; }
+    if (!tapped.current) return;
+    if (home) bgm.start(); else bgm.stop(0.6);
+  }, [home, sound]);
+
   // Remind me: every date in one calendar file, with your own gown and rehearsal days, and alerts a day before and 2 hours before.
   const remindAll = () => {
     const at = (s: JStation) => s.id === 'gown-pickup' ? `${grad.gown_pickup_date}T09:00:00+03:00` : s.id === 'rehearsal' ? `${grad.rehearsal_date}T20:30:00+03:00` : s.opens_at;
@@ -235,8 +253,8 @@ export default function GuidedJourney(p: {
           <button onClick={() => setHelp(true)} aria-label={L('مساعدة', 'Help')} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-card px-3 text-xs font-bold text-brand-700 shadow-sm ring-1 ring-black/5">
             <LifeBuoy className="size-4" /><span className="hidden sm:inline">{L('مساعدة', 'Help')}</span>
           </button>
-          <button onClick={() => { const v = !sound; setSound(v); setSoundOn(v); if (v) sfx.tick(); }} aria-pressed={sound}
-            aria-label={sound ? L('الصوت شغّال، اضغط للإيقاف', 'Sound on, tap to mute') : L('الصوت مطفي، اضغط للتشغيل', 'Sound off, tap to turn on')} title={sound ? L('إيقاف الصوت', 'Mute') : L('تشغيل الصوت', 'Sound on')}
+          <button onClick={() => { const v = !sound; if (!v) bgm.stop(0.3); setSound(v); setSoundOn(v); if (v) sfx.tick(); }} aria-pressed={sound}
+            aria-label={sound ? L('الصوت والموسيقى شغّالة، اضغط للإيقاف', 'Sound and music on, tap to mute') : L('الصوت مطفي، اضغط للتشغيل', 'Sound off, tap to turn on')} title={sound ? L('إيقاف الصوت', 'Mute') : L('تشغيل الصوت', 'Sound on')}
             className="grid size-9 shrink-0 place-items-center rounded-full bg-card shadow-sm ring-1 ring-black/5">{sound ? <Volume2 className="size-4" /> : <VolumeX className="size-4 text-ink-600" />}</button>
           <ThemeButton lang={lang} />
           <LangButton lang={lang} setLang={p.setLang} />

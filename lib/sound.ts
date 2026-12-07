@@ -68,3 +68,64 @@ export const sfx = {
     [N.C5, N.E5, N.G5, N.C6].forEach((f, k) => note(f, 2.5 + k * 0.06, 1.4, 'triangle', 0.3));
   },
 };
+
+/**
+ * Soft background music for the home page: an original, gentle loop made in code (warm pad chords + a light bell
+ * arpeggio, D major, ~72 BPM). It fades in after the first tap, fades out when a step opens, and obeys the sound button.
+ */
+const BAR = 60 / 72 * 4; // seconds per bar
+const MIDI = (m: number) => 440 * 2 ** ((m - 69) / 12);
+// D – Bm – G – A  (I–vi–IV–V), voiced low and close
+const CHORDS = [[50, 57, 62, 66], [47, 54, 59, 62], [43, 55, 59, 62], [45, 52, 57, 61]];
+const ARP = [[74, 78, 81, 78], [71, 74, 78, 74], [67, 71, 74, 79], [69, 73, 76, 73]];
+let bgGain: GainNode | null = null;
+let bgTimer: ReturnType<typeof setInterval> | null = null;
+let bgNext = 0, bgBar = 0;
+
+function bgBus(c: AudioContext) {
+  if (!bgGain) { bgGain = c.createGain(); bgGain.gain.value = 0.0001; bgGain.connect(master!); }
+  return bgGain;
+}
+function pad(c: AudioContext, out: AudioNode, m: number, t: number, dur: number) {
+  for (const det of [-6, 6]) {
+    const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+    o.type = 'sawtooth'; o.frequency.value = MIDI(m); o.detune.value = det;
+    f.type = 'lowpass'; f.frequency.value = 700; f.Q.value = 0.3;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.035, t + 1.2); g.gain.setValueAtTime(0.035, t + dur - 1); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.6);
+    o.connect(f); f.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.7);
+  }
+}
+function bell(c: AudioContext, out: AudioNode, m: number, t: number) {
+  const o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain();
+  o.type = 'sine'; o.frequency.value = MIDI(m); o2.type = 'sine'; o2.frequency.value = MIDI(m) * 2.01;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+  o.connect(g); o2.connect(g); g.connect(out); o.start(t); o2.start(t); o.stop(t + 1.7); o2.stop(t + 1.7);
+}
+function scheduleBars() {
+  const c = ctx; if (!c || !bgGain) return;
+  while (bgNext < c.currentTime + BAR * 1.5) {
+    const k = bgBar % 4, t = bgNext;
+    for (const m of CHORDS[k]) pad(c, bgGain, m, t, BAR);
+    ARP[k].forEach((m, j) => bell(c, bgGain!, m, t + j * (BAR / 4) + (j % 2 ? 0.02 : 0)));
+    if (bgBar % 8 === 7) bell(c, bgGain, ARP[k][0] + 12, t + BAR * 0.875);
+    bgNext += BAR; bgBar++;
+  }
+}
+export const bgm = {
+  /** Start (or bring back) the home-page music with a slow fade-in. Call from a tap or after one. */
+  start() {
+    const c = ac(); if (!c || !master) return;
+    const g = bgBus(c);
+    if (!bgTimer) { bgNext = c.currentTime + 0.1; bgBar = 0; scheduleBars(); bgTimer = setInterval(scheduleBars, 400); }
+    g.gain.cancelScheduledValues(c.currentTime); g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.55, c.currentTime + 2.5);
+  },
+  /** Fade out and stop (a step opened, or sound turned off). */
+  stop(fade = 0.8) {
+    if (!ctx || !bgGain) return;
+    const c = ctx, g = bgGain;
+    g.gain.cancelScheduledValues(c.currentTime); g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + fade);
+    if (bgTimer) { clearInterval(bgTimer); bgTimer = null; }
+  },
+};
