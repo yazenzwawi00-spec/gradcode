@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { en, nameIn } from '@/lib/en';
 import { num, type Lang } from '@/lib/i18n';
 import type { Grad } from '@/lib/personalize';
-import { EMBLEM_TEAL, EMBLEM_WHITE, WORD_TEAL, WORD_WHITE } from '@/lib/brand';
+import { EMBLEM_TEAL, EMBLEM_WHITE, TOWER_PHOTO, WORD_TEAL, WORD_WHITE } from '@/lib/brand';
 
 /** KFUPM emblem. `auto` = teal in light mode, white in dark mode; `white` for green backgrounds. */
 export function UniMark({ className = 'h-9', tone = 'auto' }: { className?: string; tone?: 'auto' | 'white' }) {
@@ -58,10 +58,9 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
   return (
     <section aria-label={L('بطاقة الخريج', 'Graduate card')}
       className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-brand-700 via-brand-800 to-brand-900 p-5 text-white shadow-xl ring-1 ring-gold-500/40">
-      {/* soft pattern + gold band */}
-      <svg className="pointer-events-none absolute -end-10 -top-10 size-48 opacity-[0.08]" viewBox="0 0 100 100" aria-hidden>
-        {[10, 22, 34, 46].map((r) => <circle key={r} cx="50" cy="50" r={r} fill="none" stroke="#fff" strokeWidth="1.5" />)}
-      </svg>
+      {/* The KFUPM water tower, faded into the card's green so the text stays readable */}
+      <img src={TOWER_PHOTO} alt="" aria-hidden className="pointer-events-none absolute inset-0 size-full object-cover object-left-top opacity-60 mix-blend-screen" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-900/85 via-brand-900/25 to-transparent" />
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-400 via-gold-500 to-gold-400" aria-hidden />
 
       <div className="relative flex items-center gap-3">
