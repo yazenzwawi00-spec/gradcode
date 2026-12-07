@@ -37,6 +37,8 @@ export interface JStation {
   /** One line for the overview panel: what you do here, and a note to confirm it is done. */
   short?: Text; check?: Text;
   /** The simple guide: one yes/no question, and what to tell the graduate for each answer. */
+  /** Checklist: a short action-verb label, an emoji, before/during/after the ceremony, and (if the step can be skipped) the skip button text. */
+  label?: Text; icon?: string; stage?: 'before' | 'during' | 'after'; optional?: Text;
   ask?: { q: Text; yes: Text; no: Text; how?: { type: 'link' | 'map' | 'detail' | 'calendar'; label: Text; url?: string }[] };
 }
 

@@ -32,6 +32,7 @@ const Station = z.object({
   male: Text.optional(), female: Text.optional(), bring: z.array(Text).optional().default([]), next_deadline: Text.optional(),
   source: z.string().optional(), view: z.string().optional(),
   short: Text.optional(), check: Text.optional(),
+  label: Text.optional(), icon: z.string().optional(), stage: z.enum(['before', 'during', 'after']).optional(), optional: Text.optional(),
   ask: z.object({ q: Text, yes: Text, no: Text, how: z.array(z.object({ type: z.enum(['link', 'map', 'detail', 'calendar']), label: Text, url: z.string().url().optional() })).optional() }).optional(),
 }).passthrough();
 const StationsDoc = z.union([z.array(Station), z.object({ stations: z.array(Station) }).passthrough()])

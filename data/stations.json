@@ -25,20 +25,20 @@
       },
       "steps": [
         {
-          "ar": "تحقق من إدراجك في قائمة خريجي الدفعة ٥٧",
-          "en": "Check you are listed in batch 57"
+          "ar": "تأكّد إن اسمك في قائمة الخريجين (تأكدنا لك ✓)",
+          "en": "Check your name is on the graduates list (we checked ✓)"
         },
         {
-          "ar": "أكّد حضورك للحفل",
-          "en": "Confirm you will attend"
+          "ar": "أكّد حضورك للحفل من موقع العمادة",
+          "en": "Confirm attendance on the Deanship site"
         },
         {
           "ar": "املأ استبيان مقاس الزي",
-          "en": "Fill in the gown size survey"
+          "en": "Fill in the gown size form"
         },
         {
-          "ar": "سجّل أسماء ضيوفك المبدئية",
-          "en": "Enter your guests' names"
+          "ar": "اكتب أسماء ضيوفك المبدئية",
+          "en": "Write down your guests’ names"
         }
       ],
       "male": {
@@ -92,7 +92,13 @@
             }
           }
         ]
-      }
+      },
+      "label": {
+        "ar": "قدّم على التخرج",
+        "en": "Apply to graduate"
+      },
+      "icon": "📝",
+      "stage": "before"
     },
     {
       "id": "gown-appointment",
@@ -117,16 +123,16 @@
       },
       "steps": [
         {
-          "ar": "اعرف يومك المحدد",
-          "en": "See your assigned day"
+          "ar": "شوف يومك المكتوب فوق",
+          "en": "See your day shown above"
         },
         {
-          "ar": "أضف الموعد إلى تقويمك",
+          "ar": "أضف الموعد لتقويمك",
           "en": "Add it to your calendar"
         },
         {
-          "ar": "إذا لم يناسبك اليوم تواصل مع العمادة قبل ٣ أبريل",
-          "en": "If the day doesn't suit you, contact the Deanship before 3 April"
+          "ar": "لو ما يناسبك، كلّم العمادة قبل ٣ أبريل",
+          "en": "If it does not suit you, contact the Deanship before 3 April"
         }
       ],
       "male": {
@@ -182,7 +188,13 @@
             }
           }
         ]
-      }
+      },
+      "label": {
+        "ar": "اعرف يوم استلام الزي",
+        "en": "Find your gown day"
+      },
+      "icon": "⏰",
+      "stage": "before"
     },
     {
       "id": "gown-pickup",
@@ -207,15 +219,15 @@
       },
       "steps": [
         {
-          "ar": "اذهب في يومك المحدد",
-          "en": "Go on your assigned day"
+          "ar": "روح في يومك للمكان المكتوب فوق",
+          "en": "Go on your day to the place shown above"
         },
         {
-          "ar": "أحضر بطاقتك الجامعية",
+          "ar": "خذ معك بطاقتك الجامعية",
           "en": "Bring your university ID"
         },
         {
-          "ar": "جرّب المقاس قبل المغادرة",
+          "ar": "جرّب المقاس قبل ما تطلع",
           "en": "Try it on before you leave"
         }
       ],
@@ -269,7 +281,13 @@
             }
           }
         ]
-      }
+      },
+      "label": {
+        "ar": "استلم الزي",
+        "en": "Pick up your gown"
+      },
+      "icon": "🥼",
+      "stage": "before"
     },
     {
       "id": "invitations",
@@ -294,20 +312,16 @@
       },
       "steps": [
         {
-          "ar": "أرسل الدعوة لكل ضيف برابطه الخاص",
+          "ar": "أرسل لكل ضيف رابطه الخاص",
           "en": "Send each guest their own link"
         },
         {
-          "ar": "العوائل تدخل من البوابة الغربية (١)، والأفراد من الشمالية (٢)",
-          "en": "Families use the West Gate (1), individuals the North Gate (2)"
+          "ar": "قل للعائلة تدخل من البوابة الغربية (١)، والأفراد من الشمالية (٢)",
+          "en": "Tell family to use the West Gate (1), individuals the North Gate (2)"
         },
         {
-          "ar": "ذوو الإعاقة يدخلون من البوابة الجنوبية (٤)",
+          "ar": "لو أحد من ضيوفك من ذوي الإعاقة، قل له يدخل من البوابة الجنوبية (٤)",
           "en": "Guests with disabilities use the South Gate (4)"
-        },
-        {
-          "ar": "الدعوات الإضافية حسب المتاح بعد ١٠ أبريل",
-          "en": "Extra invitations depend on availability after 10 April"
         }
       ],
       "male": {
@@ -355,7 +369,13 @@
             }
           }
         ]
-      }
+      },
+      "label": {
+        "ar": "أرسل الدعوات",
+        "en": "Send invitations"
+      },
+      "icon": "💌",
+      "stage": "before"
     },
     {
       "id": "rehearsal",
@@ -380,16 +400,16 @@
       },
       "steps": [
         {
-          "ar": "تجمّع في موقعك قبل ٨:٣٠ م",
-          "en": "Gather at your point before 8:30 PM"
+          "ar": "روح الاستاد الأربعاء قبل ٨:٣٠ م",
+          "en": "Be at the stadium Wednesday before 8:30 PM"
         },
         {
-          "ar": "ستتعرف على صفك ومقعدك وترتيب المسيرة",
-          "en": "Learn your row, seat and march order"
+          "ar": "اعرف صفك ومقعدك ودورك في المسيرة",
+          "en": "Learn your row, seat and turn in the march"
         },
         {
-          "ar": "لا حاجة للروب في البروفة",
-          "en": "No gown needed for the rehearsal"
+          "ar": "لا تجيب الروب، ما تحتاجه",
+          "en": "Leave the gown at home; not needed"
         }
       ],
       "male": {
@@ -442,6 +462,16 @@
             }
           }
         ]
+      },
+      "label": {
+        "ar": "احضر البروفة",
+        "en": "Attend the rehearsal"
+      },
+      "icon": "🎭",
+      "stage": "before",
+      "optional": {
+        "ar": "ما بحضرها",
+        "en": "I will skip it"
       }
     },
     {
@@ -467,16 +497,16 @@
       },
       "steps": [
         {
-          "ar": "ادخل الجامعة من البوابة المخصصة في خطة المركبات",
-          "en": "Enter campus through the gate in the vehicle plan"
+          "ar": "ادخل الجامعة من البوابة المخصصة لك",
+          "en": "Enter campus by your assigned gate"
         },
         {
-          "ar": "المواقف لذوي الإعاقة: VIP قرب الاستاد",
-          "en": "Accessible parking: VIP lots near the stadium"
+          "ar": "وقّف في الموقف المكتوب فوق",
+          "en": "Park in the lot shown above"
         },
         {
-          "ar": "عربات لكبار السن من المواقف",
-          "en": "Carts for elderly guests from the lots"
+          "ar": "لو معك كبار سن، استخدم العربات من المواقف",
+          "en": "With elderly guests, use the carts from the lots"
         }
       ],
       "male": {
@@ -524,6 +554,16 @@
             }
           }
         ]
+      },
+      "label": {
+        "ar": "اختر موقفك",
+        "en": "Choose your parking"
+      },
+      "icon": "🅿️",
+      "stage": "during",
+      "optional": {
+        "ar": "ما أحتاجه، بجي بالحافلة",
+        "en": "Not needed, I am taking the shuttle"
       }
     },
     {
@@ -549,16 +589,16 @@
       },
       "steps": [
         {
-          "ar": "حافلات الطلاب من محطة ٣٠٣",
-          "en": "Student buses from stop 303"
+          "ar": "روح لمحطة ٣٠٣ (الطالبات: مواقف مدارس الجامعة)",
+          "en": "Go to stop 303 (female students: university schools lot)"
         },
         {
-          "ar": "حافلات الطالبات من مواقف مدارس الجامعة",
-          "en": "Female students' buses from the university schools lot"
+          "ar": "اركب بين ٣:٠٠ و٥:٠٠ م",
+          "en": "Board between 3:00 and 5:00 PM"
         },
         {
-          "ar": "النزول بجوار مبنى ٦٠",
-          "en": "Drop-off next to Building 60"
+          "ar": "انزل عند مبنى ٦٠",
+          "en": "Get off at Building 60"
         }
       ],
       "male": {
@@ -606,6 +646,16 @@
             }
           }
         ]
+      },
+      "label": {
+        "ar": "اركب الحافلة",
+        "en": "Take the shuttle"
+      },
+      "icon": "🚌",
+      "stage": "during",
+      "optional": {
+        "ar": "ما أحتاجها، عندي سيارة",
+        "en": "Not needed, I am driving"
       }
     },
     {
@@ -631,16 +681,16 @@
       },
       "steps": [
         {
-          "ar": "ابقَ داخل مبنى التجمع حتى موعد التفويج",
-          "en": "Stay inside the gathering building until called"
+          "ar": "وصّل مبنى التجمع قبل ٥:٠٠ م",
+          "en": "Reach your gathering building before 5:00 PM"
         },
         {
-          "ar": "التفتيش الأمني عند بوابة المبنى",
-          "en": "Security check at the building door"
+          "ar": "مرّ على التفتيش عند باب المبنى",
+          "en": "Pass the security check at the door"
         },
         {
-          "ar": "ادخل من البوابة الشرقية (٣)",
-          "en": "Enter through the East Gate (3)"
+          "ar": "خلك داخل المبنى لين ينادون كليتك، بعدها ادخل من البوابة الشرقية (٣)",
+          "en": "Wait inside until your college is called, then enter by the East Gate (3)"
         }
       ],
       "male": {
@@ -697,7 +747,13 @@
             }
           }
         ]
-      }
+      },
+      "label": {
+        "ar": "روح لنقطة التجمع",
+        "en": "Go to your gathering point"
+      },
+      "icon": "🚶",
+      "stage": "during"
     },
     {
       "id": "seating",
@@ -722,16 +778,16 @@
       },
       "steps": [
         {
-          "ar": "اتبع الممر من المدخل الشرقي",
+          "ar": "امشِ في الممر من المدخل الشرقي",
           "en": "Follow the aisle from the east entrance"
         },
         {
-          "ar": "ابحث عن لوحة منطقتك",
-          "en": "Look for your zone sign"
+          "ar": "دوّر على لوحة منطقتك",
+          "en": "Find your zone sign"
         },
         {
-          "ar": "الشاشات في الطرفين الشمالي والجنوبي",
-          "en": "Screens are on the north and south ends"
+          "ar": "اجلس في صفك ومقعدك المكتوب فوق",
+          "en": "Sit in your row and seat shown above"
         }
       ],
       "male": {
@@ -779,7 +835,13 @@
             }
           }
         ]
-      }
+      },
+      "label": {
+        "ar": "اجلس في مقعدك",
+        "en": "Take your seat"
+      },
+      "icon": "💺",
+      "stage": "during"
     },
     {
       "id": "certificate",
@@ -804,16 +866,16 @@
       },
       "steps": [
         {
-          "ar": "انتظر دور كليتك",
-          "en": "Wait for your college's turn"
+          "ar": "انتظر لين ينادون كليتك",
+          "en": "Wait for your college to be called"
         },
         {
-          "ar": "سر خلف علم كليتك",
+          "ar": "امشِ خلف علم كليتك",
           "en": "Walk behind your college flag"
         },
         {
-          "ar": "استلم شهادتك أمام المنصة ثم أكمل للمخرج",
-          "en": "Receive your certificate at the stage, then continue to the exit"
+          "ar": "استلم شهادتك قدام المنصة، وكمّل للمخرج",
+          "en": "Receive it at the stage, then go to the exit"
         }
       ],
       "male": {
@@ -861,7 +923,13 @@
             }
           }
         ]
-      }
+      },
+      "label": {
+        "ar": "استلم شهادتك",
+        "en": "Receive your certificate"
+      },
+      "icon": "📜",
+      "stage": "during"
     },
     {
       "id": "after",
@@ -886,15 +954,15 @@
       },
       "steps": [
         {
-          "ar": "اخرج من مخرجك المخصص",
-          "en": "Leave through your assigned exit"
+          "ar": "اطلع من مخرجك المخصص",
+          "en": "Leave by your assigned exit"
         },
         {
-          "ar": "حدد مع أهلك نقطة لقاء",
-          "en": "Agree a meeting point with your family"
+          "ar": "قابل أهلك في نقطة اللقاء اللي اتفقتوا عليها",
+          "en": "Meet your family at the agreed spot"
         },
         {
-          "ar": "أعد الزي حسب التعليمات",
+          "ar": "رجّع الزي حسب التعليمات",
           "en": "Return the gown as instructed"
         }
       ],
@@ -943,7 +1011,13 @@
             }
           }
         ]
-      }
+      },
+      "label": {
+        "ar": "قابل أهلك ورجّع الزي",
+        "en": "Meet family, return the gown"
+      },
+      "icon": "📸",
+      "stage": "after"
     }
   ]
 }
