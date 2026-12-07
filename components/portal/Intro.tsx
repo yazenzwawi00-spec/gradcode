@@ -1,8 +1,9 @@
 'use client';
 import LangButton from '@/components/ui/LangButton';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { UniWordmark } from '../journey/GradId';
+import Aurora from '../ui/Aurora';
 import { sfx } from '@/lib/sound';
 import { ChevronLeft, ChevronRight, BadgeCheck, Bus, CalendarCheck, DoorOpen, Flag, Footprints, GraduationCap, HeartHandshake, Mail, Mic, Shirt, Share2, Users, type LucideIcon } from 'lucide-react';
 import { num, tx, type Lang, type Text } from '@/lib/i18n';
@@ -28,8 +29,8 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
   useEffect(() => { setReady(false); const t = setTimeout(() => setReady(true), wait); return () => clearTimeout(t); }, [i, wait]);
   const [returning, setReturning] = useState(false);
   useEffect(() => { try { setReturning(!!localStorage.getItem('gc-intro')); } catch { /* blocked */ } }, []);
-  const next = () => { if (!ready) return; sfx.tick(); if (last) onDone(); else setI(i + 1); };
-  const back = () => setI(Math.max(0, i - 1));
+  const next = () => { if (!ready) return; sfx.tick(); if (last) onDone(); else { setDir(1); setI(i + 1); } };
+  const back = () => { setDir(-1); setI(Math.max(0, i - 1)); };
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === (ar ? 'ArrowLeft' : 'ArrowRight')) next();
@@ -38,11 +39,28 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
   });
   const fmt = (iso: string, withTime: boolean) => new Intl.DateTimeFormat(ar ? 'ar-SA-u-ca-gregory-nu-arab' : 'en-GB', { timeZone: 'Asia/Riyadh', ...(withTime ? { hour: 'numeric', minute: '2-digit' } : { day: 'numeric', month: 'short' }) }).format(new Date(iso));
-  const slide = reduce ? {} : { initial: { opacity: 0, x: ar ? -40 : 40 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: ar ? 40 : -40 } };
+  // Moving between screens feels like scrolling: forward slides up, back slides down, with a soft blur.
+  const [dir, setDir] = useState(1);
+  const slide = reduce ? {} : {
+    initial: { opacity: 0, y: 70 * dir, filter: 'blur(6px)' }, animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
+    exit: { opacity: 0, y: -70 * dir, filter: 'blur(6px)' }, transition: { type: 'spring' as const, stiffness: 120, damping: 20, mass: 0.9 },
+  };
+  // Scroll or swipe up = next (only once the button is ready), down = back. Content that is taller than the screen scrolls first.
+  const box = useRef<HTMLDivElement>(null);
+  const touchY = useRef<number | null>(null);
+  const lock = useRef(0);
+  const atEnd = (d: number) => { const b = box.current; if (!b) return true; return d > 0 ? b.scrollTop + b.clientHeight >= b.scrollHeight - 4 : b.scrollTop <= 4; };
+  const gesture = (d: number) => {
+    if (Date.now() < lock.current || !atEnd(d)) return;
+    lock.current = Date.now() + 700;
+    if (d > 0) next(); else if (i > 0) back();
+  };
 
   return (
     <motion.div className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-brand-900 text-white" exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-labelledby="flow-title">
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ background: 'radial-gradient(60% 40% at 50% 0%, #00843d 0%, transparent 70%), radial-gradient(40% 30% at 90% 100%, #d4af3755 0%, transparent 70%)' }} />
+      <Aurora opacity={0.85} />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-brand-900/20 to-brand-900/75" />
       <div className="relative mx-auto flex w-full max-w-md items-center justify-between px-5 pt-4">
         {i > 0 ? <button onClick={back} className="min-h-10 rounded-full px-3 text-sm font-semibold text-white/80 hover:bg-white/10">{ar ? '→ رجوع' : '← Back'}</button> : <span />}
         <div className="flex items-center gap-2">
@@ -51,7 +69,10 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
         </div>
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col overflow-y-auto px-5">
+      <div ref={box} className="relative mx-auto flex w-full max-w-md flex-1 flex-col overflow-y-auto overscroll-contain px-5"
+        onWheel={(e) => { if (Math.abs(e.deltaY) > 25) gesture(Math.sign(e.deltaY)); }}
+        onTouchStart={(e) => { touchY.current = e.touches[0].clientY; }}
+        onTouchEnd={(e) => { const y0 = touchY.current; touchY.current = null; if (y0 === null) return; const dy = y0 - e.changedTouches[0].clientY; if (Math.abs(dy) > 60) gesture(Math.sign(dy)); }}>
         <AnimatePresence mode="wait">
           {!ph ? (
             <motion.div key="welcome" {...slide} className="flex flex-1 flex-col items-center justify-center pb-10 text-center">
@@ -95,6 +116,9 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
         <div className="mb-4 flex justify-center gap-2" aria-hidden>
           {Array.from({ length: n + 1 }, (_, k) => <span key={k} className={`h-2 rounded-full transition-all ${k === i ? 'w-7 bg-gold-400' : k < i ? 'w-2 bg-gold-400/60' : 'w-2 bg-white/25'}`} />)}
         </div>
+        <p aria-hidden className={`mb-2 flex items-center justify-center gap-1 text-xs text-white/55 transition-opacity duration-500 ${ready ? 'opacity-100' : 'opacity-0'}`}>
+          <motion.span animate={reduce ? undefined : { y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 1.6 }}>↑</motion.span>{L('اسحب لفوق أو اضغط الزر', 'Swipe up or tap the button')}
+        </p>
         <motion.button onClick={next} whileTap={ready ? { scale: 0.97 } : undefined} autoFocus aria-disabled={!ready}
           className={`relative flex h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl text-lg font-extrabold shadow-xl transition-colors ${ready ? 'bg-gold-500 text-brand-900' : 'bg-white/15 text-white/70'}`}>
           {/* fills up while you read, then the button lights up */}
