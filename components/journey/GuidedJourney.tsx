@@ -1,11 +1,11 @@
 'use client';
 /**
- * Graduate checklist (the first page a logged-in graduate sees).
+ * Graduate checklist (the first page a logged-in graduate sees): a graduation-march road of milestones.
  *
- * A step map in three parts (before / during / after the ceremony). Every item is an action ("Apply to
+ * A road of milestones in three parts (before / during / after the ceremony). Every item is an action ("Apply to
  * graduate", "Pick up your gown"…). Only the next item is open; the rest are dimmed and locked.
  * Tapping the open item walks through it: small tasks to tick, buttons that show how, then a "done" screen.
- * Back on the map the item gets a ✓, the next one opens and the little graduate hops to it.
+ * Back on the map the item gets a ✓, the next one opens and the graduation cap is tossed to it.
  *
  * Usability rules applied (Shneiderman's eight): the same node / sheet / button words everywhere;
  * a "continue" shortcut and returning users land on their step; feedback on every tap (tick, toast, hop);
@@ -43,8 +43,6 @@ const STAGES = [
   { id: 'during', ar: 'يوم الحفل', en: 'Ceremony day', tone: 'bg-gold-500 text-brand-900' },
   { id: 'after', ar: 'بعد الحفل', en: 'After the ceremony', tone: 'bg-brand-900 text-white' },
 ] as const;
-/** The winding path: horizontal offset (px) of each node, Duolingo-style. */
-const WAVE = [0, 48, 72, 48, 0, -48, -72, -48];
 
 const readTicks = (id: string): number[] => { try { return JSON.parse(localStorage.getItem(`gc-steps-${id}`) ?? '[]'); } catch { return []; } };
 const writeTicks = (id: string, v: number[]) => { try { localStorage.setItem(`gc-steps-${id}`, JSON.stringify(v)); } catch { /* blocked */ } window.dispatchEvent(new Event('gc-steps')); };
@@ -92,7 +90,7 @@ export default function GuidedJourney(p: {
   }, []);
   const nodeRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  // The little graduate stands on the current step, and only moves when no sheet is open (so you see the hop).
+  // The cap sits on the current step, and only moves when no sheet is open (so you see it tossed to the next one).
   const [charAt, setCharAt] = useState(cur);
   useEffect(() => { if (sheet === null) { const t = setTimeout(() => setCharAt(cur), 250); return () => clearTimeout(t); } }, [cur, sheet]);
 
@@ -191,56 +189,88 @@ export default function GuidedJourney(p: {
       </header>
 
       {/* ---- The step map ---- */}
-      <main className="mx-auto w-full max-w-md flex-1 overflow-x-clip px-4 pb-32 pt-4">
-        {STAGES.map((stg) => {
-          const items = stations.map((s, i) => ({ s, i })).filter(({ s }) => (s.stage ?? 'before') === stg.id);
-          if (!items.length) return null;
-          const got = items.filter(({ s }) => finished(s)).length;
-          return (
-            <section key={stg.id} aria-label={ar ? stg.ar : stg.en} className="mb-4">
-              <div className={`flex items-center justify-between rounded-2xl px-4 py-3 shadow-sm ${stg.tone}`}>
-                <h2 className="text-lg font-extrabold">{ar ? stg.ar : stg.en}</h2>
-                <span className="text-sm font-bold opacity-90">{num(got, lang)} / {num(items.length, lang)}</span>
-              </div>
-              <ol className="mt-2">
-                {items.map(({ s, i }) => {
-                  const st = state(i);
-                  const x = WAVE[i % WAVE.length] * (ar ? -1 : 1);
-                  const here = charAt === i || (charAt === -1 && i === n - 1);
-                  return (
-                    <li key={s.id} className="flex h-[118px] justify-center">
-                      <div className="relative flex w-44 flex-col items-center justify-center" style={{ transform: `translateX(${x}px)` }}>
-                      {st === 'open' && (
-                        <span className="mb-1 rounded-xl bg-card px-2.5 py-1 text-xs font-extrabold text-brand-700 shadow-sm ring-1 ring-brand-600/30">{readTicks(s.id).length ? L('كمّل', 'Continue') : L('ابدأ', 'Start')}</span>
-                      )}
-                      <button ref={(el) => { nodeRefs.current[i] = el; }} onClick={() => openNode(i)} aria-disabled={st === 'locked'}
-                        aria-label={`${num(i + 1, lang)}. ${label(s)} · ${st === 'done' ? L('خلصتها', 'done') : st === 'open' ? L('مفتوحة الحين', 'open now') : st === 'waiting' ? opensLabel(s, now, lang) : L('مقفلة', 'locked')}`}
-                        className={`relative grid size-[68px] place-items-center rounded-full border-b-[5px] text-3xl transition active:translate-y-0.5 active:border-b-2 ${
-                          st === 'done' ? 'border-brand-900 bg-brand-600 text-white'
-                          : st === 'open' ? 'border-[#a8871f] bg-gold-500 shadow-[0_0_0_8px_rgba(212,175,55,.25)] motion-safe:animate-[pulse_2.4s_ease-in-out_infinite]'
-                          : st === 'waiting' ? 'border-black/20 bg-card ring-2 ring-gold-500'
-                          : 'border-black/15 bg-ink-400/25 opacity-60 grayscale'}`}>
-                        {st === 'done' ? <Check className="size-8" strokeWidth={3} /> : st === 'locked' ? <Lock className="size-6 text-ink-600" /> : <span aria-hidden>{s.icon ?? '•'}</span>}
-                      </button>
-                      <span className={`mt-1.5 max-w-44 text-center text-[13px] leading-tight ${st === 'open' || st === 'waiting' ? 'font-extrabold' : st === 'done' ? 'font-semibold text-ink-600' : 'text-ink-600 opacity-70'}`}>{label(s)}</span>
-                      {st === 'waiting' && <span className="text-[11px] font-semibold text-ink-600">{opensLabel(s, now, lang)}</span>}
-                      {/* The little graduate: hops to the next step after each one you finish */}
+      <main className="mx-auto w-full max-w-lg flex-1 overflow-x-clip px-3 pb-32 pt-4">
+        {/* The graduation march: a road of milestones from the start to the stage.
+            Green road = done, grey = still ahead. The cap sits on your step and is tossed to the next one. */}
+        <ol className="relative">
+          <li className="grid grid-cols-[1fr_56px_1fr] items-end">
+            <span />
+            <span className="flex flex-col items-center">
+              <span className="rounded-full bg-brand-900 px-3 py-1 text-[11px] font-bold text-white shadow-sm">{L('بدايتك', 'Start')}</span>
+              <span className={`h-5 w-2 ${cur !== 0 ? 'bg-brand-600' : 'bg-ink-400/25'}`} />
+            </span>
+            <span />
+          </li>
+          {STAGES.map((stg) => {
+            const items = stations.map((s, i) => ({ s, i })).filter(({ s }) => (s.stage ?? 'before') === stg.id);
+            if (!items.length) return null;
+            const got = items.filter(({ s }) => finished(s)).length;
+            const first = items[0].i;
+            const roadDone = cur === -1 || first < cur;
+            return [
+              <li key={stg.id} aria-label={ar ? stg.ar : stg.en} className="relative flex justify-center py-1.5">
+                <span aria-hidden className={`absolute inset-y-0 left-1/2 w-2 -translate-x-1/2 ${roadDone || first === cur ? 'bg-brand-600' : 'bg-ink-400/25'}`} />
+                <h2 className={`relative flex items-center gap-3 rounded-full px-5 py-2 text-base font-extrabold shadow-md ring-4 ring-sand-50 ${stg.tone}`}>
+                  {ar ? stg.ar : stg.en}<span className="text-xs font-bold opacity-90">{num(got, lang)}/{num(items.length, lang)}</span>
+                </h2>
+              </li>,
+              ...items.map(({ s, i }) => {
+                const st = state(i);
+                const here = charAt === i;
+                const done = st === 'done';
+                const card = (
+                  <button ref={(el) => { nodeRefs.current[i] = el; }} onClick={() => openNode(i)} aria-disabled={st === 'locked'}
+                    aria-label={`${num(i + 1, lang)}. ${label(s)} · ${done ? L('خلصتها', 'done') : st === 'open' ? L('مفتوحة الحين', 'open now') : st === 'waiting' ? opensLabel(s, now, lang) : L('مقفلة', 'locked')}`}
+                    className={`w-full rounded-2xl p-3 text-start shadow-sm ring-1 transition hover:-translate-y-0.5 ${
+                      st === 'open' ? 'bg-card ring-2 ring-gold-500 shadow-md'
+                      : st === 'waiting' ? 'bg-card ring-gold-500/60'
+                      : done ? 'bg-brand-50 ring-brand-600/25'
+                      : 'bg-card/60 ring-black/5 opacity-55'}`}>
+                    <span className="flex items-center gap-1.5 text-[11px] font-bold text-ink-600"><span aria-hidden className="text-base">{s.icon}</span>{L(`الخطوة ${num(i + 1, lang)}`, `Step ${i + 1}`)}</span>
+                    <span className={`mt-0.5 block text-[15px] leading-snug ${st === 'locked' ? 'font-semibold' : 'font-extrabold'}`}>{label(s)}</span>
+                    <span className="mt-1.5 block text-[11px] font-bold">
+                      {done ? <span className="text-emerald-800">✓ {L('خلصتها', 'Done')}</span>
+                        : st === 'open' ? <span className="inline-block rounded-full bg-brand-700 px-2.5 py-1 text-white">{readTicks(s.id).length ? L('كمّل', 'Continue') : L('ابدأ', 'Start')} {ar ? '←' : '→'}</span>
+                        : st === 'waiting' ? <span className="text-ink-600">{opensLabel(s, now, lang)}</span>
+                        : <span className="text-ink-600">🔒 {L('بعد اللي قبلها', 'After the one before')}</span>}
+                    </span>
+                  </button>
+                );
+                return (
+                  <li key={s.id} className="grid min-h-[104px] grid-cols-[1fr_56px_1fr] items-center">
+                    <div className="py-2">{i % 2 === 0 && card}</div>
+                    <div className="relative flex h-full items-center justify-center" aria-hidden>
+                      {/* road: top half / bottom half */}
+                      <span className={`absolute left-1/2 top-0 h-1/2 w-2 -translate-x-1/2 ${cur === -1 || i <= cur ? 'bg-brand-600' : 'bg-ink-400/25'}`} />
+                      <span className={`absolute bottom-0 left-1/2 h-1/2 w-2 -translate-x-1/2 ${cur === -1 || i < cur ? 'bg-brand-600' : 'bg-ink-400/25'}`} />
+                      {/* milestone */}
+                      <span className={`relative grid size-10 rotate-45 place-items-center rounded-lg shadow-sm ring-4 ring-sand-50 ${
+                        done ? 'bg-brand-600 text-white' : st === 'open' ? 'bg-gold-500 text-brand-900 shadow-[0_0_0_10px_rgba(212,175,55,.22)]' : st === 'waiting' ? 'bg-card text-brand-900 outline outline-2 outline-gold-500' : 'bg-ink-400/30 text-ink-600'}`}>
+                        <span className="-rotate-45 text-sm font-extrabold">{done ? <Check className="size-5" strokeWidth={3} /> : st === 'locked' ? <Lock className="size-4" /> : num(i + 1, lang)}</span>
+                      </span>
+                      {/* the cap: thrown to your next step each time you finish one */}
                       {here && (
-                        <motion.div layoutId="hopper" transition={{ type: 'spring', stiffness: 160, damping: 18 }} aria-hidden
-                          className="pointer-events-none absolute top-6 text-4xl" style={{ [ar ? 'right' : 'left']: 'calc(50% + 46px)' }}>
-                          <motion.span key={charAt} className="block" initial={reduce ? false : { y: -36, rotate: -12 }} animate={{ y: 0, rotate: 0 }} transition={{ type: 'spring', stiffness: 320, damping: 9 }}>
-                            {cur === -1 ? '🥳' : '🧑‍🎓'}
-                          </motion.span>
+                        <motion.div layoutId="cap" transition={{ type: 'spring', stiffness: 120, damping: 16 }} className="pointer-events-none absolute -top-1 left-1/2 -translate-x-1/2">
+                          <motion.span key={charAt} className="block text-3xl drop-shadow" initial={reduce ? false : { y: -80, rotate: -540, scale: 0.6 }} animate={{ y: 0, rotate: 0, scale: 1 }} transition={{ duration: 0.9, ease: [0.2, 0.9, 0.3, 1.2] }}>🎓</motion.span>
                         </motion.div>
                       )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            </section>
-          );
-        })}
+                    </div>
+                    <div className="py-2">{i % 2 === 1 && card}</div>
+                  </li>
+                );
+              }),
+            ];
+          })}
+          {/* Finish: the stage */}
+          <li className="flex flex-col items-center">
+            <span aria-hidden className={`h-6 w-2 ${cur === -1 ? 'bg-brand-600' : 'bg-ink-400/25'}`} />
+            <div className={`w-full max-w-xs rounded-3xl p-4 text-center shadow-md ring-1 ${cur === -1 ? 'bg-brand-800 text-white ring-gold-500' : 'bg-card ring-black/5'}`}>
+              <p className="text-3xl" aria-hidden>{cur === -1 ? '🎓✨' : '🏟️'}</p>
+              <p className="mt-1 text-lg font-extrabold">{cur === -1 ? L('مبروك يا خريج!', 'Congratulations, graduate!') : L('المنصة', 'The stage')}</p>
+              <p className={`text-xs ${cur === -1 ? 'text-white/85' : 'text-ink-600'}`}>{L('حفل تخرج الدفعة ٥٧ · الخميس ١٥ أبريل · ٨:٠٠ م', 'Batch 57 ceremony · Thu 15 April · 8:00 PM')}</p>
+            </div>
+          </li>
+        </ol>
         <div className="mt-2"><DatePreview lang={lang} value={p.preview} onChange={p.setPreview} now={now} ceremony={ceremony}
           jumps={stations.map((st, i) => ({ label: `${num(i + 1, lang)}. ${label(st)}`, at: st.opens_at }))} /></div>
       </main>
@@ -258,7 +288,7 @@ export default function GuidedJourney(p: {
       )}
 
       {/* Left-edge tab for messages */}
-      <button onClick={openInbox} aria-label={L('الرسائل', 'Messages')} className="fixed left-0 top-1/2 z-20 flex -translate-y-1/2 flex-col items-center gap-1 rounded-r-2xl bg-brand-700 px-1.5 py-3 text-white shadow-md">
+      <button onClick={openInbox} aria-label={L('الرسائل', 'Messages')} className="fixed left-0 top-1/2 z-20 hidden -translate-y-1/2 flex-col sm:flex items-center gap-1 rounded-r-2xl bg-brand-700 px-1.5 py-3 text-white shadow-md">
         <Mail className="size-4" />
         <span className="text-[11px] font-bold [writing-mode:vertical-rl]">{L('الرسائل', 'Messages')}</span>
         {unread > 0 && <span className="grid min-w-5 place-items-center rounded-full bg-[#c81e1e] px-1 text-[11px] font-bold leading-5">{num(unread, lang)}</span>}
