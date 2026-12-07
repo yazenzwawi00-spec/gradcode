@@ -1,56 +1,99 @@
 'use client';
 import LangButton from '@/components/ui/LangButton';
-import { motion, useReducedMotion } from 'motion/react';
-import { BadgeCheck, Bus, CalendarCheck, DoorOpen, Flag, Footprints, GraduationCap, HeartHandshake, Mail, Mic, Shirt, Share2, Users, type LucideIcon } from 'lucide-react';
-import { tx, type Lang, type Text } from '@/lib/i18n';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useEffect, useState } from 'react';
+import { UniWordmark } from '../journey/GradId';
+import { sfx } from '@/lib/sound';
+import { ChevronLeft, ChevronRight, BadgeCheck, Bus, CalendarCheck, DoorOpen, Flag, Footprints, GraduationCap, HeartHandshake, Mail, Mic, Shirt, Share2, Users, type LucideIcon } from 'lucide-react';
+import { num, tx, type Lang, type Text } from '@/lib/i18n';
 
 export interface FlowDoc { phases: { id: string; name: Text; color: string; steps: { icon: string; when: string; title: Text; sub: Text }[] }[] }
 const ICONS: Record<string, LucideIcon> = { check: BadgeCheck, gown: Shirt, ticket: Mail, rehearsal: CalendarCheck, gate: DoorOpen, gather: Users, enter: Footprints, start: Mic, march: GraduationCap, meet: HeartHandshake, bus: Bus, card: Share2 };
 
-/** "How the ceremony runs": an announcement-style map of the key steps before, during and after, shown before the home page. */
+/**
+ * "How the ceremony runs", told one screen at a time so it feels interactive:
+ * a welcome screen → before the ceremony → ceremony day → after the ceremony → into the site.
+ */
 export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setLang: (l: Lang) => void; onDone: () => void; doc: FlowDoc }) {
   const reduce = useReducedMotion();
   const ar = lang === 'ar';
+  const L = (a: string, e: string) => (ar ? a : e);
+  const [i, setI] = useState(0); // 0 = welcome, 1..n = phases
+  const n = doc.phases.length;
+  const ph = i > 0 ? doc.phases[i - 1] : null;
+  const last = i === n;
+  const next = () => { sfx.tick(); if (last) onDone(); else setI(i + 1); };
+  const back = () => setI(Math.max(0, i - 1));
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === (ar ? 'ArrowLeft' : 'ArrowRight')) next();
+      if (e.key === (ar ? 'ArrowRight' : 'ArrowLeft')) back();
+    };
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+  });
   const fmt = (iso: string, withTime: boolean) => new Intl.DateTimeFormat(ar ? 'ar-SA-u-ca-gregory-nu-arab' : 'en-GB', { timeZone: 'Asia/Riyadh', ...(withTime ? { hour: 'numeric', minute: '2-digit' } : { day: 'numeric', month: 'short' }) }).format(new Date(iso));
-  let k = 0;
-  return (
-    <motion.div className="fixed inset-0 z-50 overflow-y-auto bg-brand-900 text-white" exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-labelledby="flow-title">
-      <div className="mx-auto max-w-md px-5 pb-32 pt-4">
-        <div className="mb-3 flex justify-end"><LangButton lang={lang} setLang={setLang} onDark /></div>
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center text-sm text-gold-400">{ar ? 'حفل تخرج الدفعة ٥٧ · الخميس ١٥ أبريل ٢٠٢٧' : 'Batch 57 graduation · Thu 15 April 2027'}</motion.p>
-        <motion.h1 id="flow-title" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-1 text-center text-3xl font-bold">{ar ? 'مجريات الحفل' : 'How the ceremony runs'}</motion.h1>
-        <p className="mt-1 text-center text-sm text-white/70">{ar ? 'أهم الخطوات قبل وأثناء وبعد الحفل' : 'The key steps before, during and after'}</p>
+  const slide = reduce ? {} : { initial: { opacity: 0, x: ar ? -40 : 40 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: ar ? 40 : -40 } };
 
-        {doc.phases.map((ph) => (
-          <section key={ph.id} className="mt-7">
-            <motion.h2 initial={{ opacity: 0, x: ar ? 20 : -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: reduce ? 0 : 0.15 + k * 0.06 }}
-              className="mb-3 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold" style={{ background: ph.color, color: ph.id === 'during' ? '#053d22' : '#fff' }}>
-              <Flag className="size-4" />{tx(ph.name, lang)}
-            </motion.h2>
-            <ol className="relative space-y-2 border-s-2 ps-5" style={{ borderColor: `${ph.color}88` }}>
-              {ph.steps.map((st) => {
-                const Icon = ICONS[st.icon] ?? Flag; const i = ++k;
-                const timeOnly = ph.id !== 'before';
-                return (
-                  <motion.li key={st.icon} initial={{ opacity: 0, y: reduce ? 0 : 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : 0.15 + i * 0.07 }} className="relative">
-                    <span className="absolute -start-[31px] top-3 grid size-5 place-items-center rounded-full ring-4 ring-brand-900" style={{ background: ph.color }} />
-                    <div className="flex items-center gap-3 rounded-2xl bg-white/[.07] p-3 ring-1 ring-white/10">
-                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10"><Icon className="size-5" /></span>
-                      <span className="min-w-0 flex-1"><span className="block font-semibold leading-snug">{tx(st.title, lang)}</span><span className="block text-xs text-white/65">{tx(st.sub, lang)}</span></span>
-                      <span className="shrink-0 rounded-lg bg-white/10 px-2 py-1 text-xs font-semibold text-gold-400">{fmt(st.when, timeOnly)}</span>
-                    </div>
-                  </motion.li>
-                );
-              })}
-            </ol>
-          </section>
-        ))}
-      </div>
-      <div className="fixed inset-x-0 bottom-0 bg-gradient-to-t from-brand-900 via-brand-900/95 to-transparent px-5 pb-6 pt-10">
-        <div className="mx-auto flex max-w-md gap-2">
-          <motion.button onClick={onDone} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : 0.4 }} whileTap={{ scale: 0.98 }}
-            className="h-14 flex-1 rounded-2xl bg-gold-500 text-lg font-bold text-brand-900 shadow-xl">{ar ? 'يلا نبدأ' : "Let's start"}</motion.button>
+  return (
+    <motion.div className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-brand-900 text-white" exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-labelledby="flow-title">
+      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ background: 'radial-gradient(60% 40% at 50% 0%, #00843d 0%, transparent 70%), radial-gradient(40% 30% at 90% 100%, #d4af3755 0%, transparent 70%)' }} />
+      <div className="relative mx-auto flex w-full max-w-md items-center justify-between px-5 pt-4">
+        {i > 0 ? <button onClick={back} className="min-h-10 rounded-full px-3 text-sm font-semibold text-white/80 hover:bg-white/10">{ar ? '→ رجوع' : '← Back'}</button> : <span />}
+        <div className="flex items-center gap-2">
+          {i > 0 && <button onClick={onDone} className="min-h-10 rounded-full px-3 text-sm text-white/60 hover:bg-white/10">{L('تخطَّ', 'Skip')}</button>}
+          <LangButton lang={lang} setLang={setLang} onDark />
         </div>
+      </div>
+
+      <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col overflow-y-auto px-5">
+        <AnimatePresence mode="wait">
+          {!ph ? (
+            <motion.div key="welcome" {...slide} className="flex flex-1 flex-col items-center justify-center pb-10 text-center">
+              <motion.div initial={reduce ? false : { scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 140, damping: 14 }}>
+                <UniWordmark className="h-12" />
+              </motion.div>
+              <p className="mt-5 text-sm text-gold-400">{L('جامعة الملك فهد للبترول والمعادن', 'King Fahd University of Petroleum & Minerals')}</p>
+              <h1 id="flow-title" className="mt-2 text-4xl font-extrabold leading-tight">{L('حفل تخرج الدفعة ٥٧', 'Class of 57 Graduation')}</h1>
+              <p className="mt-3 text-white/75">{L('الخميس ١٥ أبريل ٢٠٢٧ · ٨:٠٠ مساءً', 'Thursday 15 April 2027 · 8:00 PM')}</p>
+              <p className="mt-8 max-w-xs text-sm leading-relaxed text-white/70">{L('خلّنا نوريك كيف يمشي الحفل، خطوة بخطوة.', 'Let us show you how the ceremony goes, step by step.')}</p>
+            </motion.div>
+          ) : (
+            <motion.section key={ph.id} {...slide} className="pb-8 pt-6">
+              <p className="text-sm font-semibold text-white/60">{L(`${num(i, lang)} من ${num(n, lang)}`, `${i} of ${n}`)}</p>
+              <h1 id="flow-title" className="mt-1 inline-flex items-center gap-2 text-3xl font-extrabold">
+                <span className="grid size-10 place-items-center rounded-2xl" style={{ background: ph.color, color: ph.id === 'during' ? '#053d22' : '#fff' }}><Flag className="size-5" /></span>
+                {tx(ph.name, lang)}
+              </h1>
+              <ol className="relative mt-6 space-y-3 border-s-2 ps-5" style={{ borderColor: `${ph.color}88` }}>
+                {ph.steps.map((st, k) => {
+                  const Icon = ICONS[st.icon] ?? Flag;
+                  return (
+                    <motion.li key={st.icon} initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : 0.15 + k * 0.12 }} className="relative">
+                      <span className="absolute -start-[31px] top-4 grid size-5 place-items-center rounded-full ring-4 ring-brand-900" style={{ background: ph.color }} />
+                      <div className="flex items-center gap-3 rounded-2xl bg-white/[.08] p-3.5 ring-1 ring-white/10">
+                        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/10"><Icon className="size-5" /></span>
+                        <span className="min-w-0 flex-1"><span className="block font-semibold leading-snug">{tx(st.title, lang)}</span><span className="mt-0.5 block text-xs text-white/65">{tx(st.sub, lang)}</span></span>
+                        <span className="shrink-0 rounded-lg bg-white/10 px-2 py-1 text-xs font-semibold text-gold-400">{fmt(st.when, ph.id !== 'before')}</span>
+                      </div>
+                    </motion.li>
+                  );
+                })}
+              </ol>
+            </motion.section>
+          )}
+        </AnimatePresence>
+      </div>
+
+      <div className="relative mx-auto w-full max-w-md px-5 pb-7 pt-3">
+        {/* progress dots: welcome + one per phase */}
+        <div className="mb-4 flex justify-center gap-2" aria-hidden>
+          {Array.from({ length: n + 1 }, (_, k) => <span key={k} className={`h-2 rounded-full transition-all ${k === i ? 'w-7 bg-gold-400' : k < i ? 'w-2 bg-gold-400/60' : 'w-2 bg-white/25'}`} />)}
+        </div>
+        <motion.button onClick={next} whileTap={{ scale: 0.97 }} autoFocus
+          className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-gold-500 text-lg font-extrabold text-brand-900 shadow-xl">
+          {i === 0 ? L('ابدأ', 'Start') : last ? L('يلا ندخل', "Let's go") : L(`التالي: ${tx(doc.phases[i].name, lang)}`, `Next: ${tx(doc.phases[i].name, lang)}`)}
+          {ar ? <ChevronLeft className="size-5" /> : <ChevronRight className="size-5" />}
+        </motion.button>
       </div>
     </motion.div>
   );
