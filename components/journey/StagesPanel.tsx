@@ -70,16 +70,16 @@ export default function StagesPanel({ stations, now, lang, current, todayIndex, 
               <button onClick={() => onPick(i)} aria-disabled={locked} aria-current={cur ? 'step' : undefined}
                 className={`w-full rounded-2xl p-2.5 text-start transition ${cur ? 'bg-card shadow-sm ring-1 ring-brand-600/40' : 'hover:bg-card/70'} ${locked ? 'opacity-60' : ''}`}>
                 <span className="flex items-center gap-2">
-                  <span className={`grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-bold ${finished(s) ? 'bg-brand-600 text-white' : st === 'open' ? 'bg-gold-500 text-brand-900' : st === 'done' ? 'bg-brand-100 text-brand-700' : 'bg-black/5 text-ink-400'}`}>
+                  <span className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold ${finished(s) ? 'bg-brand-600 text-white' : st === 'open' ? 'bg-gold-500 text-brand-900' : st === 'done' ? 'bg-brand-100 text-brand-700' : 'bg-black/5 text-ink-400'}`}>
                     {locked ? <Lock className="size-3" /> : finished(s) ? '✓' : num(i + 1, lang)}
                   </span>
                   <span className="min-w-0 flex-1 truncate text-sm font-semibold">{tx(s.title, lang)}</span>
-                  <span className="shrink-0 text-[11px] text-ink-400">{date(s.opens_at)}</span>
+                  <span className="shrink-0 text-xs text-ink-400">{date(s.opens_at)}</span>
                 </span>
                 {s.short && <span className="mt-1 block ps-8 text-xs leading-snug text-ink-600">{tx(s.short, lang)}</span>}
                 {locked
-                  ? <span className="mt-1 block ps-8 text-[11px] font-semibold text-ink-400">{opensLabel(s, now, lang)}</span>
-                  : s.check && <span className="mt-1 flex items-start gap-1 ps-8 text-[11px] leading-snug text-emerald-800"><CheckCircle2 className="mt-px size-3 shrink-0" />{tx(s.check, lang)}</span>}
+                  ? <span className="mt-1 block ps-8 text-xs font-semibold text-ink-400">{opensLabel(s, now, lang)}</span>
+                  : s.check && <span className="mt-1 flex items-start gap-1 ps-8 text-xs leading-snug text-emerald-800"><CheckCircle2 className="mt-px size-3 shrink-0" />{tx(s.check, lang)}</span>}
               </button>
             </li>
           );

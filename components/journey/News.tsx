@@ -18,14 +18,14 @@ export default function News({ lang, now, ceremony, onSoon, extra = [] }: { lang
       <ul className="mt-3 space-y-2">
         {extra.map((n) => (
           <li key={n.at} className="rounded-2xl bg-card p-3.5 shadow-sm ring-2 ring-gold-500/60">
-            <p className="text-[11px] font-semibold text-brand-700">{fmt(n.at.slice(0, 10))} · {L('من اللجنة المنظمة', 'From the organizers')}</p>
+            <p className="text-xs font-semibold text-brand-700">{fmt(n.at.slice(0, 10))} · {L('من اللجنة المنظمة', 'From the organizers')}</p>
             <p className="mt-0.5 font-bold leading-snug">{n.title}</p>
             <p className="mt-0.5 text-sm text-ink-600">{n.body}</p>
           </li>
         ))}
         {[...DOC.news].reverse().map((n) => (
           <li key={n.at + tx(n.title, 'en')} className="rounded-2xl bg-card p-3.5 shadow-sm ring-1 ring-black/5">
-            <p className="text-[11px] font-semibold text-brand-700">{fmt(n.at)} · {L('خبر تجريبي', 'Sample news')}</p>
+            <p className="text-xs font-semibold text-brand-700">{fmt(n.at)} · {L('خبر تجريبي', 'Sample news')}</p>
             <p className="mt-0.5 font-bold leading-snug">{tx(n.title, lang)}</p>
             <p className="mt-0.5 text-sm text-ink-600">{tx(n.body, lang)}</p>
           </li>

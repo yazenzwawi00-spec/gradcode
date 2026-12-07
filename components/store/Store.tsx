@@ -64,7 +64,7 @@ export default function Store({ grad, lang, onClose, focus, cat = 'shop' }: { gr
       <header className="flex items-center gap-2 border-b border-black/5 px-4 py-3">
         <ShoppingBag className="size-5 text-brand-700" />
         <p className="flex-1 text-lg font-extrabold">{food ? L('أكل لكرسيك', 'Food to your seat') : L('متجر الحفل', 'Ceremony store')}</p>
-        <span className="rounded-full bg-gold-100 px-2.5 py-1 text-[11px] font-bold text-ink-900">{L('تجريبي · أسعار مثال', 'Demo · sample prices')}</span>
+        <span className="rounded-full bg-gold-100 px-2.5 py-1 text-xs font-bold text-ink-900">{L('تجريبي · أسعار مثال', 'Demo · sample prices')}</span>
         <button onClick={onClose} aria-label={L('إغلاق', 'Close')} className="grid size-10 place-items-center rounded-full bg-card ring-1 ring-black/5"><X className="size-5" /></button>
       </header>
       <div className="mx-auto w-full max-w-lg flex-1 overflow-y-auto overscroll-contain px-4 pb-32 pt-4">

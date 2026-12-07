@@ -55,7 +55,7 @@ export default function GradLiveCard({ grad, live, colleges, lang, stationTitle,
           <div className="flex items-start gap-3">
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/20 text-2xl">{card.icon}</span>
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-semibold uppercase tracking-wide opacity-80">{turn.state === 'waiting' || turn.state === 'unknown' ? t('الآن / التالي', 'Now / Next') : t('مباشر من المنصة', 'Live from the stage')}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide opacity-80">{turn.state === 'waiting' || turn.state === 'unknown' ? t('الآن / التالي', 'Now / Next') : t('مباشر من المنصة', 'Live from the stage')}</p>
               <p className="text-lg font-bold leading-snug">{card.title}</p>
               <p className="text-sm opacity-90">{card.body}</p>
             </div>

@@ -37,7 +37,7 @@ export const UI = {
   start: { ar: 'ابدأ رحلتي', en: 'Start my journey' },
   browse: { ar: 'تصفح بدون تسجيل', en: 'Browse without an ID' },
   tryDemo: { ar: 'جرّب بخريج تجريبي', en: 'Try a sample graduate' },
-  notFound: { ar: 'لم نجد هذا الرقم. تأكد منه وحاول مرة أخرى.', en: "We couldn't find that ID. Check it and try again." },
+  notFound: { ar: 'ما لقينا هذا الرقم. تأكد منه وحاول مرة أخرى.', en: "We couldn't find that ID. Check it and try again." },
   iAm: { ar: 'أنا', en: 'I am' },
   male: { ar: 'خريج', en: 'Male graduate' },
   female: { ar: 'خريجة', en: 'Female graduate' },

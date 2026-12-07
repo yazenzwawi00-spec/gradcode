@@ -53,7 +53,7 @@ export default function CrowdMap({ lang, live, places, stadium, focus }: { lang:
             );
           })}
         </svg>
-        <div className="absolute bottom-2 start-2 flex gap-1.5 rounded-full bg-black/40 px-2.5 py-1 text-[11px] text-white backdrop-blur">
+        <div className="absolute bottom-2 start-2 flex gap-1.5 rounded-full bg-black/40 px-2.5 py-1 text-xs text-white backdrop-blur">
           {(Object.keys(CROWD) as (keyof typeof CROWD)[]).map((k) => <span key={k}>{CROWD[k].dot} {CROWD[k][lang]}</span>)}
         </div>
       </div>

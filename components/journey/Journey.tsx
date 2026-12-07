@@ -189,7 +189,7 @@ export default function Journey(p: JourneyProps) {
                   ${cur ? 'bg-brand-700 text-white' : stt === 'done' ? 'bg-brand-100 text-brand-700' : stt === 'open' ? 'bg-gold-100 text-ink-900' : 'bg-black/5 text-ink-400'}`}>
                   {isLocked(i) ? <Lock className="size-3" /> : stt === 'done' && !cur ? '✓' : num(i + 1, lang)}
                 </span>
-                <span className={`hidden max-w-[72px] truncate text-[10px] sm:block ${cur ? 'font-semibold text-ink-900' : 'text-ink-400'}`}>{tx(st.title, lang)}</span>
+                <span className={`hidden max-w-[72px] truncate text-xs sm:block ${cur ? 'font-semibold text-ink-900' : 'text-ink-400'}`}>{tx(st.title, lang)}</span>
                 {isToday && <span className="absolute -top-0.5 size-2 rounded-full bg-gold-500 ring-2 ring-sand-50" aria-label={ui('today', lang)} />}
               </button>
             );

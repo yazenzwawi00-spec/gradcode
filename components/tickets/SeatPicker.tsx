@@ -110,18 +110,18 @@ export default function SeatPicker({ count, lang, grad, onClose, onBooked, acces
           ) : (
             <motion.div key="seats" initial={{ opacity: 0, x: ar ? -20 : 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}>
               <p className="text-sm text-ink-600">{L(`٢. اضغط على أي كرسي فاضي، ونختار لك ${num(count, lang)} كراسي جنبه في نفس الصف.`, `2. Tap any free seat and we pick ${count} seats together in that row.`)}</p>
-              <div className="mt-2 flex items-center gap-3 text-[11px] text-ink-600">
+              <div className="mt-2 flex items-center gap-3 text-xs text-ink-600">
                 <span className="inline-flex items-center gap-1"><i className="size-3 rounded bg-brand-100 ring-1 ring-brand-600/40" />{L('فاضي', 'Free')}</span>
                 <span className="inline-flex items-center gap-1"><i className="size-3 rounded bg-ink-400/40" />{L('محجوز', 'Taken')}</span>
                 <span className="inline-flex items-center gap-1"><i className="size-3 rounded bg-gold-500" />{L('اختيارك', 'Yours')}</span>
               </div>
-              <p className="mt-3 rounded-t-xl bg-brand-800 py-1 text-center text-[11px] font-bold text-white">{L('الصف ١ = الأقرب للملعب', 'Row 1 = closest to the field')}{(sec.reservedRows ?? []).length ? L(' · الصفوف ١-٦ لكبار الضيوف', ' · rows 1-6 for VIP guests') : ''}</p>
+              <p className="mt-3 rounded-t-xl bg-brand-800 py-1 text-center text-xs font-bold text-white">{L('الصف ١ = الأقرب للملعب', 'Row 1 = closest to the field')}{(sec.reservedRows ?? []).length ? L(' · الصفوف ١-٦ لكبار الضيوف', ' · rows 1-6 for VIP guests') : ''}</p>
               <div className="overflow-x-auto rounded-b-2xl bg-card p-2 ring-1 ring-black/5" dir="ltr">
                 <table className="mx-auto border-separate border-spacing-[3px]">
                   <tbody>
                     {Array.from({ length: sec.rows }, (_, r) => (
                       <tr key={r}>
-                        <th className="w-5 text-[10px] font-bold text-ink-600">{r + 1}</th>
+                        <th className="w-5 text-xs font-bold text-ink-600">{r + 1}</th>
                         {Array.from({ length: sec.seatsPerRow }, (_, k) => {
                           const s = k + 1, t = taken(sec.id, r, s) || blocked(sec, r, access), mine = pick?.r === r && pick.seats.includes(s);
                           return (

@@ -267,13 +267,13 @@ export default function GuidedJourney(p: {
         <div className="mx-auto flex max-w-3xl items-center gap-1.5 px-2.5 py-2.5 sm:gap-2">
           <button onClick={p.onHome} disabled={!p.onHome} aria-label={L('بوابة الحفل', 'Ceremony portal')} title={L('بوابة الحفل', 'Ceremony portal')} className="shrink-0 rounded-lg p-0.5 ltr:order-last"><UniMark className="h-9" /></button>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[11px] font-semibold leading-tight text-ink-600">{L('الصفحة الرئيسية', 'Home')}</p>
+            <p className="truncate text-xs font-semibold leading-tight text-ink-600">{L('الصفحة الرئيسية', 'Home')}</p>
             <h1 className="truncate text-[15px] font-bold leading-tight">{L(`أهلًا ${grad.name.split(' ')[0]}`, `Hi ${nameIn(grad.name, lang).split(' ')[0]}`)}</h1>
           </div>
           <button onClick={openInbox} aria-label={L(`الرسائل${unread ? `، ${unread} جديدة` : ''}`, `Messages${unread ? `, ${unread} new` : ''}`)} title={L('الرسائل', 'Messages')}
             className={`relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-bold shadow-sm ring-1 ${unread ? 'bg-brand-700 text-white ring-brand-700' : 'bg-card text-brand-700 ring-black/5'}`}>
             <Mail className="size-4" /><span>{L('الرسائل', 'Messages')}</span>
-            {unread > 0 && <span className="absolute -end-1 -top-1 grid min-w-5 place-items-center rounded-full bg-[#c43c3c] px-1 text-[11px] font-bold leading-5 text-white">{num(unread, lang)}</span>}
+            {unread > 0 && <span className="absolute -end-1 -top-1 grid min-w-5 place-items-center rounded-full bg-[#c43c3c] px-1 text-xs font-bold leading-5 text-white">{num(unread, lang)}</span>}
           </button>
           <button onClick={() => setNearby(p.services.services[0]?.id ?? null)} aria-label={L('قريب منك يوم الحفل: ماء، حمامات، تصوير…', 'Near you on the day: water, restrooms, photos…')} title={L('قريب منك', 'Nearby')}
             className="hidden size-9 sm:grid shrink-0 place-items-center rounded-full bg-card shadow-sm ring-1 ring-black/5"><MapPin className="size-4 text-brand-700" /></button>
@@ -337,7 +337,7 @@ export default function GuidedJourney(p: {
           <li className="grid grid-cols-[1fr_56px_1fr] items-end">
             <span />
             <span className="flex flex-col items-center">
-              <span className="rounded-full bg-brand-900 px-3 py-1 text-[11px] font-bold text-white shadow-sm">{L('أول خطوة', 'First step')}</span>
+              <span className="rounded-full bg-brand-900 px-3 py-1 text-xs font-bold text-white shadow-sm">{L('أول خطوة', 'First step')}</span>
               <span className={`h-5 w-2 ${cur !== 0 ? 'bg-brand-600' : 'bg-ink-400/25'}`} />
             </span>
             <span />
@@ -367,9 +367,9 @@ export default function GuidedJourney(p: {
                       : st === 'waiting' ? 'bg-card ring-gold-500/60'
                       : done ? 'bg-brand-50 ring-brand-600/25'
                       : 'bg-card/60 ring-black/5 opacity-55'}`}>
-                    <span className="flex items-center gap-1.5 text-[11px] font-bold text-ink-600"><StepIcon id={s.id} emoji={s.icon} />{L(`الخطوة ${num(i + 1, lang)}`, `Step ${i + 1}`)}</span>
+                    <span className="flex items-center gap-1.5 text-xs font-bold text-ink-600"><StepIcon id={s.id} emoji={s.icon} />{L(`الخطوة ${num(i + 1, lang)}`, `Step ${i + 1}`)}</span>
                     <span className={`mt-0.5 block text-[15px] leading-snug ${st === 'locked' ? 'font-semibold' : 'font-extrabold'}`}>{label(s)}</span>
-                    <span className={`block text-[11px] font-bold ${st === 'locked' ? '' : 'mt-2'}`}>
+                    <span className={`block text-xs font-bold ${st === 'locked' ? '' : 'mt-2'}`}>
                       {done ? <span className="text-emerald-800">✓ {L('خلصتها', 'Done')}</span>
                         : st === 'open' ? <span className="inline-block rounded-full bg-brand-700 px-2.5 py-1 text-white">{readTicks(s.id).length ? L('كمّل', 'Continue') : L('ابدأ', 'Start')} {ar ? '←' : '→'}</span>
                         : st === 'waiting' ? <span className="text-ink-600">{opensLabel(s, now, lang)}</span>
@@ -456,8 +456,8 @@ export default function GuidedJourney(p: {
       {/* Left-edge tab for messages */}
       <button onClick={openInbox} aria-label={L('الرسائل', 'Messages')} className="fixed left-0 top-1/2 z-20 hidden -translate-y-1/2 flex-col items-center md:flex gap-1 rounded-r-2xl bg-brand-700 px-1.5 py-3 text-white shadow-md">
         <Mail className="size-4" />
-        <span className="text-[11px] font-bold [writing-mode:vertical-rl]">{L('الرسائل', 'Messages')}</span>
-        {unread > 0 && <span className="grid min-w-5 place-items-center rounded-full bg-[#c43c3c] px-1 text-[11px] font-bold leading-5">{num(unread, lang)}</span>}
+        <span className="text-xs font-bold [writing-mode:vertical-rl]">{L('الرسائل', 'Messages')}</span>
+        {unread > 0 && <span className="grid min-w-5 place-items-center rounded-full bg-[#c43c3c] px-1 text-xs font-bold leading-5">{num(unread, lang)}</span>}
       </button>
 
       {/* ---- One step: the walkthrough ---- */}
@@ -487,7 +487,7 @@ export default function GuidedJourney(p: {
                       <span className="flex items-center gap-1.5 font-bold">{tx(c.name, lang)}{c.url ? <ExternalLink className="size-3.5 text-ink-400" /> : <Mail className="size-3.5 text-ink-400" />}</span>
                       <span className="mt-0.5 block text-sm text-ink-600">{tx(c.for, lang)}</span>
                       {(c.email || c.phone) && <span dir="ltr" className="mt-0.5 block select-all text-start text-xs font-semibold text-brand-700">{c.email ?? c.phone}</span>}
-                      {c.sample && <span className="mt-1 inline-block rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-bold text-ink-900">{L('عنوان تجريبي، اللجنة تحدده', 'Sample address, set by the committee')}</span>}
+                      {c.sample && <span className="mt-1 inline-block rounded-full bg-gold-100 px-2 py-0.5 text-xs font-bold text-ink-900">{L('عنوان تجريبي، اللجنة تحدده', 'Sample address, set by the committee')}</span>}
                     </span>
                   </>
                 );
@@ -729,7 +729,7 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
                 </motion.button>
                 <div className="min-w-0 flex-1">
                   <p className={`text-[15px] leading-relaxed ${on ? 'text-ink-600' : 'font-semibold'}`}>{rich(k, tx(task.text, lang))}</p>
-                  {task.how && <p className="mt-1 text-[13px] leading-relaxed text-ink-600">{rich(k, tx(task.how, lang))}</p>}
+                  {task.how && <p className="mt-1 text-xs leading-relaxed text-ink-600">{rich(k, tx(task.how, lang))}</p>}
                 </div>
               </div>
               {form === k && task.act?.type === 'image' && task.act.url && (
@@ -767,7 +767,7 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
         <button onClick={onDetails} className="mx-auto mt-1 flex min-h-10 items-center px-3 text-xs font-semibold text-ink-600 underline-offset-4 hover:underline">
           {L('كل التفاصيل', 'All details')}{s.view?.startsWith('stadium') ? L(' والاستاد', ' and stadium') : s.view === 'map' ? L(' والخريطة', ' and map') : ''} {ar ? '←' : '→'}
         </button>
-        {(s.updated_at || s.source) && <p className="mt-1 text-center text-[11px] text-ink-600">
+        {(s.updated_at || s.source) && <p className="mt-1 text-center text-xs text-ink-600">
           {s.updated_at && L(`آخر تحديث: ${new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-arab', { day: 'numeric', month: 'long' }).format(new Date(`${s.updated_at}T12:00:00+03:00`))}`, `Last updated: ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' }).format(new Date(`${s.updated_at}T12:00:00+03:00`))}`)}
           {s.updated_at && s.source ? ' · ' : ''}{s.source && L(`المصدر: ${tx(s.source, 'ar')}`, `Source: ${tx(s.source, 'en')}`)}
         </p>}

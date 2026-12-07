@@ -86,7 +86,7 @@ export default function TeamSpace({ lang, account, doc, now, live, act, colleges
                   <li key={i} className={`flex gap-3 rounded-2xl bg-card p-4 shadow-sm ring-1 ${p === nextPlan ? 'ring-2 ring-gold-500' : 'ring-black/5'} ${past ? 'opacity-60' : ''}`}>
                     <div className="grid w-14 shrink-0 place-items-center rounded-xl bg-brand-50 py-2 text-center">
                       <span className="text-xl font-bold leading-none text-brand-700">{fmt(p.at, lang, { day: 'numeric' })}</span>
-                      <span className="text-[11px] text-ink-600">{fmt(p.at, lang, { month: 'short' })}</span>
+                      <span className="text-xs text-ink-600">{fmt(p.at, lang, { month: 'short' })}</span>
                     </div>
                     <div className="min-w-0">
                       <p className="font-semibold">{tx(p.title, lang)}</p>
@@ -142,7 +142,7 @@ function Chat({ lang }: { lang: Lang }) {
             <div className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${m.mine ? 'bg-brand-700 text-white' : 'bg-sand-100'}`}>
               {!m.mine && <p className="text-xs font-semibold text-brand-700">{m.name}</p>}
               <p className="whitespace-pre-wrap break-words">{m.body}</p>
-              <p className={`mt-0.5 text-[10px] ${m.mine ? 'text-white/70' : 'text-ink-400'}`}>{time(m.at, lang)}</p>
+              <p className={`mt-0.5 text-xs ${m.mine ? 'text-white/70' : 'text-ink-400'}`}>{time(m.at, lang)}</p>
             </div>
           </motion.div>
         ))}

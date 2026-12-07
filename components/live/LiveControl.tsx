@@ -1,5 +1,6 @@
 'use client';
 import ContentEditor from './ContentEditor';
+import GateScan from './GateScan';
 import { motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { num, tx, type Lang, type Text } from '@/lib/i18n';
@@ -133,6 +134,7 @@ export default function LiveControl({ lang, live, act, colleges, places }: {
         </div>
         <p className="mt-2 text-center text-xs text-ink-600">{t(`من أصل ${num(2986, 'ar')} خريج وخريجة`, 'out of 2,986 graduates')}</p>
       </section>
+      <GateScan lang={lang} />
       <ContentEditor lang={lang} live={live} act={act} />
       <button onClick={() => { if (confirmReset()) act({ type: 'reset' }); }} className="w-full text-xs text-ink-400 underline">{t('إعادة ضبط كل الحالة المباشرة (للعرض)', 'Reset all live state (for demos)')}</button>
     </div>

@@ -41,7 +41,7 @@ export function TodayCard({ s, open, now, lang, onStart, onRemind, onShare }: {
       <div className="flex items-center gap-3">
         <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gold-100 text-2xl" aria-hidden>{s.icon}</span>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold text-brand-700">{L('خطوتك الجاية', 'Your next step')}</p>
+          <p className="text-xs font-bold text-brand-700">{L('خطوتك الجاية', 'Your next step')}</p>
           <p className="truncate text-lg font-extrabold leading-snug">{tx(s.label ?? s.title, lang)}</p>
           <p className={`mt-0.5 truncate text-xs font-semibold ${urgent ? 'text-[#a3261b]' : 'text-ink-600'}`}>
             ⏳ {open ? L(`باقي ${timeLeft(left, lang)} على آخر موعد`, `${timeLeft(left, lang)} left`) : L(`موعدها بعد ${timeLeft(left, lang)}، تقدر تبدأ الحين`, `Opens in ${timeLeft(left, lang)}; start now`)}

@@ -106,8 +106,8 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
       <div className="relative flex items-center gap-3">
         <span className="shrink-0 ltr:order-last"><UniWordmark className="h-6 sm:h-7" /></span>
         <div className="min-w-0 flex-1 border-s border-white/25 ps-3 leading-tight ltr:border-s-0 ltr:border-e ltr:ps-0 ltr:pe-3">
-          <p className="text-[12px] font-bold leading-snug">{L('جامعة الملك فهد للبترول والمعادن', 'King Fahd University of Petroleum & Minerals')}</p>
-          <p className="text-[11px] text-white/70">{L('بطاقة خريج · الدفعة ٥٧', 'Graduate card · Class 57')}</p>
+          <p className="text-xs font-bold leading-snug">{L('جامعة الملك فهد للبترول والمعادن', 'King Fahd University of Petroleum & Minerals')}</p>
+          <p className="text-xs text-white/70">{L('بطاقة خريج · الدفعة ٥٧', 'Graduate card · Class 57')}</p>
         </div>
       </div>
 
@@ -117,7 +117,7 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
           {photo
             ? <img src={photo} alt="" className="size-full object-cover" />
             : <GradAvatar />}
-          <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-black/45 py-1 text-[10px] font-bold">
+          <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-black/45 py-1 text-xs font-bold">
             <Camera className="size-3" />{photo ? L('غيّر', 'Change') : L('أضف صورتك', 'Add photo')}
           </span>
         </button>
@@ -130,9 +130,9 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
       </div>
 
       <dl className="relative mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-white/10 p-3 text-center">
-        <div><dt className="text-[10px] text-white/65">{L('الرقم الجامعي', 'Student ID')}</dt><dd className="mt-0.5 text-sm font-bold tabular-nums">{num(grad.student_id, lang)}</dd></div>
-        <div><dt className="text-[10px] text-white/65">{L('المقعد', 'Seat')}</dt><dd className="mt-0.5 text-sm font-bold">{grad.seat_zone}</dd></div>
-        <div><dt className="text-[10px] text-white/65">{L('يوم الحفل', 'Ceremony')}</dt><dd className="mt-0.5 text-sm font-bold">{new Intl.DateTimeFormat(ar ? 'ar-SA-u-ca-gregory-nu-arab' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Riyadh' }).format(new Date(`${grad.ceremony_date}T12:00:00+03:00`))}</dd></div>
+        <div><dt className="text-xs text-white/65">{L('الرقم الجامعي', 'Student ID')}</dt><dd className="mt-0.5 text-sm font-bold tabular-nums">{num(grad.student_id, lang)}</dd></div>
+        <div><dt className="text-xs text-white/65">{L('المقعد', 'Seat')}</dt><dd className="mt-0.5 text-sm font-bold">{grad.seat_zone}</dd></div>
+        <div><dt className="text-xs text-white/65">{L('يوم الحفل', 'Ceremony')}</dt><dd className="mt-0.5 text-sm font-bold">{new Intl.DateTimeFormat(ar ? 'ar-SA-u-ca-gregory-nu-arab' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Riyadh' }).format(new Date(`${grad.ceremony_date}T12:00:00+03:00`))}</dd></div>
       </dl>
 
       <div className="relative mt-3.5">

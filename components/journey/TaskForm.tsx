@@ -23,7 +23,7 @@ export default function TaskForm({ kind, grad, lang, onDone }: { kind: 'record' 
   const ar = lang === 'ar';
   const L = (a: string, e: string) => (ar ? a : e);
   const box = 'mt-4 rounded-xl bg-sand-50 p-4 ring-1 ring-black/5';
-  const sample = <p className="mt-3 text-[11px] text-ink-600">{L('نموذج تجريبي يتحفظ في جوالك. في النسخة الرسمية يرتبط بنظام الجامعة.', 'Sample form saved on your phone. The official version links to the university system.')}</p>;
+  const sample = <p className="mt-3 text-xs text-ink-600">{L('نموذج تجريبي يتحفظ في جوالك. في النسخة الرسمية يرتبط بنظام الجامعة.', 'Sample form saved on your phone. The official version links to the university system.')}</p>;
   const btn = 'mt-3 min-h-11 w-full rounded-xl bg-brand-700 text-sm font-extrabold text-white disabled:bg-ink-400/25 disabled:text-ink-600';
 
   if (kind === 'record') {

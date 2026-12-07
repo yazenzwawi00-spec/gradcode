@@ -36,6 +36,16 @@ const realFetch = window.fetch.bind(window);
 window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
   if (/\/api\/live(\?|$)/.test(url)) return mockLive(init?.method ?? 'GET', init?.body ? JSON.parse(String(init.body)) : null);
+  if (/\/api\/tickets\/scan$/.test(url)) {
+    // Same rule as the server: each ticket in once (kept in this browser for the preview).
+    const no = String(JSON.parse(String(init?.body ?? '{}')).ticket ?? '').trim().toUpperCase().replace(/\s/g, '');
+    const m = /^(2\d{8})-T([1-6])$/.exec(no);
+    if (!m || !findGrad(m[1])) return new Response(JSON.stringify({ error: { code: 'BAD_TICKET' } }), { status: 400 });
+    const used = JSON.parse(localStorage.getItem('gc-scans') ?? '{}') as Record<string, string>;
+    if (used[no]) return new Response(JSON.stringify({ ok: false, ticket: no, reason: 'USED', at: used[no] }), { status: 200 });
+    used[no] = new Date().toISOString(); localStorage.setItem('gc-scans', JSON.stringify(used));
+    return new Response(JSON.stringify({ ok: true, ticket: no, at: used[no] }), { status: 200 });
+  }
   const pm = url.match(/\/api\/portal\/(.+)$/);
   if (pm) return mockPortal(pm[1], init?.method ?? 'GET', init?.body ? JSON.parse(String(init.body)) : {}, findGrad);
   const m = url.match(/\/api\/journey\/graduate\/([^/?#]+)/);

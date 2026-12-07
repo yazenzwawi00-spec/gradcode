@@ -27,19 +27,19 @@ export default function Ticket({ name, no, lang, paid, seat }: { name: string; n
     <div className="overflow-hidden rounded-2xl bg-card text-ink-900 shadow-sm ring-1 ring-black/10">
       <div className="flex items-center justify-between bg-brand-800 px-4 py-2 text-white">
         <span className="text-xs font-bold">{ar ? 'دعوة حفل تخرج الدفعة ٥٧' : 'Class of 57 ceremony invitation'}</span>
-        <span className="rounded-full bg-gold-500 px-2 py-0.5 text-[10px] font-extrabold text-brand-900">{paid ? (ar ? 'إضافية' : 'Extra') : ar ? 'مجانية' : 'Free'}</span>
+        <span className="rounded-full bg-gold-500 px-2 py-0.5 text-xs font-extrabold text-brand-900">{paid ? (ar ? 'إضافية' : 'Extra') : ar ? 'مجانية' : 'Free'}</span>
       </div>
       <div className="px-4 pb-3 pt-2.5">
         <p className="text-lg font-extrabold">{name}</p>
         <p className="text-xs text-ink-600">{ar ? `الخميس ١٥ أبريل ٢٠٢٧ · الدخول من ٤:٠٠ م · ${seat ? 'كرسي محجوز' : 'شخص واحد'}` : `Thu 15 April 2027 · doors 4:00 PM · ${seat ? 'reserved seat' : 'one person'}`}</p>
         {seat && (
           <dl className="mt-2.5 grid grid-cols-4 gap-1 rounded-xl bg-brand-50 p-2 text-center ring-1 ring-brand-100">
-            {[[ar ? 'المربع' : 'Block', seat.block], [ar ? 'الصف' : 'Row', seat.row], [ar ? 'الكرسي' : 'Seat', String(seat.seat)], [ar ? 'البوابة' : 'Gate', seat.gate]].map(([k, v]) => (
-              <div key={k}><dt className="text-[10px] text-ink-600">{k}</dt><dd className="text-base font-extrabold" dir="ltr">{v}</dd></div>
+            {[[ar ? 'المربع' : 'Block', seat.block], [ar ? 'الصف' : 'Row', seat.row], [ar ? 'الكرسي' : 'Seat', String(seat.seat)], [ar ? 'بوابة الاستاد' : 'Stadium gate', seat.gate]].map(([k, v]) => (
+              <div key={k}><dt className="text-xs text-ink-600">{k}</dt><dd className="text-base font-extrabold" dir="ltr">{v}</dd></div>
             ))}
           </dl>
         )}
-        {seat?.wave ? <p className="mt-1 text-center text-[11px] text-ink-600">{ar ? `بعد الحفل تطلعون مع الموجة ${seat.wave}` : `After the ceremony you leave with wave ${seat.wave}`}</p> : null}
+        {seat?.wave ? <p className="mt-1 text-center text-xs text-ink-600">{ar ? `بعد الحفل تطلعون مع الموجة ${seat.wave}` : `After the ceremony you leave with wave ${seat.wave}`}</p> : null}
         <div className="relative mt-2.5 overflow-hidden rounded-md">
           <Barcode value={no} className="h-12 w-full" />
           {/* Moving shine: a screenshot can't move, so the gate knows the ticket is live (like Tawakkalna / SafeTix). */}
@@ -47,7 +47,7 @@ export default function Ticket({ name, no, lang, paid, seat }: { name: string; n
         </div>
         <LiveClock ar={ar} />
         <p className="mt-1 text-center font-mono text-xs tracking-widest" dir="ltr">{no}</p>
-        <p className="mt-1 text-center text-[10px] text-ink-400">{ar ? 'يُمسح عند البوابة مرة وحدة · ارفع سطوع الجوال · باركود تجريبي' : 'Scanned once at the gate · turn up brightness · demo barcode'}</p>
+        <p className="mt-1 text-center text-xs text-ink-400">{ar ? 'يُمسح عند البوابة مرة وحدة · ارفع سطوع الجوال · باركود تجريبي' : 'Scanned once at the gate · turn up brightness · demo barcode'}</p>
       </div>
     </div>
   );
@@ -59,7 +59,7 @@ function LiveClock({ ar }: { ar: boolean }) {
   useEffect(() => { setT(new Date()); const i = setInterval(() => setT(new Date()), 1000); return () => clearInterval(i); }, []);
   if (!t) return null;
   return (
-    <p className="mt-1.5 flex items-center justify-center gap-1.5 text-[11px] font-bold text-brand-700">
+    <p className="mt-1.5 flex items-center justify-center gap-1.5 text-xs font-bold text-brand-700">
       <span className="size-1.5 animate-pulse rounded-full bg-[#c43c3c]" aria-hidden />
       {ar ? 'تذكرة حيّة' : 'Live ticket'} · <span dir="ltr" className="tabular-nums">{t.toLocaleTimeString('en-GB', { timeZone: 'Asia/Riyadh' })}</span>
     </p>

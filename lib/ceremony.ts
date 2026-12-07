@@ -16,9 +16,9 @@ export function ceremonyPhase(now: Date | number, startIso: string): Phase {
 }
 
 export const PHASE_TEXT: Record<Phase, { ar: string; en: string }> = {
-  upcoming: { ar: 'الحفل لم يبدأ بعد', en: 'Ceremony not started yet' },
+  upcoming: { ar: 'الحفل ما بدأ بعد', en: 'Ceremony not started yet' },
   doors: { ar: 'البوابات مفتوحة · الحفل يبدأ ٨:٠٠ م', en: 'Gates open · starts 8:00 PM' },
-  live: { ar: 'الحفل جارٍ الآن', en: 'Ceremony in progress' },
+  live: { ar: 'الحفل بدأ الحين', en: 'Ceremony in progress' },
   ended: { ar: 'انتهى الحفل', en: 'Ceremony ended' },
 };
 

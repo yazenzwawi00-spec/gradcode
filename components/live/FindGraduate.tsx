@@ -108,7 +108,7 @@ export default function FindGraduate({ lang, colleges, stadium, live, list = [] 
               <p className="text-lg font-bold">{turn.state === 'now' ? t('🎉 كلية خريجك على المنصة الآن! جهّز الكاميرا', '🎉 Your graduate’s college is on stage now! Cameras ready')
                 : turn.state === 'soon' ? t(`دورهم بعد حوالي ${num(turn.minutes, 'ar')} دقيقة (${num(turn.ahead, 'ar')} كليات قبلهم)`, `Their turn in about ${turn.minutes} min (${turn.ahead} colleges ahead)`)
                 : turn.state === 'done' ? t('مرّت كليتهم على المنصة ✅ التقِ بهم بعد الحفل في ساحة اللقاء', 'Their college has crossed the stage ✅ Meet them at the plaza after the ceremony')
-                : t(`لم تبدأ المسيرة بعد. ترتيبهم ${num(turn.ahead + 1, 'ar')} في المسيرة`, `The march has not started. They are number ${turn.ahead + 1} in the march`)}</p>
+                : t(`المسيرة ما بدأت بعد. ترتيبهم ${num(turn.ahead + 1, 'ar')} في المسيرة`, `The march has not started. They are number ${turn.ahead + 1} in the march`)}</p>
             </div>
           )}
         </motion.div>

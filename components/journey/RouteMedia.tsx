@@ -62,7 +62,7 @@ export function DressCode({ female, lang }: { female: boolean; lang: Lang }) {
       </ul>
       <p className="mt-2.5 flex gap-1.5 text-xs text-ink-600"><GraduationCap className="size-4 shrink-0 text-brand-700" aria-hidden />{ar ? d.tassel.ar : d.tassel.en}</p>
       <p className="mt-1 flex gap-1.5 text-xs text-ink-600"><Info className="size-4 shrink-0 text-brand-700" aria-hidden />{ar ? d.avoid.ar : d.avoid.en}</p>
-      <p className="mt-1.5 text-[11px] text-ink-400">{ar ? 'تعليمات تجريبية حتى تعتمدها اللجنة.' : 'Sample guidance until the committee confirms.'}</p>
+      <p className="mt-1.5 text-xs text-ink-400">{ar ? 'تعليمات تجريبية حتى تعتمدها اللجنة.' : 'Sample guidance until the committee confirms.'}</p>
     </div>
   );
 }

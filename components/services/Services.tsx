@@ -108,7 +108,7 @@ function Exchange({ L, lang, grad }: { L: LFn; lang: Lang; grad: Grad }) {
     <div className="rounded-3xl bg-brand-800 p-4 text-white shadow-md">
       <p className="text-xs text-white/75">{L('تذاكرك الحين', 'Your tickets now')}</p>
       <p className="text-4xl font-extrabold">{num(w.active.length, lang)} <span className="text-base font-semibold text-white/75">{L('من ٦ كحد أقصى', 'of 6 max')}</span></p>
-      <ul className="mt-2 grid grid-cols-3 gap-2 text-center text-[11px]">
+      <ul className="mt-2 grid grid-cols-3 gap-2 text-center text-xs">
         <li className="rounded-xl bg-white/10 p-2">🎁 {L('٢ مجانية', '2 free')}</li>
         <li className={`rounded-xl p-2 ${w.rehearsal ? 'bg-gold-500 text-brand-900' : 'bg-white/10 opacity-70'}`}>🎟️ {L('+١ لو حضرت البروفة', '+1 for rehearsal')}</li>
         <li className="rounded-xl bg-white/10 p-2">🛒 {L(`+${num(MAX_BUY, lang)} للشراء`, `+${MAX_BUY} to buy`)}</li>
@@ -137,7 +137,7 @@ function Exchange({ L, lang, grad }: { L: LFn; lang: Lang; grad: Grad }) {
         {step === 'idle' && (<>
           <input value={nid} onChange={(e) => setNid(e.target.value.replace(/\D/g, '').slice(0, 10))} inputMode="numeric" dir="ltr" placeholder={L('رقم الهوية (١٠ أرقام)', 'National ID (10 digits)')} aria-label={L('رقم الهوية', 'National ID')} className={input} />
           <button disabled={!/^[12]\d{9}$/.test(nid)} onClick={verify} className={primary}>{L('تحقق عن طريق نفاذ', 'Verify with Nafath')}</button>
-          <p className="mt-2 text-[11px] text-ink-400">{L('تجريبي: أي رقم يبدأ بـ ١ أو ٢ ومن ١٠ أرقام. ما نرسل الرقم لأي مكان.', 'Demo: any 10-digit number starting with 1 or 2. Nothing is sent anywhere.')}</p>
+          <p className="mt-2 text-xs text-ink-400">{L('تجريبي: أي رقم يبدأ بـ ١ أو ٢ ومن ١٠ أرقام. ما نرسل الرقم لأي مكان.', 'Demo: any 10-digit number starting with 1 or 2. Nothing is sent anywhere.')}</p>
         </>)}
         {step === 'code' && <div className="mt-3 text-center"><p className="text-sm">{L('افتح تطبيق نفاذ واختر الرقم', 'Open the Nafath app and choose')}</p><p className="mt-1 text-5xl font-extrabold text-brand-700">{num(47, lang)}</p><p className="mt-1 animate-pulse text-xs text-ink-600">{L('ننتظر تأكيدك…', 'Waiting for your confirmation…')}</p></div>}
       </div>

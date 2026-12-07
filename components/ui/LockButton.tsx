@@ -12,7 +12,7 @@ export default function LockButton({ opensAt, now, lang, children, className = '
   return (
     <button {...rest} onClick={undefined} disabled aria-disabled title={lang === 'ar' ? `يفتح ${when}` : `Opens ${when}`} className={`${className} cursor-not-allowed opacity-60`}>
       <span className="inline-flex items-center gap-1.5"><Lock className="size-3.5" />{children}</span>
-      <span className="block text-[10px] font-normal opacity-80">{lang === 'ar' ? `يفتح ${when}` : `Opens ${when}`}</span>
+      <span className="block text-xs font-normal opacity-80">{lang === 'ar' ? `يفتح ${when}` : `Opens ${when}`}</span>
     </button>
   );
 }

@@ -78,11 +78,11 @@ export function YearsIntro({ grad, lang, onDone }: { grad: Grad; lang: Lang; onD
       {/* The exact span: the month you joined → the ceremony day */}
       <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : 1.2 }} className="relative mt-5 w-full max-w-sm">
         <div className="flex items-start justify-between gap-3 text-sm">
-          <div className="text-start"><p className="text-[11px] text-white/55">{L('دخلت الجامعة', 'You joined')}</p><p className="font-bold">{monthYear(joined, lang)}</p></div>
-          <div className="text-end"><p className="text-[11px] text-white/55">{L('تتخرج', 'You graduate')}</p><p className="font-bold text-gold-400">{dayMonthYear(ceremony, lang)}</p></div>
+          <div className="text-start"><p className="text-xs text-white/55">{L('دخلت الجامعة', 'You joined')}</p><p className="font-bold">{monthYear(joined, lang)}</p></div>
+          <div className="text-end"><p className="text-xs text-white/55">{L('تتخرج', 'You graduate')}</p><p className="font-bold text-gold-400">{dayMonthYear(ceremony, lang)}</p></div>
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/15"><motion.div className="h-full rounded-full bg-gold-400" initial={{ width: reduce ? '100%' : '0%' }} animate={{ width: '100%' }} transition={{ duration: reduce ? 0 : 1.6, delay: reduce ? 0 : 1.2, ease: 'easeOut' }} /></div>
-        <p className="mt-1.5 text-[11px] text-white/55">{L(`${num(days, lang)} يوم${guessed ? ' · شهر الدخول تقديري من رقمك الجامعي' : ''}`, `${days.toLocaleString('en')} days${guessed ? ' · join month estimated from your student ID' : ''}`)}</p>
+        <p className="mt-1.5 text-xs text-white/55">{L(`${num(days, lang)} يوم${guessed ? ' · شهر الدخول تقديري من رقمك الجامعي' : ''}`, `${days.toLocaleString('en')} days${guessed ? ' · join month estimated from your student ID' : ''}`)}</p>
       </motion.div>
       <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduce ? 0 : 2.4 }} className="relative mt-5 max-w-xs text-xl font-bold leading-relaxed">
         {L(`${num(years, lang)} ${yearsWord(years, true)} وصلت فيها لهنا 🎓`, `${years} ${yearsWord(years, false)} to get here 🎓`)}
@@ -115,15 +115,15 @@ export function TowerCountdown({ now, ceremony, lang, onTry, onLive }: { now: Da
           <p className="text-xs font-semibold text-white/70">{ar ? 'العدّ التنازلي لحفل الدفعة ٥٧' : 'Countdown to the Class of 57 ceremony'}</p>
           {days === 0 ? <p className="mt-1 text-2xl font-extrabold">{ar ? 'اليوم يومك! 🎉' : 'Today is the day! 🎉'}</p> : (
             <div className="mt-1 flex gap-2" dir={ar ? 'rtl' : 'ltr'}>
-              {parts.map(([v, a, e]) => <div key={e} className="min-w-14 rounded-xl bg-white/10 px-2 py-1 text-center"><p className="text-2xl font-extrabold tabular-nums leading-tight text-gold-400">{num(v, lang)}</p><p className="text-[10px] text-white/70">{ar ? a : e}</p></div>)}
+              {parts.map(([v, a, e]) => <div key={e} className="min-w-14 rounded-xl bg-white/10 px-2 py-1 text-center"><p className="text-2xl font-extrabold tabular-nums leading-tight text-gold-400">{num(v, lang)}</p><p className="text-xs text-white/70">{ar ? a : e}</p></div>)}
             </div>
           )}
-          <p className="mt-1.5 text-[11px] text-white/60">{ar ? `برج الجامعة يتعبّى كل ما قرّب الحفل (${num(pct, lang)}٪)` : `The tower fills as the day gets closer (${pct}%)`}</p>
+          <p className="mt-1.5 text-xs text-white/60">{ar ? `برج الجامعة يتعبّى كل ما قرّب الحفل (${num(pct, lang)}٪)` : `The tower fills as the day gets closer (${pct}%)`}</p>
         </div>
       </div>
       <div className="mt-3 flex gap-2">
         {onLive && (ceremonyPhase(now, ceremony) === 'live'
-          ? <button onClick={onLive} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#c43c3c] text-sm font-extrabold text-white"><span className="size-2 animate-pulse rounded-full bg-white" aria-hidden />{ar ? 'الحفل جارٍ · شاهد البث' : 'On now · watch'}</button>
+          ? <button onClick={onLive} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#c43c3c] text-sm font-extrabold text-white"><span className="size-2 animate-pulse rounded-full bg-white" aria-hidden />{ar ? 'الحفل بدأ · شاهد البث' : 'On now · watch'}</button>
           : <button onClick={onLive} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-white/15 text-sm font-extrabold text-white ring-1 ring-white/25">{ar ? 'البث · يبدأ وقت الحفل' : 'Stream · starts at the ceremony'}</button>)}
         {onTry && <button onClick={onTry} className="min-h-11 flex-1 rounded-xl bg-white/15 text-sm font-extrabold text-white">{ar ? '🎬 جرّب يوم الحفل' : '🎬 Preview the day'}</button>}
       </div>
@@ -143,7 +143,7 @@ export function Stats({ lang, college }: { lang: Lang; college?: string }) {
     <section id="stats" aria-labelledby="stats-h" className="mt-8 scroll-mt-28">
       <h2 id="stats-h" className="text-lg font-extrabold">{ar ? 'الدفعة ٥٧ بالأرقام' : 'Class of 57 in numbers'}</h2>
       <div className="mt-3 grid grid-cols-3 gap-2">
-        {tiles.map(([v, a, e]) => <div key={e} className="rounded-2xl bg-card p-3 text-center shadow-sm ring-1 ring-black/5"><p className="text-xl font-extrabold text-brand-700 tabular-nums">{num(v, lang)}</p><p className="text-[11px] leading-tight text-ink-600">{ar ? a : e}</p></div>)}
+        {tiles.map(([v, a, e]) => <div key={e} className="rounded-2xl bg-card p-3 text-center shadow-sm ring-1 ring-black/5"><p className="text-xl font-extrabold text-brand-700 tabular-nums">{num(v, lang)}</p><p className="text-xs leading-tight text-ink-600">{ar ? a : e}</p></div>)}
       </div>
       <ul className="mt-3 space-y-2 rounded-2xl bg-card p-3.5 shadow-sm ring-1 ring-black/5">
         {cols.map((c) => (
@@ -152,7 +152,7 @@ export function Stats({ lang, college }: { lang: Lang; college?: string }) {
             <div className="mt-1 h-2 overflow-hidden rounded-full bg-black/5"><motion.div className="h-full rounded-full" style={{ background: c.color, opacity: !college || c.code === college ? 1 : 0.55 }} initial={{ width: 0 }} whileInView={{ width: `${(100 * c.n) / max}%` }} viewport={{ once: true }} transition={{ duration: 0.8 }} /></div>
           </li>
         ))}
-        <li className="pt-1 text-[11px] text-ink-600">{ar ? `منهم ${num(women, lang)} خريجة · ألوان الكليات الرسمية · الأرقام من ملف المنظمين (تقريبية)` : `${women.toLocaleString('en')} of them women · official college colours · numbers from the organizers' file (approximate)`}</li>
+        <li className="pt-1 text-xs text-ink-600">{ar ? `منهم ${num(women, lang)} خريجة · ألوان الكليات الرسمية · الأرقام من ملف المنظمين (تقريبية)` : `${women.toLocaleString('en')} of them women · official college colours · numbers from the organizers' file (approximate)`}</li>
       </ul>
     </section>
   );

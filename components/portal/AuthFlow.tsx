@@ -182,6 +182,7 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
             )}
             {err && <Alert tone="warn">{err}</Alert>}
             <Btn disabled={busy}>{busy ? <GradLoader variant="inline" text={t('ننشئ حسابك…', 'Creating…')} /> : t('إنشاء الحساب', 'Create account')}</Btn>
+            <PrivacyNote lang={lang} />
           </form>
         )}
 
@@ -251,7 +252,7 @@ function DemoGrads({ lang, grads, notOnList, onPick }: { lang: Lang; grads: Demo
             <span className="size-10 shrink-0 overflow-hidden rounded-full bg-brand-800"><GradAvatar badge={false} /></span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-bold text-ink-900">{ar ? g.name : nameIn(g.name, lang)}</span>
-              <span className="block truncate text-[11px] text-ink-600">{ar ? g.ar : g.en}</span>
+              <span className="block truncate text-xs text-ink-600">{ar ? g.ar : g.en}</span>
             </span>
           </button>
         ))}
@@ -271,5 +272,21 @@ function Demo({ lang, items, onPick }: { lang: Lang; items: [string, string][]; 
         <button key={v} type="button" onClick={() => onPick(v)} className="min-h-10 rounded-full bg-card px-3 py-2 ring-1 ring-black/10"><span dir="ltr" className="font-mono">{v}</span> · {l}</button>
       ))}</div>
     </div>
+  );
+}
+
+/** What we keep and why, said before anyone signs up. */
+export function PrivacyNote({ lang }: { lang: Lang }) {
+  const ar = lang === 'ar';
+  return (
+    <details className="mt-3 rounded-2xl bg-card p-3 text-sm text-ink-600 ring-1 ring-black/5">
+      <summary className="cursor-pointer font-bold text-ink-900">{ar ? 'خصوصيتك: وش نحفظ؟' : 'Your privacy: what we keep'}</summary>
+      <ul className="mt-2 list-disc space-y-1 ps-5">
+        <li>{ar ? 'رقمك الجامعي وجوالك، عشان نتأكد إنك من الدفعة ونرجّع لك حسابك لو نسيت كلمة المرور.' : 'Your student ID and mobile, to check you are in the class and to recover your account.'}</li>
+        <li>{ar ? 'كلمة المرور محفوظة مشفّرة، وما أحد يقدر يقرأها حتى المنظمين.' : 'Your password is stored hashed; nobody can read it, not even organizers.'}</li>
+        <li>{ar ? 'صورتك في البطاقة تبقى في جوالك بس، ما ترفع لأي مكان.' : 'Your card photo stays on your phone only; it is never uploaded.'}</li>
+        <li>{ar ? 'ما نبيع بياناتك ولا نشاركها. وفي هذا النموذج كل الأسماء والأرقام وهمية.' : 'We never sell or share your data. In this prototype all names and numbers are fictional.'}</li>
+      </ul>
+    </details>
   );
 }

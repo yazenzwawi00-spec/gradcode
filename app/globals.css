@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
 @theme {
+  /* Readable sizes on phones (outside review): nothing under 14 px, body 15 to 16 px. */
+  --text-xs: 0.875rem; --text-xs--line-height: 1.4;
+  --text-sm: 0.9375rem; --text-sm--line-height: 1.5;
   --color-brand-900: #08363a;
   --color-brand-800: #0c4a50;
   --color-brand-700: #115f66;
@@ -32,7 +35,7 @@
 }
 
 html { -webkit-text-size-adjust: 100%; }
-body { background: var(--color-sand-50); color: var(--color-ink-900); font-family: var(--font-sans); }
+body { background: var(--color-sand-50); color: var(--color-ink-900); font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; }
 :focus-visible { outline: 3px solid var(--color-brand-700); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; border-radius: 8px; }
 .dark :focus-visible { outline-color: var(--color-gold-500); box-shadow: 0 0 0 2px #000; }
 button { cursor: pointer; }
