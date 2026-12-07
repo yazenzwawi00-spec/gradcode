@@ -36,6 +36,8 @@ export interface JStation {
   source?: string; view?: string;
   /** One line for the overview panel: what you do here, and a note to confirm it is done. */
   short?: Text; check?: Text;
+  /** The simple guide: one yes/no question, and what to tell the graduate for each answer. */
+  ask?: { q: Text; yes: Text; no: Text };
 }
 
 /**

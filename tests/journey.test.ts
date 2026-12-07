@@ -37,7 +37,7 @@ describe('journey engine (organizers’ stations.json)', () => {
     const s = doc.stations;
     expect(s.map((x) => x.order)).toEqual(s.map((_, i) => i + 1));
     for (const x of s) expect(Date.parse(x.opens_at)).toBeLessThan(Date.parse(x.closes_at));
-    for (const x of s) expect(x.short && x.check).toBeTruthy();
+    for (const x of s) expect(x.short && x.check && x.ask?.q && x.ask.yes && x.ask.no).toBeTruthy();
   });
 });
 

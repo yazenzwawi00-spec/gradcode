@@ -68,6 +68,20 @@
       "check": {
         "ar": "تأكد إن حضورك انحفظ واستبيان المقاس انرسل",
         "en": "Make sure your attendance and size form were saved"
+      },
+      "ask": {
+        "q": {
+          "ar": "أكّدت حضورك للحفل؟",
+          "en": "Have you confirmed you will attend?"
+        },
+        "yes": {
+          "ar": "ممتاز! اسمك في القائمة وحضورك مؤكد.",
+          "en": "Great! You are on the list and confirmed."
+        },
+        "no": {
+          "ar": "ادخل بوابة الطالب وأكّد حضورك، واملأ استبيان مقاس الزي. آخر موعد ٢٧ مارس.",
+          "en": "Log in to the student portal, confirm attendance and fill in the gown size form. Deadline 27 March."
+        }
       }
     },
     {
@@ -127,6 +141,20 @@
       "check": {
         "ar": "تأكد إنك حفظت يوم وموعد الاستلام",
         "en": "Make sure you saved your pickup day and time"
+      },
+      "ask": {
+        "q": {
+          "ar": "تعرف يومك لاستلام الزي؟",
+          "en": "Do you know your gown pickup day?"
+        },
+        "yes": {
+          "ar": "حلو! حطه في تقويمك عشان ما تنساه.",
+          "en": "Nice! Put it in your calendar so you do not forget."
+        },
+        "no": {
+          "ar": "يومك مكتوب تحت. إذا ما يناسبك كلّم عمادة القبول والتسجيل قبل ٣ أبريل.",
+          "en": "Your day is shown below. If it does not suit you, contact the Deanship of Registration before 3 April."
+        }
       }
     },
     {
@@ -191,6 +219,20 @@
       "check": {
         "ar": "تأكد إنك استلمت الزي وإن مقاسه مضبوط",
         "en": "Make sure you got the gown and it fits"
+      },
+      "ask": {
+        "q": {
+          "ar": "استلمت الروب والقبعة؟",
+          "en": "Did you pick up your gown and cap?"
+        },
+        "yes": {
+          "ar": "مبروك! جرّبه في البيت وتأكد إن المقاس مضبوط.",
+          "en": "Congrats! Try it on at home and check the fit."
+        },
+        "no": {
+          "ar": "روح في يومك ومعك بطاقتك الجامعية، وجرّب المقاس قبل ما تطلع. آخر يوم ٨ أبريل.",
+          "en": "Go on your day with your university ID and try it on before you leave. Last day 8 April."
+        }
       }
     },
     {
@@ -254,6 +296,20 @@
       "check": {
         "ar": "تأكد إن الدعوات وصلت لأهلك",
         "en": "Make sure the invitations reached your family"
+      },
+      "ask": {
+        "q": {
+          "ar": "أرسلت الدعوات لأهلك؟",
+          "en": "Did you send the invitations to your family?"
+        },
+        "yes": {
+          "ar": "تمام! تأكد إنها وصلتهم وإنهم يعرفون بوابتهم.",
+          "en": "Good! Make sure they received them and know their gate."
+        },
+        "no": {
+          "ar": "عدد دعواتك مكتوب تحت. أرسل لكل شخص رابطه الخاص قبل ١٠ أبريل. العوائل يدخلون من البوابة الغربية (١).",
+          "en": "Your number of invitations is shown below. Send each guest their own link before 10 April. Families enter by the West Gate (1)."
+        }
       }
     },
     {
@@ -318,6 +374,20 @@
       "check": {
         "ar": "تأكد إنك عرفت مكانك ودورك في المسيرة",
         "en": "Make sure you know your spot and turn in the march"
+      },
+      "ask": {
+        "q": {
+          "ar": "بتحضر البروفة؟",
+          "en": "Will you attend the rehearsal?"
+        },
+        "yes": {
+          "ar": "ممتاز! بتعرف مكانك ودورك في المسيرة، والحفل بيكون أسهل.",
+          "en": "Great! You will learn your seat and turn in the march."
+        },
+        "no": {
+          "ar": "البروفة الأربعاء ١٤ أبريل ٨:٣٠ م في الاستاد. ننصحك تحضرها، ما تحتاج الروب.",
+          "en": "Rehearsal is Wed 14 April, 8:30 PM at the stadium. We recommend going; no gown needed."
+        }
       }
     },
     {
@@ -377,6 +447,20 @@
       "check": {
         "ar": "تأكد إنك عارف موقفك والبوابة اللي تدخل منها",
         "en": "Make sure you know your lot and your gate"
+      },
+      "ask": {
+        "q": {
+          "ar": "تعرف وين بتوقف سيارتك؟",
+          "en": "Do you know where you will park?"
+        },
+        "yes": {
+          "ar": "تمام! تعال بدري لأن الزحمة تبدأ من ٣ العصر.",
+          "en": "Good! Come early; traffic starts at 3 PM."
+        },
+        "no": {
+          "ar": "الطلاب الساكنون برا الجامعة يوقفون في P71. أهلك يوقفون في المواقف ٥٤ و٥٩ و٦٠. افتح الخريطة تحت.",
+          "en": "Off-campus students park at P71. Families use lots 54, 59 and 60. Open the map below."
+        }
       }
     },
     {
@@ -436,6 +520,20 @@
       "check": {
         "ar": "تأكد إنك راكب قبل ٥:٠٠ م",
         "en": "Make sure you are on a bus before 5:00 PM"
+      },
+      "ask": {
+        "q": {
+          "ar": "بتجي بالحافلة؟",
+          "en": "Are you coming by shuttle bus?"
+        },
+        "yes": {
+          "ar": "الحافلات من ٣:٠٠ إلى ٥:٠٠ م من محطة ٣٠٣، وتنزلك عند مبنى ٦٠.",
+          "en": "Buses run 3:00 to 5:00 PM from stop 303 and drop you at Building 60."
+        },
+        "no": {
+          "ar": "تمام، روح على طول لمبنى التجمع قبل ٥:٠٠ م.",
+          "en": "Fine, go straight to your gathering building before 5:00 PM."
+        }
       }
     },
     {
@@ -504,6 +602,20 @@
       "check": {
         "ar": "تأكد إنك وصلت التجمع قبل ٥:٠٠ م",
         "en": "Make sure you reach the gathering point before 5:00 PM"
+      },
+      "ask": {
+        "q": {
+          "ar": "وصلت مبنى التجمع؟",
+          "en": "Are you at your gathering building?"
+        },
+        "yes": {
+          "ar": "ممتاز! خلك داخل المبنى لين يجي دور كليتك، وبعدها تمشون للبوابة الشرقية (٣).",
+          "en": "Great! Stay inside until your college is called, then walk to the East Gate (3)."
+        },
+        "no": {
+          "ar": "لازم توصل قبل ٥:٠٠ م. مبناك مكتوب تحت.",
+          "en": "You must arrive before 5:00 PM. Your building is shown below."
+        }
       }
     },
     {
@@ -563,6 +675,20 @@
       "check": {
         "ar": "تأكد من رقم الصف والمقعد",
         "en": "Double-check your row and seat number"
+      },
+      "ask": {
+        "q": {
+          "ar": "لقيت مقعدك؟",
+          "en": "Did you find your seat?"
+        },
+        "yes": {
+          "ar": "حلو! خلك في مكانك، الحفل يبدأ ٨:٠٠ م بالسلام الملكي.",
+          "en": "Nice! Stay seated; the ceremony starts at 8:00 PM with the royal anthem."
+        },
+        "no": {
+          "ar": "امشِ في الممر من المدخل الشرقي، ودوّر على لوحة منطقتك. رقم صفك ومقعدك تحت.",
+          "en": "Follow the aisle from the east entrance and look for your zone sign. Your row and seat are below."
+        }
       }
     },
     {
@@ -622,6 +748,20 @@
       "check": {
         "ar": "تأكد إنك ماشي بترتيب كليتك",
         "en": "Make sure you walk in your college order"
+      },
+      "ask": {
+        "q": {
+          "ar": "استلمت شهادتك؟",
+          "en": "Did you receive your certificate?"
+        },
+        "yes": {
+          "ar": "ألف مبروك يا خريج! 🎓 كمّل للمخرج.",
+          "en": "Congratulations, graduate! 🎓 Continue to the exit."
+        },
+        "no": {
+          "ar": "انتظر دور كليتك، وامشِ خلف علم كليتك، وتستلم شهادتك قدام المنصة.",
+          "en": "Wait for your college, walk behind its flag, and receive your certificate in front of the stage."
+        }
       }
     },
     {
@@ -681,6 +821,20 @@
       "check": {
         "ar": "تأكد إنك رجعت الزي إذا مطلوب",
         "en": "Make sure you return the gown if required"
+      },
+      "ask": {
+        "q": {
+          "ar": "قابلت أهلك؟",
+          "en": "Have you met your family?"
+        },
+        "yes": {
+          "ar": "مبروك! استمتعوا بالتصوير، والمغادرة بهدوء لأنها تاخذ وقت.",
+          "en": "Congrats! Enjoy the photos and leave calmly; it takes time."
+        },
+        "no": {
+          "ar": "اتفقوا على نقطة لقاء قرب مبنى ٥٤ أو ٦٠، ولا تنسى ترجع الزي حسب التعليمات.",
+          "en": "Agree on a meeting point near Building 54 or 60, and return the gown as instructed."
+        }
       }
     }
   ]

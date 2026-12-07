@@ -1,0 +1,65 @@
+{
+  "_note": "Who to contact. The two official links are KFUPM's public sites; the committee contact is a SAMPLE until the organizers give the official one.",
+  "contacts": [
+    {
+      "id": "registrar",
+      "icon": "registrar",
+      "name": {
+        "ar": "عمادة القبول والتسجيل",
+        "en": "Deanship of Admissions & Registration"
+      },
+      "for": {
+        "ar": "حالة تخرجك، شهادتك، وتغيير موعد استلام الزي",
+        "en": "Your graduation status, certificate, changing your gown day"
+      },
+      "url": "https://registrar.kfupm.edu.sa"
+    },
+    {
+      "id": "directory",
+      "icon": "directory",
+      "name": {
+        "ar": "دليل الجامعة (أرقام وإيميلات)",
+        "en": "University directory (phones and emails)"
+      },
+      "for": {
+        "ar": "تلاقي فيه إيميل ورقم أي جهة في الجامعة",
+        "en": "Find the email and phone of any university office"
+      },
+      "url": "https://dalil.kfupm.edu.sa"
+    },
+    {
+      "id": "committee",
+      "icon": "committee",
+      "name": {
+        "ar": "لجنة حفل التخرج (عيّنة)",
+        "en": "Graduation ceremony committee (sample)"
+      },
+      "for": {
+        "ar": "الدعوات، البروفة، وأي سؤال عن يوم الحفل",
+        "en": "Invitations, rehearsal, any question about the day"
+      },
+      "email": "graduation@example.com",
+      "sample": true
+    }
+  ],
+  "emails": {
+    "title": {
+      "ar": "وين تجيك إيميلات التخرج؟",
+      "en": "Where do graduation emails arrive?"
+    },
+    "tips": [
+      {
+        "ar": "على إيميلك الجامعي (Outlook) مو إيميلك الشخصي.",
+        "en": "In your university email (Outlook), not your personal one."
+      },
+      {
+        "ar": "ابحث في الإيميل عن كلمة «تخرج» أو «Graduation».",
+        "en": "Search your inbox for “Graduation”."
+      },
+      {
+        "ar": "شيّك على مجلد «الرسائل غير المرغوب فيها» (Junk).",
+        "en": "Check your Junk folder too."
+      }
+    ]
+  }
+}

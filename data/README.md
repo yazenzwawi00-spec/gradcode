@@ -4,9 +4,10 @@ The whole guided journey is driven by these files. Change a date, a college or a
 
 | File | What it is | Source |
 |---|---|---|
-| `stations.json` | The 11 stations, in order, with open/close times (Riyadh) | **Placeholder in the organizers' format** until their `stations.json` is dropped in |
+| `stations.json` | The 11 stations, in order, with open/close times (Riyadh) | **Placeholder in the organizers' format** until their `stations.json` is dropped in. Each station also has `ask` (`q`, `yes`, `no`): the simple guide's yes/no question and what to say for each answer |
 | `graduates.json` | 151 fictional graduates | **Generated placeholder** in the organizers' field format (`npm run data:graduates`) |
 | `colleges.json` | Colleges, codes, colors, graduate counts per group (batch 56) | Track guide, section 03. Business code is a guess |
+| `contacts.json` | "Need help?" screen: who to contact and where graduation emails arrive | Registrar and directory links are KFUPM's public sites; the committee email is a **sample** (`example.com`) until the organizers give the real one |
 | `stadium.json` | Field, stage, gates, exits, gathering buildings, march path | Track guide sections 03, 04, 08. Positions are approximate, not to scale |
 
 Text fields may be a plain string (Arabic) or `{ "ar": "...", "en": "..." }`.

@@ -7,6 +7,7 @@ import type { CollegesDoc, StadiumDoc } from '@/lib/stadium';
 import type { JStation } from '@/lib/journey';
 import type { Grad } from '@/lib/personalize';
 import Journey from '../journey/Journey';
+import GuidedJourney, { type ContactsDoc } from '../journey/GuidedJourney';
 import AuthFlow from './AuthFlow';
 import TeamSpace from './TeamSpace';
 import VisitorGuide, { VisitorPicker } from './VisitorGuide';
@@ -31,7 +32,7 @@ const VIEWS: View[] = ['home', 'grad', 'org', 'visitor', 'family', 'vip', 'journ
 export interface PortalProps {
   stations: JStation[]; colleges: CollegesDoc; stadium: StadiumDoc; teams: TeamsDoc; visitors: VisitorsDoc;
   demo: { grad: string; notGrad: string; org: string; notOrg: string }; serverNow: string;
-  places: PlacesDoc; booklet: BookletEntry[]; flow: FlowDoc;
+  places: PlacesDoc; booklet: BookletEntry[]; flow: FlowDoc; contacts: ContactsDoc;
 }
 
 /** Home page: "Graduation ceremony 57" with three doors: graduate, visitor, organizer. */
@@ -48,6 +49,8 @@ export default function Portal(p: PortalProps) {
   const { live, act } = useLive();
   const banner = <LiveBanner live={live} lang={lang} />;
   const [dateOverride, setDateOverride] = useState<string | null>(null);
+  /** Graduate view: null = the simple guide; a station id = the detailed page opened on that station. */
+  const [detail, setDetail] = useState<string | null>(null);
   const now = dateOverride ? new Date(dateOverride) : new Date();
 
   const go = useCallback((v: View) => {
@@ -94,7 +97,9 @@ export default function Portal(p: PortalProps) {
 
   // Logged-in graduate → the journey page (the main product).
   if (view === 'journey' && me?.account.role === 'GRAD' && me.graduate) {
-    return <Journey stations={p.stations} colleges={p.colleges} stadium={p.stadium} samples={[]} initialGrad={null}
+    if (detail === null) return <GuidedJourney stations={p.stations} grad={me.graduate} serverNow={p.serverNow} contacts={p.contacts} lang={lang} setLang={setLang}
+      preview={dateOverride} setPreview={setDateOverride} onDetails={setDetail} onHome={() => go('home')} onExit={logout} live={live} />;
+    return <Journey key={detail} stations={p.stations} colleges={p.colleges} stadium={p.stadium} samples={[]} initialGrad={null} startAt={detail} onSimple={() => setDetail(null)} onPreview={setDateOverride}
       serverNow={p.serverNow} grad={me.graduate} onExit={logout} live={live} onHome={() => go('home')} onLang={setLang} initialDate={dateOverride} />;
   }
   const logoutBtn = me && <button onClick={logout} className="rounded-full border border-black/10 px-3 py-1.5 text-xs font-medium text-ink-600 hover:bg-card">{t('تسجيل خروج', 'Log out')}</button>;

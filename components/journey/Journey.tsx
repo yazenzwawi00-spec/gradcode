@@ -25,6 +25,8 @@ export interface JourneyProps {
   initialDate: string | null; initialGrad: string | null; serverNow: string;
   /** Set by the portal for a logged-in graduate: skips the ID picker. */
   grad?: Grad | null; onExit?: () => void; live?: LiveState; onHome?: () => void; onLang?: (l: Lang) => void; family?: boolean;
+  /** Open on this station instead of today's; and a way back to the simple guide. */
+  startAt?: string; onSimple?: () => void; onPreview?: (v: string | null) => void;
 }
 
 type Who = { kind: 'grad'; grad: Grad } | { kind: 'guest'; female: boolean } | null;
@@ -40,7 +42,7 @@ export default function Journey(p: JourneyProps) {
   const now = useMemo(() => (preview ? new Date(preview) : clock), [preview, clock]);
   const stations = useMemo(() => [...p.stations].sort((a, b) => a.order - b.order), [p.stations]);
   const today = useMemo(() => todaysStation(stations, now), [stations, now]);
-  const [idx, setIdx] = useState(today.index);
+  const [idx, setIdx] = useState(() => { const k = p.startAt ? stations.findIndex((x) => x.id === p.startAt) : -1; return k >= 0 ? k : today.index; });
   const [dir, setDir] = useState(1);
   const [playKey, setPlayKey] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
@@ -156,6 +158,7 @@ export default function Journey(p: JourneyProps) {
           {p.onExit ? <button onClick={p.onExit} aria-label={lang === 'ar' ? 'تسجيل خروج' : 'Log out'} title={lang === 'ar' ? 'تسجيل خروج' : 'Log out'} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-black/10 px-2.5 text-xs font-medium text-ink-600 hover:bg-card"><LogOut className="size-4 rtl:-scale-x-100" /><span className="hidden sm:inline">{lang === 'ar' ? 'تسجيل خروج' : 'Log out'}</span></button>
             : who && <button onClick={() => { localStorage.removeItem('gc-grad'); localStorage.removeItem('gc-guest'); setWho(null); }}
             className="rounded-full border border-black/10 px-3 py-1.5 text-xs font-medium text-ink-600 hover:bg-card">{ui('change', lang)}</button>}
+          {p.onSimple && <button onClick={p.onSimple} className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-brand-700 px-3 text-xs font-bold text-white shadow-sm">{lang === 'ar' ? '→ الدليل البسيط' : '← Simple guide'}</button>}
           <button onClick={() => setPanel(true)} aria-label={lang === 'ar' ? 'كل المراحل' : 'All steps'} title={lang === 'ar' ? 'كل المراحل' : 'All steps'}
             className="grid size-9 place-items-center rounded-full bg-card shadow-sm ring-1 ring-black/5 xl:hidden"><ListChecks className="size-4" /></button>
           <ThemeButton lang={lang} />
@@ -293,7 +296,7 @@ export default function Journey(p: JourneyProps) {
             {isLocked(idx + 1) && <Lock className="me-1 inline size-3.5" />}{ui('next', lang)} {rtl ? '←' : '→'}
           </button>
         </div>
-        <DatePreview lang={lang} value={preview} onChange={(v) => { setPreview(v); try { const u = new URL(window.location.href); if (v) u.searchParams.set('date', v); else u.searchParams.delete('date'); history.replaceState(null, '', u); } catch { /* sandboxed preview */ } }}
+        <DatePreview lang={lang} value={preview} onChange={(v) => { setPreview(v); p.onPreview?.(v); try { const u = new URL(window.location.href); if (v) u.searchParams.set('date', v); else u.searchParams.delete('date'); history.replaceState(null, '', u); } catch { /* sandboxed preview */ } }}
           jumps={stations.map((st, i) => ({ label: `${num(i + 1, lang)}. ${tx(st.title, lang)}`, at: st.opens_at }))} ceremony={ceremony} now={now} />
       </div>
 

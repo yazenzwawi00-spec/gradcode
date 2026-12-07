@@ -19,7 +19,7 @@
 
 موقع واحد لحفل تخرج الدفعة ٥٧ في جامعة الملك فهد للبترول والمعادن. أول ما تفتحه يعرض لك **مجريات الحفل** (قبل وأثناء وبعد)، وبعدها تختار وش أنت:
 
-- **خريج:** تكتب رقمك الجامعي. إذا اسمك في القائمة يقول لك "ألف مبروك" وينشئ حسابك (الاسم يجي تلقائياً). بعدها رحلتك في **١١ مرحلة** تفتح على مرحلة اليوم، وكل مرحلة **مقفلة لين يجي وقتها**. فيها:
+- **خريج:** تكتب رقمك الجامعي. إذا اسمك في القائمة يقول لك "ألف مبروك" وينشئ حسابك (الاسم يجي تلقائياً). أول شي يطلع لك **الدليل البسيط**: شاشة "عشان تتخرج، هذي كل الخطوات"، وبعدها خطوة وحدة بس قدامك، تسحب لفوق وتنتقل للي بعدها، وكل خطوة تسألك سؤال (إيه / لا) وتقول لك وش تسوي الحين، وآخر شاشة "تحتاج مساعدة؟" (مين تكلّم ووين إيميلات التخرج). ومن "كل التفاصيل" تفتح رحلتك الكاملة في **١١ مرحلة** تفتح على مرحلة اليوم، وكل مرحلة **مقفلة لين يجي وقتها**. فيها:
   - **استاد ثلاثي الأبعاد** فيه مقعدك وطريقك من البوابة والمسيرة للمنصة.
   - **كل المراحل باختصار:** وش تسوي في كل مرحلة وتاريخها، ونسبة إنجازك، وبطاقة "يوم الحفل باختصار".
   - زر يضيف **كل المواعيد لتقويمك** مع تذكير قبلها بيوم.
@@ -41,7 +41,7 @@ A companion site for KFUPM's batch 57 graduation (Thu 15 April 2027, 8 PM). It o
 
 | Role | What they get |
 |---|---|
-| **Graduate** | Student-ID check against the list → congrats → account (name filled in from the list) → an **11-step journey** that opens on today's step. Future steps stay **locked until their date**. 3D stadium with your seat, route and the march; an "all steps at a glance" panel with your progress and a ceremony-day card; every date to your calendar with a reminder the day before; a live now/next card; a shareable graduation card. |
+| **Graduate** | Student-ID check against the list → congrats → account (name filled in from the list) → a **simple guide** first: "to graduate, these are all the steps", then one step per screen (swipe up/down, arrow keys or mouse wheel; the other steps fade out), each with a yes/no question that tells you what to do now, and a last "Need help?" screen (who to contact, where graduation emails arrive). "All details" opens the full **11-step journey** on that step. Future steps stay **locked until their date**. 3D stadium with your seat, route and the march; an "all steps at a glance" panel with your progress and a ceremony-day card; every date to your calendar with a reminder the day before; a live now/next card; a shareable graduation card. |
 | **Visitor** | Families or guests of honor: the guide, a **3D campus map** with entry, exit and shuttle routes per group, "find my graduate" (best stand section), live stadium crowds, stream and booklet. |
 | **Organizer** | Only IDs on the organizers' list. Team page with tasks, chat, plan and notes, plus a **live panel**: broadcast an alert to every screen in seconds, set who is on stage, mark crowded spots. |
 
@@ -83,7 +83,7 @@ app/page.tsx                  server page: loads data/*.json
 app/api/portal/*              accounts (scrypt passwords, httpOnly cookie), team chat and tasks, password reset
 app/api/live                  live state: public read, organizers write (row lock, one shared reducer)
 components/portal/            home, ceremony flow, sign-up / log-in, visitor guides, team page
-components/journey/           the 11-step journey, all-steps panel, demo bar
+components/journey/           simple guide (GuidedJourney), the 11-step journey, all-steps panel, demo bar
 components/stadium/           Stadium3D (Three.js, loaded only when needed), Stadium2D (SVG fallback)
 components/live/              live banner, organizer panel, crowd map, find my graduate, booklet, 3D campus map
 public/campus-3d/             the 3D campus map page (scripts/import-campus3d.mjs)

@@ -25,7 +25,7 @@ export function opensLabel(s: JStation, now: Date, lang: Lang) {
  * Locked steps are shown but cannot be opened until their date.
  */
 /** Steps the graduate finished: every tick done, or (for a step with nothing to tick) its window has passed. */
-function useFinished(stations: JStation[], now: Date) {
+export function useFinished(stations: JStation[], now: Date) {
   const [ticks, setTicks] = useState<Record<string, number>>({});
   useEffect(() => {
     const read = () => { const o: Record<string, number> = {}; for (const s of stations) { try { o[s.id] = JSON.parse(localStorage.getItem(`gc-steps-${s.id}`) ?? '[]').length; } catch { o[s.id] = 0; } } setTicks(o); };

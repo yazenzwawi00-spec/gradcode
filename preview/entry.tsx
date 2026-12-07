@@ -8,6 +8,7 @@ import Portal from '@/components/portal/Portal';
 import { mockLive, mockPortal } from './mock-portal';
 import placesDoc from '@/data/places.json';
 import flowDoc from '@/data/flow.json';
+import contactsDoc from '@/data/contacts.json';
 import teamsDoc from '@/data/teams.json';
 import visitorsDoc from '@/data/visitors.json';
 import orgsDoc from '@/data/organizers.json';
@@ -55,6 +56,6 @@ createRoot(document.getElementById('root')!).render(shared
     initialDate={null} initialGrad={shared} serverNow={new Date().toISOString()} />
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   : <Portal stations={(stationsDoc as any).stations} colleges={colleges as any} stadium={stadium as any} teams={teamsDoc as any} visitors={visitorsDoc as any}
-    demo={demo} serverNow={new Date().toISOString()} places={placesDoc as any} flow={flowDoc as any}
+    demo={demo} serverNow={new Date().toISOString()} places={placesDoc as any} flow={flowDoc as any} contacts={contactsDoc as any}
     booklet={grads.map((g) => ({ name: String(g.name), college_code: String(g.college_code), major: String(g.major), major_en: g.major_en as string, degree: String(g.degree), degree_en: g.degree_en as string, seat_zone: String(g.seat_zone), student_id: String(g.student_id) }))} />,
 );
