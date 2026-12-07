@@ -1,4 +1,5 @@
 'use client';
+import { inFrame } from '@/lib/share';
 import { motion } from 'motion/react';
 import { saveFile } from '@/lib/save-file';
 import { en, nameIn } from '@/lib/en';
@@ -49,7 +50,7 @@ export default function GradCard({ grad, lang, onClose }: { grad: Grad; lang: La
     const blob = await (await fetch(url)).blob();
     const file = new File([blob], 'graduation-57.png', { type: 'image/png' });
     try {
-      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: ar ? 'تخرجت! 🎓' : 'I graduated! 🎓' });
+      if (!inFrame() && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: ar ? 'تخرجت! 🎓' : 'I graduated! 🎓' });
       else await saveFile('graduation-57.png', blob);
     } catch (e) { if ((e as Error)?.name !== 'AbortError') await saveFile('graduation-57.png', blob); }
   };

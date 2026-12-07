@@ -9,6 +9,7 @@ import type { CollegesDoc } from '@/lib/stadium';
 import type { Grad } from '@/lib/personalize';
 import GradCard from './GradCard';
 import LockButton from '../ui/LockButton';
+import { openUrl } from '@/lib/share';
 import { FileCheck2, IdCard, MapPin } from 'lucide-react';
 
 // Entry rules shown before the hall (sample content based on the ceremony-day description).
@@ -60,7 +61,7 @@ export default function GradLiveCard({ grad, live, colleges, lang, stationTitle,
             </div>
           </div>
           <div className="mt-3 grid grid-cols-3 gap-2 text-xs font-semibold">
-            <LockButton lang={lang} now={now} opensAt="2027-04-14T00:00:00+03:00" onClick={() => window.open(MAPS, '_blank', 'noopener')} className="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl bg-white/90 px-2 py-1.5 text-brand-900"><MapPin className="size-4" />{t('الخريطة', 'Maps')}</LockButton>
+            <LockButton lang={lang} now={now} opensAt="2027-04-14T00:00:00+03:00" onClick={() => openUrl(MAPS)} className="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl bg-white/90 px-2 py-1.5 text-brand-900"><MapPin className="size-4" />{t('الخريطة', 'Maps')}</LockButton>
             <button onClick={() => setRules(!rules)} aria-expanded={rules} className="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl bg-white/20 px-2 py-1.5"><FileCheck2 className="size-4" />{t('قواعد الدخول', 'Entry rules')}</button>
             {!family && <LockButton lang={lang} now={now} opensAt="2027-04-15T21:00:00+03:00" onClick={() => setCard2(true)} className="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl bg-white/20 px-2 py-1.5"><IdCard className="size-4" />{t('بطاقة تخرجي', 'My card')}</LockButton>}
           </div>

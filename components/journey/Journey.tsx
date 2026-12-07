@@ -18,6 +18,7 @@ import StagesPanel, { opensLabel } from './StagesPanel';
 import { ListChecks, Lock, LogOut, X } from 'lucide-react';
 import { LiveBanner } from '../live/LiveBanner';
 import type { LiveState } from '@/lib/live';
+import ShareSheet, { type ShareMsg } from '../ui/ShareSheet';
 
 export interface JourneyProps {
   stations: JStation[]; colleges: CollegesDoc; stadium: StadiumDoc;
@@ -46,6 +47,7 @@ export default function Journey(p: JourneyProps) {
   const [dir, setDir] = useState(1);
   const [playKey, setPlayKey] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
+  const [shareMsg, setShareMsg] = useState<ShareMsg | null>(null);
   const restored = useRef(false);
 
   // Restore language and identity; a shared family link (?g=) opens that graduate's journey.
@@ -120,10 +122,7 @@ export default function Journey(p: JourneyProps) {
     const url = new URL(window.location.origin);
     if (grad) url.searchParams.set('g', grad.graduate_id);
     const title = lang === 'ar' ? `رحلة تخرج ${grad?.name ?? ''}` : `${grad ? nameIn(grad.name, lang) : 'Graduation'} journey`;
-    try {
-      if (navigator.share) await navigator.share({ title, url: url.toString() });
-      else { await navigator.clipboard.writeText(url.toString()); setToast(ui('copied', lang)); setTimeout(() => setToast(null), 2000); }
-    } catch { /* user cancelled */ }
+    setShareMsg({ title: lang === 'ar' ? 'شارك أهلك' : 'Share with family', text: title, url: url.toString() });
   };
   const calendar = () => {
     const start = new Date(s.view === 'calendar' && grad ? `${grad.rehearsal_date}T20:30:00+03:00` : s.opens_at);
@@ -145,6 +144,7 @@ export default function Journey(p: JourneyProps) {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <ShareSheet msg={shareMsg} lang={lang} onClose={() => setShareMsg(null)} />
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-black/5 bg-sand-50/85 backdrop-blur">
         {p.live && <LiveBanner live={p.live} lang={lang} />}

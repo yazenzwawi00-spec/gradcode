@@ -23,6 +23,14 @@ import { nameIn } from '@/lib/en';
 import { saveFile } from '@/lib/save-file';
 import { setSoundOn, sfx, soundOn } from '@/lib/sound';
 import GradCard from '../live/GradCard';
+import TaskForm from './TaskForm';
+import ShareSheet, { type ShareMsg } from '../ui/ShareSheet';
+import { copyText, openUrl } from '@/lib/share';
+import GradId, { UniMark } from './GradId';
+import { NearbyPanel, NearbyStrip, type ServicesDoc } from './Nearby';
+import type { PlacesDoc } from '../live/LiveControl';
+import type { StadiumDoc } from '@/lib/stadium';
+import { EMPTY_LIVE } from '@/lib/live';
 import { CeremonyHero, Confetti, TodayCard, isCeremonyDay } from './TodayCard';
 import { buildICS, stationState, todaysStation, type JStation } from '@/lib/journey';
 import { num, tx, type Lang, type Text } from '@/lib/i18n';
@@ -37,7 +45,6 @@ export interface ContactsDoc {
   emails?: { title: Text; tips: Text[] };
 }
 export interface MessagesDoc { from: Text; messages: { id: string; at: string; station?: string; text: Text }[] }
-type How = NonNullable<NonNullable<JStation['ask']>['how']>[number];
 type NodeState = 'done' | 'open' | 'waiting' | 'locked';
 
 const ICON: Record<string, string> = { registrar: '🏛️', directory: '📒', committee: '🎓' };
@@ -54,6 +61,7 @@ export default function GuidedJourney(p: {
   stations: JStation[]; grad: Grad; serverNow: string; contacts: ContactsDoc; messages: MessagesDoc;
   lang: Lang; setLang: (l: Lang) => void; preview: string | null; setPreview: (v: string | null) => void;
   onDetails: (stationId: string) => void; onHome?: () => void; onExit?: () => void; live?: LiveState;
+  places: PlacesDoc; stadium: StadiumDoc; services: ServicesDoc;
 }) {
   const { lang, grad } = p;
   const ar = lang === 'ar';
@@ -83,6 +91,10 @@ export default function GuidedJourney(p: {
   const [closure, setClosure] = useState(false);
   const [help, setHelp] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
+  const [nearby, setNearby] = useState<string | null>(null);
+  const [shareMsg, setShareMsg] = useState<ShareMsg | null>(null);
+  const [scrolled, setScrolled] = useState(false); // the "continue" bar appears once the top cards are out of view
+  useEffect(() => { const f = () => setScrolled(window.scrollY > 640); f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f); }, []);
   const [inbox, setInbox] = useState(false);
   const [read, setRead] = useState<string[]>([]);
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
@@ -114,7 +126,7 @@ export default function GuidedJourney(p: {
     const st = stations.find((s) => s.id === 'status');
     if (st && localStorage.getItem('gc-steps-status') === null) writeTicks('status', [0]);
     try { setRead(JSON.parse(localStorage.getItem('gc-read') ?? '[]')); } catch { /* blocked */ }
-    requestAnimationFrame(() => nodeRefs.current[Math.max(0, cur)]?.scrollIntoView({ block: 'center' }));
+    // first load: stay at the top so the graduate card is the first thing you see
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -153,10 +165,7 @@ export default function GuidedJourney(p: {
     const url = new URL(window.location.href.split('#')[0].split('?')[0]); url.searchParams.set('g', grad.graduate_id);
     const text = L(`تابعوا رحلة تخرجي هنا 🎓 الحفل الخميس ١٥ أبريل ٨:٠٠ م. العائلة تدخل من البوابة الغربية (١)، الدخول من ٤:٠٠ م ولازم تكونون داخل قبل ٧:٠٠ م.`,
       `Follow my graduation here 🎓 Ceremony Thu 15 April, 8:00 PM. Families enter by the West Gate (1), from 4:00 PM, seated by 7:00 PM.`);
-    try {
-      if (navigator.share) await navigator.share({ title: L('حفل تخرجي', 'My graduation'), text, url: url.toString() });
-      else { await navigator.clipboard.writeText(`${text}\n${url}`); say(L('نسخنا الرابط والرسالة، الصقها في واتساب لأهلك', 'Link and message copied; paste it to your family')); }
-    } catch { /* cancelled */ }
+    setShareMsg({ title: L('شارك أهلك', 'Share with your family'), text, url: url.toString() });
   };
 
   // A whole section finished → confetti.
@@ -175,7 +184,7 @@ export default function GuidedJourney(p: {
   // Shortcut: Enter opens the current step; Escape closes whatever is open.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { setSheet(null); setClosure(false); setHelp(false); setInbox(false); setMapOpen(false); }
+      if (e.key === 'Escape') { setSheet(null); setClosure(false); setHelp(false); setInbox(false); setMapOpen(false); setNearby(null); }
       const tag = (e.target as HTMLElement)?.tagName;
       if (e.key === 'Enter' && sheet === null && !help && !inbox && (tag === 'BODY' || !tag) && cur >= 0) { e.preventDefault(); openNode(cur); }
     };
@@ -213,10 +222,10 @@ export default function GuidedJourney(p: {
       <header className="sticky top-0 z-30 border-b border-black/5 bg-sand-50/90 backdrop-blur">
         {p.live && <LiveBanner live={p.live} lang={lang} />}
         <div className="mx-auto flex max-w-3xl items-center gap-1.5 px-2.5 py-2.5 sm:gap-2">
-          {p.onHome && <button onClick={p.onHome} aria-label={L('الصفحة الرئيسية', 'Home')} title={L('الصفحة الرئيسية', 'Home')} className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-700 text-lg text-white shadow-sm">🏠</button>}
+          <button onClick={p.onHome} disabled={!p.onHome} aria-label={L('بوابة الحفل', 'Ceremony portal')} title={L('بوابة الحفل', 'Ceremony portal')} className="shrink-0 rounded-full"><UniMark className="size-9" /></button>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[15px] font-bold leading-tight">{L('قائمة الخريج', 'Graduate checklist')}</h1>
-            <p className="truncate text-xs text-ink-600">{ar ? grad.name.split(' ').slice(0, 2).join(' ') : nameIn(grad.name, lang).split(' ').slice(0, 2).join(' ')}</p>
+            <p className="text-[11px] font-semibold leading-tight text-ink-600">{L('الصفحة الرئيسية', 'Home')}</p>
+            <h1 className="truncate text-[15px] font-bold leading-tight">{L(`أهلًا ${grad.name.split(' ')[0]}`, `Hi ${nameIn(grad.name, lang).split(' ')[0]}`)}</h1>
           </div>
           <button onClick={openInbox} aria-label={L(`الرسائل${unread ? `، ${unread} جديدة` : ''}`, `Messages${unread ? `, ${unread} new` : ''}`)} title={L('الرسائل', 'Messages')}
             className="relative grid size-9 shrink-0 place-items-center rounded-full bg-card shadow-sm ring-1 ring-black/5">
@@ -232,14 +241,6 @@ export default function GuidedJourney(p: {
           <ThemeButton lang={lang} />
           <LangButton lang={lang} setLang={p.setLang} />
         </div>
-        {/* Where am I: progress in one line */}
-        <div className="mx-auto max-w-3xl px-4 pb-2.5" role="progressbar" aria-valuemin={0} aria-valuemax={n} aria-valuenow={doneCount} aria-label={L('تقدّمك', 'Your progress')}>
-          <div className="flex items-baseline justify-between text-xs">
-            <b>{L(`أنجزت ${num(doneCount, lang)} من ${num(n, lang)}`, `${doneCount} of ${n} done`)}</b>
-            <span className="text-ink-600">{next ? L(`الجاية: ${label(next)}`, `Next: ${label(next)}`) : L('خلصت كل شي 🎉', 'All done 🎉')}</span>
-          </div>
-          <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-ink-400/20"><div className="h-full rounded-full bg-brand-600 transition-all duration-700" style={{ width: `${(doneCount / n) * 100}%` }} /></div>
-        </div>
       </header>
 
       {/* ---- The step map ---- */}
@@ -247,15 +248,19 @@ export default function GuidedJourney(p: {
         {/* The graduation march: a road of milestones from the start to the stage.
             Green road = done, grey = still ahead. The cap sits on your step and is tossed to the next one. */}
         {!p.preview && now.getTime() < Date.parse(stations[0].opens_at) && (
-          <section className="mb-4 flex items-center gap-3 rounded-2xl bg-gold-100 p-3 ring-1 ring-gold-500/50">
-            <span className="text-2xl" aria-hidden>🎬</span>
-            <p className="flex-1 text-sm font-semibold leading-snug text-ink-900">{L(`الحفل بعد ${num(Math.ceil((Date.parse(ceremony) - now.getTime()) / 86_400_000), lang)} يوم. جرّب الموقع كأن اليوم يوم الحفل.`, `The ceremony is ${Math.ceil((Date.parse(ceremony) - now.getTime()) / 86_400_000)} days away. Try the site as if it were ceremony day.`)}</p>
-            <button onClick={() => p.setPreview(new Date('2027-04-15T17:30:00+03:00').toISOString())} className="min-h-10 shrink-0 rounded-xl bg-brand-700 px-3 text-xs font-extrabold text-white">{L('جرّب', 'Try it')}</button>
+          <section className="mb-5 flex items-center gap-2.5 rounded-full bg-gold-100 py-1.5 pe-1.5 ps-4 ring-1 ring-gold-500/40">
+            <span aria-hidden>🎬</span>
+            <p className="flex-1 text-xs font-semibold leading-snug text-ink-900">{L(`الحفل بعد ${num(Math.ceil((Date.parse(ceremony) - now.getTime()) / 86_400_000), lang)} يوم. شوف كيف بيكون يومها`, `Ceremony in ${Math.ceil((Date.parse(ceremony) - now.getTime()) / 86_400_000)} days. Preview the day`)}</p>
+            <button onClick={() => p.setPreview(new Date('2027-04-15T17:30:00+03:00').toISOString())} className="min-h-9 shrink-0 rounded-full bg-brand-700 px-3.5 text-xs font-extrabold text-white">{L('جرّب', 'Try it')}</button>
           </section>
         )}
+        <GradId grad={grad} lang={lang} done={doneCount} total={n} onCard={() => setCard(true)} />
+        <div className="h-6" />
         {cur !== -1 && (isCeremonyDay(now, ceremony)
           ? <CeremonyHero s={stations[today.index]} grad={grad} now={now} lang={lang} ceremonyAt={ceremony} onGo={() => openNode(today.index, true)} onShare={shareFamily} />
           : next && <TodayCard s={next} open={stationState(next, now) !== 'upcoming'} now={now} lang={lang} onStart={() => openNode(cur)} onRemind={remindAll} onShare={shareFamily} />)}
+        <NearbyStrip doc={p.services} lang={lang} onOpen={setNearby} />
+        <div className="h-8" />
         <ol className="relative">
           <li className="grid grid-cols-[1fr_56px_1fr] items-end">
             <span />
@@ -285,25 +290,25 @@ export default function GuidedJourney(p: {
                 const card = (
                   <button ref={(el) => { nodeRefs.current[i] = el; }} onClick={() => openNode(i)} aria-disabled={st === 'locked'}
                     aria-label={`${num(i + 1, lang)}. ${label(s)} · ${done ? L('خلصتها', 'done') : st === 'open' ? L('مفتوحة الحين', 'open now') : st === 'waiting' ? opensLabel(s, now, lang) : L('مقفلة', 'locked')}`}
-                    className={`w-full rounded-2xl p-3 text-start shadow-sm ring-1 transition hover:-translate-y-0.5 ${
+                    className={`w-full rounded-2xl px-3.5 py-3.5 text-start shadow-sm ring-1 transition hover:-translate-y-0.5 ${
                       st === 'open' ? 'bg-card ring-2 ring-gold-500 shadow-md'
                       : st === 'waiting' ? 'bg-card ring-gold-500/60'
                       : done ? 'bg-brand-50 ring-brand-600/25'
                       : 'bg-card/60 ring-black/5 opacity-55'}`}>
                     <span className="flex items-center gap-1.5 text-[11px] font-bold text-ink-600"><span aria-hidden className="text-base">{s.icon}</span>{L(`الخطوة ${num(i + 1, lang)}`, `Step ${i + 1}`)}</span>
                     <span className={`mt-0.5 block text-[15px] leading-snug ${st === 'locked' ? 'font-semibold' : 'font-extrabold'}`}>{label(s)}</span>
-                    <span className="mt-1.5 block text-[11px] font-bold">
+                    <span className={`block text-[11px] font-bold ${st === 'locked' ? '' : 'mt-2'}`}>
                       {done ? <span className="text-emerald-800">✓ {L('خلصتها', 'Done')}</span>
                         : st === 'open' ? <span className="inline-block rounded-full bg-brand-700 px-2.5 py-1 text-white">{readTicks(s.id).length ? L('كمّل', 'Continue') : L('ابدأ', 'Start')} {ar ? '←' : '→'}</span>
                         : st === 'waiting' ? <span className="text-ink-600">{opensLabel(s, now, lang)}</span>
-                        : <span className="text-ink-600">🔒 {L('بعد اللي قبلها', 'After the one before')}</span>}
+                        : null}
                     </span>
                   </button>
                 );
                 return (
-                  <motion.li key={s.id} className="grid min-h-[104px] grid-cols-[1fr_56px_1fr] items-center"
+                  <motion.li key={s.id} className="grid min-h-[136px] grid-cols-[1fr_56px_1fr] items-center"
                     initial={reduce ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.06, duration: 0.35 }}>
-                    <div className="py-2">{i % 2 === 0 && card}</div>
+                    <div className="py-3">{i % 2 === 0 && card}</div>
                     <div className="relative flex h-full items-center justify-center" aria-hidden>
                       {/* road: top half / bottom half */}
                       <span className={`absolute left-1/2 top-0 h-1/2 w-2 -translate-x-1/2 ${cur === -1 || i <= cur ? 'bg-brand-600' : 'bg-ink-400/25'}`} />
@@ -342,7 +347,7 @@ export default function GuidedJourney(p: {
       </main>
 
       {/* Shortcut: continue where you stopped */}
-      {next && sheet === null && (
+      {next && sheet === null && scrolled && (
         <div className="fixed inset-x-0 bottom-0 z-20 border-t border-black/5 bg-sand-50/95 px-4 py-3 backdrop-blur">
           <button onClick={() => openNode(cur)} className={`mx-auto flex min-h-13 w-full max-w-md items-center justify-center gap-2 rounded-2xl px-4 py-3 text-base font-extrabold shadow-sm ${nextState === 'open' ? 'bg-brand-700 text-white' : 'bg-card text-ink-900 ring-1 ring-black/10'}`}>
             <span aria-hidden>{next.icon}</span>
@@ -365,7 +370,7 @@ export default function GuidedJourney(p: {
         {sheet !== null && (
           <StepSheet key={stations[sheet].id} s={stations[sheet]} i={sheet} n={n} grad={grad} lang={lang} now={now} st={state(sheet)} wasDone={wasDone} closure={closure}
             next={stations.slice(sheet + 1).find((x) => !finished(x)) ?? null} reduce={!!reduce}
-            onClose={closeSheet} onDone={() => { sfx.done(); setClosure(true); }} onDetails={() => p.onDetails(stations[sheet].id)} onMap={() => setMapOpen(true)}
+            onClose={closeSheet} onDone={() => { sfx.done(); setClosure(true); }} onDetails={() => p.onDetails(stations[sheet].id)} onMap={() => setMapOpen(true)} onInbox={() => { closeSheet(); openInbox(); }}
             onFinish={(undo) => { const s = stations[sheet]; closeSheet(); say(L(`خلصت «${label(s)}» ✓`, `“${label(s)}” done ✓`), undo); }}
             onUndone={() => say(L('رجّعناها غير منجزة', 'Marked as not done'))} />
         )}
@@ -378,18 +383,26 @@ export default function GuidedJourney(p: {
             <p className="text-sm text-ink-600">{L('هنا تلاقي مين تكلّم، ووين تجيك إيميلات التخرج.', 'Who to contact, and where graduation emails arrive.')}</p>
             <ul className="mt-3 space-y-2">
               {p.contacts.contacts.map((c) => {
-                const href = c.url ?? (c.email ? `mailto:${c.email}` : c.phone ? `tel:${c.phone}` : undefined);
+                const body = (
+                  <>
+                    <span className="text-2xl" aria-hidden>{ICON[c.icon] ?? '📞'}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-1.5 font-bold">{tx(c.name, lang)}{c.url ? <ExternalLink className="size-3.5 text-ink-400" /> : <Mail className="size-3.5 text-ink-400" />}</span>
+                      <span className="mt-0.5 block text-sm text-ink-600">{tx(c.for, lang)}</span>
+                      {(c.email || c.phone) && <span dir="ltr" className="mt-0.5 block select-all text-start text-xs font-semibold text-brand-700">{c.email ?? c.phone}</span>}
+                      {c.sample && <span className="mt-1 inline-block rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-bold text-ink-900">{L('عنوان تجريبي، اللجنة تحدده', 'Sample address, set by the committee')}</span>}
+                    </span>
+                  </>
+                );
+                const box = 'flex items-start gap-3 rounded-2xl bg-card p-3.5 shadow-sm ring-1 ring-black/5';
                 return (
                   <li key={c.id}>
-                    <a href={href} target={c.url ? '_blank' : undefined} rel="noreferrer" className="flex items-start gap-3 rounded-2xl bg-card p-3.5 shadow-sm ring-1 ring-black/5 hover:ring-brand-600/40">
-                      <span className="text-2xl" aria-hidden>{ICON[c.icon] ?? '📞'}</span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-1.5 font-bold">{tx(c.name, lang)}{c.url ? <ExternalLink className="size-3.5 text-ink-400" /> : <Mail className="size-3.5 text-ink-400" />}</span>
-                        <span className="mt-0.5 block text-sm text-ink-600">{tx(c.for, lang)}</span>
-                        {(c.email || c.phone) && <span dir="ltr" className="mt-0.5 block text-start text-xs font-semibold text-brand-700">{c.email ?? c.phone}</span>}
-                        {c.sample && <span className="mt-1 inline-block rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-bold text-ink-900">{L('عنوان تجريبي، اللجنة تحدده', 'Sample address, set by the committee')}</span>}
-                      </span>
-                    </a>
+                    {c.url
+                      ? <a href={c.url} target="_blank" rel="noopener noreferrer" className={`${box} hover:ring-brand-600/40`}>{body}</a>
+                      : <div className={box}>{body}
+                          <button onClick={async () => say(await copyText(c.email ?? c.phone ?? '') ? L('انتسخ الإيميل، الصقه في بريدك', 'Email copied; paste it in your mail app') : L('اضغط مطوّل على الإيميل وانسخه', 'Press and hold the address to copy it'))}
+                            className="shrink-0 self-center rounded-full bg-brand-700 px-3 py-2 text-xs font-bold text-white">{L('انسخ', 'Copy')}</button>
+                        </div>}
                   </li>
                 );
               })}
@@ -449,6 +462,18 @@ export default function GuidedJourney(p: {
         </>)}
       </AnimatePresence>
 
+      <ShareSheet msg={shareMsg} lang={lang} onClose={() => setShareMsg(null)} />
+
+      {/* Nearby services (optional) */}
+      <AnimatePresence>
+        {nearby && (
+          <Sheet title={L('قريب منك يوم الحفل', 'Near you on the day')} onClose={() => setNearby(null)} lang={lang} reduce={!!reduce}
+            top={<p className="text-xs font-semibold text-ink-600">{L('خدمات اختيارية، مو خطوات', 'Optional services, not steps')}</p>}>
+            <NearbyPanel doc={p.services} places={p.places} stadium={p.stadium} live={p.live ?? EMPTY_LIVE} lang={lang} start={nearby} />
+          </Sheet>
+        )}
+      </AnimatePresence>
+
       {/* Map sheet */}
       {mapOpen && (
         <div role="dialog" aria-modal="true" aria-label={L('خريطة الجامعة', 'Campus map')} className="fixed inset-0 z-[60] flex flex-col bg-sand-50">
@@ -494,9 +519,9 @@ function Sheet({ title, onClose, children, lang, reduce, top }: { title: string;
 }
 
 /** One step: what to do (tick each task), buttons that show how, then a clear "done" screen. */
-function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduce, onClose, onDone, onFinish, onUndone, onDetails, onMap }: {
+function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduce, onClose, onDone, onFinish, onUndone, onDetails, onMap, onInbox }: {
   s: JStation; i: number; n: number; grad: Grad; lang: Lang; now: Date; st: NodeState; wasDone: boolean; closure: boolean; next: JStation | null; reduce: boolean;
-  onClose: () => void; onDone: () => void; onFinish: (undo: () => void) => void; onUndone: () => void; onDetails: () => void; onMap: () => void;
+  onClose: () => void; onDone: () => void; onFinish: (undo: () => void) => void; onUndone: () => void; onDetails: () => void; onMap: () => void; onInbox: () => void;
 }) {
   const ar = lang === 'ar';
   const L = (a: string, e: string) => (ar ? a : e);
@@ -509,9 +534,9 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
   const left = s.steps.length - s.steps.filter((_, k) => ticks.includes(k)).length;
   const toggle = (k: number) => { if (waiting) return; (ticks.includes(k) ? sfx.untick : sfx.tick)(); writeTicks(s.id, ticks.includes(k) ? ticks.filter((x) => x !== k) : [...ticks, k]); };
   const facts = personalFacts(s.id, grad, lang).slice(0, 3);
-  const how = s.ask?.how ?? [];
-  const runHow = (h: How) => {
-    if (h.type === 'link' && h.url) window.open(h.url, '_blank', 'noopener');
+  const [form, setForm] = useState<number | null>(null);
+  const runHow = (h: { type: string; label: unknown; url?: string }) => {
+    if (h.type === 'link' && h.url) openUrl(h.url);
     else if (h.type === 'map') onMap();
     else if (h.type === 'calendar') {
       const start = new Date(s.id === 'gown-appointment' || s.id === 'gown-pickup' ? `${grad.gown_pickup_date}T09:00:00+03:00` : s.id === 'rehearsal' ? `${grad.rehearsal_date}T20:30:00+03:00` : s.opens_at);
@@ -542,50 +567,71 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
     );
   }
 
+  const tasks = s.tasks ?? s.steps.map((x) => ({ text: x, how: undefined, act: undefined }));
+  const runAct = (k: number) => {
+    const a = tasks[k]?.act; if (!a) return;
+    if (a.type === 'form') { setForm(form === k ? null : k); return; }
+    if (a.type === 'link' && a.url) openUrl(a.url);
+    else if (a.type === 'map') onMap();
+    else if (a.type === 'inbox') onInbox();
+    else if (a.type === 'calendar') runHow({ type: 'calendar', label: '' });
+    else onDetails();
+  };
+  const tickOn = (k: number) => { if (!ticks.includes(k)) { sfx.tick(); writeTicks(s.id, [...readTicks(s.id).filter((x) => x !== k), k]); } };
+  /** Task text with the [tappable word] turned into a link-style button. */
+  const rich = (k: number, text: string) => text.split(/(\[[^\]]+\])/).map((part, j) =>
+    part.startsWith('[') && tasks[k]?.act?.type === 'link' && tasks[k].act!.url
+      ? <a key={j} href={tasks[k].act!.url} target="_blank" rel="noopener noreferrer" className="inline font-extrabold text-brand-700 underline decoration-2 underline-offset-4 hover:decoration-gold-500">
+          {part.slice(1, -1)}<ExternalLink className="ms-0.5 inline size-3.5 align-[-2px]" />
+        </a>
+    : part.startsWith('[') && tasks[k]?.act
+      ? <button key={j} onClick={() => runAct(k)} className="inline font-extrabold text-brand-700 underline decoration-2 underline-offset-4 hover:decoration-gold-500">
+          {part.slice(1, -1)}{tasks[k].act!.type === 'link' && <ExternalLink className="ms-0.5 inline size-3.5 align-[-2px]" />}
+        </button>
+      : <span key={j}>{part.replace(/[[\]]/g, '')}</span>);
+
   return (
     <Sheet title={tx(s.label ?? s.title, lang)} onClose={onClose} lang={lang} reduce={reduce} top={top}>
-      <p className="text-lg font-semibold leading-relaxed">{s.icon} {tx(s.short ?? s.summary, lang)}</p>
+      <p className="text-base leading-relaxed text-ink-600">{tx(s.short ?? s.summary, lang)}</p>
       {early && (
-        <p className="mt-3 rounded-xl bg-gold-100 px-3 py-2 text-sm font-semibold text-ink-900">📅 {L(`موعدها الرسمي: ${new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-arab', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long' }).format(new Date(s.opens_at))}. تقدر تجهّز لها من الحين.`, `Official date: ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long' }).format(new Date(s.opens_at))}. You can get ready now.`)}</p>
+        <p className="mt-3 text-xs font-semibold text-ink-600">⏰ {L(`موعدها الرسمي: ${new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-arab', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long' }).format(new Date(s.opens_at))}. تقدر تجهّز لها من الحين.`, `Official date: ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long' }).format(new Date(s.opens_at))}. You can get ready now.`)}</p>
       )}
       {facts.length > 0 && (
-        <ul className="mt-3 space-y-1.5">
-          {facts.map((f) => (
-            <li key={f.label} className="flex items-center gap-2.5 rounded-xl bg-card px-3 py-2 text-sm shadow-sm ring-1 ring-black/5">
-              <span aria-hidden>{f.icon}</span><span className="text-ink-600">{f.label}</span><b className="ms-auto text-end">{f.value}</b>
-            </li>
-          ))}
-        </ul>
+        <details className="group mt-4 rounded-2xl bg-card ring-1 ring-black/5">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm font-bold">
+            <span aria-hidden>📋</span>{L('بياناتك لهذي الخطوة', 'Your details for this step')}<span className="ms-auto text-ink-400 transition group-open:rotate-180">▾</span>
+          </summary>
+          <ul className="space-y-2 px-4 pb-4">
+            {facts.map((f) => (
+              <li key={f.label} className="flex items-center gap-2.5 text-sm"><span aria-hidden>{f.icon}</span><span className="text-ink-600">{f.label}</span><b className="ms-auto text-end">{f.value}</b></li>
+            ))}
+          </ul>
+        </details>
       )}
 
-      <p className="mt-4 text-sm font-extrabold">{L('سوّ هذي، واضغط على كل وحدة لما تخلصها:', 'Do these, and tap each one when done:')}</p>
-      <ul className="mt-2 space-y-2">
-        {s.steps.map((t, k) => {
+      <p className="mt-6 text-sm font-extrabold">{L('المطلوب منك:', 'What to do:')}</p>
+      <ol className="mt-3 space-y-4">
+        {tasks.map((task, k) => {
           const on = ticks.includes(k);
           return (
-            <li key={k}>
-              <button onClick={() => toggle(k)} aria-pressed={on} disabled={waiting}
-                className={`flex min-h-12 w-full items-center gap-3 rounded-2xl p-3 text-start text-[15px] shadow-sm ring-1 transition disabled:opacity-60 ${on ? 'bg-brand-50 ring-brand-600/40' : 'bg-card ring-black/5'}`}>
-                <motion.span animate={on && !reduce ? { scale: [1, 1.25, 1] } : {}} className={`grid size-7 shrink-0 place-items-center rounded-lg border-2 ${on ? 'border-brand-600 bg-brand-600 text-white' : 'border-ink-400/50'}`}>
+            <li key={k} className={`rounded-2xl p-4 ring-1 transition ${on ? 'bg-brand-50 ring-brand-600/30' : 'bg-card shadow-sm ring-black/5'}`}>
+              <div className="flex items-start gap-3">
+                <motion.button onClick={() => toggle(k)} aria-pressed={on} aria-label={on ? L('علّمتها، اضغط لإلغاء العلامة', 'Ticked, tap to untick') : L('علّم عليها لما تخلص', 'Tick when done')}
+                  animate={on && !reduce ? { scale: [1, 1.25, 1] } : {}} className={`mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border-2 ${on ? 'border-brand-600 bg-brand-600 text-white' : 'border-ink-400/60 bg-card'}`}>
                   {on && <Check className="size-4" strokeWidth={3} />}
-                </motion.span>
-                <span className={on ? 'text-ink-600 line-through decoration-brand-600/50' : 'font-semibold'}>{tx(t, lang)}</span>
-              </button>
+                </motion.button>
+                <div className="min-w-0 flex-1">
+                  <p className={`text-[15px] leading-relaxed ${on ? 'text-ink-600' : 'font-semibold'}`}>{rich(k, tx(task.text, lang))}</p>
+                  {task.how && <p className="mt-1.5 text-[13px] leading-relaxed text-ink-600">{rich(k, tx(task.how, lang))}</p>}
+                </div>
+              </div>
+              {form === k && task.act?.form && (
+                <TaskForm kind={task.act.form} grad={grad} lang={lang} onDone={() => { tickOn(k); setForm(null); }} />
+              )}
             </li>
           );
         })}
-      </ul>
-
-      {how.length > 0 && (
-        <div className="mt-3 grid gap-2">
-          {how.map((h, k) => (
-            <button key={k} onClick={() => runHow(h)} className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-card px-3 text-sm font-bold text-brand-700 ring-1 ring-brand-600/40">
-              {h.type === 'link' ? <ExternalLink className="size-4" /> : h.type === 'map' ? <MapPin className="size-4" /> : h.type === 'calendar' ? <CalendarPlus className="size-4" /> : <MapIcon className="size-4" />}
-              {tx(h.label, lang)}
-            </button>
-          ))}
-        </div>
-      )}
+      </ol>
 
       <div className="sticky bottom-0 -mx-4 mt-4 bg-sand-50 px-4 pt-2">
         {wasDone ? (

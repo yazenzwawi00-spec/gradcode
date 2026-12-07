@@ -6,7 +6,7 @@ import type { LiveState } from '@/lib/live';
 import type { StadiumDoc } from '@/lib/stadium';
 import { CROWD, crowdOf, type Place, type PlacesDoc } from './LiveControl';
 
-const ICON: Record<string, string> = { gate: '🚪', parking: '🅿️', bus: '🚌', photo: '📸', restroom: '🚻', cafe: '☕', access: '♿' };
+const ICON: Record<string, string> = { gate: '🚪', parking: '🅿️', bus: '🚌', photo: '📸', restroom: '🚻', cafe: '☕', access: '♿', shop: '🛒', prayer: '🕌', aid: '⛑️', book: '📖' };
 const FILTERS: { id: string; types: string[]; ar: string; en: string }[] = [
   { id: 'all', types: [], ar: 'الكل', en: 'All' },
   { id: 'parking', types: ['parking', 'bus'], ar: 'المواقف والحافلات', en: 'Parking' },
@@ -17,12 +17,12 @@ const FILTERS: { id: string; types: string[]; ar: string; en: string }[] = [
 const RING = { quiet: '#22c55e', moderate: '#eab308', busy: '#ef4444' } as const;
 
 /** Schematic map of the stadium surroundings with live crowd badges from the organizers. */
-export default function CrowdMap({ lang, live, places, stadium }: { lang: Lang; live: LiveState; places: PlacesDoc; stadium: StadiumDoc }) {
+export default function CrowdMap({ lang, live, places, stadium, focus }: { lang: Lang; live: LiveState; places: PlacesDoc; stadium: StadiumDoc; focus?: string[] }) {
   const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
   const [f, setF] = useState('all');
-  const [sel, setSel] = useState<Place | null>(null);
+  const [sel, setSel] = useState<Place | null>(() => (focus?.length ? places.places.find((p) => p.id === focus[0]) ?? null : null));
   const types = FILTERS.find((x) => x.id === f)!.types;
-  const shown = places.places.filter((p) => p.type === 'gate' || !types.length || types.includes(p.type));
+  const shown = focus ? places.places.filter((p) => p.type === 'gate' || focus.includes(p.id)) : places.places.filter((p) => p.type === 'gate' || !types.length || types.includes(p.type));
   const S = stadium;
   return (
     <div className="space-y-3">
@@ -57,17 +57,17 @@ export default function CrowdMap({ lang, live, places, stadium }: { lang: Lang; 
           {(Object.keys(CROWD) as (keyof typeof CROWD)[]).map((k) => <span key={k}>{CROWD[k].dot} {CROWD[k][lang]}</span>)}
         </div>
       </div>
-      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="tablist">
+      {!focus && <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="tablist">
         {FILTERS.map((x) => (
           <button key={x.id} role="tab" aria-selected={f === x.id} onClick={() => { setF(x.id); setSel(null); }}
             className={`h-10 shrink-0 rounded-full px-4 text-sm font-semibold ring-1 transition ${f === x.id ? 'bg-brand-700 text-white ring-brand-700' : 'bg-card ring-black/10'}`}>{x[lang]}</button>
         ))}
-      </div>
+      </div>}
       <AnimatePresence mode="wait">
         {sel && <PlaceCard key={sel.id} p={sel} lang={lang} live={live} />}
       </AnimatePresence>
       <ul className="space-y-2">
-        {shown.filter((p) => p.id !== sel?.id).map((p) => (
+        {shown.filter((p) => p.id !== sel?.id && (!focus || p.type !== 'gate')).map((p) => (
           <li key={p.id}><button onClick={() => setSel(p)} className="w-full text-start"><PlaceRow p={p} lang={lang} live={live} /></button></li>
         ))}
       </ul>
