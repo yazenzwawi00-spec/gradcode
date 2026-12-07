@@ -3,7 +3,6 @@ import LangButton from '@/components/ui/LangButton';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { UniWordmark } from '../journey/GradId';
-import Aurora from '../ui/Aurora';
 import { sfx } from '@/lib/sound';
 import { ChevronLeft, ChevronRight, BadgeCheck, Bus, CalendarCheck, DoorOpen, Flag, Footprints, GraduationCap, HeartHandshake, Mail, Mic, Shirt, Share2, Users, type LucideIcon } from 'lucide-react';
 import { num, tx, type Lang, type Text } from '@/lib/i18n';
@@ -59,8 +58,6 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
   return (
     <motion.div className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-brand-900 text-white" exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-labelledby="flow-title">
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ background: 'radial-gradient(60% 40% at 50% 0%, #00843d 0%, transparent 70%), radial-gradient(40% 30% at 90% 100%, #d4af3755 0%, transparent 70%)' }} />
-      <Aurora opacity={0.85} />
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-brand-900/20 to-brand-900/75" />
       <div className="relative mx-auto flex w-full max-w-md items-center justify-between px-5 pt-4">
         {i > 0 ? <button onClick={back} className="min-h-10 rounded-full px-3 text-sm font-semibold text-white/80 hover:bg-white/10">{ar ? '→ رجوع' : '← Back'}</button> : <span />}
         <div className="flex items-center gap-2">

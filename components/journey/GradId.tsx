@@ -1,5 +1,4 @@
 'use client';
-import Aurora from '../ui/Aurora';
 import { Camera, Palette } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { en, nameIn } from '@/lib/en';
@@ -110,7 +109,6 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
   return (
     <section aria-label={L('بطاقة الخريج', 'Graduate card')}
       className={`relative overflow-hidden rounded-[28px] bg-gradient-to-br ${THEMES[theme].bg} p-5 text-white shadow-xl ring-1 ring-gold-500/40`}>
-      <Aurora opacity={0.75} className="mix-blend-soft-light" />
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-400 via-gold-500 to-gold-400" aria-hidden />
 
       <div className="relative flex items-center gap-3">
