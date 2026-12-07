@@ -74,7 +74,7 @@ export default function GuidedJourney(p: {
   const cur = stations.findIndex((s) => !finished(s));
   const state = (i: number): NodeState => {
     if (finished(stations[i])) return 'done';
-    if (i === cur) return stationState(stations[i], now) === 'upcoming' ? 'waiting' : 'open';
+    if (i === cur) return 'open'; // never blocked by its date: you can get ready early
     return 'locked';
   };
 
@@ -246,9 +246,16 @@ export default function GuidedJourney(p: {
       <main className="mx-auto w-full max-w-lg flex-1 overflow-x-clip px-3 pb-32 pt-4">
         {/* The graduation march: a road of milestones from the start to the stage.
             Green road = done, grey = still ahead. The cap sits on your step and is tossed to the next one. */}
+        {!p.preview && now.getTime() < Date.parse(stations[0].opens_at) && (
+          <section className="mb-4 flex items-center gap-3 rounded-2xl bg-gold-100 p-3 ring-1 ring-gold-500/50">
+            <span className="text-2xl" aria-hidden>🎬</span>
+            <p className="flex-1 text-sm font-semibold leading-snug text-ink-900">{L(`الحفل بعد ${num(Math.ceil((Date.parse(ceremony) - now.getTime()) / 86_400_000), lang)} يوم. جرّب الموقع كأن اليوم يوم الحفل.`, `The ceremony is ${Math.ceil((Date.parse(ceremony) - now.getTime()) / 86_400_000)} days away. Try the site as if it were ceremony day.`)}</p>
+            <button onClick={() => p.setPreview(new Date('2027-04-15T17:30:00+03:00').toISOString())} className="min-h-10 shrink-0 rounded-xl bg-brand-700 px-3 text-xs font-extrabold text-white">{L('جرّب', 'Try it')}</button>
+          </section>
+        )}
         {cur !== -1 && (isCeremonyDay(now, ceremony)
           ? <CeremonyHero s={stations[today.index]} grad={grad} now={now} lang={lang} ceremonyAt={ceremony} onGo={() => openNode(today.index, true)} onShare={shareFamily} />
-          : next && <TodayCard s={next} open={nextState === 'open'} now={now} lang={lang} onStart={() => openNode(cur)} onRemind={remindAll} onShare={shareFamily} />)}
+          : next && <TodayCard s={next} open={stationState(next, now) !== 'upcoming'} now={now} lang={lang} onStart={() => openNode(cur)} onRemind={remindAll} onShare={shareFamily} />)}
         <ol className="relative">
           <li className="grid grid-cols-[1fr_56px_1fr] items-end">
             <span />
@@ -495,7 +502,9 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
   const L = (a: string, e: string) => (ar ? a : e);
   const [ticks, setTicks] = useState<number[]>(() => readTicks(s.id));
   useEffect(() => { const r = () => setTicks(readTicks(s.id)); window.addEventListener('gc-steps', r); return () => window.removeEventListener('gc-steps', r); }, [s.id]);
-  const waiting = st === 'waiting';
+  const waiting = false; // steps are never blocked by their date
+  const early = stationState(s, now) === 'upcoming';
+  void st;
   const all = s.steps.length > 0 && s.steps.every((_, k) => ticks.includes(k));
   const left = s.steps.length - s.steps.filter((_, k) => ticks.includes(k)).length;
   const toggle = (k: number) => { if (waiting) return; (ticks.includes(k) ? sfx.untick : sfx.tick)(); writeTicks(s.id, ticks.includes(k) ? ticks.filter((x) => x !== k) : [...ticks, k]); };
@@ -536,8 +545,8 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
   return (
     <Sheet title={tx(s.label ?? s.title, lang)} onClose={onClose} lang={lang} reduce={reduce} top={top}>
       <p className="text-lg font-semibold leading-relaxed">{s.icon} {tx(s.short ?? s.summary, lang)}</p>
-      {waiting && (
-        <p className="mt-3 flex items-center gap-2 rounded-xl bg-gold-100 px-3 py-2 text-sm font-semibold text-ink-900"><Lock className="size-4" />{opensLabel(s, now, lang)}. {L('تقدر تقرأها الحين، وتسويها وقتها.', 'Read it now, do it then.')}</p>
+      {early && (
+        <p className="mt-3 rounded-xl bg-gold-100 px-3 py-2 text-sm font-semibold text-ink-900">📅 {L(`موعدها الرسمي: ${new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-arab', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long' }).format(new Date(s.opens_at))}. تقدر تجهّز لها من الحين.`, `Official date: ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long' }).format(new Date(s.opens_at))}. You can get ready now.`)}</p>
       )}
       {facts.length > 0 && (
         <ul className="mt-3 space-y-1.5">

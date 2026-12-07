@@ -37,18 +37,18 @@ export function TodayCard({ s, open, now, lang, onStart, onRemind, onShare }: {
   const left = open ? Date.parse(s.closes_at) - now.getTime() : Date.parse(s.opens_at) - now.getTime();
   const urgent = open && left < 2 * DAY;
   return (
-    <section aria-label={L('وش أسوي اليوم؟', 'What do I do today?')} className="mb-5 overflow-hidden rounded-3xl bg-brand-800 text-white shadow-md">
+    <section aria-label={L('خطوتك الجاية', 'Your next step')} className="mb-5 overflow-hidden rounded-3xl bg-brand-800 text-white shadow-md">
       <div className="p-4">
-        <p className="text-xs font-bold text-gold-400">{L('وش أسوي اليوم؟', 'What do I do today?')}</p>
+        <p className="text-xs font-bold text-gold-400">{L('خطوتك الجاية', 'Your next step')}</p>
         <p className="mt-1 flex items-start gap-2 text-xl font-extrabold leading-snug"><span aria-hidden>{s.icon}</span>{tx(s.label ?? s.title, lang)}</p>
         <p className="mt-1 text-sm leading-relaxed text-white/85">{tx(s.short ?? s.summary, lang)}</p>
         <p className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${urgent ? 'bg-gold-500 text-brand-900' : 'bg-white/12 text-white'}`}>
-          ⏳ {open ? L(`باقي ${timeLeft(left, lang)} على آخر موعد`, `${timeLeft(left, lang)} left until the deadline`) : L(`تنفتح بعد ${timeLeft(left, lang)}`, `Opens in ${timeLeft(left, lang)}`)}
+          ⏳ {open ? L(`باقي ${timeLeft(left, lang)} على آخر موعد`, `${timeLeft(left, lang)} left until the deadline`) : L(`موعدها يبدأ بعد ${timeLeft(left, lang)}، وتقدر تجهّز لها من الحين`, `Starts in ${timeLeft(left, lang)}; you can get ready now`)}
         </p>
       </div>
       <div className="grid grid-cols-3 border-t border-white/10 text-xs font-bold">
         <button onClick={onStart} className="flex min-h-12 flex-col items-center justify-center gap-0.5 hover:bg-white/5">
-          {ar ? <ChevronLeft className="size-4" /> : <ChevronRight className="size-4" />}{open ? L('ابدأ الحين', 'Start now') : L('اقرأها', 'Read it')}
+          {ar ? <ChevronLeft className="size-4" /> : <ChevronRight className="size-4" />}{L('ابدأ الخطوة', 'Start this step')}
         </button>
         <button onClick={onRemind} className="flex min-h-12 flex-col items-center justify-center gap-0.5 border-x border-white/10 hover:bg-white/5">
           <BellRing className="size-4" />{L('ذكّرني بالمواعيد', 'Remind me')}
