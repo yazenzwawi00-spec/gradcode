@@ -751,6 +751,19 @@
             "ar": "العربات تنتظر عند المواقف وتوصلهم للبوابة.",
             "en": "Carts wait at the lots and take them to the gate."
           }
+        },
+        {
+          "text": {
+            "ar": "شوف [طريقك يوم الحفل] خطوة بخطوة",
+            "en": "See [your route on the day] step by step"
+          },
+          "how": {
+            "ar": "٨ خطوات بالوقت: الموقف، الحافلة، نقطة النزول، المبنى ٥٤ أو ٦٠، البوابة ٣، المسيرة، الطلعة، الحافلة للرجعة.",
+            "en": "8 timed steps: lot, bus, stop, building 54 or 60, gate 3, march, exit, bus back."
+          },
+          "act": {
+            "type": "route"
+          }
         }
       ]
     },
@@ -869,6 +882,19 @@
           "how": {
             "ar": "نقطة ١ جنوب غرب الملعب، ونقطة ٢ جنوب شرقه.",
             "en": "Stop 1 is south-west of the stadium, stop 2 south-east."
+          }
+        },
+        {
+          "text": {
+            "ar": "شوف [طريقك يوم الحفل] خطوة بخطوة",
+            "en": "See [your route on the day] step by step"
+          },
+          "how": {
+            "ar": "٨ خطوات بالوقت: الموقف، الحافلة، نقطة النزول، المبنى ٥٤ أو ٦٠، البوابة ٣، المسيرة، الطلعة، الحافلة للرجعة.",
+            "en": "8 timed steps: lot, bus, stop, building 54 or 60, gate 3, march, exit, bus back."
+          },
+          "act": {
+            "type": "route"
           }
         }
       ]
@@ -995,6 +1021,19 @@
           },
           "act": {
             "type": "detail"
+          }
+        },
+        {
+          "text": {
+            "ar": "شوف [طريقك يوم الحفل] خطوة بخطوة",
+            "en": "See [your route on the day] step by step"
+          },
+          "how": {
+            "ar": "٨ خطوات بالوقت: الموقف، الحافلة، نقطة النزول، المبنى ٥٤ أو ٦٠، البوابة ٣، المسيرة، الطلعة، الحافلة للرجعة.",
+            "en": "8 timed steps: lot, bus, stop, building 54 or 60, gate 3, march, exit, bus back."
+          },
+          "act": {
+            "type": "route"
           }
         }
       ]
@@ -1312,6 +1351,20 @@
       "icon": "📸",
       "stage": "after",
       "tasks": [
+        {
+          "text": {
+            "ar": "شوف [فيديو خطة الخروج] قبل الحفل",
+            "en": "Watch [the exit plan video] before the day"
+          },
+          "how": {
+            "ar": "يوضح كيف يطلع الناس على موجات من البوابات للحافلات بدون زحمة.",
+            "en": "Shows how people leave in waves from the gates to the buses without a crush."
+          },
+          "act": {
+            "type": "video",
+            "url": "exit-plan/exit-plan.mp4"
+          }
+        },
         {
           "text": {
             "ar": "اطلع من [مخرجك]",

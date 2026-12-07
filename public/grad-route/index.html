@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>طريقك يوم الحفل</title>
+<style>
+/* Ceremony-day route for a graduate, step by step, drawn on the organizers' APPROVED parking & bus map.
+   Calm: one step lit at a time, others faded. Times come from stations.json (buses 3:00–5:00 PM, gather before 5, ceremony 8 PM). */
+:root{--bg:#f6f4ef;--card:#fff;--ink:#26302b;--muted:#6b716d;--line:#e3dfd6;--brand:#00843d;--dark:#053d22;--c:#2e9e4f}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif}
+.app{display:grid;grid-template-rows:auto auto 1fr auto;height:100dvh}
+header{background:var(--dark);color:#fff;padding:12px 16px}header h1{margin:0;font-size:18px}header p{margin:3px 0 0;font-size:13px;opacity:.85}
+.who{display:flex;gap:8px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.who button{flex:1;font:inherit;font-size:15px;padding:10px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;min-height:44px}
+.who button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff;font-weight:700}
+.stage{position:relative;overflow:hidden;background:#e9e6df;min-height:0}
+svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.panel{background:var(--card);border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+.now{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:42px;height:42px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px}
+.now h2{margin:0;font-size:17px;line-height:1.4}.time{display:inline-block;background:#eef5ef;color:var(--dark);border-radius:8px;padding:2px 8px;font-size:13px;font-weight:700;margin-bottom:4px}
+.now p{margin:4px 0 0;font-size:14.5px;line-height:1.65;color:#3d4641}.warn{font-size:12.5px;color:#7a6224;background:#f7f1e1;border-radius:8px;padding:6px 9px;margin-top:6px;line-height:1.5}
+.nav{display:flex;gap:8px;margin-top:10px;align-items:center}
+.nav button{font:inherit;font-size:15px;font-weight:700;border-radius:12px;padding:11px 14px;min-height:46px;cursor:pointer}
+#next{flex:1;background:var(--c);color:#fff;border:0}#prev{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:9px}.dots button{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:12px;cursor:pointer;color:var(--muted);padding:0}
+.dots button.on{background:var(--c);color:#fff;border-color:var(--c)}.dots button.done{background:#e6efe8;color:var(--dark)}
+.zoom{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px}.zoom button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:20px;cursor:pointer}
+.route{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.live{stroke-dasharray:12 9;animation:flow 1s linear infinite}@keyframes flow{to{stroke-dashoffset:-21}}
+@media (prefers-reduced-motion:reduce){.live{animation:none}}
+@media (min-width:900px){.app{grid-template-columns:1fr 380px;grid-template-rows:auto auto 1fr}header,.who{grid-column:1/-1}.panel{grid-column:2;grid-row:3;border-top:0;border-right:1px solid var(--line);overflow:auto}.stage{grid-row:3;grid-column:1}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>طريقك يوم الحفل</h1><p>من موقف سيارتك إلى مقعدك، خطوة خطوة. على خريطة المواقف والحافلات المعتمدة.</p></header>
+<div class="who" role="group" aria-label="أنت"><button data-w="m" aria-pressed="true">أنا خريج</button><button data-w="f" aria-pressed="false">أنا خريجة</button></div>
+<div class="stage"><svg id="map" role="img" aria-label="خريطة طريق الخريج"></svg>
+ <div class="zoom"><button id="zi" aria-label="تكبير">+</button><button id="zo" aria-label="تصغير">−</button></div></div>
+<section class="panel" aria-live="polite"><div class="now" id="now"></div>
+ <div class="nav"><button id="prev">السابق</button><button id="next">التالي</button></div><div class="dots" id="dots"></div></section>
+</div>
+<script>
+{
+// Coordinates = pixels on the approved map image (1170 x 1213).
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('map');
+const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const pts=a=>a.map(p=>p.join(',')).join(' ');
+const GREEN='#2e9e4f',PINK='#d1457f',WALK='#1f2a25',GOLD='#b98a1e';
+const STOP1=[640,667],STOP2=[845,652],B54=[924,600],B60=[843,615],GATE3=[817,574],STAD=[742,578];
+const greenLine=[[45,370],[35,420],[45,483],[70,550],[120,610],[180,660],[210,700],[225,737],[240,780],[270,800],[300,803],[360,795],[435,781],[500,770],[535,750],[580,730],[620,685],[640,667]];
+const pinkLine=[[518,912],[535,895],[600,875],[635,850],[650,795],[680,760],[750,700],[800,672],[845,652]];
+const M=[
+ {t:'3:00 م',h:'اوقف سيارتك في مواقف الطلاب',p:'المواقف الخضراء: 14، 18، 19، 20، 23، 25، 63، 64، 71، 77. <b>صوّر رقم موقفك</b>، تحتاجه وأنت راجع.',at:[250,700],box:[[20,330],[600,850]],lots:'g'},
+ {t:'من 3:00 إلى 4:30 م',h:'اركب الحافلة الخضراء',p:'من أقرب نقطة حافلات لموقفك (الدوائر السوداء). الحافلة توصلك لنقطة الملعب 1. لازم تكون راكب قبل 5:00 م.',route:greenLine,c:GREEN,at:[225,737],box:[[20,340],[680,830]]},
+ {t:'تقريبًا 4:30 م',h:'انزل عند نقطة الملعب 1',p:'جنوب غرب الملعب. هنا ينزل الطلاب والعوائل.',at:STOP1,box:[[520,560],[780,760]]},
+ {t:'تقريبًا 10 دقائق مشي',h:'امشِ لمبنى 54',p:'مع الطريق اللي فوق مواقف كبار الزوار (VIP)، لين توصل مبنى 54 شرق الملعب.',route:[STOP1,[680,640],[740,618],[800,608],[860,600],B54],c:WALK,walk:1,at:B54,box:[[600,540],[980,700]]},
+ {t:'قبل 5:00 م',h:'تجمّع في مبنى 54',p:'البس الروب، واصطف مع كليتك بترتيب المسيرة. المنظمين ينادون كل كلية بدورها.',at:B54,box:[[700,500],[1020,700]]},
+ {t:'قبل 8:00 م',h:'ادخل الملعب من البوابة 3',p:'مدخل الطلاب في الزاوية الشرقية للملعب. ادخل مع صف كليتك.',route:[B54,[880,592],GATE3],c:WALK,walk:1,at:GATE3,box:[[700,500],[960,660]]},
+ {t:'8:00 م',h:'المسيرة، وبعدها مقعدك',p:'تمشي <b>لفة كاملة</b> على المضمار قدام كل المدرجات، فأهلك يشوفونك من أي مكان. بعدها ترجع لمقعد كليتك في الملعب، <b>وما تطلع برا</b>.',at:STAD,box:[[640,480],[860,680]],lap:1},
+ {t:'بعد الحفل',h:'اطلع مع موجة كليتك',p:'انتظر لين يعلنون موجة كليتك. اطلع من مخرج الخريجين، وقابل أهلك عند حرف كليتك جنب نقطة الملعب 1، وبعدها الحافلة الخضراء لموقفك.',route:[STAD,[700,615],[668,650]],c:GOLD,walk:1,at:[668,650],box:[[560,520],[820,740]],ret:greenLine}];
+const F=[
+ {t:'3:00 م',h:'اوقفي سيارتك في مواقف المدارس',p:'المواقف الوردية جنوب الملعب. <b>صوّري رقم موقفك</b>، تحتاجينه وأنتِ راجعة.',at:[810,1060],box:[[600,860],[1000,1180]],lots:'p'},
+ {t:'من 3:00 إلى 4:30 م',h:'اركبي الحافلة الوردية',p:'من محطة 900. توصلك لنقطة الملعب 2. لازم تكونين راكبة قبل 5:00 م.',route:pinkLine,c:PINK,at:[518,912],box:[[460,600],[900,960]],warn:'الخريطة المعتمدة ما توضح كيف توصلين من مواقف المدارس لمحطة 900. بنتأكد من المنظمين.'},
+ {t:'تقريبًا 4:30 م',h:'انزلي عند نقطة الملعب 2',p:'جنوب شرق الملعب. هنا تنزل الطالبات وعوائل مواقف القنصلية.',at:STOP2,box:[[740,560],[960,740]]},
+ {t:'دقيقتين مشي',h:'امشي لمبنى 60',p:'المبنى اللي جنب نقطة الملعب 2 مباشرة.',route:[STOP2,[846,632],B60],c:WALK,walk:1,at:B60,box:[[760,550],[930,700]]},
+ {t:'قبل 5:00 م',h:'تجمّعي في مبنى 60',p:'البسي الروب، واصطفي مع دفعتك. الخريجات يمشون في المسيرة بعد الخريجين.',at:B60,box:[[700,500],[980,700]]},
+ {t:'قبل 8:00 م',h:'ادخلي الملعب من البوابة 3',p:'مدخل الطلاب في الزاوية الشرقية للملعب.',route:[B60,[830,595],GATE3],c:WALK,walk:1,at:GATE3,box:[[700,500],[930,660]]},
+ {t:'8:00 م',h:'المسيرة، وبعدها مقعدك',p:'<b>لفة كاملة</b> على المضمار قدام كل المدرجات. بعدها ترجعين لمقعدك في الصفوف الشمالية من الملعب.',at:STAD,box:[[640,480],[860,680]],lap:1},
+ {t:'بعد الحفل',h:'اطلعي مع الموجة الأخيرة',p:'الخريجات يطلعون في الموجة 5. اطلعي من مخرج الخريجات (شرق)، وقابلي أهلك عند لوحة ز جنب نقطة الملعب 2، وبعدها الحافلة الوردية.',route:[STAD,[790,590],[818,612]],c:GOLD,walk:1,at:[818,612],box:[[640,500],[920,700]],ret:pinkLine}];
+const LOTS={g:[[[45,205],[115,195],[125,230],[55,240]],[[55,330],[130,325],[135,375],[60,385]],[[125,380],[160,375],[168,410],[130,415]],[[185,635],[220,632],[222,662],[188,665]],[[230,680],[300,670],[305,770],[240,780]],[[310,740],[340,738],[345,775],[315,778]],[[275,795],[310,795],[310,815],[275,815]],[[410,665],[470,665],[470,710],[415,712]],[[480,670],[545,675],[545,725],[485,722]],[[425,715],[480,720],[485,765],[430,762]]],
+ p:[[[705,995],[880,975],[925,1040],[905,1130],[710,1150]]]};
+let who='m',i=0,vb=[0,0,1170,1213];
+el('image',{href:'map.jpg',x:0,y:0,width:1170,height:1213});
+const veil=el('rect',{x:0,y:0,width:1170,height:1213,fill:'#f6f4ef',opacity:.38});
+const lotL=el('g',{}),allL=el('g',{}),curL=el('g',{}),pinL=el('g',{});
+const BL=[['مبنى 54',B54,-26],['مبنى 60',B60,30]];
+function stepsOf(){return who==='m'?M:F}
+function pin(n,[x,y],on,done){const g=el('g',{class:'pin',style:'cursor:pointer'},pinL);const k=vb[2]/svg.clientWidth;g.setAttribute('transform',`translate(${x} ${y}) scale(${k})`);
+  const c=on?(who==='m'?GREEN:PINK):done?'#9fb7a6':'#fff';el('circle',{r:on?19:14,fill:c,stroke:on?'#fff':'#55605a','stroke-width':on?4:2},g);
+  const t=el('text',{'text-anchor':'middle','dominant-baseline':'central',style:`font:800 ${on?17:13}px system-ui;fill:${on||done?'#fff':'#33413a'}`},g);t.textContent=n;g.onclick=()=>go(n-1);return g}
+function draw(){lotL.innerHTML=allL.innerHTML=curL.innerHTML=pinL.innerHTML='';const S=stepsOf(),s=S[i];
+  S.forEach((x,j)=>{if(x.route&&j!==i)el('polyline',{points:pts(x.route),class:'route',stroke:j<i?'#8a968f':'#b9bfbb','stroke-width':3,opacity:.8},allL)});
+  if(s.ret)el('polyline',{points:pts([...s.ret].reverse()),class:'route live',stroke:s.ret===greenLine?GREEN:PINK,'stroke-width':4,opacity:.55},curL);
+  if(s.route){el('polyline',{points:pts(s.route),class:'route',stroke:'#fff','stroke-width':10},curL);el('polyline',{points:pts(s.route),class:'route live',stroke:s.c,'stroke-width':6},curL);
+    const a=s.route[s.route.length-2],b=s.route[s.route.length-1],an=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,k=vb[2]/svg.clientWidth;
+    el('path',{d:'M-9 -8 L8 0 L-9 8Z',fill:s.c,stroke:'#fff','stroke-width':2,transform:`translate(${b[0]} ${b[1]}) rotate(${an}) scale(${k*1.3})`},curL)}
+  if(s.lap){const g=el('ellipse',{cx:STAD[0],cy:STAD[1],rx:34,ry:24,transform:`rotate(-22 ${STAD[0]} ${STAD[1]})`,class:'route live',stroke:'#6d55a0','stroke-width':5},curL)}
+  BL.forEach(([n,[x,y],dy])=>{const k=vb[2]/svg.clientWidth;const g=el('g',{class:'pin',transform:`translate(${x} ${y+dy*k}) scale(${k})`},pinL);const t=el('text',{'text-anchor':'middle',y:-6,style:'font:800 14px system-ui;fill:#053d22;stroke:#fff;stroke-width:4px;paint-order:stroke'},g);t.textContent=n});
+  S.forEach((x,j)=>{if(j!==i)pin(j+1,x.at,false,j<i)});pin(i+1,s.at,true,false);
+  const now=document.getElementById('now');
+  now.innerHTML=`<div class="num">${i+1}</div><div><span class="time">${s.t}</span><h2>${s.h}</h2><p>${s.p}</p>${s.warn?`<div class="warn">${s.warn}</div>`:''}</div>`;
+  document.getElementById('prev').disabled=i===0;document.getElementById('prev').style.opacity=i===0?.4:1;
+  document.getElementById('next').textContent=i===S.length-1?'من البداية':'التالي';
+  document.getElementById('dots').innerHTML=S.map((_,j)=>`<button class="${j===i?'on':j<i?'done':''}" aria-label="الخطوة ${j+1}">${j+1}</button>`).join('');
+  document.querySelectorAll('#dots button').forEach((b,j)=>b.onclick=()=>go(j))}
+function fit(box,anim=true){const [[x0,y0],[x1,y1]]=box;const r=svg.clientHeight/Math.max(1,svg.clientWidth);let w=(x1-x0)*1.15,h=(y1-y0)*1.15;if(h>w*r)w=h/r;h=w*r;
+  const to=[(x0+x1)/2-w/2,(y0+y1)/2-h/2,w,h];if(!anim||matchMedia('(prefers-reduced-motion: reduce)').matches){vb=to;setVB();return}
+  const from=[...vb],t0=performance.now();const st=now=>{const k=Math.min(1,(now-t0)/600),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;vb=from.map((v,j)=>v+(to[j]-v)*e);setVB();if(k<1)requestAnimationFrame(st);else draw()};requestAnimationFrame(st)}
+function setVB(){svg.setAttribute('viewBox',vb.join(' '));const k=vb[2]/svg.clientWidth;pinL.querySelectorAll('.pin').forEach(g=>g.setAttribute('transform',g.getAttribute('transform').replace(/scale\([^)]*\)/,`scale(${k})`)))}
+function go(j){const S=stepsOf();i=(j+S.length)%S.length;draw();fit(S[i].box)}
+document.getElementById('next').onclick=()=>go(i+1);document.getElementById('prev').onclick=()=>{if(i>0)go(i-1)};
+document.querySelectorAll('.who button').forEach(b=>b.onclick=()=>{who=b.dataset.w;document.querySelectorAll('.who button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  document.documentElement.style.setProperty('--c',who==='m'?GREEN:PINK);go(0)});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(i+1);if(e.key==='ArrowRight'&&i>0)go(i-1)});
+// pan & zoom
+const zoom=f=>{const cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2,w=Math.min(1600,Math.max(150,vb[2]/f)),h=w*vb[3]/vb[2];vb=[cx-w/2,cy-h/2,w,h];setVB();draw()};
+document.getElementById('zi').onclick=()=>zoom(1.4);document.getElementById('zo').onclick=()=>zoom(1/1.4);
+svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15)},{passive:false});
+const P=new Map();let pinch=0;
+svg.addEventListener('pointerdown',e=>{P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2){const[a,b]=[...P.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+svg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const pr=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
+  if(P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(d/pinch);pinch=d;return}
+  const k=vb[2]/svg.clientWidth;vb[0]-=(e.clientX-pr[0])*k;vb[1]-=(e.clientY-pr[1])*k;setVB()});
+const up=e=>{P.delete(e.pointerId);if(P.size<2)pinch=0};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+const q=new URLSearchParams(location.search);if(q.get('who')==='f'){document.querySelector('[data-w=f]').click()}else{go(0)}
+new ResizeObserver(()=>fit(stepsOf()[i].box,false)).observe(svg);
+}
+</script>
+</body>
+</html>

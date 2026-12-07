@@ -27,6 +27,7 @@ import { Stats, CapToss, TowerCountdown, YearsIntro } from './Milestones';
 import Store from '../store/Store';
 import Faq from './Faq';
 import News from './News';
+import { ExitVideo, GradRoute, StepIcon, isFemale } from './RouteMedia';
 import SeatPicker from '../tickets/SeatPicker';
 import Service, { ticketWallet, type ServiceId } from '../services/Services';
 import TaskForm from './TaskForm';
@@ -97,6 +98,7 @@ export default function GuidedJourney(p: {
   const [closure, setClosure] = useState(false);
   const [help, setHelp] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
+  const [mapTab, setMapTab] = useState<'route' | 'campus'>('route');
   const [nearby, setNearby] = useState<string | null>(null);
   const [shareMsg, setShareMsg] = useState<ShareMsg | null>(null);
   const [scrolled, setScrolled] = useState(false); // the "continue" bar appears once the top cards are out of view
@@ -342,7 +344,7 @@ export default function GuidedJourney(p: {
                       : st === 'waiting' ? 'bg-card ring-gold-500/60'
                       : done ? 'bg-brand-50 ring-brand-600/25'
                       : 'bg-card/60 ring-black/5 opacity-55'}`}>
-                    <span className="flex items-center gap-1.5 text-[11px] font-bold text-ink-600"><span aria-hidden className="text-base">{s.icon}</span>{L(`الخطوة ${num(i + 1, lang)}`, `Step ${i + 1}`)}</span>
+                    <span className="flex items-center gap-1.5 text-[11px] font-bold text-ink-600"><StepIcon id={s.id} emoji={s.icon} />{L(`الخطوة ${num(i + 1, lang)}`, `Step ${i + 1}`)}</span>
                     <span className={`mt-0.5 block text-[15px] leading-snug ${st === 'locked' ? 'font-semibold' : 'font-extrabold'}`}>{label(s)}</span>
                     <span className={`block text-[11px] font-bold ${st === 'locked' ? '' : 'mt-2'}`}>
                       {done ? <span className="text-emerald-800">✓ {L('خلصتها', 'Done')}</span>
@@ -552,10 +554,15 @@ export default function GuidedJourney(p: {
       {mapOpen && (
         <div role="dialog" aria-modal="true" aria-label={L('خريطة الجامعة', 'Campus map')} className="fixed inset-0 z-[60] flex flex-col bg-sand-50">
           <div className="flex items-center gap-2 border-b border-black/5 px-4 py-3">
-            <MapPin className="size-5 text-brand-700" /><p className="flex-1 font-bold">{L('خريطة الجامعة', 'Campus map')}</p>
+            <MapPin className="size-5 text-brand-700" /><p className="flex-1 font-bold">{L('الخرائط', 'Maps')}</p>
             <button autoFocus onClick={() => setMapOpen(false)} aria-label={L('إغلاق', 'Close')} className="grid size-10 place-items-center rounded-full hover:bg-card"><X className="size-5" /></button>
           </div>
-          <div className="flex-1 overflow-y-auto p-3"><CampusMap lang={lang} /></div>
+          <div className="flex-1 overflow-y-auto p-3">
+            <div className="mb-3 grid grid-cols-2 gap-1 rounded-2xl bg-card p-1 ring-1 ring-black/5">
+              {(['route', 'campus'] as const).map((w) => <button key={w} onClick={() => setMapTab(w)} aria-pressed={mapTab === w} className={`h-10 rounded-xl text-sm font-semibold ${mapTab === w ? 'bg-brand-700 text-white' : 'text-ink-600'}`}>{w === 'route' ? L('طريقي يوم الحفل', 'My route on the day') : L('خريطة الجامعة', 'Campus map')}</button>)}
+            </div>
+            {mapTab === 'route' ? <GradRoute female={isFemale(grad)} lang={lang} tall /> : <CampusMap lang={lang} />}
+          </div>
         </div>
       )}
 
@@ -649,7 +656,7 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
   const tasks = s.tasks ?? s.steps.map((x) => ({ text: x, how: undefined, act: undefined }));
   const runAct = (k: number) => {
     const a = tasks[k]?.act; if (!a) return;
-    if (a.type === 'form' || a.type === 'image') { setForm(form === k ? null : k); return; }
+    if (a.type === 'form' || a.type === 'image' || a.type === 'route' || a.type === 'video') { setForm(form === k ? null : k); return; }
     if (a.type === 'link' && a.url) openUrl(a.url);
     else if (a.type === 'map') onMap();
     else if (a.type === 'inbox') onInbox();
@@ -710,6 +717,8 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
                   <figcaption className="p-2.5 text-xs text-ink-600">{L('الخريطة المعتمدة من المنظمين. اضغطها تكبر.', 'The organizers’ approved map. Tap to enlarge.')}</figcaption>
                 </figure>
               )}
+              {form === k && task.act?.type === 'route' && <GradRoute female={isFemale(grad)} lang={lang} />}
+              {form === k && task.act?.type === 'video' && <ExitVideo lang={lang} />}
               {form === k && task.act?.form && (
                 <TaskForm kind={task.act.form} grad={grad} lang={lang} onDone={() => { tickOn(k); setForm(null); }} />
               )}
