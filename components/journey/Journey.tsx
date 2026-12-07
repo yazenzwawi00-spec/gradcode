@@ -52,11 +52,13 @@ export default function Journey(p: JourneyProps) {
   const restored = useRef(false);
   // A thank-you note the graduate wrote for the family (?note= on the shared link).
   const [familyNote, setFamilyNote] = useState('');
-  const [guestTicket, setGuestTicket] = useState<{ k: number; name: string } | null>(null);
+  const [guestTicket, setGuestTicket] = useState<{ k: number; name: string; seat?: { block: string; row: string; seat: number; gate: string; wave?: number } } | null>(null);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     setFamilyNote((q.get('note') ?? '').slice(0, 180));
-    const k = Number(q.get('t')); if (k === 1 || k === 2) setGuestTicket({ k: k - 1, name: (q.get('n') ?? '').slice(0, 40) });
+    const k = Number(q.get('t'));
+    const sp = (q.get('s') ?? '').split('.'); const seat = sp.length >= 4 && sp[0] ? { block: sp[0].slice(0, 6), row: sp[1].slice(0, 3), seat: Number(sp[2]) || 0, gate: sp[3].slice(0, 2), wave: Number(sp[4]) || undefined } : undefined;
+    if (k === 1 || k === 2) setGuestTicket({ k: k - 1, name: (q.get('n') ?? '').slice(0, 40), seat });
   }, []);
 
   // Restore language and identity; a shared family link (?g=) opens that graduate's journey.
@@ -197,7 +199,7 @@ export default function Journey(p: JourneyProps) {
         {p.family && grad && guestTicket && (
           <section className="mb-4">
             <p className="mb-2 text-sm font-bold">🎟️ {lang === 'ar' ? 'تذكرتك للحفل، ورّها عند البوابة' : 'Your ceremony ticket, show it at the gate'}</p>
-            <Ticket name={guestTicket.name || (lang === 'ar' ? 'ضيف' : 'Guest')} no={ticketNo(grad.graduate_id, guestTicket.k)} lang={lang} />
+            <Ticket name={guestTicket.name || (lang === 'ar' ? 'ضيف' : 'Guest')} no={ticketNo(grad.graduate_id, guestTicket.k)} lang={lang} seat={guestTicket.seat} />
           </section>
         )}
         {p.family && grad && familyNote && (

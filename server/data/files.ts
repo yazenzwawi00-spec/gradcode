@@ -62,7 +62,7 @@ export const isFemale = (g: Graduate) => /أنثى|female|^f$/i.test(g.gender.tr
 export function findGraduate(idRaw: string): Graduate | null {
   const id = normId(idRaw);
   if (!id) return null;
-  return graduates().find((g) => g.graduate_id.toLowerCase() === id || normId(g.student_id) === id) ?? null;
+  return graduates().find((g) => normId(g.graduate_id) === id || normId(g.student_id) === id) ?? null;
 }
 
 /** Student IDs may be written with or without the organizers' leading "s"; spaces and dashes are ignored. */

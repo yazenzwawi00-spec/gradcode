@@ -25,6 +25,7 @@ import { bgm, setSoundOn, sfx, soundOn } from '@/lib/sound';
 import GradCard from '../live/GradCard';
 import { CapToss, TowerCountdown, YearsIntro } from './Milestones';
 import Store from '../store/Store';
+import SeatPicker from '../tickets/SeatPicker';
 import TaskForm from './TaskForm';
 import ShareSheet, { type ShareMsg } from '../ui/ShareSheet';
 import { copyText, openUrl } from '@/lib/share';
@@ -194,6 +195,10 @@ export default function GuidedJourney(p: {
   const [toss, setToss] = useState(false);
   // The ceremony store opens from home, or from the invitations step (extra tickets).
   const [store, setStore] = useState<string | false>(false);
+  const [seats, setSeats] = useState(false);
+  useEffect(() => { const o = () => setSeats(true); window.addEventListener('gc-open-seats', o); return () => window.removeEventListener('gc-open-seats', o); }, []);
+  // Family seats: the 2 free invitations plus any extra tickets bought in the store.
+  const seatCount = () => { try { return 2 + (JSON.parse(localStorage.getItem('gc-orders') ?? '[]') as { lines: { id: string; qty: number }[] }[]).reduce((a, o) => a + (o.lines.find((l) => l.id === 'ticket')?.qty ?? 0), 0); } catch { return 2; } };
   useEffect(() => { const o = (e: Event) => setStore((e as CustomEvent<string>).detail || ''); window.addEventListener('gc-open-store', o); return () => window.removeEventListener('gc-open-store', o); }, []);
   // "Your journey at the university": once per graduate, the first time they land here.
   const [years, setYears] = useState(false);
@@ -521,6 +526,7 @@ export default function GuidedJourney(p: {
       )}
 
       {confetti && <Confetti reduce={!!reduce} />}
+      <AnimatePresence>{seats && <SeatPicker count={Math.min(6, seatCount())} lang={lang} grad={grad} onClose={() => setSeats(false)} onBooked={(b) => { setSeats(false); window.dispatchEvent(new Event('gc-seats')); say(L(`تم! مربع ${b.section} صف ${b.row}`, `Booked! Block ${b.section} row ${b.row}`)); }} />}</AnimatePresence>
       <AnimatePresence>{store !== false && <Store grad={grad} lang={lang} focus={store || undefined} onClose={() => setStore(false)} />}</AnimatePresence>
       <AnimatePresence>{toss && <CapToss grad={grad} lang={lang} onClose={() => setToss(false)} onCard={() => { setToss(false); setCard(true); }} />}</AnimatePresence>
       <AnimatePresence>{years && <YearsIntro grad={grad} lang={lang} onDone={endYears} />}</AnimatePresence>

@@ -29,7 +29,7 @@ const grads = (gradsDoc as { graduates: Record<string, unknown>[] }).graduates;
 const female = (g: Record<string, unknown>) => /أنثى|female/i.test(String(g.gender));
 function findGrad(raw: string) {
   const id = raw.trim().toLowerCase().replace(/[\s-]/g, '');
-  const g = grads.find((x) => String(x.graduate_id).toLowerCase() === id || String(x.student_id) === id);
+  const g = grads.find((x) => String(x.graduate_id).toLowerCase().replace(/[\s-]/g, '') === id || String(x.student_id) === id);
   return g ? { ...g, female: female(g) } : null;
 }
 const realFetch = window.fetch.bind(window);

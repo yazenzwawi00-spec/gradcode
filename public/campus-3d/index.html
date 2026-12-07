@@ -58,6 +58,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .act{padding:9px 14px;border-radius:12px;background:var(--navy);color:#fff;font-weight:600;font-size:13.5px;min-height:42px}
 .act.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.mycar{position:fixed;left:50%;transform:translateX(-50%);top:calc(178px + env(safe-area-inset-top));z-index:5;padding:8px 10px;display:flex;align-items:center;gap:8px;max-width:min(420px,calc(100vw - 20px));font-size:13px}.mycar small{display:block;color:var(--mut);font-size:11.5px}.mycar .act{white-space:nowrap}
 .legend{position:fixed;inset-inline-end:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;padding:10px 12px;font-size:12.5px;display:grid;gap:4px;max-width:230px}
 .legend div{display:flex;align-items:center;gap:7px}
 .legend i{width:20px;height:5px;border-radius:3px;background:var(--c);flex:none}
@@ -115,6 +116,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </div>
 
 <div class="card legend" id="legend"></div>
+<div class="card mycar" id="mycar" style="display:none" role="status"></div>
 
 <div class="card sheet" id="sheet" role="dialog" aria-live="polite">
   <button class="ib x" id="sx" aria-label="إغلاق">✕</button>
@@ -217,13 +219,47 @@ const SG=[
  {ar:'مخرج الطلاب',en:'Male graduates exit',a:118,k:'exit',note:'جنوب غرب الملعب، ثم إلى مواقف مبنى ٦٠'},
  {ar:'مخرج الطالبات',en:'Female graduates exit',a:-19,k:'exit',note:'شرق الملعب، ثم إلى المواقف قرب مبنى ٥٤'},
 ];
+
+// ---- 7 Dec: organizers' APPROVED parking & bus map (official-maps/parking-buses-approved.jpg) ----
+// Official map pixels -> this map's pixels, affine fit on 16 lot centroids (about 10 px error).
+const OFF=([x,y])=>[+(1.05623*x-0.02006*y+60.84).toFixed(1),+(0.01791*x+1.09215*y+149.39).toFixed(1)];
+const offP=a=>a.map(OFF);
+Object.assign(G.fam,{color:'#2F6DB5'});
+Object.assign(G.sgl,{ar:'الطلاب والزوار العزاب',en:'Students & single visitors'});
+Object.assign(G.fem,{ar:'الطالبات',en:'Female students',color:'#D1457F'});
+Object.assign(G.busfac,{ar:'حافلة الأساتذة',en:'Faculty shuttle',color:'#E8892B'});
+Object.assign(G.busemb,{ar:'العوائل (مواقف القنصلية)',en:'Families (Consulate lot)',color:'#7D4CB8'});
+Object.assign(G.bus303,{ar:'الطلاب من محطة ٣٠٣',en:'Students from station 303',color:'#7A4B2A'});
+G.stop={ar:'نقاط الحافلات عند الملعب',en:'Stadium bus stops',color:'#1F8A46'};
+const S1='نقطة الملعب ١',S2='نقطة الملعب ٢';
+const bus=(g,name,en,stop,p)=>({g,name,en,toAr:stop===1?S1:S2,toEn:'Stadium stop '+stop,p:offP(p)});
+T.routes.bus=[
+ bus('fam','حافلة العوائل (المواقف الشمالية: ٧٢، ٥٨، ٤٨، ٨١، ٧٣، ٤٢)','Families shuttle (north lots)',1,[[535,93],[600,92],[672,92],[690,105],[685,150],[660,240],[620,290],[570,335],[555,380],[555,435],[560,482],[550,510],[510,535],[470,555],[457,580],[465,610],[500,645],[545,672],[600,685],[640,667]]),
+ bus('fam','حافلة العوائل (الخط الغربي: ٧٢، ٥٩)','Families shuttle (west line)',1,[[520,120],[450,127],[375,147],[345,180],[337,215],[355,290],[365,365],[375,430],[370,455],[360,520],[350,585],[380,598],[430,592],[457,580],[465,610],[500,645],[545,672],[600,685],[640,667]]),
+ bus('sgl','حافلة الطلاب (٧١، ٦٤، ٦٣، ١٤، ١٨، ١٩، ٢٠، ٢٣، ٢٥، ٧٧)','Students shuttle',1,[[45,370],[35,420],[45,483],[70,550],[120,610],[180,660],[210,700],[225,737],[240,780],[270,800],[300,803],[360,795],[435,781],[500,770],[535,750],[580,730],[620,685],[640,667]]),
+ bus('busfac','حافلة الأساتذة','Faculty shuttle',1,[[690,1010],[650,1000],[635,940],[635,900],[645,810],[660,760],[667,720],[650,680],[640,667]]),
+ bus('fem','حافلة الطالبات (مواقف المدارس و٩٠٠)','Female students shuttle',2,[[518,912],[535,895],[600,875],[635,850],[650,795],[680,760],[750,700],[800,672],[845,652]]),
+ bus('busemb','حافلة العوائل من مواقف القنصلية','Consulate lot families shuttle',2,[[1075,775],[1060,735],[1045,710],[1040,680],[1020,640],[960,615],[890,620],[845,652]]),
+ bus('bus303','حافلة الطلاب من محطة ٣٠٣','Students from station 303',2,[[245,182],[215,220],[210,270],[225,350],[260,420],[300,440],[345,450],[370,480],[395,550],[450,600],[510,655],[580,725],[625,760],[655,770],[690,755],[750,700],[800,672],[845,652]]),
+];
+T.lots['10']=offP([[565,22],[625,22],[625,60],[575,60]]);LOTMETA['10']={ar:'مواقف ١٠',en:'Parking 10',g:'fam'};
+T.lots['71']=offP([[45,205],[115,195],[125,230],[55,240]]);LOTMETA['71']={ar:'مواقف ٧١',en:'Parking 71',g:'sgl'};
+T.lots['74']=offP([[345,220],[392,215],[398,288],[352,292]]);LOTMETA['74']={ar:'مواقف إضافية ٧٤',en:'Extra parking 74',kind:'extra'};
+T.lots.VVIP=offP([[833,540],[873,537],[885,548],[860,600],[827,587]]);LOTMETA.VVIP={ar:'مواقف كبار الشخصيات (VVIP)',en:'VVIP parking',g:'vip'};
+T.lots.FAC=offP([[655,997],[705,997],[708,1025],[660,1025]]);LOTMETA.FAC={ar:'مواقف الأساتذة',en:'Faculty parking',g:'busfac'};
+T.lots.FAC2=offP([[718,995],[748,995],[750,1030],[720,1030]]);LOTMETA.FAC2={ar:'مواقف الأساتذة',en:'Faculty parking',g:'busfac'};
+LOTMETA.P1={...LOTMETA.P1,ar:'مواقف القنصلية (للعوائل)',en:'Consulate lot (families)',note:'منها حافلة بنفسجية إلى نقطة الملعب ٢'};
+LOTMETA.SCH={...LOTMETA.SCH,ar:'مواقف المدارس (للطالبات)',en:'School parking (female students)',note:'منها حافلة وردية إلى نقطة الملعب ٢'};
+LOTMETA.VIP={...LOTMETA.VIP,note:'جنوب الملعب، بين نقطة الملعب ١ ونقطة الملعب ٢'};
 // campus gates
 const CG=[
- {ar:'بوابة ١',en:'Gate 1',g:'fam',p:[706,1228]},
- {ar:'بوابة ٢',en:'Gate 2',g:'sgl',p:[128,295]},
- {ar:'بوابة ٣',en:'Gate 3',g:'vip',p:[972,726]},
+ {ar:'بوابة ١',en:'Gate 1',g:'fam',p:OFF([560,485])},
+ {ar:'بوابة ٢',en:'Gate 2',g:'sgl',p:OFF([40,65])},
+ {ar:'بوابة ٣',en:'Gate 3',g:'vip',p:OFF([835,515])},
  {ar:'بوابة ٥',en:'Gate 5',g:'fem',p:[1296,1004]},
  {ar:'بوابة وادي الظهران',en:'Dhahran Valley gate',g:'fac',p:[1302,1070]},
+ {ar:S1,en:'Stadium stop 1',g:'stop',p:OFF([640,667]),note:'نزول وركوب: العوائل (أزرق)، الطلاب (أخضر)، الأساتذة (برتقالي)'},
+ {ar:S2,en:'Stadium stop 2',g:'stop',p:OFF([845,652]),note:'نزول وركوب: الطالبات (وردي)، عوائل مواقف القنصلية (بنفسجي)، الطلاب من محطة ٣٠٣ (بني)'},
 ];
 return {G,T,LOTMETA,BUILD,CYL,ST,SG,CG,DECKS,ROADS};
 })();
@@ -250,9 +286,9 @@ const routesOf = m => T.routes[m];
 const groupsOf = m => [...new Set(routesOf(m).map(r=>r.g))];
 const visible = r => group==='all' || r.g===group;
 const centroid = p=>{let x=0,y=0;p.forEach(q=>{x+=q[0];y+=q[1]});return [x/p.length,y/p.length];};
-const lotColor = k=>{const m=LOTMETA[k]; if(k==='STADIUM')return '#E8DF7A'; if(m.kind==='staff')return '#F3BE7A'; if(m.kind==='yellow')return '#F4D03F'; if(m.kind==='orange')return '#E8743B'; return G[m.g].color;};
-const NOLABEL = ['ELD','DIS','59W','19B','VIP2','STADIUM'];
-function shortName(k){ if(k==='P1') return '1'; if(k==='SCH') return lang==='ar'?'مواقف المدارس':'School lot'; if(k==='EAST') return 'East Park'; if(k==='VIP') return 'VIP'; return k.replace('W','').replace('B','');}
+const lotColor = k=>{const m=LOTMETA[k]; if(k==='STADIUM')return '#E8DF7A'; if(m.kind==='staff')return '#F3BE7A'; if(m.kind==='yellow')return '#F4D03F'; if(m.kind==='orange')return '#E8743B'; if(m.kind==='extra')return '#3B3F7A'; return G[m.g].color;};
+const NOLABEL = ['ELD','DIS','59W','19B','VIP2','STADIUM','FAC2'];
+function shortName(k){ if(k==='P1') return lang==='ar'?'القنصلية':'Consulate'; if(k==='SCH') return lang==='ar'?'مواقف المدارس':'School lot'; if(k==='EAST') return 'East Park'; if(k==='VIP') return 'VIP'; if(k==='VVIP') return 'VVIP'; if(k==='FAC') return lang==='ar'?'الأساتذة':'Faculty'; return k.replace('W','').replace('B','');}
 function infoLot(k){const m=LOTMETA[k]; const o={...m,lot:k}; if(m.kind==='venue') o.kindText=u('venue'); if(m.kind==='staff') o.kindText=u('staff'); o.est=1; return o;}
 
 // lane offsets so two groups that share a road get two neat parallel lines instead of one on top of the other (map px)
@@ -304,9 +340,16 @@ function renderChrome(){
 }
 $('#tabs').onclick = e=>{const b=e.target.closest('button'); if(!b||b.dataset.m===mode) return; mode=b.dataset.m; if(group!=='all' && !groupsOf(mode).includes(group)) group='all'; update(true);};
 $('#chips').onclick = e=>{const b=e.target.closest('button'); if(!b) return; group=b.dataset.g; update(true);};
-$('#lang').onclick = ()=>{lang = lang==='ar'?'en':'ar'; $('#sheet').classList.remove('on'); update(false); relabel(); if($('#places').classList.contains('on')) renderPlaces();};
+$('#lang').onclick = ()=>{lang = lang==='ar'?'en':'ar'; showMyLot(); $('#sheet').classList.remove('on'); update(false); relabel(); if($('#places').classList.contains('on')) renderPlaces();};
 $('#sx').onclick = ()=>$('#sheet').classList.remove('on');
 
+const myLot=()=>{try{return localStorage.getItem('gc-my-lot')}catch(e){return null}};
+function busFor(k){const g=k==='P1'?'busemb':LOTMETA[k].g; const r=(T.routes.bus||[]).find(x=>x.g===g); return r?{g,stop:r.toAr,stopEn:r.toEn}:null;}
+function showMyLot(){const k=myLot(), box=$('#mycar'); if(!k||!LOTMETA[k]){box.style.display='none';return}
+  const b=busFor(k); box.style.display='flex';
+  box.innerHTML=`<span style="font-size:20px">🚗</span><span><b>${lang==='ar'?'سيارتك في':'Your car:'} ${L(LOTMETA[k])}</b><small>${b?(lang==='ar'?`للرجوع: الحافلة ${L(G[b.g])} من ${b.stop}`:`Back: ${L(G[b.g])} bus from ${b.stopEn}`):''}</small></span><button class="act" id="mcgo">${lang==='ar'?'الطريق':'Route'}</button><button class="ib" id="mcx" aria-label="${lang==='ar'?'امسح':'Clear'}" style="width:32px;height:32px">✕</button>`;
+  $('#mcgo').onclick=()=>{ if(b){mode='bus';group=b.g;update(true);} focusPlace({px:centroid(T.lots[k]),z:300,info:()=>infoLot(k)}); };
+  $('#mcx').onclick=()=>{try{localStorage.removeItem('gc-my-lot')}catch(e){} showMyLot();};}
 function openSheet(info){
   const s=$('#sheet'); const g = info.g && G[info.g]; const col = g?g.color:(info.color||'#053d22');
   const tg=$('#stag'); tg.textContent=''; tg.style.setProperty('--c',col); const i=document.createElement('i'); tg.append(i, document.createTextNode(info.kindText||(g?L(g):'')));
@@ -324,6 +367,9 @@ function openSheet(info){
       const b=document.createElement('button'); b.className='act'+(m!=='in'?' alt':''); b.textContent=u(m==='in'?'showIn':m==='out'?'showOut':'showBus');
       b.onclick=()=>{mode=m;group=info.g;update(true);s.classList.remove('on');}; acts.append(b);}
   }
+  if(info.lot && info.lot!=='STADIUM' && (info.g||LOTMETA[info.lot].g)){ const b=document.createElement('button'); b.className='act'; const mine=myLot()===info.lot;
+    b.textContent=mine?(lang==='ar'?'✓ سيارتك هنا':'✓ Your car is here'):(lang==='ar'?'🚗 سيارتي هنا (احفظ الموقف)':'🚗 My car is here (save)');
+    b.onclick=()=>{ try{localStorage.setItem('gc-my-lot',info.lot)}catch(e){} showMyLot(); s.classList.remove('on'); }; acts.prepend(b); }
   $('#se').textContent = (info.h||info.est)?u('est'):'';
   s.classList.add('on');
 }
@@ -378,7 +424,7 @@ function init2D(){
     routeG=el('g',{}); labelG=el('g',{});
     for(const g of SG){ const a=g.a*Math.PI/180, x=ST.c[0]+Math.cos(a)*ST.r, y=ST.c[1]+Math.sin(a)*ST.r; const col=g.k==='gate'?'#0E7A55':'#C0392B'; const c=el('circle',{cx:x,cy:y,r:6,fill:col,stroke:'#fff','stroke-width':2}); tap(c,()=>openSheet(sgInfo(g))); }
     for(const g of CG){ const c=el('circle',{cx:g.p[0],cy:g.p[1],r:9,fill:'#fff',stroke:G[g.g].color,'stroke-width':3}); tap(c,()=>openSheet({...g,kindText:L(G[g.g])})); txt(g.p[0],g.p[1]-14,L(g),{'font-size':15,fill:G[g.g].color}); }
-    for(const k in T.lots){ if(NOLABEL.includes(k)) continue; const c=centroid(T.lots[k]); txt(c[0],c[1]+5,shortName(k),{'font-size':13}); }
+    for(const k in T.lots){ if(NOLABEL.includes(k)) continue; const c=centroid(T.lots[k]); txt(c[0],c[1]+6,shortName(k),{'font-size':17}); }
     txt(ST.c[0],ST.c[1]+6,lang==='ar'?'الملعب':'Stadium',{'font-size':18});
     apply();
   }
@@ -390,6 +436,7 @@ function init2D(){
       el('polyline',{points:pts(p),fill:'none',stroke:'#fff','stroke-width':10,'stroke-linecap':'round','stroke-linejoin':'round'},routeG);
       const l=el('polyline',{points:pts(p),class:'r2d',stroke:G[r.g].color},routeG); l.style.pointerEvents='stroke'; tap(l,()=>openSheet(routeInfo(r)));
       const a=p[0], b=p[p.length-1];
+      {let acc=0;for(let i=1;i<p.length;i++){const dx=p[i][0]-p[i-1][0],dy=p[i][1]-p[i-1][1],L=Math.hypot(dx,dy);acc+=L;if(acc<70||!L)continue;acc=0;const mx=(p[i][0]+p[i-1][0])/2,my=(p[i][1]+p[i-1][1])/2,an=Math.atan2(dy,dx)*180/Math.PI;el('path',{d:'M-7 -6 L7 0 L-7 6 Z',fill:G[r.g].color,stroke:'#fff','stroke-width':1.5,transform:`translate(${mx} ${my}) rotate(${an})`,'pointer-events':'none'},routeG);}}
       el('circle',{cx:a[0],cy:a[1],r:6,fill:'#fff',stroke:G[r.g].color,'stroke-width':3},routeG);
       el('circle',{cx:b[0],cy:b[1],r:8,fill:G[r.g].color,stroke:'#fff','stroke-width':3},routeG);
       if(group!=='all') txt(b[0],b[1]-14,(lang==='ar'?'إلى ':'To ')+(lang==='ar'?r.toAr:r.toEn),{'font-size':13,fill:G[r.g].color},labelG);
@@ -512,10 +559,10 @@ async function init3D(){
   const fs=`varying float vD; uniform vec3 uCol; uniform float uT; uniform float uOp; void main(){ float s=fract((vD-uT*60.0)/38.0); float d=smoothstep(.0,.08,s)*(1.0-smoothstep(.32,.42,s)); vec3 c=mix(uCol,vec3(1.0),d*.55); gl_FragColor=vec4(c,uOp);
  #include <colorspace_fragment>
 }`;
-  let routeObjs=[], cars=[], endLabels=[];
+  let routeObjs=[], cars=[], chevs=[], endLabels=[]; const UPV=new THREE.Vector3(0,1,0);
   function disposeGroup(g){ g.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); }); g.clear(); }
   function buildRoutes(){
-    disposeGroup(routeGroup); routeObjs=[]; cars=[]; routePick=[];
+    disposeGroup(routeGroup); routeObjs=[]; cars=[]; chevs=[]; routePick=[];
     endLabels.forEach(l=>{ l.el.remove(); const i=labels.indexOf(l); if(i>=0) labels.splice(i,1); }); endLabels=[];
     const list=routesOf(mode);
     // draw dimmed routes first, selected on top
@@ -541,7 +588,7 @@ async function init3D(){
         // direction chevrons along the route
         const n=Math.max(1,Math.floor(len/140));
         for(let i=1;i<=n;i++){ const t=i/(n+1); const p=curve.getPointAt(t), tg=curve.getTangentAt(t);
-          const ch=new THREE.Mesh(new THREE.ConeGeometry(5.5,11,3),new THREE.MeshBasicMaterial({color:'#ffffff'})); ch.position.copy(p).add(new THREE.Vector3(0,6.5,0)); ch.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),tg); ch.renderOrder=5; routeGroup.add(ch); }
+          const ch=new THREE.Mesh(new THREE.ConeGeometry(7,15,3),new THREE.MeshBasicMaterial({color:'#ffffff'})); ch.position.copy(p).add(new THREE.Vector3(0,6.5,0)); ch.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),tg); ch.renderOrder=5; ch.userData={curve,len,off:t}; routeGroup.add(ch); chevs.push(ch); }
         const info=routeInfo(r); tube.userData.info=info; head.userData.info=info; routePick.push(tube,head);
         if(group!=='all'){ const l={k:'end',p:new THREE.Vector3(end.x,52,end.z),pri:8,txt:()=>(lang==='ar'?'إلى ':'To ')+(lang==='ar'?r.toAr:r.toEn),style:`--c:${G[r.g].color}`}; addLabel(l); endLabels.push(l); }
         const nc=Math.max(1,Math.round(len/300)); for(let i=0;i<nc;i++){ const car=new THREE.Mesh(new THREE.SphereGeometry(5.5,14,10),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.5})); car.userData={curve,len,off:i/nc}; routeGroup.add(car); cars.push(car);}
@@ -631,7 +678,8 @@ async function init3D(){
     const t=clock.getElapsedTime();
     if(fly){ const k=Math.min(1,(performance.now()-fly.s)/fly.d); const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; ctl.target.lerpVectors(fly.t0,fly.t1,e); cam.position.lerpVectors(fly.p0,fly.p1,e); if(k>=1) fly=null; }
     ctl.update(); clampTarget();
-    if(!reduce){ for(const r of routeObjs) r.mat.uniforms.uT.value=t; for(const c of cars){ const d=c.userData; const s=((t*70/d.len)+d.off)%1; c.position.copy(d.curve.getPointAt(s)); c.position.y=9; } }
+    if(!reduce){ for(const r of routeObjs) r.mat.uniforms.uT.value=t; for(const c of cars){ const d=c.userData; const s=((t*70/d.len)+d.off)%1; c.position.copy(d.curve.getPointAt(s)); c.position.y=9; }
+      for(const c of chevs){ const d=c.userData; const s=((t*45/d.len)+d.off)%1; c.position.copy(d.curve.getPointAt(s)); c.position.y=7.5; c.quaternion.setFromUnitVectors(UPV,d.curve.getTangentAt(s)); } }
     renderer.render(scene,cam); placeLabels();
     const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z); needle.style.transform=`rotate(${(az*180/Math.PI).toFixed(1)}deg)`;
     if(!fpsChecked){ frames++; const el=performance.now()-fpsT0; if(el>5000){ fpsChecked=true; const fps=frames*1000/el; if(fps<14) toast(u('slow'),[[u('yes'),()=>switchView(false)],[u('no'),null,1]]); } }
@@ -656,7 +704,7 @@ $('#lang').addEventListener('click', () => { if (parent !== window) parent.postM
   renderChrome(); showLayer();
   if(!is3D){ svg2d=init2D(); if(want!=='2d') toast(u('lite')); }
   else { try{ three=await init3D(); }catch(err){ console.error(err); is3D=false; showLayer(); svg2d=init2D(); } }
-  renderChrome(); $('#load').classList.add('off');
+  renderChrome(); $('#load').classList.add('off'); showMyLot();
 })();
 }
 </script>

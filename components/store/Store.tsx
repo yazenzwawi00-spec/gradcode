@@ -123,6 +123,7 @@ export default function Store({ grad, lang, onClose, focus }: { grad: Grad; lang
               {tickets > 0 && (
                 <div className="mt-6 w-full space-y-3 text-start">
                   <p className="text-sm font-bold">🎟️ {L('تذاكرك الإضافية', 'Your extra tickets')}</p>
+                  <button onClick={() => { onClose(); setTimeout(() => window.dispatchEvent(new Event('gc-open-seats')), 250); }} className="min-h-11 w-full rounded-xl bg-brand-700 text-sm font-bold text-white">{L('🏟️ احجز كراسي كل الضيوف جنب بعض', '🏟️ Book seats for all your guests together')}</button>
                   {Array.from({ length: tickets }, (_, k) => <Ticket key={k} name={L(`ضيف إضافي ${num(k + 1, lang)}`, `Extra guest ${k + 1}`)} no={`${order.no}-${k + 1}`} lang={lang} paid />)}
                 </div>
               )}

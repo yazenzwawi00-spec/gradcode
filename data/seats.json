@@ -1,0 +1,1145 @@
+{
+ "_about": "مقترح: أقسام المدرجات لحجز مقاعد أهل الخريج (تذكرتين مجانًا لكل خريج). السعات تقديرية من صور الاستاد، والإحداثيات بنفس إطار خريطة الاستاد (stadium-map-attendees). لازم تأكيد المنظمين.",
+ "frame": "stadium-map-attendees coordinates (0.139 m per unit), north stand at top",
+ "invitesPerGraduate": 2,
+ "bookingRules": [
+  "المقعدين جنب بعض في نفس الصف دائمًا",
+  "الأهل يحجزون في أقسام كلية خريجهم (الأقسام المفضلة بالترتيب)، وإذا امتلت ينتقلون للقسم اللي بعده",
+  "الصف 1 في S3 و S4 لذوي الإعاقة",
+  "صفوف المقصورة 1-6 في N3 و N4 محجوزة لكبار الضيوف",
+  "الخروج حسب موجة كلية الخريج، من بوابة القسم، إلى نقطة اللقاء بحرف الكلية"
+ ],
+ "gates": {
+  "g1": "البوابة 1 (الغربية)",
+  "g2": "البوابة 2 (الشمالية)",
+  "g3": "البوابة 3 (الشرقية)",
+  "g4": "البوابة 4 (الجنوبية)"
+ },
+ "busStops": {
+  "1": "جنوب غرب الملعب: العوائل (أزرق)، الطلاب (أخضر)، الأساتذة (برتقالي)",
+  "2": "جنوب شرق الملعب: الطالبات (وردي)، عوائل مواقف القنصلية (بنفسجي)، طلاب محطة 303 (بني)"
+ },
+ "colleges": {
+  "cep": {
+   "ar": "الهندسة والفيزياء",
+   "graduates": 624,
+   "familySeatsNeeded": 1248,
+   "exitWave": 1,
+   "meetingPoint": "أ",
+   "busStop": 1,
+   "preferredSections": [
+    "S1",
+    "S2",
+    "S3"
+   ]
+  },
+  "ccs": {
+   "ar": "الحوسبة والرياضيات",
+   "graduates": 606,
+   "familySeatsNeeded": 1212,
+   "exitWave": 2,
+   "meetingPoint": "ب",
+   "busStop": 1,
+   "preferredSections": [
+    "S3",
+    "S4",
+    "S5"
+   ]
+  },
+  "cbs": {
+   "ar": "إدارة الأعمال",
+   "graduates": 348,
+   "familySeatsNeeded": 696,
+   "exitWave": 3,
+   "meetingPoint": "ج",
+   "busStop": 1,
+   "preferredSections": [
+    "S5",
+    "S6"
+   ]
+  },
+  "cdb": {
+   "ar": "التصميم والبيئة العمرانية",
+   "graduates": 337,
+   "familySeatsNeeded": 674,
+   "exitWave": 4,
+   "meetingPoint": "د",
+   "busStop": 1,
+   "preferredSections": [
+    "N1",
+    "N2"
+   ]
+  },
+  "ccm": {
+   "ar": "الكيمياء والمواد",
+   "graduates": 277,
+   "familySeatsNeeded": 554,
+   "exitWave": 4,
+   "meetingPoint": "هـ",
+   "busStop": 1,
+   "preferredSections": [
+    "N2",
+    "N3"
+   ]
+  },
+  "cpg": {
+   "ar": "البترول وعلوم الأرض",
+   "graduates": 165,
+   "familySeatsNeeded": 330,
+   "exitWave": 4,
+   "meetingPoint": "و",
+   "busStop": 1,
+   "preferredSections": [
+    "N4",
+    "N3"
+   ]
+  },
+  "ffb": {
+   "ar": "الخريجات (بكالوريوس)",
+   "graduates": null,
+   "familySeatsNeeded": 1006,
+   "exitWave": 5,
+   "meetingPoint": "ز",
+   "busStop": 2,
+   "preferredSections": [
+    "N5",
+    "N6",
+    "E1"
+   ]
+  },
+  "ffg": {
+   "ar": "الخريجات (دراسات عليا)",
+   "graduates": null,
+   "familySeatsNeeded": 252,
+   "exitWave": 5,
+   "meetingPoint": "ز",
+   "busStop": 2,
+   "preferredSections": [
+    "N6",
+    "E1",
+    "E2"
+   ]
+  }
+ },
+ "sections": [
+  {
+   "id": "N1",
+   "stand": "north",
+   "ar": "المدرج الرئيسي 1",
+   "rows": 28,
+   "seatsPerRow": 24,
+   "poly": [
+    [
+     540,
+     -10
+    ],
+    [
+     628,
+     -10
+    ],
+    [
+     628,
+     140
+    ],
+    [
+     540,
+     140
+    ]
+   ],
+   "rowsFrom": "field",
+   "gate": "g1",
+   "reservedRows": [],
+   "reservedFor": null,
+   "bookable": true,
+   "accessibleRows": [],
+   "capacity": 672,
+   "bookableSeats": 672,
+   "colleges": [
+    "cdb"
+   ],
+   "exitWave": 4,
+   "gateAr": "البوابة 1 (الغربية)"
+  },
+  {
+   "id": "S1",
+   "stand": "south",
+   "ar": "المدرج الجنوبي 1",
+   "rows": 27,
+   "seatsPerRow": 24,
+   "poly": [
+    [
+     540,
+     740
+    ],
+    [
+     628,
+     740
+    ],
+    [
+     628,
+     890
+    ],
+    [
+     540,
+     890
+    ]
+   ],
+   "rowsFrom": "field",
+   "gate": "g4",
+   "accessibleRows": [],
+   "bookable": true,
+   "reservedRows": [],
+   "capacity": 648,
+   "bookableSeats": 648,
+   "colleges": [
+    "cep"
+   ],
+   "exitWave": 1,
+   "gateAr": "البوابة 4 (الجنوبية)"
+  },
+  {
+   "id": "N2",
+   "stand": "north",
+   "ar": "المدرج الرئيسي 2",
+   "rows": 28,
+   "seatsPerRow": 24,
+   "poly": [
+    [
+     628,
+     -10
+    ],
+    [
+     717,
+     -10
+    ],
+    [
+     717,
+     140
+    ],
+    [
+     628,
+     140
+    ]
+   ],
+   "rowsFrom": "field",
+   "gate": "g1",
+   "reservedRows": [],
+   "reservedFor": null,
+   "bookable": true,
+   "accessibleRows": [],
+   "capacity": 672,
+   "bookableSeats": 672,
+   "colleges": [
+    "cdb",
+    "ccm"
+   ],
+   "exitWave": 4,
+   "gateAr": "البوابة 1 (الغربية)"
+  },
+  {
+   "id": "S2",
+   "stand": "south",
+   "ar": "المدرج الجنوبي 2",
+   "rows": 27,
+   "seatsPerRow": 24,
+   "poly": [
+    [
+     628,
+     740
+    ],
+    [
+     717,
+     740
+    ],
+    [
+     717,
+     890
+    ],
+    [
+     628,
+     890
+    ]
+   ],
+   "rowsFrom": "field",
+   "gate": "g4",
+   "accessibleRows": [],
+   "bookable": true,
+   "reservedRows": [],
+   "capacity": 648,
+   "bookableSeats": 648,
+   "colleges": [
+    "cep"
+   ],
+   "exitWave": 1,
+   "gateAr": "البوابة 4 (الجنوبية)"
+  },
+  {
+   "id": "N3",
+   "stand": "north",
+   "ar": "المدرج الرئيسي 3",
+   "rows": 28,
+   "seatsPerRow": 24,
+   "poly": [
+    [
+     717,
+     -10
+    ],
+    [
+     805,
+     -10
+    ],
+    [
+     805,
+     140
+    ],
+    [
+     717,
+     140
+    ]
+   ],
+   "rowsFrom": "field",
+   "gate": "g1",
+   "reservedRows": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "reservedFor": "المقصورة (كبار الضيوف)",
+   "bookable": true,
+   "accessibleRows": [],
+   "capacity": 672,
+   "bookableSeats": 528,
+   "colleges": [
+    "ccm",
+    "cpg"
+   ],
+   "exitWave": 4,
+   "gateAr": "البوابة 1 (الغربية)"
+  },
+  {
+   "id": "S3",
+   "stand": "south",
+   "ar": "المدرج الجنوبي 3",
+   "rows": 27,
+   "seatsPerRow": 24,
+   "poly": [
+    [
+     717,
+     740
+    ],
+    [
+     805,
+     740
+    ],
+    [
+     805,
+     890
+    ],
+    [
+     717,
+     890
+    ]
+   ],
+   "rowsFrom": "field",
+   "gate": "g4",
+   "accessibleRows": [
+    1
+   ],
+   "bookable": true,
+   "reservedRows": [],
+   "capacity": 648,
+   "bookableSeats": 648,
+   "colleges": [
+    "cep",
+    "ccs"
+   ],
+   "exitWave": 1,
+   "gateAr": "البوابة 4 (الجنوبية)"
+  },
+  {
+   "id": "N4",
+   "stand": "north",
+   "ar": "المدرج الرئيسي 4",
+   "rows": 28,
+   "seatsPerRow": 24,
+   "poly": [
+    [
+     805,
+     -10
+    ],
+    [
+     893,
+     -10
+    ],
+    [
+     893,
+     140
+    ],
+    [
+     805,
+     140
+    ]
+   ],
+   "rowsFrom": "field",
+   "gate": "g2",
+   "reservedRows": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "reservedFor": "المقصورة (كبار الضيوف)",
+   "bookable": true,
+   "accessibleRows": [],
+   "capacity": 672,
+   "bookableSeats": 528,
+   "colleges": [
+    "cpg"
+   ],
+   "exitWave": 4,
+   "gateAr": "البوابة 2 (الشمالية)"
+  },
+  {
+   "id": "S4",
+   "stand": "south",
+   "ar": "المدرج الجنوبي 4",
+   "rows": 27,
+   "seatsPerRow": 24,
+   "poly": [
+    [
+     805,
+     740
+    ],
+    [
+     893,
+     740
+    ],
+    [
+     893,
+     890
+    ],
+    [
+     805,
+     890
+    ]
+   ],
+   "rowsFrom": "field",
+   "gate": "g4",
+   "accessibleRows": [
+    1
+   ],
+   "bookable": true,
+   "reservedRows": [],
+   "capacity": 648,
+   "bookableSeats": 648,
+   "colleges": [
+    "ccs"
+   ],
+   "exitWave": 2,
+   "gateAr": "البوابة 4 (الجنوبية)"
+  },
+  {
+   "id": "N5",
+   "stand": "north",
+   "ar": "المدرج الرئيسي 5",
+   "rows": 28,
+   "seatsPerRow": 24,
+   "poly": [
+    [
+     893,
+     -10
+    ],
+    [
+     982,
+     -10
+    ],
+    [
+     982,
+     140
+    ],
+    [
+     893,
+     140
+    ]
+   ],
+   "rowsFrom": "field",
+   "gate": "g2",
+   "reservedRows": [],
+   "reservedFor": null,
+   "bookable": true,
+   "accessibleRows": [],
+   "capacity": 672,
+   "bookableSeats": 672,
+   "colleges": [
+    "ffb"
+   ],
+   "exitWave": 5,
+   "gateAr": "البوابة 2 (الشمالية)"
+  },
+  {
+   "id": "S5",
+   "stand": "south",
+   "ar": "المدرج الجنوبي 5",
+   "rows": 27,
+   "seatsPerRow": 24,
+   "poly": [
+    [
+     893,
+     740
+    ],
+    [
+     982,
+     740
+    ],
+    [
+     982,
+     890
+    ],
+    [
+     893,
+     890
+    ]
+   ],
+   "rowsFrom": "field",
+   "gate": "g4",
+   "accessibleRows": [],
+   "bookable": true,
+   "reservedRows": [],
+   "capacity": 648,
+   "bookableSeats": 648,
+   "colleges": [
+    "ccs",
+    "cbs"
+   ],
+   "exitWave": 2,
+   "gateAr": "البوابة 4 (الجنوبية)"
+  },
+  {
+   "id": "N6",
+   "stand": "north",
+   "ar": "المدرج الرئيسي 6",
+   "rows": 28,
+   "seatsPerRow": 24,
+   "poly": [
+    [
+     982,
+     -10
+    ],
+    [
+     1070,
+     -10
+    ],
+    [
+     1070,
+     140
+    ],
+    [
+     982,
+     140
+    ]
+   ],
+   "rowsFrom": "field",
+   "gate": "g2",
+   "reservedRows": [],
+   "reservedFor": null,
+   "bookable": true,
+   "accessibleRows": [],
+   "capacity": 672,
+   "bookableSeats": 672,
+   "colleges": [
+    "ffb",
+    "ffg"
+   ],
+   "exitWave": 5,
+   "gateAr": "البوابة 2 (الشمالية)"
+  },
+  {
+   "id": "S6",
+   "stand": "south",
+   "ar": "المدرج الجنوبي 6",
+   "rows": 27,
+   "seatsPerRow": 24,
+   "poly": [
+    [
+     982,
+     740
+    ],
+    [
+     1070,
+     740
+    ],
+    [
+     1070,
+     890
+    ],
+    [
+     982,
+     890
+    ]
+   ],
+   "rowsFrom": "field",
+   "gate": "g4",
+   "accessibleRows": [],
+   "bookable": true,
+   "reservedRows": [],
+   "capacity": 648,
+   "bookableSeats": 648,
+   "colleges": [
+    "cbs"
+   ],
+   "exitWave": 3,
+   "gateAr": "البوابة 4 (الجنوبية)"
+  },
+  {
+   "id": "E1",
+   "stand": "east",
+   "ar": "المدرج الشرقي 1",
+   "rows": 20,
+   "seatsPerRow": 40,
+   "poly": [
+    [
+     1138,
+     -3
+    ],
+    [
+     1179,
+     6
+    ],
+    [
+     1218,
+     19
+    ],
+    [
+     1257,
+     35
+    ],
+    [
+     1293,
+     55
+    ],
+    [
+     1328,
+     78
+    ],
+    [
+     1360,
+     105
+    ],
+    [
+     1390,
+     134
+    ],
+    [
+     1417,
+     165
+    ],
+    [
+     1440,
+     200
+    ],
+    [
+     1461,
+     236
+    ],
+    [
+     1327,
+     304
+    ],
+    [
+     1314,
+     280
+    ],
+    [
+     1298,
+     257
+    ],
+    [
+     1280,
+     236
+    ],
+    [
+     1260,
+     216
+    ],
+    [
+     1238,
+     199
+    ],
+    [
+     1215,
+     183
+    ],
+    [
+     1191,
+     170
+    ],
+    [
+     1166,
+     159
+    ],
+    [
+     1139,
+     151
+    ],
+    [
+     1112,
+     145
+    ]
+   ],
+   "rowsFrom": "field",
+   "gate": "g3",
+   "bookable": true,
+   "reservedRows": [],
+   "accessibleRows": [],
+   "capacity": 800,
+   "bookableSeats": 800,
+   "colleges": [
+    "ffb",
+    "ffg"
+   ],
+   "exitWave": 5,
+   "gateAr": "البوابة 3 (الشرقية)"
+  },
+  {
+   "id": "E2",
+   "stand": "east",
+   "ar": "المدرج الشرقي 2",
+   "rows": 20,
+   "seatsPerRow": 40,
+   "poly": [
+    [
+     1461,
+     236
+    ],
+    [
+     1478,
+     274
+    ],
+    [
+     1492,
+     314
+    ],
+    [
+     1502,
+     356
+    ],
+    [
+     1508,
+     398
+    ],
+    [
+     1510,
+     440
+    ],
+    [
+     1508,
+     482
+    ],
+    [
+     1502,
+     524
+    ],
+    [
+     1492,
+     566
+    ],
+    [
+     1478,
+     606
+    ],
+    [
+     1461,
+     644
+    ],
+    [
+     1327,
+     576
+    ],
+    [
+     1339,
+     550
+    ],
+    [
+     1348,
+     524
+    ],
+    [
+     1355,
+     496
+    ],
+    [
+     1359,
+     468
+    ],
+    [
+     1360,
+     440
+    ],
+    [
+     1359,
+     412
+    ],
+    [
+     1355,
+     384
+    ],
+    [
+     1348,
+     356
+    ],
+    [
+     1339,
+     330
+    ],
+    [
+     1327,
+     304
+    ]
+   ],
+   "rowsFrom": "field",
+   "gate": "g3",
+   "bookable": true,
+   "reservedRows": [],
+   "accessibleRows": [],
+   "capacity": 800,
+   "bookableSeats": 800,
+   "colleges": [
+    "ffg"
+   ],
+   "exitWave": 5,
+   "gateAr": "البوابة 3 (الشرقية)"
+  },
+  {
+   "id": "E3",
+   "stand": "east",
+   "ar": "المدرج الشرقي 3",
+   "rows": 20,
+   "seatsPerRow": 40,
+   "poly": [
+    [
+     1461,
+     644
+    ],
+    [
+     1440,
+     680
+    ],
+    [
+     1417,
+     715
+    ],
+    [
+     1390,
+     746
+    ],
+    [
+     1360,
+     775
+    ],
+    [
+     1328,
+     802
+    ],
+    [
+     1293,
+     825
+    ],
+    [
+     1257,
+     845
+    ],
+    [
+     1218,
+     861
+    ],
+    [
+     1179,
+     874
+    ],
+    [
+     1138,
+     883
+    ],
+    [
+     1112,
+     735
+    ],
+    [
+     1139,
+     729
+    ],
+    [
+     1166,
+     721
+    ],
+    [
+     1191,
+     710
+    ],
+    [
+     1215,
+     697
+    ],
+    [
+     1238,
+     681
+    ],
+    [
+     1260,
+     664
+    ],
+    [
+     1280,
+     644
+    ],
+    [
+     1298,
+     623
+    ],
+    [
+     1314,
+     600
+    ],
+    [
+     1327,
+     576
+    ]
+   ],
+   "rowsFrom": "field",
+   "gate": "g3",
+   "bookable": true,
+   "reservedRows": [],
+   "accessibleRows": [],
+   "capacity": 800,
+   "bookableSeats": 800,
+   "colleges": [],
+   "exitWave": null,
+   "gateAr": "البوابة 3 (الشرقية)"
+  },
+  {
+   "id": "W1",
+   "stand": "west",
+   "ar": "المدرج الغربي 1",
+   "rows": 20,
+   "seatsPerRow": 40,
+   "poly": [
+    [
+     432,
+     883
+    ],
+    [
+     371,
+     868
+    ],
+    [
+     313,
+     844
+    ],
+    [
+     258,
+     813
+    ],
+    [
+     209,
+     774
+    ],
+    [
+     165,
+     729
+    ],
+    [
+     128,
+     678
+    ],
+    [
+     99,
+     623
+    ],
+    [
+     77,
+     564
+    ],
+    [
+     64,
+     503
+    ],
+    [
+     60,
+     440
+    ],
+    [
+     210,
+     440
+    ],
+    [
+     213,
+     482
+    ],
+    [
+     222,
+     523
+    ],
+    [
+     236,
+     562
+    ],
+    [
+     256,
+     599
+    ],
+    [
+     280,
+     633
+    ],
+    [
+     309,
+     663
+    ],
+    [
+     342,
+     689
+    ],
+    [
+     378,
+     710
+    ],
+    [
+     417,
+     725
+    ],
+    [
+     458,
+     735
+    ]
+   ],
+   "rowsFrom": "field",
+   "gate": "g1",
+   "bookable": false,
+   "why": "ورا المنصة، ما يشوف الحفل",
+   "reservedRows": [],
+   "accessibleRows": [],
+   "capacity": 800,
+   "bookableSeats": 0,
+   "colleges": [],
+   "exitWave": null,
+   "gateAr": "البوابة 1 (الغربية)"
+  },
+  {
+   "id": "W2",
+   "stand": "west",
+   "ar": "المدرج الغربي 2",
+   "rows": 20,
+   "seatsPerRow": 40,
+   "poly": [
+    [
+     60,
+     440
+    ],
+    [
+     64,
+     377
+    ],
+    [
+     77,
+     316
+    ],
+    [
+     99,
+     257
+    ],
+    [
+     128,
+     202
+    ],
+    [
+     165,
+     151
+    ],
+    [
+     209,
+     106
+    ],
+    [
+     258,
+     67
+    ],
+    [
+     313,
+     36
+    ],
+    [
+     371,
+     12
+    ],
+    [
+     432,
+     -3
+    ],
+    [
+     458,
+     145
+    ],
+    [
+     417,
+     155
+    ],
+    [
+     378,
+     170
+    ],
+    [
+     342,
+     191
+    ],
+    [
+     309,
+     217
+    ],
+    [
+     280,
+     247
+    ],
+    [
+     256,
+     281
+    ],
+    [
+     236,
+     318
+    ],
+    [
+     222,
+     357
+    ],
+    [
+     213,
+     398
+    ],
+    [
+     210,
+     440
+    ]
+   ],
+   "rowsFrom": "field",
+   "gate": "g1",
+   "bookable": false,
+   "why": "ورا المنصة، ما يشوف الحفل",
+   "reservedRows": [],
+   "accessibleRows": [],
+   "capacity": 800,
+   "bookableSeats": 0,
+   "colleges": [],
+   "exitWave": null,
+   "gateAr": "البوابة 1 (الغربية)"
+  }
+ ],
+ "totals": {
+  "bookableSeats": 10032,
+  "familySeatsNeeded": 5972
+ }
+}
