@@ -21,7 +21,7 @@ import { todaysStation } from '@/lib/journey';
 import { tx } from '@/lib/i18n';
 import { AnimatePresence } from 'motion/react';
 import { ArrowLeft, ArrowRight, Compass, GraduationCap, ListOrdered, Map as MapIcon, PlayCircle, Sparkles, Users, type LucideIcon } from 'lucide-react';
-import { LiveBanner, LiveStatus } from '../live/LiveBanner';
+import { LiveBanner, LiveHealthBar, LiveStatus } from '../live/LiveBanner';
 import type { PlacesDoc } from '../live/LiveControl';
 import type { ServicesDoc } from '../journey/Nearby';
 import { UniWordmark } from '../journey/GradId';
@@ -52,8 +52,8 @@ export default function Portal(p: PortalProps) {
   const [isDemo, setIsDemo] = useState(false);
   useEffect(() => { try { setIsDemo(!!localStorage.getItem('gc-demo')); } catch { /* blocked */ } }, []);
   const t = mkT(lang);
-  const { live, act } = useLive();
-  const banner = <LiveBanner live={live} lang={lang} />;
+  const { live, act, health, lastOk, retry } = useLive();
+  const banner = <><LiveHealthBar health={health} lastOk={lastOk} retry={retry} lang={lang} /><LiveBanner live={live} lang={lang} /></>;
   const [dateOverride, setDateOverride] = useState<string | null>(null);
   /** Graduate view: null = the simple guide; a station id = the detailed page opened on that station. */
   const [detail, setDetail] = useState<string | null>(null);
@@ -135,7 +135,7 @@ export default function Portal(p: PortalProps) {
   if (view === 'about') return <Shell {...shell} title={t('عن المشروع', 'About the project')} subtitle="GradCode · GradXthon"><About lang={lang} /></Shell>;
   if (view === 'visitor') return <Shell {...shell} title={t('بوابة الزوار', 'Visitors')}><VisitorPicker lang={lang} doc={p.visitors} onPick={(id) => go(id as View)} /></Shell>;
   if (view === 'family' || view === 'vip') {
-    return <Shell {...shell} title={view === 'family' ? t('دليل أهالي الخريجين', "Families' guide") : t('دليل ضيوف الشرف', 'Guests of honor guide')} subtitle={t('حفل تخرج الدفعة ٥٧', 'Batch 57 graduation')}>
+    return <Shell {...shell} trail={[t('الرئيسية', 'Home'), t('بوابة الزوار', 'Visitors')]} title={view === 'family' ? t('دليل أهالي الخريجين', "Families' guide") : t('دليل ضيوف الشرف', 'Guests of honor guide')} subtitle={t('حفل تخرج الدفعة ٥٧', 'Batch 57 graduation')}>
       <VisitorGuide lang={lang} doc={p.visitors} type={view} stadium={p.stadium} colleges={p.colleges} now={now} live={live} places={p.places} booklet={p.booklet} /></Shell>;
   }
   const sorted = [...p.stations].sort((a, b) => a.order - b.order);
@@ -144,10 +144,10 @@ export default function Portal(p: PortalProps) {
   const next: { label: string; v: View } | null = me?.account.role === 'GRAD' ? { label: t(`رحلتك اليوم: ${tx(today.station.title, 'ar')}`, `Today: ${tx(today.station.title, 'en')}`), v: 'journey' }
     : me?.account.role === 'ORGANIZER' ? { label: t('افتح لوحة التحكم المباشر', 'Open the live control panel'), v: 'team' }
     : null; // no guessed role: visitors pick one of the three equal doors below
-  return <>{introEl}<Home lang={lang} setLang={setLang} go={go} me={me} live={live} colleges={p.colleges} next={next} tryDemo={tryDemo} demoErr={demoErr} now={now} start={sorted.find((x) => x.view === 'stadium-march')?.opens_at ?? sorted[sorted.length - 1].opens_at} openFlow={() => setIntro(true)} openTour={() => setTour(true)} /></>;
+  return <>{introEl}<Home lang={lang} setLang={setLang} go={go} me={me} live={live} colleges={p.colleges} next={next} banner={banner} tryDemo={tryDemo} demoErr={demoErr} now={now} start={sorted.find((x) => x.view === 'stadium-march')?.opens_at ?? sorted[sorted.length - 1].opens_at} openFlow={() => setIntro(true)} openTour={() => setTour(true)} /></>;
 }
 
-function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour, now, start, tryDemo, demoErr }: { now: Date; start: string; tryDemo: (r: 'GRAD' | 'ORGANIZER') => void; demoErr: string; openFlow: () => void; openTour: () => void; lang: Lang; setLang: (l: Lang) => void; go: (v: View) => void; me: { account: Account } | null; live: import('@/lib/live').LiveState; colleges: CollegesDoc; next: { label: string; v: View } | null }) {
+function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour, now, start, tryDemo, demoErr, banner }: { banner: React.ReactNode; now: Date; start: string; tryDemo: (r: 'GRAD' | 'ORGANIZER') => void; demoErr: string; openFlow: () => void; openTour: () => void; lang: Lang; setLang: (l: Lang) => void; go: (v: View) => void; me: { account: Account } | null; live: import('@/lib/live').LiveState; colleges: CollegesDoc; next: { label: string; v: View } | null }) {
   const t = mkT(lang);
   const doors: { v: View; icon: LucideIcon; title: string; body: string }[] = [
     { v: me?.account.role === 'GRAD' ? 'journey' : 'grad', icon: GraduationCap, title: t('أنا خريج', "I'm a graduate"), body: t('رحلتك من الرداء حتى المنصة، خطوة بخطوة', 'Your journey from gown to stage, step by step') },
@@ -156,7 +156,7 @@ function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour,
   ];
   return (
     <div className="relative min-h-dvh overflow-hidden bg-brand-900 text-white">
-      <div className="relative z-10"><LiveBanner live={live} lang={lang} /></div>
+      <div className="relative z-10">{banner}</div>
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ background: 'radial-gradient(60% 40% at 50% 0%, #177782 0%, transparent 70%), radial-gradient(40% 30% at 90% 100%, #f0ba4f55 0%, transparent 70%)' }} />
       <div className="relative mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-10 pt-6">
         <div className="flex justify-end gap-2"><ThemeButton lang={lang} onDark /><LangButton lang={lang} setLang={setLang} onDark /></div>

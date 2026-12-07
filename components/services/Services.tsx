@@ -6,7 +6,6 @@ import StreamBox from '../live/StreamBox';
  * Everything here is a DEMO kept on this device; nothing is sent or paid.
  */
 import { motion } from 'motion/react';
-import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { num, type Lang } from '@/lib/i18n';
 import type { Grad } from '@/lib/personalize';
@@ -20,10 +19,13 @@ const write = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.st
 function Shell({ title, lang, onClose, children }: { title: string; lang: Lang; onClose: () => void; children: React.ReactNode }) {
   return (
     <motion.div role="dialog" aria-modal="true" aria-label={title} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[76] flex flex-col bg-sand-50">
-      <header className="flex items-center gap-2 border-b border-black/5 px-4 py-3">
-        <p className="flex-1 text-lg font-extrabold">{title}</p>
-        <span className="rounded-full bg-gold-100 px-2.5 py-1 text-[11px] font-bold text-ink-900">{lang === 'ar' ? 'تجريبي' : 'Demo'}</span>
-        <button onClick={onClose} aria-label={lang === 'ar' ? 'إغلاق' : 'Close'} className="grid size-10 place-items-center rounded-full bg-card ring-1 ring-black/5"><X className="size-5" /></button>
+      <header className="flex items-center gap-3 border-b border-black/5 px-4 py-3">
+        <button onClick={onClose} autoFocus className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-2xl bg-card px-3 text-sm font-bold shadow-sm ring-1 ring-black/5"><span aria-hidden>{lang === 'ar' ? '→' : '←'}</span>{lang === 'ar' ? 'رجوع' : 'Back'}</button>
+        <div className="min-w-0 flex-1">
+          <nav aria-label={lang === 'ar' ? 'أنت هنا' : 'You are here'} className="truncate text-xs text-ink-600">{lang === 'ar' ? 'الرئيسية › الخدمات ›' : 'Home › Services ›'}</nav>
+          <h1 className="truncate text-lg font-extrabold leading-tight">{title}</h1>
+        </div>
+        <span className="rounded-full bg-gold-100 px-2.5 py-1 text-xs font-bold text-ink-900">{lang === 'ar' ? 'تجريبي' : 'Demo'}</span>
       </header>
       <div className="mx-auto w-full max-w-lg flex-1 overflow-y-auto overscroll-contain px-4 pb-10 pt-4">{children}</div>
     </motion.div>

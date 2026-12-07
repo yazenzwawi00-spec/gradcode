@@ -3,7 +3,7 @@ import type { Lang } from './i18n';
 /** Ceremony phases, all in Riyadh time. Nothing says "live" before the ceremony actually starts. */
 export type Phase = 'upcoming' | 'doors' | 'live' | 'ended';
 
-export const DOORS_BEFORE_MS = 3 * 3_600_000; // doors open 5:00 PM for an 8:00 PM start
+export const DOORS_BEFORE_MS = 4 * 3_600_000; // gates open 4:00 PM for an 8:00 PM start (visitors.json agenda)
 export const LENGTH_MS = 2.5 * 3_600_000; // ends about 10:30 PM
 
 export function ceremonyPhase(now: Date | number, startIso: string): Phase {

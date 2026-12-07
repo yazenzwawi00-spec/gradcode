@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { tx, type Lang } from '@/lib/i18n';
 import type { LiveState } from '@/lib/live';
 import { ceremonyPhase, PHASE_TEXT, riyadhTime } from '@/lib/ceremony';
+import type { LiveHealth } from './useLive';
 import type { CollegesDoc } from '@/lib/stadium';
 
 const TONE = { info: 'bg-brand-600 text-white', warn: 'bg-gold-500 text-brand-900', urgent: 'bg-red-600 text-white' } as const;
@@ -44,6 +45,22 @@ export function LiveStatus({ live, lang, colleges, now, start }: { live: LiveSta
       <span className="text-xs text-white/70">{phase === 'upcoming' || !live.updated_at
         ? t(`بتوقيت الرياض · ${riyadhTime(now, 'ar')}`, `Riyadh time · ${riyadhTime(now, 'en')}`)
         : t(`آخر تحديث ${riyadhTime(live.updated_at, 'ar')} بتوقيت الرياض`, `Updated ${riyadhTime(live.updated_at, 'en')} Riyadh time`)}</span>
+    </div>
+  );
+}
+
+/** Says plainly when live info may be old (offline or server not answering), with the time of the last good update and a retry. */
+export function LiveHealthBar({ health, lastOk, retry, lang }: { health: LiveHealth; lastOk: number | null; retry: () => void; lang: Lang }) {
+  if (health !== 'offline' && health !== 'stale') return null;
+  const ar = lang === 'ar';
+  const when = lastOk ? riyadhTime(lastOk, lang) : null;
+  return (
+    <div role="status" className="bg-ink-900 text-white">
+      <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2 text-sm">
+        <span className="flex-1">{health === 'offline' ? (ar ? 'أنت غير متصل.' : 'You are offline.') : (ar ? 'ما قدرنا نحدّث المعلومات المباشرة.' : 'Could not refresh live info.')}{' '}
+          {when ? (ar ? `المعروض من آخر تحديث ${when}.` : `Showing the last update from ${when}.`) : ''}</span>
+        <button onClick={retry} className="min-h-10 shrink-0 rounded-xl bg-white px-3 text-sm font-bold text-ink-900">{ar ? 'حاول مرة ثانية' : 'Try again'}</button>
+      </div>
     </div>
   );
 }

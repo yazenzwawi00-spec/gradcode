@@ -36,19 +36,26 @@ export async function api<R = unknown>(path: string, body?: unknown): Promise<{ 
   }
 }
 
-export function Shell({ lang, setLang, onBack, title, subtitle, children, right, banner }: {
-  lang: Lang; setLang: (l: Lang) => void; onBack?: () => void; title: string; subtitle?: string; children: ReactNode; right?: ReactNode; banner?: ReactNode;
+/**
+ * Every inner page has the same header: a fixed Back button with its word, a "where am I" trail
+ * (e.g. Home › Visitors), the page title, and an optional line under it.
+ */
+export function Shell({ lang, setLang, onBack, title, subtitle, children, right, banner, trail }: {
+  lang: Lang; setLang: (l: Lang) => void; onBack?: () => void; title: string; subtitle?: string; children: ReactNode; right?: ReactNode; banner?: ReactNode; trail?: string[];
 }) {
+  const ar = lang === 'ar';
+  const path = trail ?? (onBack ? [ar ? 'الرئيسية' : 'Home'] : []);
   return (
     <div className="min-h-dvh">
       <header className="sticky top-0 z-30 border-b border-black/5 bg-sand-50/85 backdrop-blur">
         {banner}
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
-          {onBack ? <button onClick={onBack} aria-label={lang === 'ar' ? 'رجوع' : 'Back'} className="grid size-10 place-items-center rounded-2xl bg-card text-lg shadow-sm ring-1 ring-black/5">{lang === 'ar' ? '→' : '←'}</button>
+          {onBack ? <button onClick={onBack} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-2xl bg-card px-3 text-sm font-bold shadow-sm ring-1 ring-black/5"><span aria-hidden>{ar ? '→' : '←'}</span>{ar ? 'رجوع' : 'Back'}</button>
             : <span className="ltr:order-last"><UniMark className="h-10" /></span>}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-bold leading-tight">{title}</p>
-            {subtitle && <p className="truncate text-xs text-ink-600">{subtitle}</p>}
+            {path.length > 0 && <nav aria-label={ar ? 'أنت هنا' : 'You are here'} className="truncate text-xs text-ink-600">{path.join(' › ')} ›</nav>}
+            <h1 className="truncate text-lg font-bold leading-tight">{title}</h1>
+            {subtitle && <p className="truncate text-sm text-ink-600">{subtitle}</p>}
           </div>
           {right}
           <ThemeButton lang={lang} />

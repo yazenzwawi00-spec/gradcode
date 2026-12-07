@@ -618,7 +618,7 @@ function Sheet({ title, onClose, children, lang, reduce, top }: { title: string;
       initial={reduce ? { opacity: 0 } : { y: '100%' }} animate={reduce ? { opacity: 1 } : { y: 0 }} exit={reduce ? { opacity: 0 } : { y: '100%' }} transition={{ type: 'tween', duration: 0.25 }}
       className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[92dvh] w-full max-w-lg flex-col rounded-t-3xl bg-sand-50 shadow-2xl sm:bottom-6 sm:rounded-3xl">
       <div className="flex items-center gap-2 px-4 pb-2 pt-3">
-        <div className="min-w-0 flex-1">{top}<p className="truncate text-lg font-extrabold">{title}</p></div>
+        <div className="min-w-0 flex-1">{top}<h2 className="truncate text-lg font-extrabold">{title}</h2></div>
         <button autoFocus onClick={onClose} aria-label={lang === 'ar' ? 'إغلاق' : 'Close'} className="grid size-10 shrink-0 place-items-center rounded-full bg-card ring-1 ring-black/5"><X className="size-5" /></button>
       </div>
       <div className="overflow-y-auto px-4 pb-6">{children}</div>
