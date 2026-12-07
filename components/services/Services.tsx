@@ -1,4 +1,5 @@
 'use client';
+import StreamBox from '../live/StreamBox';
 /**
  * Ceremony-day services, one tap each from the home page:
  * live stream, special request, official ticket exchange (face value, no black market), and "where did I park?".
@@ -41,19 +42,9 @@ export default function Service({ id, grad, lang, now, ceremony, onClose }: { id
 type LFn = (a: string, e: string) => string;
 
 function Stream({ L, lang, now, ceremony }: { L: LFn; lang: Lang; now: Date; ceremony: string }) {
-  const live = now.getTime() >= Date.parse(ceremony) && now.getTime() < Date.parse(ceremony) + 3 * 3_600_000;
-  const mins = Math.max(0, Math.ceil((Date.parse(ceremony) - now.getTime()) / 60_000));
   return (<>
-    <div className="relative grid aspect-video place-items-center overflow-hidden rounded-3xl bg-brand-900 text-center text-white shadow-lg">
-      <div aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(60% 50% at 50% 0%, #177782 0%, transparent 70%)' }} />
-      <div className="relative px-6">
-        {live ? <p className="inline-flex items-center gap-2 rounded-full bg-[#c43c3c] px-3 py-1 text-sm font-bold"><span className="size-2 animate-pulse rounded-full bg-white" />{L('مباشر الحين', 'Live now')}</p>
-          : <p className="text-sm text-white/75">{mins > 1440 ? L(`البث يبدأ بعد ${num(Math.ceil(mins / 1440), lang)} يوم`, `Starts in ${Math.ceil(mins / 1440)} days`) : L(`البث يبدأ بعد ${num(mins, lang)} دقيقة`, `Starts in ${mins} minutes`)}</p>}
-        <p className="mt-2 text-xl font-extrabold">{L('حفل تخرج الدفعة ٥٧', 'Class of 57 ceremony')}</p>
-        <p className="text-sm text-white/75">{L('الخميس ١٥ أبريل · ٨:٠٠ م', 'Thu 15 April · 8:00 PM')}</p>
-      </div>
-    </div>
-    <p className="mt-3 text-sm leading-relaxed text-ink-600">{L('للي ما قدر يحضر، أو اللي قاعد بعيد عن المنصة. البث الرسمي ينعرض هنا وقت الحفل، وكاميرا المسيرة تبين لكم كليتكم وهي تمر.', 'For family who could not come or sit far from the stage. The official stream shows here during the ceremony, with a march camera so you see your college pass.')}</p>
+    <StreamBox lang={lang} now={now} start={ceremony} />
+    <p className="mt-3 text-base leading-relaxed text-ink-600">{L('للي ما قدر يحضر، أو اللي قاعد بعيد عن المنصة. البث الرسمي يظهر هنا وقت الحفل، وكاميرا المسيرة تبين لكم كليتكم وهي تمر.', 'For family who could not come or sit far from the stage. The official stream shows here during the ceremony, with a march camera so you see your college pass.')}</p>
   </>);
 }
 

@@ -62,7 +62,7 @@ export default function VisitorGuide(p: {
           {tab === 'guide' && <Guide {...p} />}
           {tab === 'find' && <FindGraduate lang={lang} colleges={p.colleges} stadium={p.stadium} live={p.live} list={p.booklet} />}
           {tab === 'map' && <Maps {...p} />}
-          {tab === 'live' && <Booklet lang={lang} list={p.booklet} colleges={p.colleges} live={p.live} />}
+          {tab === 'live' && <Booklet lang={lang} list={p.booklet} colleges={p.colleges} live={p.live} now={p.now} />}
         </motion.div>
       </AnimatePresence>
     </div>

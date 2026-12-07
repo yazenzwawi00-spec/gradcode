@@ -2,6 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { tx, type Lang } from '@/lib/i18n';
 import type { LiveState } from '@/lib/live';
+import { ceremonyPhase, PHASE_TEXT, riyadhTime } from '@/lib/ceremony';
 import type { CollegesDoc } from '@/lib/stadium';
 
 const TONE = { info: 'bg-brand-600 text-white', warn: 'bg-gold-500 text-brand-900', urgent: 'bg-red-600 text-white' } as const;
@@ -25,18 +26,24 @@ export function LiveBanner({ live, lang }: { live: LiveState; lang: Lang }) {
   );
 }
 
-/** One-line live status for the landing hero. */
-export function LiveStatus({ live, lang, colleges }: { live: LiveState; lang: Lang; colleges: CollegesDoc }) {
+/** One-line ceremony status for the landing hero. Says "in progress" only during the ceremony (Riyadh time). */
+export function LiveStatus({ live, lang, colleges, now, start }: { live: LiveState; lang: Lang; colleges: CollegesDoc; now: Date; start: string }) {
   const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
-  const onStage = live.on_stage ? live.on_stage.split(':') : null;
+  const phase = ceremonyPhase(now, start);
+  const onStage = phase === 'live' && live.on_stage ? live.on_stage.split(':') : null;
   const col = onStage ? colleges.colleges.find((c) => c.code === onStage[1]) : null;
   const grp = onStage ? colleges.march_groups.find((g) => g.id === onStage[0]) : null;
+  const dot = phase === 'live' ? 'bg-emerald-400' : phase === 'doors' ? 'bg-gold-400' : 'bg-white/50';
   return (
-    <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm ring-1 ring-white/20 backdrop-blur" aria-live="polite">
-      <span className="relative flex size-2.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-70" /><span className="relative inline-flex size-2.5 rounded-full bg-emerald-400" /></span>
-      {col && grp ? <span>{t('على المنصة الآن', 'On stage now')}: <b>{tx(col.name, lang)}</b> · {tx(grp.name, lang)}</span>
-        : live.broadcast ? <span>{live.broadcast.text}</span>
-        : <span>{t('مباشر · الحفل يسير حسب الجدول', 'Live · ceremony on schedule')}</span>}
+    <div className="inline-flex flex-col items-center gap-1" aria-live="polite">
+      <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm ring-1 ring-white/20 backdrop-blur">
+        <span className="relative flex size-2.5">{phase === 'live' && <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-70" />}<span className={`relative inline-flex size-2.5 rounded-full ${dot}`} /></span>
+        {col && grp ? <span>{t('على المنصة الآن', 'On stage now')}: <b>{tx(col.name, lang)}</b> · {tx(grp.name, lang)}</span>
+          : <span>{tx(PHASE_TEXT[phase], lang)}</span>}
+      </div>
+      <span className="text-xs text-white/70">{phase === 'upcoming' || !live.updated_at
+        ? t(`بتوقيت الرياض · ${riyadhTime(now, 'ar')}`, `Riyadh time · ${riyadhTime(now, 'en')}`)
+        : t(`آخر تحديث ${riyadhTime(live.updated_at, 'ar')} بتوقيت الرياض`, `Updated ${riyadhTime(live.updated_at, 'en')} Riyadh time`)}</span>
     </div>
   );
 }

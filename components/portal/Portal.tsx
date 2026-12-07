@@ -131,13 +131,11 @@ export default function Portal(p: PortalProps) {
   const today = { station: sorted[Math.max(0, todayIdx)] };
   const next: { label: string; v: View } | null = me?.account.role === 'GRAD' ? { label: t(`رحلتك اليوم: ${tx(today.station.title, 'ar')}`, `Today: ${tx(today.station.title, 'en')}`), v: 'journey' }
     : me?.account.role === 'ORGANIZER' ? { label: t('افتح لوحة التحكم المباشر', 'Open the live control panel'), v: 'team' }
-    : role === 'family' || role === 'vip' ? { label: role === 'family' ? t('تابع دليل الأهالي', "Continue the families' guide") : t('تابع دليل ضيوف الشرف', 'Continue the guests guide'), v: role }
-    : role === 'grad' || role === 'org' ? { label: role === 'grad' ? t('أكمل دخولك كخريج', 'Continue as a graduate') : t('أكمل دخولك كمنظم', 'Continue as an organizer'), v: role }
-    : null;
-  return <>{introEl}<Home lang={lang} setLang={setLang} go={go} me={me} live={live} colleges={p.colleges} next={next} openFlow={() => setIntro(true)} openTour={() => setTour(true)} /></>;
+    : null; // no guessed role: visitors pick one of the three equal doors below
+  return <>{introEl}<Home lang={lang} setLang={setLang} go={go} me={me} live={live} colleges={p.colleges} next={next} now={now} start={sorted.find((x) => x.view === 'stadium-march')?.opens_at ?? sorted[sorted.length - 1].opens_at} openFlow={() => setIntro(true)} openTour={() => setTour(true)} /></>;
 }
 
-function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour }: { openFlow: () => void; openTour: () => void; lang: Lang; setLang: (l: Lang) => void; go: (v: View) => void; me: { account: Account } | null; live: import('@/lib/live').LiveState; colleges: CollegesDoc; next: { label: string; v: View } | null }) {
+function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour, now, start }: { now: Date; start: string; openFlow: () => void; openTour: () => void; lang: Lang; setLang: (l: Lang) => void; go: (v: View) => void; me: { account: Account } | null; live: import('@/lib/live').LiveState; colleges: CollegesDoc; next: { label: string; v: View } | null }) {
   const t = mkT(lang);
   const doors: { v: View; icon: LucideIcon; title: string; body: string }[] = [
     { v: me?.account.role === 'GRAD' ? 'journey' : 'grad', icon: GraduationCap, title: t('أنا خريج', "I'm a graduate"), body: t('رحلتك من الرداء حتى المنصة، خطوة بخطوة', 'Your journey from gown to stage, step by step') },
@@ -155,7 +153,7 @@ function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour 
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="text-sm tracking-wide text-gold-400">{t('جامعة الملك فهد للبترول والمعادن', 'KFUPM')}</motion.p>
           <motion.h1 initial={{ y: 10 }} animate={{ y: 0 }} transition={{ delay: 0.2 }} className="mt-1 text-4xl font-bold">{t('حفل تخرج ٥٧', 'Graduation 57')}</motion.h1>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="mt-2 text-white/75">{t('الخميس ١٥ أبريل ٢٠٢٧ · ٨:٠٠ مساءً', 'Thursday 15 April 2027 · 8:00 PM')}</motion.p>
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="mt-4"><LiveStatus live={live} lang={lang} colleges={colleges} /></motion.div>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="mt-4"><LiveStatus live={live} lang={lang} colleges={colleges} now={now} start={start} /></motion.div>
         </div>
         {next && (
           <motion.button onClick={() => go(next.v)} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 }} whileTap={{ scale: 0.98 }}

@@ -4,31 +4,25 @@ import { nameIn } from '@/lib/en';
 import { num, tx, type Lang } from '@/lib/i18n';
 import type { LiveState } from '@/lib/live';
 import type { CollegesDoc } from '@/lib/stadium';
+import StreamBox from './StreamBox';
+import { ceremonyPhase, CEREMONY_START } from '@/lib/ceremony';
 
 export interface BookletEntry { name: string; college_code: string; major: string; major_en?: string; degree: string; degree_en?: string; seat_zone?: string; student_id?: string }
 
 /** Live broadcast placeholder for overflow guests + the digital graduates booklet. */
-export default function Booklet({ lang, list, colleges, live }: { lang: Lang; list: BookletEntry[]; colleges: CollegesDoc; live: LiveState }) {
+export default function Booklet({ lang, list, colleges, live, now }: { lang: Lang; list: BookletEntry[]; colleges: CollegesDoc; live: LiveState; now: Date }) {
   const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
   const [q, setQ] = useState('');
   const [col, setCol] = useState('');
   const norm = (s: string) => s.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
   const rows = useMemo(() => list.filter((g) => (!col || g.college_code === col) && (!q.trim() || norm(`${g.name} ${g.major} ${g.major_en ?? ''}`).includes(norm(q.trim())))), [list, q, col]);
-  const onStage = live.on_stage?.split(':')[1];
+  const onStage = ceremonyPhase(now, CEREMONY_START) === 'live' ? live.on_stage?.split(':')[1] : undefined;
   return (
     <div className="space-y-5">
       <section>
-        <div className="relative aspect-video overflow-hidden rounded-3xl bg-gradient-to-br from-brand-900 via-brand-800 to-black shadow-lg">
-          <div className="absolute inset-0 grid place-items-center">
-            <div className="text-center text-white">
-              <div className="mx-auto grid size-16 place-items-center rounded-full bg-white/15 text-3xl ring-1 ring-white/30">▶</div>
-              <p className="mt-3 font-semibold">{t('البث المباشر للحفل', 'Ceremony live stream')}</p>
-              <p className="text-sm text-white/70">{t('يبدأ الخميس ٨:٠٠ مساءً · لضيوف القاعات الإضافية', 'Starts Thursday 8:00 PM · for overflow guests')}</p>
-            </div>
-          </div>
-          <span className="absolute start-3 top-3 flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-1 text-xs font-bold text-white"><span className="size-2 animate-pulse rounded-full bg-card" />LIVE</span>
+        <StreamBox lang={lang} now={now}>
           {onStage && <span className="absolute bottom-3 start-3 rounded-full bg-black/50 px-3 py-1 text-xs text-white">{t('على المنصة', 'On stage')}: {tx(colleges.colleges.find((c) => c.code === onStage)?.name, lang)}</span>}
-        </div>
+        </StreamBox>
       </section>
       <section className="space-y-3">
         <h2 className="text-lg font-bold">📖 {t('كتيّب الخريجين', 'Graduates booklet')} <span className="text-sm font-normal text-ink-600">({num(rows.length, lang)})</span></h2>

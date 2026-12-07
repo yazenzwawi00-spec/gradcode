@@ -1,4 +1,5 @@
 'use client';
+import { ceremonyPhase } from '@/lib/ceremony';
 /**
  * Moments that make the journey feel personal:
  * - YearsIntro: "your journey at the university", entry year → graduation year, once per graduate.
@@ -121,7 +122,9 @@ export function TowerCountdown({ now, ceremony, lang, onTry, onLive }: { now: Da
         </div>
       </div>
       <div className="mt-3 flex gap-2">
-        {onLive && <button onClick={onLive} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#c43c3c] text-sm font-extrabold text-white"><span className="size-2 animate-pulse rounded-full bg-white" aria-hidden />{ar ? 'البث المباشر' : 'Live stream'}</button>}
+        {onLive && (ceremonyPhase(now, ceremony) === 'live'
+          ? <button onClick={onLive} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#c43c3c] text-sm font-extrabold text-white"><span className="size-2 animate-pulse rounded-full bg-white" aria-hidden />{ar ? 'الحفل جارٍ · شاهد البث' : 'On now · watch'}</button>
+          : <button onClick={onLive} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-white/15 text-sm font-extrabold text-white ring-1 ring-white/25">{ar ? 'البث · يبدأ وقت الحفل' : 'Stream · starts at the ceremony'}</button>)}
         {onTry && <button onClick={onTry} className="min-h-11 flex-1 rounded-xl bg-white/15 text-sm font-extrabold text-white">{ar ? '🎬 جرّب يوم الحفل' : '🎬 Preview the day'}</button>}
       </div>
     </div>
