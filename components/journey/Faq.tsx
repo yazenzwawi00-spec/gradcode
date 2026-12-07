@@ -9,11 +9,12 @@ const FAQ = (faqDoc as { faq: { tag: string; q: Text; a: Text }[] }).faq;
 const TAGS: Record<string, Text> = { tickets: { ar: 'التذاكر', en: 'Tickets' }, seats: { ar: 'الكراسي', en: 'Seats' }, march: { ar: 'المسيرة', en: 'March' }, exit: { ar: 'الطلعة', en: 'Leaving' }, parking: { ar: 'المواقف', en: 'Parking' }, store: { ar: 'المتجر', en: 'Store' }, rules: { ar: 'التعليمات والممنوعات', en: 'Rules' } };
 const norm = (s: string) => s.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ًٌٍَُِّْـ]/g, '');
 
-export default function Faq({ lang }: { lang: Lang }) {
+export default function Faq({ lang, extra = [] }: { lang: Lang; extra?: { q: string; a: string; at: string }[] }) {
   const ar = lang === 'ar';
   const [q, setQ] = useState('');
   const [tag, setTag] = useState<string | null>(null);
-  const list = useMemo(() => FAQ.filter((f) => (!tag || f.tag === tag) && (!q.trim() || norm(`${tx(f.q, lang)} ${tx(f.a, lang)}`).includes(norm(q.trim())))), [q, tag, lang]);
+  const all = useMemo(() => [...extra.map((x) => ({ tag: 'new', q: { ar: x.q, en: x.q } as Text, a: { ar: x.a, en: x.a } as Text })), ...FAQ], [extra]);
+  const list = useMemo(() => all.filter((f) => (!tag || f.tag === tag) && (!q.trim() || norm(`${tx(f.q, lang)} ${tx(f.a, lang)}`).includes(norm(q.trim())))), [all, q, tag, lang]);
   return (
     <section aria-labelledby="faq-h" className="mb-5">
       <h3 id="faq-h" className="font-extrabold">{ar ? 'أسئلة شائعة وتعليمات' : 'FAQ and rules'}</h3>

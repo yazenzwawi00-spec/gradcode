@@ -39,7 +39,9 @@ export interface JStation {
   /** The simple guide: one yes/no question, and what to tell the graduate for each answer. */
   /** Checklist: a short action-verb label, an emoji, before/during/after the ceremony, and (if the step can be skipped) the skip button text. */
   /** Checklist tasks (same order as steps): text with the tappable word in [brackets], a one-line how-to, and what the word does. */
-  tasks?: { text: Text; how?: Text; act?: { type: 'link' | 'map' | 'detail' | 'calendar' | 'form' | 'inbox' | 'image' | 'route' | 'video'; url?: string; form?: 'record' | 'size' | 'guests' | 'invite' } }[];
+  /** When the organizers last changed this step (YYYY-MM-DD), shown with `source` for trust. */
+  updated_at?: string;
+  tasks?: { text: Text; how?: Text; act?: { type: 'link' | 'map' | 'detail' | 'calendar' | 'form' | 'inbox' | 'image' | 'route' | 'video' | 'dress' | 'photo'; url?: string; form?: 'record' | 'size' | 'guests' | 'invite' } }[];
   label?: Text; icon?: string; stage?: 'before' | 'during' | 'after'; optional?: Text;
   ask?: { q: Text; yes: Text; no: Text; how?: { type: 'link' | 'map' | 'detail' | 'calendar'; label: Text; url?: string }[] };
 }

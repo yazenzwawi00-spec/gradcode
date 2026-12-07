@@ -146,7 +146,8 @@
             "form": "guests"
           }
         }
-      ]
+      ],
+      "updated_at": "2026-12-07"
     },
     {
       "id": "gown-appointment",
@@ -264,7 +265,8 @@
             "url": "https://dalil.kfupm.edu.sa"
           }
         }
-      ]
+      ],
+      "updated_at": "2026-12-07"
     },
     {
       "id": "gown-pickup",
@@ -382,8 +384,22 @@
             "ar": "لو المقاس ما ضبط، اطلب تبديله في نفس المكان.",
             "en": "If it does not fit, ask to swap it right there."
           }
+        },
+        {
+          "text": {
+            "ar": "شوف [وش تلبس يوم الحفل]",
+            "en": "See [what to wear on the day]"
+          },
+          "how": {
+            "ar": "الثوب أو العباية، الروب، القبعة والشرّابة، والحذاء.",
+            "en": "Thobe or abaya, gown, cap and tassel, shoes."
+          },
+          "act": {
+            "type": "dress"
+          }
         }
-      ]
+      ],
+      "updated_at": "2026-12-07"
     },
     {
       "id": "invitations",
@@ -504,7 +520,8 @@
             "type": "map"
           }
         }
-      ]
+      ],
+      "updated_at": "2026-12-07"
     },
     {
       "id": "rehearsal",
@@ -630,7 +647,8 @@
             "en": "Wear your normal clothes to the rehearsal."
           }
         }
-      ]
+      ],
+      "updated_at": "2026-12-07"
     },
     {
       "id": "parking",
@@ -765,7 +783,8 @@
             "type": "route"
           }
         }
-      ]
+      ],
+      "updated_at": "2026-12-07"
     },
     {
       "id": "buses",
@@ -897,7 +916,8 @@
             "type": "route"
           }
         }
-      ]
+      ],
+      "updated_at": "2026-12-07"
     },
     {
       "id": "route-to-gate",
@@ -1036,7 +1056,8 @@
             "type": "route"
           }
         }
-      ]
+      ],
+      "updated_at": "2026-12-07"
     },
     {
       "id": "seating",
@@ -1150,7 +1171,8 @@
             "en": "Your row and seat are shown above."
           }
         }
-      ]
+      ],
+      "updated_at": "2026-12-07"
     },
     {
       "id": "march",
@@ -1269,8 +1291,22 @@
           "act": {
             "type": "detail"
           }
+        },
+        {
+          "text": {
+            "ar": "شوف [وش تلبس يوم الحفل]",
+            "en": "See [what to wear on the day]"
+          },
+          "how": {
+            "ar": "الثوب أو العباية، الروب، القبعة والشرّابة، والحذاء.",
+            "en": "Thobe or abaya, gown, cap and tassel, shoes."
+          },
+          "act": {
+            "type": "dress"
+          }
         }
-      ]
+      ],
+      "updated_at": "2026-12-07"
     },
     {
       "id": "after",
@@ -1403,8 +1439,22 @@
           "act": {
             "type": "inbox"
           }
+        },
+        {
+          "text": {
+            "ar": "لاقِ [صورتك الرسمية] على المنصة",
+            "en": "Find [your official photo] on stage"
+          },
+          "how": {
+            "ar": "المصور الرسمي يرفع الصور مرتبة بالكلية خلال أيام.",
+            "en": "The official photographer uploads photos by college within days."
+          },
+          "act": {
+            "type": "photo"
+          }
         }
-      ]
+      ],
+      "updated_at": "2026-12-07"
     }
   ]
 }

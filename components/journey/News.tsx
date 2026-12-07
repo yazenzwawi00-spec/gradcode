@@ -6,7 +6,7 @@ import { tx, type Lang, type Text } from '@/lib/i18n';
 
 const DOC = linksDoc as { gallery_url: string; social: { id: string; icon: string; name: Text; url: string }[]; news: { at: string; title: Text; body: Text }[] };
 
-export default function News({ lang, now, ceremony, onSoon }: { lang: Lang; now: Date; ceremony: string; onSoon: (msg: string) => void }) {
+export default function News({ lang, now, ceremony, onSoon, extra = [] }: { lang: Lang; now: Date; ceremony: string; onSoon: (msg: string) => void; extra?: { title: string; body: string; at: string }[] }) {
   const ar = lang === 'ar';
   const L = (a: string, e: string) => (ar ? a : e);
   const fmt = (iso: string) => new Intl.DateTimeFormat(ar ? 'ar-SA-u-ca-gregory-nu-arab' : 'en-GB', { day: 'numeric', month: 'long' }).format(new Date(`${iso}T12:00:00+03:00`));
@@ -16,6 +16,13 @@ export default function News({ lang, now, ceremony, onSoon }: { lang: Lang; now:
     <section id="news" aria-labelledby="news-h" className="mt-8 scroll-mt-28">
       <h2 id="news-h" className="text-lg font-extrabold">{L('أخبار وروابط', 'News and links')}</h2>
       <ul className="mt-3 space-y-2">
+        {extra.map((n) => (
+          <li key={n.at} className="rounded-2xl bg-card p-3.5 shadow-sm ring-2 ring-gold-500/60">
+            <p className="text-[11px] font-semibold text-brand-700">{fmt(n.at.slice(0, 10))} · {L('من اللجنة المنظمة', 'From the organizers')}</p>
+            <p className="mt-0.5 font-bold leading-snug">{n.title}</p>
+            <p className="mt-0.5 text-sm text-ink-600">{n.body}</p>
+          </li>
+        ))}
         {[...DOC.news].reverse().map((n) => (
           <li key={n.at + tx(n.title, 'en')} className="rounded-2xl bg-card p-3.5 shadow-sm ring-1 ring-black/5">
             <p className="text-[11px] font-semibold text-brand-700">{fmt(n.at)} · {L('خبر تجريبي', 'Sample news')}</p>

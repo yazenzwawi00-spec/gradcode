@@ -1,0 +1,18 @@
+{
+  "_note": "SAMPLE dress code until the organizers confirm. Organizers edit this file; no code change needed.",
+  "male": [
+    { "icon": "shirt", "text": { "ar": "ثوب أبيض نظيف ومكوي", "en": "A clean, ironed white thobe" } },
+    { "icon": "crown", "text": { "ar": "شماغ أو غترة مع عقال", "en": "Shemagh or ghutra with agal" } },
+    { "icon": "gown", "text": { "ar": "روب التخرج فوق الثوب، مقفّل من قدّام", "en": "The graduation gown over the thobe, closed at the front" } },
+    { "icon": "cap", "text": { "ar": "القبعة فوق الشماغ، والشرّابة على اليمين", "en": "The cap over the shemagh, tassel on the right" } },
+    { "icon": "shoe", "text": { "ar": "جزمة سوداء رسمية، لا نعال رياضية", "en": "Formal black shoes, no sports sandals" } }
+  ],
+  "female": [
+    { "icon": "gown", "text": { "ar": "عباية التخرج مع الروب", "en": "The graduation abaya with the gown" } },
+    { "icon": "crown", "text": { "ar": "طرحة سادة بلون غامق", "en": "A plain dark headscarf" } },
+    { "icon": "cap", "text": { "ar": "القبعة مثبّتة، والشرّابة على اليمين", "en": "The cap pinned in place, tassel on the right" } },
+    { "icon": "shoe", "text": { "ar": "حذاء أسود مسطّح (المسيرة طويلة)", "en": "Flat black shoes (the march is long)" } }
+  ],
+  "tassel": { "ar": "الشرّابة على اليمين طول الحفل، وتنقلها لليسار بعد إعلان التخرج.", "en": "Keep the tassel on the right; move it to the left once graduation is announced." },
+  "avoid": { "ar": "لا تجيب شنط كبيرة، ولا كاميرا شخصية في منطقة المسيرة.", "en": "No large bags, and no personal camera in the march area." }
+}

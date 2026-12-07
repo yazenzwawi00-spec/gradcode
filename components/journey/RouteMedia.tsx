@@ -1,6 +1,10 @@
 'use client';
 /** Media made in the maps thread: the graduate's timed ceremony-day route, the exit-plan video, and 3D step icons. */
 import { useState } from 'react';
+import dressDoc from '@/data/dress.json';
+import linksDoc from '@/data/links.json';
+import { Camera, Footprints, GraduationCap, Crown, Shirt, Info, type LucideIcon } from 'lucide-react';
+
 import type { Lang } from '@/lib/i18n';
 import type { Grad } from '@/lib/personalize';
 
@@ -37,4 +41,45 @@ export function StepIcon({ id, emoji }: { id: string; emoji?: string }) {
   const [bad, setBad] = useState(false);
   if (bad) return <span aria-hidden className="text-base">{emoji}</span>;
   return <img src={`step-icons/${id}-96.webp`} srcSet={`step-icons/${id}-96.webp 1x, step-icons/${id}-192.webp 2x`} alt="" aria-hidden width={40} height={40} loading="lazy" onError={() => setBad(true)} className="size-10 -my-1.5 object-contain" />;
+}
+
+/** What to wear on the day, with pictures, for the graduate's gender (data/dress.json). */
+const DRESS_ICON: Record<string, LucideIcon> = { shirt: Shirt, crown: Crown, gown: Shirt, cap: GraduationCap, shoe: Footprints };
+export function DressCode({ female, lang }: { female: boolean; lang: Lang }) {
+  const ar = lang === 'ar';
+  const d = dressDoc as { male: { icon: string; text: { ar: string; en: string } }[]; female: { icon: string; text: { ar: string; en: string } }[]; tassel: { ar: string; en: string }; avoid: { ar: string; en: string } };
+  const items = female ? d.female : d.male;
+  return (
+    <div className="mt-3 rounded-2xl bg-card p-3.5 ring-1 ring-black/10">
+      <p className="text-sm font-extrabold">{ar ? (female ? 'لبس الخريجة يوم الحفل' : 'لبس الخريج يوم الحفل') : 'What to wear on the day'}</p>
+      <ul className="mt-2 grid grid-cols-2 gap-2">
+        {items.map((x) => { const I = DRESS_ICON[x.icon] ?? Shirt; return (
+          <li key={x.text.en} className="flex flex-col items-center gap-1.5 rounded-xl bg-brand-50 p-2.5 text-center">
+            <I className={`size-8 text-brand-700 ${x.icon === 'gown' ? 'fill-brand-700/20' : ''}`} aria-hidden strokeWidth={1.6} />
+            <span className="text-xs font-semibold leading-snug">{ar ? x.text.ar : x.text.en}</span>
+          </li>
+        ); })}
+      </ul>
+      <p className="mt-2.5 flex gap-1.5 text-xs text-ink-600"><GraduationCap className="size-4 shrink-0 text-brand-700" aria-hidden />{ar ? d.tassel.ar : d.tassel.en}</p>
+      <p className="mt-1 flex gap-1.5 text-xs text-ink-600"><Info className="size-4 shrink-0 text-brand-700" aria-hidden />{ar ? d.avoid.ar : d.avoid.en}</p>
+      <p className="mt-1.5 text-[11px] text-ink-400">{ar ? 'تعليمات تجريبية حتى تعتمدها اللجنة.' : 'Sample guidance until the committee confirms.'}</p>
+    </div>
+  );
+}
+
+/** After the ceremony: find your photo on stage in the official album, by college and march order. */
+export function OfficialPhoto({ grad, lang }: { grad: Grad; lang: Lang }) {
+  const ar = lang === 'ar';
+  const url = (linksDoc as { gallery_url: string }).gallery_url;
+  const tag = `${grad.college_code}-${String((grad as { college_order_in_march?: number }).college_order_in_march ?? '')}`;
+  return (
+    <div className="mt-3 rounded-2xl bg-card p-3.5 ring-1 ring-black/10">
+      <p className="flex items-center gap-2 text-sm font-extrabold"><Camera className="size-5 text-brand-700" aria-hidden />{ar ? 'صورتك الرسمية على المنصة' : 'Your official photo on stage'}</p>
+      <p className="mt-1 text-xs text-ink-600">{ar ? 'المصور الرسمي يرفع الصور خلال أيام من الحفل، مرتبة بالكلية. دوّر بمجلد كليتك:' : 'The official photographer uploads photos within days, sorted by college. Look in your college folder:'}</p>
+      <p className="mt-2 rounded-lg bg-brand-50 px-3 py-2 text-center font-mono text-sm font-bold" dir="ltr">{tag}</p>
+      {url
+        ? <a href={url} target="_blank" rel="noopener noreferrer" className="mt-2 flex min-h-11 items-center justify-center rounded-xl bg-brand-700 text-sm font-extrabold text-white">{ar ? 'افتح ألبوم الحفل' : 'Open the ceremony album'}</a>
+        : <p className="mt-2 text-center text-xs font-semibold text-ink-600">{ar ? 'الألبوم ينفتح بعد الحفل، ونرسل لك رسالة أول ما يجهز.' : 'The album opens after the ceremony; we will message you.'}</p>}
+    </div>
+  );
 }

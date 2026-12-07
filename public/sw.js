@@ -11,7 +11,7 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
   // Accounts and chat must never be served stale.
   if (url.pathname.startsWith('/api/portal')) return;
-  const isAsset = url.pathname.startsWith('/_next/static/') || /\.(png|svg|woff2?)$/.test(url.pathname);
+  const isAsset = url.pathname.startsWith('/_next/static/') || /\.(png|svg|jpe?g|webp|woff2?)$/.test(url.pathname);
   if (isAsset) {
     e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; })));
     return;

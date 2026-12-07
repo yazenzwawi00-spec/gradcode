@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyLive, EMPTY_LIVE } from '../lib/live';
+import { applyLive, EMPTY_LIVE, withDates } from '../lib/live';
 import { marchQueue, myTurn } from '../lib/march';
 import { colleges } from '../server/data/files';
 import * as portal from '../server/services/portal';
@@ -60,5 +60,25 @@ describe('announcements history', () => {
     expect(s.broadcast?.text).toBe('Starting in 10 minutes');
     expect(s.messages.map((m) => m.text)).toEqual(['Starting in 10 minutes', 'Gate 3 is busy']);
     expect(new Set(s.messages.map((m) => m.id)).size).toBe(2);
+  });
+});
+
+describe('content editor (organizer edits without code)', () => {
+  it('changes a step date and the journey reads it', () => {
+    const s = applyLive(EMPTY_LIVE, { type: 'set_dates', station: 'rehearsal', opens_at: '2027-04-13T20:00:00+03:00', closes_at: '2027-04-13T23:00:00+03:00' });
+    const out = withDates([{ id: 'rehearsal', opens_at: '2027-04-14T20:30:00+03:00', closes_at: '2027-04-14T22:30:00+03:00', updated_at: '2026-12-01' as string | undefined }], s.content);
+    expect(out[0].opens_at).toBe('2027-04-13T17:00:00.000Z');
+    expect(out[0].updated_at).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+  it('ignores a step that closes before it opens', () => {
+    const s = applyLive(EMPTY_LIVE, { type: 'set_dates', station: 'rehearsal', opens_at: '2027-04-14T23:00:00+03:00', closes_at: '2027-04-14T20:00:00+03:00' });
+    expect(s.content?.dates.rehearsal).toBeUndefined();
+  });
+  it('adds and removes news and FAQ', () => {
+    let s = applyLive(EMPTY_LIVE, { type: 'add_news', title: 'Rehearsal moved', body: 'It is now on Tuesday.' });
+    s = applyLive(s, { type: 'add_faq', q: 'Can I bring flowers?', a: 'Yes, small bouquets.' });
+    expect(s.content?.news).toHaveLength(1); expect(s.content?.faq).toHaveLength(1);
+    s = applyLive(s, { type: 'remove_content', kind: 'news', at: s.content!.news[0].at });
+    expect(s.content?.news).toHaveLength(0);
   });
 });

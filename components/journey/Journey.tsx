@@ -15,6 +15,7 @@ import DatePreview from './DatePreview';
 import ThemeButton from '../ui/ThemeButton';
 import CampusMap, { useMapLang } from '../live/CampusMap';
 import GradLiveCard from '../live/GradLiveCard';
+import GradCard from '../live/GradCard';
 import StagesPanel, { opensLabel } from './StagesPanel';
 import { ListChecks, Lock, LogOut, X } from 'lucide-react';
 import { LiveBanner } from '../live/LiveBanner';
@@ -38,6 +39,7 @@ export default function Journey(p: JourneyProps) {
   const [lang, setLang] = useState<Lang>('ar');
   useMapLang(setLang);
   const [who, setWho] = useState<Who>(null);
+  const [congrats, setCongrats] = useState(false);
   const [ready, setReady] = useState(false);
   const [preview, setPreview] = useState<string | null>(p.initialDate);
   const [clock, setClock] = useState(() => new Date(p.serverNow));
@@ -208,6 +210,12 @@ export default function Journey(p: JourneyProps) {
             <p className="mt-2 whitespace-pre-wrap text-lg font-bold leading-relaxed">{familyNote}</p>
           </section>
         )}
+        {p.family && grad && (
+          <button onClick={() => setCongrats(true)} className="mb-4 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-gold-500 text-base font-extrabold text-brand-900 shadow-sm">
+            🎉 {lang === 'ar' ? `اصنع بطاقة تهنئة لـ${grad.name.split(' ')[0]}` : `Make a congratulation card for ${nameIn(grad.name, 'en').split(' ')[0]}`}
+          </button>
+        )}
+        {congrats && grad && <GradCard grad={grad} lang={lang} congrats onClose={() => setCongrats(false)} />}
         {p.live && grad && <GradLiveCard grad={grad} live={p.live} colleges={p.colleges} lang={lang} stationTitle={tx(stations[today.index]?.title, lang)} family={p.family} now={now} />}
         {today.phase === 'finished' && idx === today.index && (
           <p className="mb-3 rounded-2xl bg-gold-100 px-4 py-2.5 text-sm text-ink-900">

@@ -27,8 +27,9 @@ import { Stats, CapToss, TowerCountdown, YearsIntro } from './Milestones';
 import Store from '../store/Store';
 import Faq from './Faq';
 import News from './News';
+import OfflinePack from './OfflinePack';
 type Tab = 'home' | 'news' | 'services' | 'nearby' | 'stats';
-import { ExitVideo, GradRoute, StepIcon, isFemale } from './RouteMedia';
+import { DressCode, ExitVideo, GradRoute, OfficialPhoto, StepIcon, isFemale } from './RouteMedia';
 import SeatPicker from '../tickets/SeatPicker';
 import Service, { ticketWallet, type ServiceId } from '../services/Services';
 import TaskForm from './TaskForm';
@@ -38,7 +39,7 @@ import GradId, { UniMark } from './GradId';
 import { NearbyPanel, NearbyStrip, type ServicesDoc } from './Nearby';
 import type { PlacesDoc } from '../live/LiveControl';
 import type { StadiumDoc } from '@/lib/stadium';
-import { EMPTY_LIVE } from '@/lib/live';
+import { EMPTY_LIVE, withDates } from '@/lib/live';
 import { CeremonyHero, Confetti, TodayCard, isCeremonyDay } from './TodayCard';
 import { buildICS, stationState, todaysStation, type JStation } from '@/lib/journey';
 import { num, tx, type Lang, type Text } from '@/lib/i18n';
@@ -78,7 +79,7 @@ export default function GuidedJourney(p: {
   const [clock, setClock] = useState(() => new Date(p.serverNow));
   useEffect(() => { setClock(new Date()); const t = setInterval(() => setClock(new Date()), 30_000); return () => clearInterval(t); }, []);
   const now = useMemo(() => (p.preview ? new Date(p.preview) : clock), [p.preview, clock]);
-  const stations = useMemo(() => [...p.stations].sort((a, b) => a.order - b.order), [p.stations]);
+  const stations = useMemo(() => withDates([...p.stations], p.live?.content).sort((a, b) => a.order - b.order), [p.stations, p.live?.content]);
   const n = stations.length;
   const today = useMemo(() => todaysStation(stations, now), [stations, now]);
   const finished = useFinished(stations, now);
@@ -326,6 +327,7 @@ export default function GuidedJourney(p: {
             </button>
           ))}
         </div>
+        <OfflinePack lang={lang} />
         <div className="h-8" />
         <ol className="relative">
           <li className="grid grid-cols-[1fr_56px_1fr] items-end">
@@ -431,7 +433,7 @@ export default function GuidedJourney(p: {
           </div>
         </section>}
         {tab === 'nearby' && <NearbyStrip doc={p.services} lang={lang} onOpen={setNearby} />}
-        {tab === 'news' && <News lang={lang} now={now} ceremony={ceremony} onSoon={(m) => say(m)} />}
+        {tab === 'news' && <News lang={lang} now={now} ceremony={ceremony} extra={p.live?.content?.news} onSoon={(m) => say(m)} />}
         {tab === 'stats' && <Stats lang={lang} college={grad.college_code} />}
       </main>
 
@@ -469,7 +471,7 @@ export default function GuidedJourney(p: {
       <AnimatePresence>
         {help && (
           <Sheet onClose={() => setHelp(false)} title={L('تحتاج مساعدة؟', 'Need help?')} lang={lang} reduce={!!reduce}>
-            <Faq lang={lang} />
+            <Faq lang={lang} extra={p.live?.content?.faq} />
             <h3 className="font-extrabold">{L('تكلّم مع أحد', 'Talk to someone')}</h3>
             <p className="text-sm text-ink-600">{L('هنا تلاقي مين تكلّم، ووين تجيك إيميلات التخرج.', 'Who to contact, and where graduation emails arrive.')}</p>
             <ul className="mt-3 space-y-2">
@@ -672,7 +674,7 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
   const tasks = s.tasks ?? s.steps.map((x) => ({ text: x, how: undefined, act: undefined }));
   const runAct = (k: number) => {
     const a = tasks[k]?.act; if (!a) return;
-    if (a.type === 'form' || a.type === 'image' || a.type === 'route' || a.type === 'video') { setForm(form === k ? null : k); return; }
+    if (a.type === 'form' || a.type === 'image' || a.type === 'route' || a.type === 'video' || a.type === 'dress' || a.type === 'photo') { setForm(form === k ? null : k); return; }
     if (a.type === 'link' && a.url) openUrl(a.url);
     else if (a.type === 'map') onMap();
     else if (a.type === 'inbox') onInbox();
@@ -735,6 +737,8 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
               )}
               {form === k && task.act?.type === 'route' && <GradRoute female={isFemale(grad)} lang={lang} />}
               {form === k && task.act?.type === 'video' && <ExitVideo lang={lang} />}
+              {form === k && task.act?.type === 'dress' && <DressCode female={isFemale(grad)} lang={lang} />}
+              {form === k && task.act?.type === 'photo' && <OfficialPhoto grad={grad} lang={lang} />}
               {form === k && task.act?.form && (
                 <TaskForm kind={task.act.form} grad={grad} lang={lang} onDone={() => { tickOn(k); setForm(null); }} />
               )}
@@ -760,6 +764,10 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
         <button onClick={onDetails} className="mx-auto mt-1 flex min-h-10 items-center px-3 text-xs font-semibold text-ink-600 underline-offset-4 hover:underline">
           {L('كل التفاصيل', 'All details')}{s.view?.startsWith('stadium') ? L(' والاستاد', ' and stadium') : s.view === 'map' ? L(' والخريطة', ' and map') : ''} {ar ? '←' : '→'}
         </button>
+        {(s.updated_at || s.source) && <p className="mt-1 text-center text-[11px] text-ink-600">
+          {s.updated_at && L(`آخر تحديث: ${new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-arab', { day: 'numeric', month: 'long' }).format(new Date(`${s.updated_at}T12:00:00+03:00`))}`, `Last updated: ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' }).format(new Date(`${s.updated_at}T12:00:00+03:00`))}`)}
+          {s.updated_at && s.source ? ' · ' : ''}{s.source && L(`المصدر: ${tx(s.source, 'ar')}`, `Source: ${tx(s.source, 'en')}`)}
+        </p>}
       </div>
     </Sheet>
   );

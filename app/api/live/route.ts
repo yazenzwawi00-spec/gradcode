@@ -20,10 +20,17 @@ const Action = z.discriminatedUnion('type', [
   z.object({ type: z.literal('crowd'), place: z.string().max(20), level: Level }),
   z.object({ type: z.literal('checkin'), delta: z.number().int().min(-50).max(50) }),
   z.object({ type: z.literal('exit_wave'), n: z.number().int().min(0).max(5) }),
+  z.object({ type: z.literal('set_dates'), station: z.string().regex(/^[a-z-]{2,30}$/), opens_at: z.string().datetime({ offset: true }), closes_at: z.string().datetime({ offset: true }) }),
+  z.object({ type: z.literal('reset_dates'), station: z.string().regex(/^[a-z-]{2,30}$/) }),
+  z.object({ type: z.literal('add_faq'), q: z.string().trim().min(5).max(160), a: z.string().trim().min(5).max(600) }),
+  z.object({ type: z.literal('add_news'), title: z.string().trim().min(5).max(120), body: z.string().trim().min(5).max(400) }),
+  z.object({ type: z.literal('remove_content'), kind: z.enum(['faq', 'news']), at: z.string().max(40) }),
   z.object({ type: z.literal('reset') }),
 ]);
 
 export const POST = portalRoute({ auth: true, rate: 120 }, async ({ account, json }) => {
   if (account!.role !== 'ORGANIZER') throw new AppError(403, 'FORBIDDEN', 'Organizers only');
-  return updateLive(account!, parse(Action, await json()));
+  const action = parse(Action, await json());
+  if (action.type === 'set_dates' && Date.parse(action.opens_at) >= Date.parse(action.closes_at)) throw new AppError(400, 'VALIDATION', 'The step must open before it closes');
+  return updateLive(account!, action);
 });

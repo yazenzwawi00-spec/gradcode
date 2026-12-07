@@ -1,6 +1,7 @@
 'use client';
 import { AnimatePresence, motion } from 'motion/react';
 import { ExitVideo } from '../journey/RouteMedia';
+import GuestChecklist from './GuestChecklist';
 import { useState } from 'react';
 import { EXIT_WAVES, type LiveState } from '@/lib/live';
 import CrowdMap from '../live/CrowdMap';
@@ -83,6 +84,8 @@ function Guide({ lang, doc, type, now, live }: { lang: Lang; doc: VisitorsDoc; t
           <span className="rounded-full bg-gold-500 px-3 py-1 text-sm font-semibold text-brand-900">⏰ {t('ادخل قبل ٧:٠٠ م', 'Enter before 7:00 PM')}</span>
         </div>
       </div>
+
+      {type === 'family' && <GuestChecklist lang={lang} />}
 
       <section aria-labelledby="map-h">
         <h2 id="map-h" className="mb-2 text-lg font-bold">{t('خريطة الاستاد والزونات', 'Stadium map and zones')}</h2>

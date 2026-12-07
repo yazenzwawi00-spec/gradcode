@@ -1,3 +1,5 @@
+'use client';
+import { useEffect, useState } from 'react';
 /**
  * A guest ticket: name, ticket number and a barcode the gate scans once.
  * The barcode here is drawn from the ticket number for the demo (all data is fictional); the real one comes from the organizers.
@@ -38,10 +40,28 @@ export default function Ticket({ name, no, lang, paid, seat }: { name: string; n
           </dl>
         )}
         {seat?.wave ? <p className="mt-1 text-center text-[11px] text-ink-600">{ar ? `بعد الحفل تطلعون مع الموجة ${seat.wave}` : `After the ceremony you leave with wave ${seat.wave}`}</p> : null}
-        <Barcode value={no} className="mt-2.5 h-12 w-full" />
+        <div className="relative mt-2.5 overflow-hidden rounded-md">
+          <Barcode value={no} className="h-12 w-full" />
+          {/* Moving shine: a screenshot can't move, so the gate knows the ticket is live (like Tawakkalna / SafeTix). */}
+          <span aria-hidden className="gc-shine pointer-events-none absolute inset-y-0 w-1/3" />
+        </div>
+        <LiveClock ar={ar} />
         <p className="mt-1 text-center font-mono text-xs tracking-widest" dir="ltr">{no}</p>
-        <p className="mt-1 text-center text-[10px] text-ink-400">{ar ? 'يُمسح عند البوابة مرة وحدة · باركود تجريبي' : 'Scanned once at the gate · demo barcode'}</p>
+        <p className="mt-1 text-center text-[10px] text-ink-400">{ar ? 'يُمسح عند البوابة مرة وحدة · ارفع سطوع الجوال · باركود تجريبي' : 'Scanned once at the gate · turn up brightness · demo barcode'}</p>
       </div>
     </div>
+  );
+}
+
+/** Seconds tick on the ticket: proof it is the live page, not a forwarded screenshot. */
+function LiveClock({ ar }: { ar: boolean }) {
+  const [t, setT] = useState<Date | null>(null);
+  useEffect(() => { setT(new Date()); const i = setInterval(() => setT(new Date()), 1000); return () => clearInterval(i); }, []);
+  if (!t) return null;
+  return (
+    <p className="mt-1.5 flex items-center justify-center gap-1.5 text-[11px] font-bold text-brand-700">
+      <span className="size-1.5 animate-pulse rounded-full bg-[#c81e1e]" aria-hidden />
+      {ar ? 'تذكرة حيّة' : 'Live ticket'} · <span dir="ltr" className="tabular-nums">{t.toLocaleTimeString('en-GB', { timeZone: 'Asia/Riyadh' })}</span>
+    </p>
   );
 }

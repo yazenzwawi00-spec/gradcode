@@ -9,7 +9,9 @@ import type { Lang } from '@/lib/i18n';
 import type { Grad } from '@/lib/personalize';
 
 /** Shareable graduation card drawn on a canvas (1080×1350), with an optional photo from the phone. */
-export default function GradCard({ grad, lang, onClose }: { grad: Grad; lang: Lang; onClose: () => void }) {
+/** `congrats`: the family's version, a congratulation card signed by them (like KSU's تهنئة الخريج). */
+export default function GradCard({ grad, lang, onClose, congrats }: { grad: Grad; lang: Lang; onClose: () => void; congrats?: boolean }) {
+  const [from, setFrom] = useState('');
   const ref = useRef<HTMLCanvasElement>(null);
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
   const [url, setUrl] = useState('');
@@ -27,7 +29,7 @@ export default function GradCard({ grad, lang, onClose }: { grad: Grad; lang: La
       g.textAlign = 'center'; g.direction = 'rtl';
       const font = (w: number, s: number) => `${w} ${s}px "IBM Plex Sans Arabic", system-ui, sans-serif`;
       g.fillStyle = '#d4af37'; g.font = font(600, 40); g.fillText(ar ? 'جامعة الملك فهد للبترول والمعادن' : 'KFUPM', W / 2, 170);
-      g.fillStyle = '#fff'; g.font = font(700, 92); g.fillText(ar ? 'خريج الدفعة ٥٧' : 'Class of 57', W / 2, 290);
+      g.fillStyle = '#fff'; g.font = font(700, 92); g.fillText(congrats ? (ar ? 'مبروك التخرج 🎉' : 'Congratulations!') : ar ? 'خريج الدفعة ٥٧' : 'Class of 57', W / 2, 290);
       const cy = 610, r = 210;
       g.save(); g.beginPath(); g.arc(W / 2, cy, r, 0, Math.PI * 2); g.closePath();
       g.fillStyle = '#ffffff15'; g.fill(); g.clip();
@@ -39,11 +41,11 @@ export default function GradCard({ grad, lang, onClose }: { grad: Grad; lang: La
       g.fillStyle = '#e0c25e'; g.font = font(500, 42); g.fillText(en(grad.college, lang), W / 2, 1005);
       g.fillStyle = '#d6eedf'; g.font = font(400, 38); g.fillText(`${ar ? grad.major : grad.major_en ?? grad.major} · ${ar ? grad.degree : grad.degree_en ?? grad.degree}`, W / 2, 1065);
       g.fillStyle = '#ffffffaa'; g.font = font(400, 34); g.fillText(ar ? 'الخميس ١٥ أبريل ٢٠٢٧ · حفل تخرج الدفعة ٥٧' : 'Thursday 15 April 2027 · Batch 57 ceremony', W / 2, 1180);
-      g.fillStyle = '#d4af37'; g.font = font(600, 30); g.fillText('#حفل_تخرج_57', W / 2, 1250);
+      g.fillStyle = '#d4af37'; g.font = font(600, 30); g.fillText(congrats && from.trim() ? (ar ? `بكل فخر، من ${from.trim()}` : `With pride, from ${from.trim()}`) : '#حفل_تخرج_57', W / 2, 1250);
       setUrl(c.toDataURL('image/png'));
     };
     (document.fonts?.ready ?? Promise.resolve()).then(draw);
-  }, [grad, photo, ar]);
+  }, [grad, photo, ar, congrats, from]);
 
   const onFile = (f?: File) => { if (!f) return; const img = new Image(); img.onload = () => setPhoto(img); img.src = URL.createObjectURL(f); };
   const share = async () => {
@@ -57,12 +59,13 @@ export default function GradCard({ grad, lang, onClose }: { grad: Grad; lang: La
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center" role="dialog" aria-modal="true" aria-label={ar ? 'بطاقة التخرج' : 'Graduation card'}>
       <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="w-full max-w-sm rounded-t-[32px] bg-sand-50 p-5 sm:rounded-[32px]">
-        <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold">{ar ? 'بطاقة تخرجك 🎓' : 'Your graduation card 🎓'}</h2>
+        <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold">{congrats ? (ar ? 'بطاقة تهنئة لخريجكم 🎉' : 'Congratulation card 🎉') : ar ? 'بطاقة تخرجك 🎓' : 'Your graduation card 🎓'}</h2>
           <button onClick={onClose} aria-label={ar ? 'إغلاق' : 'Close'} className="grid size-9 place-items-center rounded-full bg-card ring-1 ring-black/10"><X className="size-4" /></button></div>
         <canvas ref={ref} width={1080} height={1350} className="w-full rounded-2xl shadow-lg" />
+        {congrats && <input value={from} onChange={(e) => setFrom(e.target.value.slice(0, 30))} placeholder={ar ? 'من؟ مثل: أمك وأبوك' : 'From? e.g. Mum and Dad'} aria-label={ar ? 'اسم المرسل' : 'From'} className="mt-3 h-12 w-full rounded-2xl bg-card px-4 text-sm ring-1 ring-black/10" />}
         <div className="mt-4 grid grid-cols-2 gap-2">
           <label className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-card text-sm font-semibold ring-1 ring-black/10">
-            <Camera className="size-4" />{ar ? 'أضف صورتك' : 'Add photo'}<input type="file" accept="image/*" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} /></label>
+            <Camera className="size-4" />{congrats ? (ar ? 'أضف صورته' : 'Add their photo') : ar ? 'أضف صورتك' : 'Add photo'}<input type="file" accept="image/*" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} /></label>
           <button onClick={share} disabled={!url} className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-brand-700 text-sm font-semibold text-white">
             {typeof navigator !== 'undefined' && 'share' in navigator ? <Share2 className="size-4" /> : <Download className="size-4" />}{ar ? 'مشاركة' : 'Share'}</button>
         </div>

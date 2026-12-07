@@ -74,3 +74,8 @@ button { cursor: pointer; }
 .gs-tassel { animation: gs-tassel 2.4s ease-in-out infinite }
 .gs-spark { animation: gs-spark 3.6s ease-in-out infinite; box-shadow: 0 0 6px #e0c25e }
 @media (prefers-reduced-motion: reduce) { .gs-rise, .gs-sway, .gs-tassel, .gs-spark { animation: none } .gs-rise { transform: translateY(-40vh) } .gs-spark { opacity: .6 } }
+
+/* Live ticket shine (Ticket.tsx) */
+@keyframes gc-shine { 0% { transform: translateX(-120%) } 100% { transform: translateX(420%) } }
+.gc-shine { left: 0; background: linear-gradient(100deg, transparent, rgb(255 255 255 / .75), transparent); animation: gc-shine 2.4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .gc-shine { animation: none; display: none; } }
