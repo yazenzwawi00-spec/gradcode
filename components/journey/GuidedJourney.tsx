@@ -330,13 +330,11 @@ export default function GuidedJourney(p: {
         <OfflinePack lang={lang} />
         <div className="h-6" />
         <ol className="relative">
-          <li className="grid grid-cols-[1fr_56px_1fr] items-end">
-            <span />
+          <li className="grid grid-cols-[44px_1fr] items-end">
             <span className="flex flex-col items-center">
-              <span className="rounded-full bg-brand-900 px-3 py-1 text-xs font-bold text-white shadow-sm">{L('أول خطوة', 'First step')}</span>
-              <span className={`h-5 w-2 ${cur !== 0 ? 'bg-brand-600' : 'bg-ink-400/25'}`} />
+              <span className={`h-4 w-1.5 ${cur !== 0 ? 'bg-brand-600' : 'bg-ink-400/25'}`} />
             </span>
-            <span />
+            <span className="pb-1 text-xs font-bold text-ink-600">{L('أول خطوة', 'First step')}</span>
           </li>
           {STAGES.map((stg) => {
             const items = stations.map((s, i) => ({ s, i })).filter(({ s }) => (s.stage ?? 'before') === stg.id);
@@ -345,9 +343,9 @@ export default function GuidedJourney(p: {
             const first = items[0].i;
             const roadDone = cur === -1 || first < cur;
             return [
-              <li key={stg.id} aria-label={ar ? stg.ar : stg.en} className="relative flex justify-center py-1.5">
-                <span aria-hidden className={`absolute inset-y-0 left-1/2 w-2 -translate-x-1/2 ${roadDone || first === cur ? 'bg-brand-600' : 'bg-ink-400/25'}`} />
-                <h2 className={`relative flex items-center gap-3 rounded-full px-5 py-2 text-base font-extrabold shadow-md ring-4 ring-sand-50 ${stg.tone}`}>
+              <li key={stg.id} aria-label={ar ? stg.ar : stg.en} className="relative grid grid-cols-[44px_1fr] items-center py-1">
+                <span aria-hidden className={`mx-auto h-full w-1.5 ${roadDone || first === cur ? 'bg-brand-600' : 'bg-ink-400/25'}`} />
+                <h2 className={`relative flex w-fit items-center gap-3 rounded-full px-4 py-1.5 text-base font-extrabold shadow-sm ${stg.tone}`}>
                   {ar ? stg.ar : stg.en}<span className="text-xs font-bold opacity-90">{num(got, lang)}/{num(items.length, lang)}</span>
                 </h2>
               </li>,
@@ -358,14 +356,17 @@ export default function GuidedJourney(p: {
                 const card = (
                   <button ref={(el) => { nodeRefs.current[i] = el; }} onClick={() => openNode(i)} aria-disabled={st === 'locked'}
                     aria-label={`${num(i + 1, lang)}. ${label(s)} · ${done ? L('خلصتها', 'done') : st === 'open' ? L('مفتوحة الحين', 'open now') : st === 'waiting' ? opensLabel(s, now, lang) : L('مقفلة', 'locked')}`}
-                    className={`w-full rounded-2xl px-3.5 py-3.5 text-start shadow-sm ring-1 transition hover:-translate-y-0.5 ${
+                    className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-start shadow-sm ring-1 transition hover:-translate-y-0.5 ${
                       st === 'open' ? 'bg-card ring-2 ring-gold-500 shadow-md'
                       : st === 'waiting' ? 'bg-card ring-gold-500/60'
                       : done ? 'bg-brand-50 ring-brand-600/25'
                       : 'bg-card/60 ring-black/5 opacity-55'}`}>
-                    <span className="flex items-center gap-1.5 text-xs font-bold text-ink-600"><StepIcon id={s.id} emoji={s.icon} />{L(`الخطوة ${num(i + 1, lang)}`, `Step ${i + 1}`)}</span>
-                    <span className={`mt-0.5 block text-[15px] leading-snug ${st === 'locked' ? 'font-semibold' : 'font-extrabold'}`}>{label(s)}</span>
-                    <span className={`block text-xs font-bold ${st === 'locked' ? '' : 'mt-2'}`}>
+                    <span className="shrink-0"><StepIcon id={s.id} emoji={s.icon} /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-xs font-bold text-ink-600">{L(`الخطوة ${num(i + 1, lang)}`, `Step ${i + 1}`)}</span>
+                      <span className={`block text-base leading-snug ${st === 'locked' ? 'font-semibold' : 'font-bold'}`}>{label(s)}</span>
+                    </span>
+                    <span className="shrink-0 text-xs font-bold">
                       {done ? <span className="text-emerald-800">✓ {L('خلصتها', 'Done')}</span>
                         : st === 'open' ? <span className="inline-block rounded-full bg-brand-700 px-2.5 py-1 text-white">{readTicks(s.id).length ? L('كمّل', 'Continue') : L('ابدأ', 'Start')} {ar ? '←' : '→'}</span>
                         : st === 'waiting' ? <span className="text-ink-600">{opensLabel(s, now, lang)}</span>
@@ -374,26 +375,25 @@ export default function GuidedJourney(p: {
                   </button>
                 );
                 return (
-                  <motion.li key={s.id} className="grid min-h-[136px] grid-cols-[1fr_56px_1fr] items-center"
+                  <motion.li key={s.id} className="grid grid-cols-[44px_1fr] items-stretch"
                     initial={reduce ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.06, duration: 0.35 }}>
-                    <div className="py-3">{i % 2 === 0 && card}</div>
                     <div className="relative flex h-full items-center justify-center" aria-hidden>
                       {/* road: top half / bottom half */}
-                      <span className={`absolute left-1/2 top-0 h-1/2 w-2 -translate-x-1/2 ${cur === -1 || i <= cur ? 'bg-brand-600' : 'bg-ink-400/25'}`} />
-                      <span className={`absolute bottom-0 left-1/2 h-1/2 w-2 -translate-x-1/2 ${cur === -1 || i < cur ? 'bg-brand-600' : 'bg-ink-400/25'}`} />
+                      <span className={`absolute left-1/2 top-0 h-1/2 w-1.5 -translate-x-1/2 ${cur === -1 || i <= cur ? 'bg-brand-600' : 'bg-ink-400/25'}`} />
+                      <span className={`absolute bottom-0 left-1/2 h-1/2 w-1.5 -translate-x-1/2 ${cur === -1 || i < cur ? 'bg-brand-600' : 'bg-ink-400/25'}`} />
                       {/* milestone */}
-                      <span className={`relative grid size-10 rotate-45 place-items-center rounded-lg shadow-sm ring-4 ring-sand-50 ${
-                        done ? 'bg-brand-600 text-white' : st === 'open' ? 'bg-gold-500 text-brand-900 shadow-[0_0_0_10px_rgba(240,186,79,.22)]' : st === 'waiting' ? 'bg-card text-brand-900 outline outline-2 outline-gold-500' : 'bg-ink-400/30 text-ink-600'}`}>
+                      <span className={`relative grid size-8 rotate-45 place-items-center rounded-md shadow-sm ring-4 ring-sand-50 ${
+                        done ? 'bg-brand-600 text-white' : st === 'open' ? 'bg-gold-500 text-brand-900 shadow-[0_0_0_7px_rgba(240,186,79,.22)]' : st === 'waiting' ? 'bg-card text-brand-900 outline outline-2 outline-gold-500' : 'bg-ink-400/30 text-ink-600'}`}>
                         <span className="-rotate-45 text-sm font-extrabold">{done ? <Check className="size-5" strokeWidth={3} /> : st === 'locked' ? <Lock className="size-4" /> : num(i + 1, lang)}</span>
                       </span>
                       {/* the cap: thrown to your next step each time you finish one */}
                       {here && (
                         <motion.div layoutId="cap" transition={{ type: 'spring', stiffness: 120, damping: 16 }} className="pointer-events-none absolute -top-1 left-1/2 -translate-x-1/2">
-                          <motion.span key={charAt} className="block text-3xl drop-shadow" initial={reduce ? false : { y: -80, rotate: -540, scale: 0.6 }} animate={{ y: 0, rotate: 0, scale: 1 }} transition={{ duration: 0.9, ease: [0.2, 0.9, 0.3, 1.2] }}>🎓</motion.span>
+                          <motion.span key={charAt} className="block text-2xl drop-shadow" initial={reduce ? false : { y: -80, rotate: -540, scale: 0.6 }} animate={{ y: 0, rotate: 0, scale: 1 }} transition={{ duration: 0.9, ease: [0.2, 0.9, 0.3, 1.2] }}>🎓</motion.span>
                         </motion.div>
                       )}
                     </div>
-                    <div className="py-2">{i % 2 === 1 && card}</div>
+                    <div className="py-1.5">{card}</div>
                   </motion.li>
                 );
               }),
@@ -401,8 +401,8 @@ export default function GuidedJourney(p: {
           })}
           {/* Finish: the stage */}
           <li className="flex flex-col items-center">
-            <span aria-hidden className={`h-6 w-2 ${cur === -1 ? 'bg-brand-600' : 'bg-ink-400/25'}`} />
-            <div className={`w-full max-w-xs rounded-3xl p-4 text-center shadow-md ring-1 ${cur === -1 ? 'bg-brand-800 text-white ring-gold-500' : 'bg-card ring-black/5'}`}>
+            <span aria-hidden className={`h-5 w-1.5 self-start ms-[19px] ${cur === -1 ? 'bg-brand-600' : 'bg-ink-400/25'}`} />
+            <div className={`w-full rounded-2xl p-3 text-center shadow-md ring-1 ${cur === -1 ? 'bg-brand-800 text-white ring-gold-500' : 'bg-card ring-black/5'}`}>
               <p className="text-3xl" aria-hidden>{cur === -1 ? '🎓✨' : '🏟️'}</p>
               <p className="mt-1 text-lg font-extrabold">{cur === -1 ? L('مبروك يا خريج!', 'Congratulations, graduate!') : L('المنصة', 'The stage')}</p>
               <p className={`text-xs ${cur === -1 ? 'text-white/85' : 'text-ink-600'}`}>{L('حفل تخرج الدفعة ٥٧ · الخميس ١٥ أبريل · ٨:٠٠ م', 'Batch 57 ceremony · Thu 15 April · 8:00 PM')}</p>

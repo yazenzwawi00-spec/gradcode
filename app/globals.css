@@ -2,8 +2,11 @@
 
 @theme {
   /* Readable sizes on phones (outside review): nothing under 14 px, body 15 to 16 px. */
-  --text-xs: 0.875rem; --text-xs--line-height: 1.4;
-  --text-sm: 0.9375rem; --text-sm--line-height: 1.5;
+  /* Compact pass (YAZEN 7 Dec: "everything feels zoomed in"): root is 15 px and spacing is 10% tighter,
+     but small text never drops under 14 px. */
+  --text-xs: 14px; --text-xs--line-height: 1.4;
+  --text-sm: 14.5px; --text-sm--line-height: 1.45;
+  --spacing: 0.225rem;
   --color-brand-900: #08363a;
   --color-brand-800: #0c4a50;
   --color-brand-700: #115f66;
@@ -34,8 +37,8 @@
   --ease-out-soft: cubic-bezier(.2, .8, .2, 1);
 }
 
-html { -webkit-text-size-adjust: 100%; }
-body { background: var(--color-sand-50); color: var(--color-ink-900); font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; }
+html { -webkit-text-size-adjust: 100%; font-size: 15px; }
+body { background: var(--color-sand-50); color: var(--color-ink-900); font-family: var(--font-sans); font-size: 1rem; line-height: 1.55; }
 :focus-visible { outline: 3px solid var(--color-brand-700); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; border-radius: 8px; }
 .dark :focus-visible { outline-color: var(--color-gold-500); box-shadow: 0 0 0 2px #000; }
 button { cursor: pointer; }
