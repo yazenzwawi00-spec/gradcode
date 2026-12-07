@@ -27,30 +27,28 @@ const THEMES = [
 ] as const;
 const pickTheme = (id: string) => [...id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % THEMES.length;
 
-function CardArt({ t }: { t: number }) {
-  // 0: the tower alone against a dark sky (buildings faded out), on the empty side of the card
-  if (t === 0) return (
-    <img src={TOWER_PHOTO} alt="" aria-hidden
-      className="pointer-events-none absolute inset-y-0 left-0 h-full w-auto max-w-none opacity-55 mix-blend-screen [mask-image:linear-gradient(to_bottom,black_45%,transparent_62%),linear-gradient(to_left,transparent,black_30%)] [mask-composite:intersect]" />
-  );
-  // 1: the KFUPM hill sign is shown whole in its own strip at the bottom (see HillStrip)
-  if (t === 1) return null;
-  // 2: the tower from the logo, large and centred behind the card, with gold rings around it
-  return (
-    <svg aria-hidden className="pointer-events-none absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 340">
+/**
+ * Every design has the same layout: the card's details on top, and one picture strip of the same size at the bottom.
+ * 0: the water tower, 1: the KFUPM hill sign with the tower, 2: the tower from the university logo.
+ */
+const STRIP = 'pointer-events-none relative -mx-5 -mb-5 mt-4 block aspect-[878/263] w-[calc(100%+2.5rem)] max-w-none';
+function CardStrip({ t }: { t: number }) {
+  if (t === 2) return (
+    <svg aria-hidden viewBox="0 0 878 263" className={STRIP}>
       <defs>
-        <radialGradient id="gc-halo" cx="50%" cy="55%" r="55%"><stop offset="0" stopColor="#e0c25e" stopOpacity=".18" /><stop offset="1" stopColor="#e0c25e" stopOpacity="0" /></radialGradient>
+        <radialGradient id="gc-halo" cx="50%" cy="100%" r="70%"><stop offset="0" stopColor="#e0c25e" stopOpacity=".35" /><stop offset="1" stopColor="#e0c25e" stopOpacity="0" /></radialGradient>
+        <linearGradient id="gc-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".35" stopColor="#fff" stopOpacity="1" /></linearGradient>
+        <mask id="gc-m"><rect width="878" height="263" fill="url(#gc-fade)" /></mask>
       </defs>
-      <rect width="400" height="340" fill="url(#gc-halo)" />
-      {[70, 100, 130, 160].map((r, i) => <circle key={r} cx="200" cy="185" r={r} fill="none" stroke="#e0c25e" strokeOpacity={0.16 - i * 0.03} strokeWidth="1.2" />)}
-      <image href={EMBLEM_WHITE} x="148" y="132" width="104" height="107" opacity=".09" />
+      <g mask="url(#gc-m)">
+        <rect width="878" height="263" fill="url(#gc-halo)" />
+        {[110, 160, 210, 260].map((r, i) => <circle key={r} cx="439" cy="263" r={r} fill="none" stroke="#e0c25e" strokeOpacity={0.4 - i * 0.08} strokeWidth="2" />)}
+        <image href={EMBLEM_WHITE} x="369" y="93" width="140" height="144" opacity=".85" />
+        <rect x="0" y="250" width="878" height="13" fill="#e0c25e" opacity=".25" />
+      </g>
     </svg>
   );
-}
-
-/** Design 1: the hill sign with the tower, fully visible under the card's details. */
-function HillStrip() {
-  return <img src={HILL_PHOTO} alt="" aria-hidden className="pointer-events-none relative -mx-5 -mb-5 mt-4 block w-[calc(100%+2.5rem)] max-w-none opacity-80 mix-blend-screen [mask-image:linear-gradient(to_bottom,transparent,black_28%)]" />;
+  return <img src={t === 0 ? TOWER_PHOTO : HILL_PHOTO} alt="" aria-hidden className={`${STRIP} object-cover mix-blend-screen ${t === 0 ? "opacity-95 [mask-image:linear-gradient(to_bottom,transparent,black_8%)]" : "opacity-80 [mask-image:linear-gradient(to_bottom,transparent,black_30%)]"}`} />;
 }
 
 const PHOTO_KEY = (id: string) => `gc-photo-${id}`;
@@ -95,8 +93,6 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
   return (
     <section aria-label={L('بطاقة الخريج', 'Graduate card')}
       className={`relative overflow-hidden rounded-[28px] bg-gradient-to-br ${THEMES[theme].bg} p-5 text-white shadow-xl ring-1 ring-gold-500/40`}>
-      {/* Background art: one of three designs (tower photo, hill sign photo, logo pattern) */}
-      <CardArt t={theme} />
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-400 via-gold-500 to-gold-400" aria-hidden />
 
       <div className="relative flex items-center gap-3">
@@ -146,7 +142,7 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
           <button onClick={onCard} className="mt-3 min-h-10 w-full rounded-xl bg-gold-500 text-sm font-extrabold text-brand-900">{L('شارك بطاقة تخرجك 🎉', 'Share your graduation card 🎉')}</button>
         )}
       </div>
-      {theme === 1 && <HillStrip />}
+      <CardStrip t={theme} />
     </section>
   );
 }
