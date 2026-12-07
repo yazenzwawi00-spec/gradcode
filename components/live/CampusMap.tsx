@@ -1,5 +1,5 @@
 'use client';
-import { Maximize2, Minimize2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Maximize2, RefreshCw, WifiOff } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import GradLoader from '../ui/GradLoader';
 import type { Lang } from '@/lib/i18n';
@@ -21,41 +21,89 @@ export function useMapLang(setLang: (l: Lang) => void) {
  * entry and exit routes per visitor group, gates, parking lots, buildings and shuttles.
  * `group` pre-selects a route group, e.g. 'fam' for families or 'vip' for guests of honor.
  */
-export default function CampusMap({ lang, group }: { lang: Lang; group?: 'fam' | 'sgl' | 'vip' | 'fem' | 'fac' }) {
+/**
+ * One frame for every embedded map: loading, a clear error with retry (offline or too slow), and a full screen
+ * that keeps the same map (same frame, nothing reloads) under a fixed header with a back button.
+ */
+function MapFrame({ lang, title, hint, src, frame, onReady, loadingText, footer }: {
+  lang: Lang; title: string; hint: string; src: string; frame: React.RefObject<HTMLIFrameElement | null>; onReady: () => void; loadingText: string; footer?: React.ReactNode;
+}) {
   const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
-  const frame = useRef<HTMLIFrameElement>(null);
   const [full, setFull] = useState(false);
-  // The URL only sets the first language; later switches go by message so the map keeps its place.
-  const [src] = useState(() => `${MAP_SRC}?lang=${lang}${group ? `&g=${group}` : ''}`);
-  const send = () => frame.current?.contentWindow?.postMessage({ type: 'gc-lang', lang }, '*');
-  const [loaded, setLoaded] = useState(false);
-  useEffect(send, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [tries, setTries] = useState(0);
+  useEffect(() => {
+    if (state !== 'loading') return;
+    if (typeof navigator !== 'undefined' && !navigator.onLine) { setState('failed'); return; }
+    const tm = setTimeout(() => setState((s) => (s === 'loading' ? 'failed' : s)), 20_000);
+    return () => clearTimeout(tm);
+  }, [state, tries]);
   useEffect(() => {
     if (!full) return;
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && setFull(false);
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
   }, [full]);
-
+  const Back = lang === 'ar' ? ArrowRight : ArrowLeft;
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-ink-600">{t('اختر نوع المسار وفئتك، واضغط على أي مكان لتفاصيله', 'Pick a route type and your group, then tap any place for details')}</p>
-        <button onClick={() => setFull(true)} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-xs font-bold shadow-sm ring-1 ring-black/5">
-          <Maximize2 className="size-3.5" />{t('ملء الشاشة', 'Full screen')}
+        <p className="text-sm text-ink-600">{hint}</p>
+        <button onClick={() => setFull(true)} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-card px-3 text-sm font-bold shadow-sm ring-1 ring-black/5">
+          <Maximize2 className="size-4" aria-hidden />{t('ملء الشاشة', 'Full screen')}
         </button>
       </div>
-      <div className={full ? 'fixed inset-0 z-50 bg-brand-900' : 'relative h-[68vh] min-h-[420px] overflow-hidden rounded-3xl ring-1 ring-black/10'}>
-        {!loaded && <div className="absolute inset-0 z-10"><GradLoader variant="block" text={t('نرسم لك خريطة الجامعة…', 'Drawing the campus map…')} /></div>}
-        <iframe ref={frame} src={src} onLoad={() => { setLoaded(true); send(); }} title={t('خريطة الجامعة ثلاثية الأبعاد', '3D campus map')}
-          className="size-full border-0" allow="fullscreen" loading="lazy" />
+      <div role={full ? 'dialog' : undefined} aria-modal={full || undefined} aria-label={full ? title : undefined}
+        className={full ? 'fixed inset-0 z-50 flex flex-col bg-brand-900' : 'relative h-[68vh] min-h-[420px] overflow-hidden rounded-3xl ring-1 ring-black/10'}>
         {full && (
-          <button onClick={() => setFull(false)} className="absolute bottom-4 start-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-brand-900 px-4 py-2 text-sm font-bold text-white shadow-lg ring-1 ring-white/20 rtl:translate-x-1/2">
-            <Minimize2 className="size-4" />{t('رجوع', 'Back')}
-          </button>
+          <div className="flex h-14 shrink-0 items-center gap-2 px-3 text-white" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+            <button onClick={() => setFull(false)} autoFocus className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/15 px-4 text-sm font-bold"><Back className="size-4" aria-hidden />{t('رجوع', 'Back')}</button>
+            <p className="min-w-0 flex-1 truncate text-base font-bold">{title}</p>
+          </div>
         )}
+        <div className="relative min-h-0 flex-1 size-full">
+          {state === 'loading' && <div className="absolute inset-0 z-10"><GradLoader variant="block" text={loadingText} /></div>}
+          {state === 'failed' && (
+            <div className="absolute inset-0 z-10 grid place-items-center bg-brand-900 p-6 text-center text-white" role="alert">
+              <div>
+                <WifiOff className="mx-auto size-8" aria-hidden />
+                <p className="mt-2 text-lg font-bold">{t('ما قدرنا نحمّل الخريطة', 'The map did not load')}</p>
+                <p className="mt-1 text-sm text-white/80">{t('تأكد من الاتصال وجرّب مرة ثانية. الخريطة الرسمية بالصورة موجودة في خطوة «اعرف وين توقف سيارتك».', 'Check your connection and try again. The official map image is in the “Know where to park” step.')}</p>
+                <button onClick={() => { setState('loading'); setTries((n) => n + 1); }} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-brand-900"><RefreshCw className="size-4" aria-hidden />{t('حاول مرة ثانية', 'Try again')}</button>
+              </div>
+            </div>
+          )}
+          <iframe key={tries} ref={frame} src={src} onLoad={() => { setState('ready'); onReady(); }} title={title} className="size-full border-0" allow="fullscreen" />
+        </div>
       </div>
-      <p className="text-xs text-ink-400">{t('المواقع والارتفاعات تقريبية، مرسومة من خرائط المنظمين.', 'Positions and heights are approximate, traced from the organizers’ maps.')}</p>
+      {footer}
+    </div>
+  );
+}
+
+export default function CampusMap({ lang, group }: { lang: Lang; group?: 'fam' | 'sgl' | 'vip' | 'fem' | 'fac' }) {
+  const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
+  const frame = useRef<HTMLIFrameElement>(null);
+  // The URL only sets the first language; later switches go by message so the map keeps its place.
+  const [src] = useState(() => `${MAP_SRC}?lang=${lang}${group ? `&g=${group}` : ''}`);
+  const send = () => frame.current?.contentWindow?.postMessage({ type: 'gc-lang', lang }, '*');
+  useEffect(send, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <MapFrame lang={lang} frame={frame} src={src} onReady={send} title={t('خريطة الجامعة ليوم الحفل', 'Ceremony day campus map')}
+      hint={t('اختر نوع المسار وفئتك، واضغط على أي مكان لتفاصيله', 'Pick a route type and your group, then tap any place for details')}
+      loadingText={t('نرسم لك خريطة الجامعة…', 'Drawing the campus map…')}
+      footer={<GateNote lang={lang} />} />
+  );
+}
+
+/** Campus gates and stadium gates are two different things. Said once, the same way, under every map. */
+export function GateNote({ lang }: { lang: Lang }) {
+  const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
+  return (
+    <div className="rounded-2xl bg-card p-3 text-sm leading-relaxed text-ink-600 ring-1 ring-black/5">
+      <p><b className="text-ink-900">{t('بوابات الجامعة (١، ٢، ٣، ٥):', 'Campus gates (1, 2, 3, 5):')}</b> {t('تدخل منها بالسيارة للجامعة وتوصلك للمواقف.', 'where your car enters the university; they lead to the parking lots.')}</p>
+      <p><b className="text-ink-900">{t('بوابات الاستاد (١ إلى ٤):', 'Stadium gates (1 to 4):')}</b> {t('تدخل منها مشي للمدرج. بوابتك مكتوبة على تذكرتك.', 'where you walk into the stands. Your gate is on your ticket.')}</p>
+      <p className="mt-1 text-xs">{t('المصدر: خرائط لجنة الحفل ومخطط الجامعة · آخر تحديث ٧ ديسمبر ٢٠٢٦. المواقع تقريبية، والمرجع النهائي لوحات الموقع ورجال الأمن.', 'Source: ceremony committee maps and the campus plan · updated 7 Dec 2026. Positions are approximate; field signs and security staff are the final reference.')}</p>
     </div>
   );
 }
@@ -71,8 +119,6 @@ export type StadiumWho = 'fam' | 'single' | 'male' | 'female' | 'access';
 export function StadiumMap({ lang, who, exit, college, wave }: { lang: Lang; who?: StadiumWho; exit?: boolean; college?: string; wave?: number }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
-  const [full, setFull] = useState(false);
-  const [loaded, setLoaded] = useState(false);
   // The address is fixed on first render; later wave changes go by message so the map keeps its place.
   const [src] = useState(() => {
     const q = new URLSearchParams();
@@ -82,30 +128,10 @@ export function StadiumMap({ lang, who, exit, college, wave }: { lang: Lang; who
   });
   const sendWave = () => frame.current?.contentWindow?.postMessage({ type: 'exit-wave', n: wave ?? 0 }, '*');
   useEffect(sendWave, [wave]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    if (!full) return;
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setFull(false);
-    window.addEventListener('keydown', esc);
-    return () => window.removeEventListener('keydown', esc);
-  }, [full]);
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-ink-600">{t('اختر فئتك وتشوف بوابتك ومكانك وطريق الخروج', 'Pick your group to see your gate, your place and the way out (map in Arabic)')}</p>
-        <button onClick={() => setFull(true)} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-xs font-bold shadow-sm ring-1 ring-black/5">
-          <Maximize2 className="size-3.5" />{t('ملء الشاشة', 'Full screen')}
-        </button>
-      </div>
-      <div className={full ? 'fixed inset-0 z-50 bg-brand-900' : 'relative h-[72vh] min-h-[460px] overflow-hidden rounded-3xl ring-1 ring-black/10'}>
-        {!loaded && <div className="absolute inset-0 z-10"><GradLoader variant="block" text={t('نجهّز لك خريطة الاستاد…', 'Getting the stadium map ready…')} /></div>}
-        <iframe ref={frame} src={src} onLoad={() => { setLoaded(true); sendWave(); }} title={t('خريطة الاستاد للحضور', 'Stadium map for attendees')}
-          className="size-full border-0" allow="fullscreen" loading="lazy" />
-        {full && (
-          <button onClick={() => setFull(false)} className="absolute bottom-4 start-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-brand-900 px-4 py-2 text-sm font-bold text-white shadow-lg ring-1 ring-white/20 rtl:translate-x-1/2">
-            <Minimize2 className="size-4" />{t('رجوع', 'Back')}
-          </button>
-        )}
-      </div>
-    </div>
+    <MapFrame lang={lang} frame={frame} src={src} onReady={sendWave} title={t('خريطة الاستاد للحضور', 'Stadium map for attendees')}
+      hint={t('اختر فئتك وتشوف بوابتك ومكانك وطريق الخروج', 'Pick your group to see your gate, your place and the way out (this map is in Arabic only)')}
+      loadingText={t('نجهّز لك خريطة الاستاد…', 'Getting the stadium map ready…')}
+      footer={<GateNote lang={lang} />} />
   );
 }

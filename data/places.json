@@ -57,8 +57,8 @@
       "x": -68,
       "z": -30,
       "name": {
-        "ar": "البوابة الغربية (١)",
-        "en": "West Gate (1)"
+        "ar": "بوابة الاستاد ١ (الغربية)",
+        "en": "Stadium gate 1 (West)"
       },
       "note": {
         "ar": "العوائل",
@@ -73,8 +73,8 @@
       "x": 44,
       "z": -50,
       "name": {
-        "ar": "البوابة الشمالية (٢)",
-        "en": "North Gate (2)"
+        "ar": "بوابة الاستاد ٢ (الشمالية)",
+        "en": "Stadium gate 2 (North)"
       },
       "note": {
         "ar": "الضيوف الأفراد",
@@ -89,8 +89,8 @@
       "x": 68,
       "z": 30,
       "name": {
-        "ar": "البوابة الشرقية (٣)",
-        "en": "East Gate (3)"
+        "ar": "بوابة الاستاد ٣ (الشرقية)",
+        "en": "Stadium gate 3 (East)"
       },
       "note": {
         "ar": "الخريجون والخريجات",
@@ -105,8 +105,8 @@
       "x": 0,
       "z": 55,
       "name": {
-        "ar": "البوابة الجنوبية (٤)",
-        "en": "South Gate (4)"
+        "ar": "بوابة الاستاد ٤ (الجنوبية)",
+        "en": "Stadium gate 4 (South)"
       },
       "note": {
         "ar": "ذوو الإعاقة",
@@ -157,7 +157,7 @@
         "en": "Lot 60"
       },
       "note": {
-        "ar": "مقابل البوابة الجنوبية",
+        "ar": "مقابل بوابة الاستاد ٤ (الجنوبية)",
         "en": "Opposite the South gate"
       },
       "walk_min": 4,
@@ -221,7 +221,7 @@
         "en": "Batch 57 photo wall"
       },
       "note": {
-        "ar": "قرب البوابة الغربية",
+        "ar": "قرب بوابة الاستاد ١ (الغربية)",
         "en": "Near the West gate"
       },
       "walk_min": 2,
@@ -301,7 +301,7 @@
         "en": "Coffee and water"
       },
       "note": {
-        "ar": "قرب البوابة الغربية",
+        "ar": "قرب بوابة الاستاد ١ (الغربية)",
         "en": "Near the West gate"
       },
       "walk_min": 3,
@@ -317,7 +317,7 @@
         "en": "Refreshments"
       },
       "note": {
-        "ar": "قرب البوابة الشمالية",
+        "ar": "قرب بوابة الاستاد ٢ (الشمالية)",
         "en": "Near the North gate"
       },
       "walk_min": 3,
@@ -333,7 +333,7 @@
         "en": "Carts and wheelchairs"
       },
       "note": {
-        "ar": "عند البوابة الجنوبية",
+        "ar": "عند بوابة الاستاد ٤ (الجنوبية)",
         "en": "At the South gate"
       },
       "walk_min": 1,
@@ -397,8 +397,8 @@
         "en": "Prayer rooms (men and women)"
       },
       "note": {
-        "ar": "قرب البوابة الشمالية",
-        "en": "Near the North Gate"
+        "ar": "قرب بوابة الاستاد ٢ (الشمالية)",
+        "en": "Near Stadium gate 2 (North)"
       },
       "walk_min": 3,
       "crowd": "quiet"
@@ -413,8 +413,8 @@
         "en": "First aid point"
       },
       "note": {
-        "ar": "عند البوابة الجنوبية، طول وقت الحفل",
-        "en": "At the South Gate, throughout the ceremony"
+        "ar": "عند بوابة الاستاد ٤ (الجنوبية)، طول وقت الحفل",
+        "en": "At Stadium gate 4 (South), throughout the ceremony"
       },
       "walk_min": 2,
       "crowd": "quiet"
@@ -429,8 +429,8 @@
         "en": "Ceremony booklet desk"
       },
       "note": {
-        "ar": "نسخ مطبوعة قرب البوابة الغربية",
-        "en": "Printed copies near the West Gate"
+        "ar": "نسخ مطبوعة قرب بوابة الاستاد ١ (الغربية)",
+        "en": "Printed copies near Stadium gate 1 (West)"
       },
       "walk_min": 3,
       "crowd": "quiet"

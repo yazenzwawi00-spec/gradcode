@@ -192,8 +192,8 @@ export default function GuidedJourney(p: {
   // Share with family: their own link to follow the graduate, with their gate and times.
   const shareFamily = async () => {
     const url = new URL(window.location.href.split('#')[0].split('?')[0]); url.searchParams.set('g', grad.graduate_id);
-    const text = L(`تابعوا رحلة تخرجي هنا 🎓 الحفل الخميس ١٥ أبريل ٨:٠٠ م. العائلة تدخل من البوابة الغربية (١)، الدخول من ٤:٠٠ م ولازم تكونون داخل قبل ٧:٠٠ م.`,
-      `Follow my graduation here 🎓 Ceremony Thu 15 April, 8:00 PM. Families enter by the West Gate (1), from 4:00 PM, seated by 7:00 PM.`);
+    const text = L(`تابعوا رحلة تخرجي هنا 🎓 الحفل الخميس ١٥ أبريل ٨:٠٠ م. العائلة تدخل من بوابة الاستاد ١ (الغربية)، الدخول من ٤:٠٠ م ولازم تكونون داخل قبل ٧:٠٠ م.`,
+      `Follow my graduation here 🎓 Ceremony Thu 15 April, 8:00 PM. Families enter by Stadium gate 1 (West), from 4:00 PM, seated by 7:00 PM.`);
     setShareMsg({ title: L('شارك أهلك', 'Share with your family'), text, url: url.toString(), noteKey: `gc-note-${grad.graduate_id}` });
   };
 

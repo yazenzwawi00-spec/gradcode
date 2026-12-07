@@ -7,10 +7,10 @@
   "screens": [ { "x": 0, "z": -33, "label": { "ar": "شاشة", "en": "Screen" } }, { "x": 0, "z": 33, "label": { "ar": "شاشة", "en": "Screen" } } ],
   "stands": { "rx": 74, "rz": 54, "depth": 14, "height": 14 },
   "gates": [
-    { "id": "3", "kind": "gate", "x": 68, "z": 30, "name": { "ar": "البوابة الشرقية (٣)", "en": "East Gate (3)" }, "for": { "ar": "الخريجون والخريجات بعد التجمع", "en": "Graduates, after gathering" } },
-    { "id": "1", "kind": "gate", "x": -68, "z": -30, "name": { "ar": "البوابة الغربية (١)", "en": "West Gate (1)" }, "for": { "ar": "الضيوف العوائل", "en": "Family guests" } },
-    { "id": "2", "kind": "gate", "x": 44, "z": -50, "name": { "ar": "البوابة الشمالية (٢)", "en": "North Gate (2)" }, "for": { "ar": "الضيوف الأفراد", "en": "Individual guests" } },
-    { "id": "4", "kind": "gate", "x": 0, "z": 55, "name": { "ar": "البوابة الجنوبية (٤)", "en": "South Gate (4)" }, "for": { "ar": "الضيوف من ذوي الإعاقة", "en": "Guests with disabilities" } }
+    { "id": "3", "kind": "gate", "x": 68, "z": 30, "name": { "ar": "بوابة الاستاد ٣ (الشرقية)", "en": "Stadium gate 3 (East)" }, "for": { "ar": "الخريجون والخريجات بعد التجمع", "en": "Graduates, after gathering" } },
+    { "id": "1", "kind": "gate", "x": -68, "z": -30, "name": { "ar": "بوابة الاستاد ١ (الغربية)", "en": "Stadium gate 1 (West)" }, "for": { "ar": "الضيوف العوائل", "en": "Family guests" } },
+    { "id": "2", "kind": "gate", "x": 44, "z": -50, "name": { "ar": "بوابة الاستاد ٢ (الشمالية)", "en": "Stadium gate 2 (North)" }, "for": { "ar": "الضيوف الأفراد", "en": "Individual guests" } },
+    { "id": "4", "kind": "gate", "x": 0, "z": 55, "name": { "ar": "بوابة الاستاد ٤ (الجنوبية)", "en": "Stadium gate 4 (South)" }, "for": { "ar": "الضيوف من ذوي الإعاقة", "en": "Guests with disabilities" } }
   ],
   "exits": [
     { "id": "exit-m", "gender": "male", "x": -44, "z": 52, "name": { "ar": "مخرج الخريجين", "en": "Male graduates exit" } },

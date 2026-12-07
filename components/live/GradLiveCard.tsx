@@ -46,7 +46,7 @@ export default function GradLiveCard({ grad, live, colleges, lang, stationTitle,
       ? { tone: 'from-emerald-600 to-emerald-800 text-white', icon: '⏱️', title: t(`كليتك تمشي بعد ~${num(turn.minutes, 'ar')} دقيقة`, `Your college walks in ~${turn.minutes} min`), body: t(`على المنصة الآن: ${curName} · ${num(turn.ahead, 'ar')} قبلكم`, `On stage now: ${curName} · ${turn.ahead} ahead of you`) }
       : turn.state === 'done'
         ? { tone: 'from-brand-600 to-brand-800 text-white', icon: '📸', title: t('مبروك! توجّه لساحة اللقاء والتصوير', 'Congratulations! Go to the meet & photo plaza'), body: t('بين مبنيي ٥٤ و٦٠، أهلك بانتظارك', 'Between buildings 54 and 60, your family is waiting') }
-        : { tone: 'from-brand-600 to-brand-900 text-white', icon: '🧭', title: t(`الآن: ${stationTitle}`, `Now: ${stationTitle}`), body: t(`يوم الحفل: تجمّع في ${grad.female ? 'مبنى ٦٠' : 'مبنى ٥٤'} قبل ٥:٠٠ م ثم البوابة الشرقية (٣)`, `Ceremony day: gather in ${grad.female ? 'Building 60' : 'Building 54'} before 5:00 PM, then the East gate (3)`) };
+        : { tone: 'from-brand-600 to-brand-900 text-white', icon: '🧭', title: t(`الآن: ${stationTitle}`, `Now: ${stationTitle}`), body: t(`يوم الحفل: تجمّع في ${grad.female ? 'مبنى ٦٠' : 'مبنى ٥٤'} قبل ٥:٠٠ م ثم بوابة الاستاد ٣ (الشرقية)`, `Ceremony day: gather in ${grad.female ? 'Building 60' : 'Building 54'} before 5:00 PM, then the East gate (3)`) };
   return (
     <div className="mb-4 space-y-2">
       <AnimatePresence mode="wait">

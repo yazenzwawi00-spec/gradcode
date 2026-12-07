@@ -7,7 +7,7 @@ import type { Lang } from './i18n';
 const WORDS: Record<string, string> = {
   // places and groups in graduates.json
   'مبنى 54': 'Building 54', 'مبنى 60': 'Building 60',
-  'البوابة الشرقية (3)': 'East Gate (3)',
+  'بوابة الاستاد ٣ (الشرقية)': 'Stadium gate 3 (East)',
   'مخرج الخريجين': 'Male graduates exit', 'مخرج الخريجات': 'Female graduates exit',
   'مبنى ٦٨، غرفة ١-٠٠٢': 'Building 68, room 1-002', 'مبنى ٦٠، القاعة الرئيسية': 'Building 60, main hall',
   'الخريجون': 'Male graduates', 'الخريجات بكالوريوس': 'Female bachelor graduates', 'الخريجات دراسات عليا': 'Female postgraduates',

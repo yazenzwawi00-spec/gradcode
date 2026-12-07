@@ -14,6 +14,8 @@ const src = process.argv[2] ?? '/mnt/project-files/campus-3d';
 const out = 'public/campus-3d';
 mkdirSync(out, { recursive: true });
 for (const f of ['campus-data.js', 'base.jpg']) copyFileSync(join(src, f), join(out, f));
+// Campus road gates are "بوابة الجامعة N" everywhere, so they never get mixed up with the stadium gates.
+writeFileSync(join(out, 'campus-data.js'), readFileSync(join(out, 'campus-data.js'), 'utf8').replace(/"بوابة ([١-٥])/g, '"بوابة الجامعة $1').replace(/"Gate ([1-5])/g, '"Campus gate $1'));
 
 let html = readFileSync(join(src, 'index.html'), 'utf8');
 const swap = (from, to) => { if (!html.includes(from)) throw new Error(`campus map changed, cannot find: ${from.slice(0, 60)}`); html = html.replace(from, to); };
@@ -26,6 +28,31 @@ $('#lang').addEventListener('click', () => { if (parent !== window) parent.postM
 // ---------- start ----------`);
 // Site theme: university green instead of the map's navy.
 html = html.replaceAll('#0B1F3A', '#053d22').replaceAll('#1b2a44', '#163a29');
+// ---------- GradCode fixes (one source for gates; outside review 7 Dec) ----------
+// Campus gates (the university's road gates) and stadium gates are different things: name them so nobody mixes them up.
+// Stadium gate names match data/stadium.json exactly (a test checks this).
+const AR = '٠١٢٣٤٥٦٧٨٩';
+const SGN = { 1: ['الغربية', 'West'], 2: ['الشمالية', 'North'], 3: ['الشرقية', 'East'], 4: ['الجنوبية', 'South'] };
+for (const [n, [a, e]] of Object.entries(SGN)) {
+  swap(`{ar:'بوابة ${AR[n]} ${a}',en:'Gate ${n} ${e}'`, `{ar:'بوابة الاستاد ${AR[n]} (${a})',en:'Stadium gate ${n} (${e})'`);
+}
+for (const n of [1, 2, 3, 5]) html = html.replace(`{ar:'بوابة ${AR[n]}',en:'Gate ${n}',`, `{ar:'بوابة الجامعة ${AR[n]}',en:'Campus gate ${n}',`);
+html = html.replaceAll('مع البوابة الجنوبية ٤ للملعب', 'قرب بوابة الاستاد ٤ (الجنوبية)');
+// Search: one row per name (two traced parts of the same lot showed twice).
+swap('  return P;\n}', "  const seen=new Set(); return P.filter(p=>{const k=p.cat+'|'+p.ar; if(seen.has(k)) return false; seen.add(k); return true;});\n}");
+// Filter chips wrap onto a second line instead of being cut off.
+swap('.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;pointer-events:auto;padding-bottom:2px}', '.chips{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto;padding-bottom:2px}');
+// Notices are a small toast at the bottom that hides by itself, never a box over the map.
+swap('.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9;padding:14px 16px;max-width:320px;text-align:center;display:none}',
+  '.toast{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9;padding:10px 14px;max-width:min(320px,calc(100vw - 24px));text-align:center;display:none;font-size:14px}\n.vmode{font-size:12px;font-weight:700;text-align:center;padding:4px 0;border-radius:10px}\n.src{display:block;margin-top:6px;font-size:12px;opacity:.85;max-width:240px;line-height:1.5}');
+// Neutral wording for the light map (we did not measure the device), and always say which map you are on.
+html = html.replace(/lite:'[^']*',slow:/, "lite:'أنت على الخريطة الخفيفة (2D). تقدر تبدّل لـ 3D من الزر.',slow:");
+html = html.replace(/lite:'Opened[^']*',slow:/, "lite:'You are on the light 2D map. Switch to 3D with the button.',slow:");
+swap("leg:'المسارات',", "leg:'المسارات',now2:'خريطة 2D',now3:'خريطة 3D',to2:'بدّل إلى 2D',to3:'بدّل إلى 3D',src:'المصدر: خرائط لجنة الحفل ومخطط الجامعة · آخر تحديث ٧ ديسمبر ٢٠٢٦. المواقع تقريبية، والمرجع النهائي لوحات الموقع ورجال الأمن.',");
+swap("leg:'Routes',", "leg:'Routes',now2:'2D map',now3:'3D map',to2:'Switch to 2D',to3:'Switch to 3D',src:'Source: ceremony committee maps and the campus plan · updated 7 Dec 2026. Positions are approximate; field signs and security staff are the final reference.',");
+swap('<button class="card ib" id="dim" aria-label="2D">2D</button>', '<button class="card ib" id="dim" aria-label="2D">2D</button><div class="card vmode" id="vmode" aria-live="polite"></div>');
+swap("  $('#dim').textContent = is3D?'2D':'3D';\n", "  $('#dim').textContent = is3D?'2D':'3D'; $('#dim').setAttribute('aria-label', u(is3D?'to2':'to3')); $('#dim').title=u(is3D?'to2':'to3'); $('#vmode').textContent=u(is3D?'now3':'now2');\n  $('#legend').insertAdjacentHTML('beforeend', `<small class=\"src\">${u('src')}</small>`);\n");
+// Arabic chip label for the consulate lot used a raw key in English mode: keep names translated.
 writeFileSync(join(out, 'index.html'), html);
 
 writeFileSync('/tmp/three-entry.js', "export * from 'three';\nexport { MapControls } from 'three/examples/jsm/controls/MapControls.js';\n");

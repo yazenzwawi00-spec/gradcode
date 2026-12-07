@@ -441,8 +441,8 @@
           "en": "Good! Make sure they got them and know their gate."
         },
         "no": {
-          "ar": "اضغط «أرسل الدعوات» تحت، وأرسل لكل شخص رابطه. العوائل يدخلون من البوابة الغربية (١).",
-          "en": "Tap “Send invitations” below and send each guest their link. Families enter by the West Gate (1)."
+          "ar": "اضغط «أرسل الدعوات» تحت، وأرسل لكل شخص رابطه. العوائل يدخلون من بوابة الاستاد ١ (الغربية).",
+          "en": "Tap “Send invitations” below and send each guest their link. Families enter by the Stadium gate 1 (West)."
         }
       },
       "label": {
@@ -472,7 +472,7 @@
             "en": "Tell your family [where to enter]"
           },
           "how": {
-            "ar": "العوائل من البوابة الغربية (١)، والأفراد من الشمالية (٢)، وذوي الإعاقة من الجنوبية (٤).",
+            "ar": "العوائل من بوابة الاستاد ١ (الغربية)، والأفراد من بوابة الاستاد ٢ (الشمالية)، وذوي الإعاقة من بوابة الاستاد ٤ (الجنوبية).",
             "en": "Families: West gate (1). Individuals: North (2). Guests with disabilities: South (4)."
           },
           "act": {
@@ -615,7 +615,7 @@
         "en": "Wed 14 April, 8:30 to 10:30 PM"
       },
       "where": {
-        "ar": "الاستاد، من البوابة الشرقية (٣)",
+        "ar": "الاستاد، من بوابة الاستاد ٣ (الشرقية)",
         "en": "The stadium, East gate (3)"
       },
       "happens": {
@@ -942,8 +942,8 @@
           "en": "Are you at your gathering building?"
         },
         "yes": {
-          "ar": "ممتاز! خلك داخل المبنى لين ينادون كليتك، بعدها امشوا للبوابة الشرقية (٣).",
-          "en": "Great! Stay inside until your college is called, then walk to the East Gate (3)."
+          "ar": "ممتاز! خلك داخل المبنى لين ينادون كليتك، بعدها امشوا لبوابة الاستاد ٣ (الشرقية).",
+          "en": "Great! Stay inside until your college is called, then walk to the Stadium gate 3 (East)."
         },
         "no": {
           "ar": "روح لمبناك المكتوب فوق قبل ٥:٠٠ م. اضغط تحت وشوف الطريق خطوة خطوة.",
@@ -987,7 +987,7 @@
         "en": "Gathering building"
       },
       "happens": {
-        "ar": "قرابة ٧:٠٠ م ينادون كليتك، وتمشون للبوابة الشرقية (٣).",
+        "ar": "قرابة ٧:٠٠ م ينادون كليتك، وتمشون لبوابة الاستاد ٣ (الشرقية).",
         "en": "Around 7 PM your college is called and you walk to the East gate (3)."
       }
     },

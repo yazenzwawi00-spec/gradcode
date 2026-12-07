@@ -10,9 +10,9 @@
 /* VOICE: calm wayfinding, like a phone maps app on ceremony night
    IDEA: the organizers' paper traffic plan, lifted into a 3D model you can turn in your hand
    PICTURE: the map itself fills the screen; chrome floats on frosted cards
-   COLOUR and TYPE: GradCode navy #053d22 + gold #f0ba4f chrome; route colours copied from the plan; IBM Plex Sans Arabic
+   COLOUR and TYPE: GradCode navy #053d22 + gold #D4AF37 chrome; route colours copied from the plan; IBM Plex Sans Arabic
    LAYOUT: full-bleed map, mode tabs + group chips on top, info sheet slides from the bottom */
-:root{color-scheme:light dark;--navy:#053d22;--gold:#f0ba4f;--card:light-dark(rgba(255,255,255,.86),rgba(14,24,42,.86));--ink:light-dark(#053d22,#EEF2F8);--mut:light-dark(#5B6678,#9AA6B8);--line:light-dark(rgba(11,31,58,.12),rgba(255,255,255,.14));--bg:light-dark(#EEF0F2,#0E1626)}
+:root{color-scheme:light dark;--navy:#053d22;--gold:#D4AF37;--card:light-dark(rgba(255,255,255,.86),rgba(14,24,42,.86));--ink:light-dark(#053d22,#EEF2F8);--mut:light-dark(#5B6678,#9AA6B8);--line:light-dark(rgba(11,31,58,.12),rgba(255,255,255,.14));--bg:light-dark(#EEF0F2,#0E1626)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.45 "IBM Plex Sans Arabic",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -36,7 +36,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .tabs button,.chip,.ib,.act{font:inherit;border:0;cursor:pointer;color:inherit;background:transparent}
 .tabs button{padding:8px 12px;border-radius:12px;font-weight:600;font-size:13.5px;min-height:40px}
 .tabs button[aria-pressed=true]{background:var(--navy);color:#fff}
-.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;pointer-events:auto;padding-bottom:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto;padding-bottom:2px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:600;min-height:38px}
 .chip i{width:12px;height:12px;border-radius:50%;background:var(--c)}
@@ -63,7 +63,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .legend div{display:flex;align-items:center;gap:7px}
 .legend i{width:20px;height:5px;border-radius:3px;background:var(--c);flex:none}
 .legend small{color:var(--mut);font-size:11px}
-.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9;padding:14px 16px;max-width:320px;text-align:center;display:none}
+.toast{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9;padding:10px 14px;max-width:min(320px,calc(100vw - 24px));text-align:center;display:none;font-size:14px}
+.vmode{font-size:12px;font-weight:700;text-align:center;padding:4px 0;border-radius:10px}
+.src{display:block;margin-top:6px;font-size:12px;opacity:.85;max-width:240px;line-height:1.5}
 .toast.on{display:block}
 #load{position:fixed;inset:0;display:grid;place-items:center;z-index:8;background:var(--bg);font-weight:600;transition:opacity .4s}
 #load.off{opacity:0;pointer-events:none}
@@ -112,7 +114,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   <button class="card ib" id="zout" aria-label="تصغير">−</button>
   <button class="card ib" id="compass" aria-label="الشمال"><svg viewBox="0 0 24 24"><path d="M12 2l4 10h-8z" fill="#E53935"/><path d="M12 22l-4-10h8z" fill="#9AA6B8"/></svg></button>
   <button class="card ib" id="home" aria-label="الملعب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="13" rx="9" ry="6"/><ellipse cx="12" cy="13" rx="4.5" ry="2.6"/><path d="M3 13v-2c0-3.3 4-6 9-6s9 2.7 9 6v2"/></svg></button>
-  <button class="card ib" id="dim" aria-label="2D">2D</button>
+  <button class="card ib" id="dim" aria-label="2D">2D</button><div class="card vmode" id="vmode" aria-live="polite"></div>
 </div>
 
 <div class="card legend" id="legend"></div>
@@ -159,7 +161,7 @@ LOTMETA.VIP2={ar:'مواقف كبار الزوار عند بوابة الملع�
 T.lots.ELD=[[870,846],[884,840],[918,864],[910,878]];
 T.lots.DIS=[[856,856],[870,848],[908,878],[898,890]];
 LOTMETA.ELD={ar:'مواقف كبار السن',en:'Seniors parking',kind:'yellow',note:'الاسم مقروء تقريباً من الخريطة'};
-LOTMETA.DIS={ar:'مواقف ذوي الاحتياجات الخاصة',en:'Accessible parking',kind:'orange',note:'مع البوابة الجنوبية ٤ للملعب'};
+LOTMETA.DIS={ar:'مواقف ذوي الاحتياجات الخاصة',en:'Accessible parking',kind:'orange',note:'قرب بوابة الاستاد ٤ (الجنوبية)'};
 const B=(id,ar,en,h,p,extra)=>Object.assign({id,ar,en,h,p},extra||{});
 const rect=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
 // Footprints traced from the official KFUPM master plan ("KFUPM TODAY"), warped onto this map. Names from its legend. Heights are ESTIMATES.
@@ -212,10 +214,10 @@ const ROADS=[{ar:'الطريق الدائري الأكاديمي',en:'Academic R
 // stadium centre + gates (gate angles read from the organizers' stadium diagram, rotated onto this map)
 const ST={c:[829,786],r:64};
 const SG=[
- {ar:'بوابة ١ الغربية',en:'Gate 1 West',a:-171,k:'gate',note:'بوابة دخول الزوار'},
- {ar:'بوابة ٢ الشمالية',en:'Gate 2 North',a:-87,k:'gate',note:'بوابة دخول الزوار'},
- {ar:'بوابة ٣ الشرقية',en:'Gate 3 East',a:17,k:'gate',note:'بوابة دخول الزوار'},
- {ar:'بوابة ٤ الجنوبية',en:'Gate 4 South',a:82,k:'gate',note:'بوابة الزوار وذوي الاحتياجات الخاصة'},
+ {ar:'بوابة الاستاد ١ (الغربية)',en:'Stadium gate 1 (West)',a:-171,k:'gate',note:'بوابة دخول الزوار'},
+ {ar:'بوابة الاستاد ٢ (الشمالية)',en:'Stadium gate 2 (North)',a:-87,k:'gate',note:'بوابة دخول الزوار'},
+ {ar:'بوابة الاستاد ٣ (الشرقية)',en:'Stadium gate 3 (East)',a:17,k:'gate',note:'بوابة دخول الزوار'},
+ {ar:'بوابة الاستاد ٤ (الجنوبية)',en:'Stadium gate 4 (South)',a:82,k:'gate',note:'بوابة الزوار وذوي الاحتياجات الخاصة'},
  {ar:'مخرج الطلاب',en:'Male graduates exit',a:118,k:'exit',note:'جنوب غرب الملعب، ثم إلى مواقف مبنى ٦٠'},
  {ar:'مخرج الطالبات',en:'Female graduates exit',a:-19,k:'exit',note:'شرق الملعب، ثم إلى المواقف قرب مبنى ٥٤'},
 ];
@@ -253,10 +255,10 @@ LOTMETA.SCH={...LOTMETA.SCH,ar:'مواقف المدارس (للطالبات)',en
 LOTMETA.VIP={...LOTMETA.VIP,note:'جنوب الملعب، بين نقطة الملعب ١ ونقطة الملعب ٢'};
 // campus gates
 const CG=[
- {ar:'بوابة ١',en:'Gate 1',g:'fam',p:OFF([560,485])},
- {ar:'بوابة ٢',en:'Gate 2',g:'sgl',p:OFF([40,65])},
- {ar:'بوابة ٣',en:'Gate 3',g:'vip',p:OFF([835,515])},
- {ar:'بوابة ٥',en:'Gate 5',g:'fem',p:[1296,1004]},
+ {ar:'بوابة الجامعة ١',en:'Campus gate 1',g:'fam',p:OFF([560,485])},
+ {ar:'بوابة الجامعة ٢',en:'Campus gate 2',g:'sgl',p:OFF([40,65])},
+ {ar:'بوابة الجامعة ٣',en:'Campus gate 3',g:'vip',p:OFF([835,515])},
+ {ar:'بوابة الجامعة ٥',en:'Campus gate 5',g:'fem',p:[1296,1004]},
  {ar:'بوابة وادي الظهران',en:'Dhahran Valley gate',g:'fac',p:[1302,1070]},
  {ar:S1,en:'Stadium stop 1',g:'stop',p:OFF([640,667]),note:'نزول وركوب: العوائل (أزرق)، الطلاب (أخضر)، الأساتذة (برتقالي)'},
  {ar:S2,en:'Stadium stop 2',g:'stop',p:OFF([845,652]),note:'نزول وركوب: الطالبات (وردي)، عوائل مواقف القنصلية (بنفسجي)، الطلاب من محطة ٣٠٣ (بني)'},
@@ -278,8 +280,8 @@ const BOUNDS = {x0:35, y0:140, x1:1355, y1:1575};
 const W = p=>[(p[0]-CX)*K,(p[1]-CY)*K];
 const L = o=> lang==='ar'?o.ar:(o.en||o.ar);
 const UI = {
- ar:{t1:'خريطة يوم الحفل',t2:'اسحب للتحريك، إصبعين للتدوير والتكبير، واضغط على أي مكان',in:'دخول السيارات',out:'خروج السيارات',bus:'الحافلات',all:'الكل',who:'لمن',gate:'البوابة',note:'ملاحظة',h:'الارتفاع',dest:'الوجهة',showIn:'مسار الدخول',showOut:'مسار الخروج',showBus:'مسار الحافلة',est:'الارتفاعات والمواقع تقديرية، مرسومة من خرائط المنظمين ومخطط الجامعة.',lite:'فتحنا النسخة الخفيفة (2D) لأن جهازك قد يكون بطيئاً مع 3D.',slow:'الخريطة ثقيلة على جهازك. تبي النسخة الخفيفة؟',yes:'نعم، 2D',no:'لا، خلّها',leg:'المسارات',m:'م تقريباً',venue:'مكان الحفل',staff:'الموظفون المشاركون',search:'ابحث عن مكان…',none:'ما لقينا مكان بهذا الاسم',cVenue:'الحفل والبوابات',cGates:'بوابات الجامعة',cLots:'المواقف',cB:'المباني',sgate:'بوابة الملعب',gexit:'مخرج الخريجين',to:'إلى',route:'مسار'},
- en:{t1:'Ceremony day map',t2:'Drag to move, two fingers to rotate and zoom, tap any place',in:'Cars in',out:'Cars out',bus:'Shuttles',all:'All',who:'For',gate:'Gate',note:'Note',h:'Height',dest:'Goes to',showIn:'Entry route',showOut:'Exit route',showBus:'Shuttle route',est:'Heights and positions are estimates traced from the organizers’ maps and the campus plan.',lite:'Opened the light 2D map because this device may be slow in 3D.',slow:'The 3D map is heavy on this device. Switch to 2D?',yes:'Yes, 2D',no:'Keep 3D',leg:'Routes',m:'m (est.)',venue:'Ceremony venue',staff:'Event staff',search:'Search a place…',none:'No place with that name',cVenue:'Venue and gates',cGates:'Campus gates',cLots:'Parking',cB:'Buildings',sgate:'Stadium gate',gexit:'Graduates exit',to:'To',route:'Route'}
+ ar:{t1:'خريطة يوم الحفل',t2:'اسحب للتحريك، إصبعين للتدوير والتكبير، واضغط على أي مكان',in:'دخول السيارات',out:'خروج السيارات',bus:'الحافلات',all:'الكل',who:'لمن',gate:'البوابة',note:'ملاحظة',h:'الارتفاع',dest:'الوجهة',showIn:'مسار الدخول',showOut:'مسار الخروج',showBus:'مسار الحافلة',est:'الارتفاعات والمواقع تقديرية، مرسومة من خرائط المنظمين ومخطط الجامعة.',lite:'أنت على الخريطة الخفيفة (2D). تقدر تبدّل لـ 3D من الزر.',slow:'الخريطة ثقيلة على جهازك. تبي النسخة الخفيفة؟',yes:'نعم، 2D',no:'لا، خلّها',leg:'المسارات',now2:'خريطة 2D',now3:'خريطة 3D',to2:'بدّل إلى 2D',to3:'بدّل إلى 3D',src:'المصدر: خرائط لجنة الحفل ومخطط الجامعة · آخر تحديث ٧ ديسمبر ٢٠٢٦. المواقع تقريبية، والمرجع النهائي لوحات الموقع ورجال الأمن.',m:'م تقريباً',venue:'مكان الحفل',staff:'الموظفون المشاركون',search:'ابحث عن مكان…',none:'ما لقينا مكان بهذا الاسم',cVenue:'الحفل والبوابات',cGates:'بوابات الجامعة',cLots:'المواقف',cB:'المباني',sgate:'بوابة الملعب',gexit:'مخرج الخريجين',to:'إلى',route:'مسار'},
+ en:{t1:'Ceremony day map',t2:'Drag to move, two fingers to rotate and zoom, tap any place',in:'Cars in',out:'Cars out',bus:'Shuttles',all:'All',who:'For',gate:'Gate',note:'Note',h:'Height',dest:'Goes to',showIn:'Entry route',showOut:'Exit route',showBus:'Shuttle route',est:'Heights and positions are estimates traced from the organizers’ maps and the campus plan.',lite:'You are on the light 2D map. Switch to 3D with the button.',slow:'The 3D map is heavy on this device. Switch to 2D?',yes:'Yes, 2D',no:'Keep 3D',leg:'Routes',now2:'2D map',now3:'3D map',to2:'Switch to 2D',to3:'Switch to 3D',src:'Source: ceremony committee maps and the campus plan · updated 7 Dec 2026. Positions are approximate; field signs and security staff are the final reference.',m:'m (est.)',venue:'Ceremony venue',staff:'Event staff',search:'Search a place…',none:'No place with that name',cVenue:'Venue and gates',cGates:'Campus gates',cLots:'Parking',cB:'Buildings',sgate:'Stadium gate',gexit:'Graduates exit',to:'To',route:'Route'}
 };
 const u = k=>UI[lang][k];
 const routesOf = m => T.routes[m];
@@ -301,13 +303,13 @@ const routePts = r=> offsetLine(r.p, (LANE[mode]||{})[r.g]||0);
 // ---------- places index (for the search list) ----------
 function placeList(){
   const P=[];
-  P.push({cat:'cVenue',ar:LOTMETA.STADIUM.ar,en:LOTMETA.STADIUM.en,px:ST.c,info:()=>infoLot('STADIUM'),c:'#f0ba4f',z:380});
+  P.push({cat:'cVenue',ar:LOTMETA.STADIUM.ar,en:LOTMETA.STADIUM.en,px:ST.c,info:()=>infoLot('STADIUM'),c:'#D4AF37',z:380});
   SG.forEach(g=>{const a=g.a*Math.PI/180; P.push({cat:'cVenue',ar:g.ar,en:g.en,px:[ST.c[0]+Math.cos(a)*ST.r,ST.c[1]+Math.sin(a)*ST.r],info:()=>sgInfo(g),c:g.k==='gate'?'#0E7A55':'#C0392B',z:300});});
   CG.forEach(g=>P.push({cat:'cGates',ar:g.ar,en:g.en,px:g.p,info:()=>({...g,kindText:L(G[g.g])}),c:G[g.g].color,z:420}));
   Object.keys(T.lots).filter(k=>k!=='STADIUM').forEach(k=>P.push({cat:'cLots',ar:LOTMETA[k].ar,en:LOTMETA[k].en,px:centroid(T.lots[k]),info:()=>infoLot(k),c:lotColor(k),z:420}));
   BUILD.forEach(b=>P.push({cat:'cB',ar:b.ar,en:b.en,px:centroid(b.p),info:()=>({...b}),c:'#BBAE95',z:360}));
   CYL.forEach(b=>P.push({cat:'cB',ar:b.ar,en:b.en,px:b.c,info:()=>({...b}),c:'#BBAE95',z:360}));
-  return P;
+  const seen=new Set(); return P.filter(p=>{const k=p.cat+'|'+p.ar; if(seen.has(k)) return false; seen.add(k); return true;});
 }
 const sgInfo = g=>({...g,kindText:g.k==='gate'?u('sgate'):u('gexit'),color:g.k==='gate'?'#0E7A55':'#C0392B'});
 const norm = s=>s.toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
@@ -335,7 +337,8 @@ function renderChrome(){
   $('#chips').innerHTML = `<button class="chip card" data-g="all" style="--c:#053d22" aria-pressed="${group==='all'}"><i></i>${u('all')}</button>` +
     gs.map(g=>`<button class="chip card" data-g="${g}" style="--c:${G[g].color}" aria-pressed="${group===g}"><i></i>${L(G[g])}</button>`).join('');
   $('#legend').innerHTML = `<strong>${u('leg')}: ${u(mode)}</strong>` + gs.map(g=>`<div style="--c:${G[g].color}"><i></i><span>${L(G[g])}${G[g].gate?` <small>(${lang==='ar'?G[g].gate:G[g].gateEn})</small>`:''}</span></div>`).join('');
-  $('#dim').textContent = is3D?'2D':'3D';
+  $('#dim').textContent = is3D?'2D':'3D'; $('#dim').setAttribute('aria-label', u(is3D?'to2':'to3')); $('#dim').title=u(is3D?'to2':'to3'); $('#vmode').textContent=u(is3D?'now3':'now2');
+  $('#legend').insertAdjacentHTML('beforeend', `<small class="src">${u('src')}</small>`);
   const sel=$('#chips [aria-pressed=true]'); if(sel) sel.scrollIntoView({block:'nearest',inline:'center'});
 }
 $('#tabs').onclick = e=>{const b=e.target.closest('button'); if(!b||b.dataset.m===mode) return; mode=b.dataset.m; if(group!=='all' && !groupsOf(mode).includes(group)) group='all'; update(true);};
@@ -534,12 +537,12 @@ async function init3D(){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.castShadow=shadows;m.receiveShadow=shadows;scene.add(m);m.userData.info=stInfo;pick.push(m);return m;}
   const wallM=new THREE.MeshStandardMaterial({color:'#E3E6EA',roughness:.6,side:THREE.DoubleSide});
   const seatM=new THREE.MeshStandardMaterial({color:'#2F5D8A',roughness:.75,side:THREE.DoubleSide});
-  const rimM=new THREE.MeshStandardMaterial({color:'#f0ba4f',roughness:.5,metalness:.2,side:THREE.DoubleSide});
+  const rimM=new THREE.MeshStandardMaterial({color:'#D4AF37',roughness:.5,metalness:.2,side:THREE.DoubleSide});
   band(ringAt(1,0),ringAt(1,30),wallM); band(ringAt(1,30),ringAt(.97,30),rimM); band(ringAt(.97,30),ringAt(.74,6),seatM); band(ringAt(.74,6),ringAt(.74,0),wallM);
   const ovalShape=f=>{const sh=new THREE.Shape();ringAt(f,0).forEach((v,i)=>i?sh.lineTo(v.x,-v.z):sh.moveTo(v.x,-v.z));return sh;};
   const track=extrude(ovalShape(.74),0.8,new THREE.MeshStandardMaterial({color:'#C8694E',roughness:.9}),0); track.userData.info=stInfo; pick.push(track);
   const field=extrude(ovalShape(.6),1.0,new THREE.MeshStandardMaterial({color:'#5FAE5C',roughness:.9}),0); field.userData.info=stInfo; pick.push(field);
-  const stg=new THREE.Mesh(new THREE.BoxGeometry(22,3,10),new THREE.MeshStandardMaterial({color:'#f0ba4f',metalness:.3,roughness:.4})); stg.position.set(sc[0],2.5,sc[1]-18); scene.add(stg);
+  const stg=new THREE.Mesh(new THREE.BoxGeometry(22,3,10),new THREE.MeshStandardMaterial({color:'#D4AF37',metalness:.3,roughness:.4})); stg.position.set(sc[0],2.5,sc[1]-18); scene.add(stg);
   labels.push({k:'big',p:new THREE.Vector3(sc[0],62,sc[1]),pri:9,txt:()=>lang==='ar'?'موقع الحفل · الملعب':'Ceremony · Stadium'});
   // stadium gates and graduate exits
   for(const g of SG){ const a=g.a*Math.PI/180; const px=[ST.c[0]+Math.cos(a)*ST.r*1.02, ST.c[1]+Math.sin(a)*ST.r*1.02];
