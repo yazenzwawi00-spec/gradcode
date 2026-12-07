@@ -282,8 +282,8 @@
         "en": "Men: Building 68, room 1-002"
       },
       "female": {
-        "ar": "الخريجات: مبنى ٦٠، القاعة الرئيسية",
-        "en": "Women: Building 60, main hall"
+        "ar": "الخريجات: مبنى ٦٨، غرفة ١-٠٠٢",
+        "en": "Women: Building 68, room 1-002"
       },
       "bring": [
         {
@@ -336,7 +336,8 @@
             "en": "Tap to see the building on the map."
           },
           "act": {
-            "type": "map"
+            "type": "map",
+            "place": "b68"
           }
         },
         {
@@ -476,7 +477,8 @@
             "en": "Families: West gate (1). Individuals: North (2). Guests with disabilities: South (4)."
           },
           "act": {
-            "type": "map"
+            "type": "map",
+            "place": "بوابة الاستاد ١"
           }
         }
       ],
@@ -1319,7 +1321,8 @@
             "en": "Agree on it beforehand, near building 54 or 60."
           },
           "act": {
-            "type": "map"
+            "type": "map",
+            "place": ""
           }
         },
         {

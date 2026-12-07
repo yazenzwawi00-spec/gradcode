@@ -25,8 +25,8 @@ export function useMapLang(setLang: (l: Lang) => void) {
  * One frame for every embedded map: loading, a clear error with retry (offline or too slow), and a full screen
  * that keeps the same map (same frame, nothing reloads) under a fixed header with a back button.
  */
-function MapFrame({ lang, title, hint, src, frame, onReady, loadingText, footer }: {
-  lang: Lang; title: string; hint: string; src: string; frame: React.RefObject<HTMLIFrameElement | null>; onReady: () => void; loadingText: string; footer?: React.ReactNode;
+function MapFrame({ lang, title, hint, src, frame, onReady, loadingText, footer, compact }: {
+  compact?: boolean; lang: Lang; title: string; hint: string; src: string; frame: React.RefObject<HTMLIFrameElement | null>; onReady: () => void; loadingText: string; footer?: React.ReactNode;
 }) {
   const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
   const [full, setFull] = useState(false);
@@ -54,7 +54,7 @@ function MapFrame({ lang, title, hint, src, frame, onReady, loadingText, footer 
         </button>
       </div>
       <div role={full ? 'dialog' : undefined} aria-modal={full || undefined} aria-label={full ? title : undefined}
-        className={full ? 'fixed inset-0 z-50 flex flex-col bg-brand-900' : 'relative h-[68vh] min-h-[420px] overflow-hidden rounded-3xl ring-1 ring-black/10'}>
+        className={full ? 'fixed inset-0 z-50 flex flex-col bg-brand-900' : `relative ${compact ? 'h-[48vh] min-h-[300px]' : 'h-[68vh] min-h-[420px]'} overflow-hidden rounded-3xl ring-1 ring-black/10`}>
         {full && (
           <div className="flex h-14 shrink-0 items-center gap-2 px-3 text-white" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
             <button onClick={() => setFull(false)} autoFocus className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/15 px-4 text-sm font-bold"><Back className="size-4" aria-hidden />{t('رجوع', 'Back')}</button>
@@ -81,18 +81,19 @@ function MapFrame({ lang, title, hint, src, frame, onReady, loadingText, footer 
   );
 }
 
-export default function CampusMap({ lang, group }: { lang: Lang; group?: 'fam' | 'sgl' | 'vip' | 'fem' | 'fac' }) {
+/** `place` opens the map on one exact place (building id like 'b68', a lot key, or part of a name). */
+export default function CampusMap({ lang, group, place, compact }: { lang: Lang; group?: 'fam' | 'sgl' | 'vip' | 'fem' | 'fac'; place?: string; compact?: boolean }) {
   const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
   const frame = useRef<HTMLIFrameElement>(null);
   // The URL only sets the first language; later switches go by message so the map keeps its place.
-  const [src] = useState(() => `${MAP_SRC}?lang=${lang}${group ? `&g=${group}` : ''}`);
+  const [src] = useState(() => `${MAP_SRC}?lang=${lang}${group ? `&g=${group}` : ''}${place ? `&place=${encodeURIComponent(place)}` : ''}`);
   const send = () => frame.current?.contentWindow?.postMessage({ type: 'gc-lang', lang }, '*');
   useEffect(send, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <MapFrame lang={lang} frame={frame} src={src} onReady={send} title={t('خريطة الجامعة ليوم الحفل', 'Ceremony day campus map')}
-      hint={t('اختر نوع المسار وفئتك، واضغط على أي مكان لتفاصيله', 'Pick a route type and your group, then tap any place for details')}
+      hint={place ? t('المكان في وسط الخريطة. كبّر بإصبعين.', 'The place is in the middle of the map. Pinch to zoom.') : t('اختر نوع المسار وفئتك، واضغط على أي مكان لتفاصيله', 'Pick a route type and your group, then tap any place for details')}
       loadingText={t('نرسم لك خريطة الجامعة…', 'Drawing the campus map…')}
-      footer={<GateNote lang={lang} />} />
+      footer={compact ? undefined : <GateNote lang={lang} />} compact={compact} />
   );
 }
 

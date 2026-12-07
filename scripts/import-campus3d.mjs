@@ -44,7 +44,7 @@ swap('  return P;\n}', "  const seen=new Set(); return P.filter(p=>{const k=p.ca
 swap('.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;pointer-events:auto;padding-bottom:2px}', '.chips{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto;padding-bottom:2px}');
 // Notices are a small toast at the bottom that hides by itself, never a box over the map.
 swap('.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9;padding:14px 16px;max-width:320px;text-align:center;display:none}',
-  '.toast{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9;padding:10px 14px;max-width:min(320px,calc(100vw - 24px));text-align:center;display:none;font-size:14px}\n.vmode{font-size:12px;font-weight:700;text-align:center;padding:4px 0;border-radius:10px}\n.src{display:block;margin-top:6px;font-size:12px;opacity:.85;max-width:240px;line-height:1.5}');
+  'body.gc-place .chips,body.gc-place #tabs,body.gc-place .legend,body.gc-place .top{display:none}\nbody.gc-place::after{content:"";position:fixed;left:50%;top:50%;width:22px;height:22px;margin:-30px 0 0 -11px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#c43c3c;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);z-index:5;pointer-events:none}\n.toast{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9;padding:10px 14px;max-width:min(320px,calc(100vw - 24px));text-align:center;display:none;font-size:14px}\n.vmode{font-size:12px;font-weight:700;text-align:center;padding:4px 0;border-radius:10px}\n.src{display:block;margin-top:6px;font-size:12px;opacity:.85;max-width:240px;line-height:1.5}');
 // Neutral wording for the light map (we did not measure the device), and always say which map you are on.
 html = html.replace(/lite:'[^']*',slow:/, "lite:'أنت على الخريطة الخفيفة (2D). تقدر تبدّل لـ 3D من الزر.',slow:");
 html = html.replace(/lite:'Opened[^']*',slow:/, "lite:'You are on the light 2D map. Switch to 3D with the button.',slow:");
@@ -53,6 +53,12 @@ swap("leg:'Routes',", "leg:'Routes',now2:'2D map',now3:'3D map',to2:'Switch to 2
 swap('<button class="card ib" id="dim" aria-label="2D">2D</button>', '<button class="card ib" id="dim" aria-label="2D">2D</button><div class="card vmode" id="vmode" aria-live="polite"></div>');
 swap("  $('#dim').textContent = is3D?'2D':'3D';\n", "  $('#dim').textContent = is3D?'2D':'3D'; $('#dim').setAttribute('aria-label', u(is3D?'to2':'to3')); $('#dim').title=u(is3D?'to2':'to3'); $('#vmode').textContent=u(is3D?'now3':'now2');\n  $('#legend').insertAdjacentHTML('beforeend', `<small class=\"src\">${u('src')}</small>`);\n");
 // Arabic chip label for the consulate lot used a raw key in English mode: keep names translated.
+// Open on one exact place: ?place=b68 (building id), a lot key, or part of a name ("بوابة الاستاد ١").
+// Buttons inside a step use this so "go to the pickup place" shows that building, not the whole campus.
+swap("  renderChrome(); $('#load').classList.add('off'); showMyLot();\n", "  renderChrome(); $('#load').classList.add('off'); showMyLot();\n  { const pk = qs.get('place'); const f = gcFindPlace(pk); if (f) { document.body.classList.add('gc-place'); setTimeout(() => { if (is3D && three) three.focus(f.px, f.z); else if (svg2d) svg2d.focus(f.px); }, 300); } }\n");
+swap('// ---------- start ----------', `function gcFindPlace(key){ if(!key) return null; const all=placeList(); const byId=all.find(p=>{const i=p.info(); return i.id===key || i.lot===key;}); if(byId) return byId; const nk=norm(key); return all.find(p=>norm(p.ar).includes(nk) || norm(p.en).includes(nk)) || null; }
+addEventListener('message', (e) => { const d = e.data; if (d && d.type === 'gc-place') { const f = gcFindPlace(d.id); if (f) focusPlace(f); } });
+// ---------- start ----------`);
 writeFileSync(join(out, 'index.html'), html);
 
 writeFileSync('/tmp/three-entry.js', "export * from 'three';\nexport { MapControls } from 'three/examples/jsm/controls/MapControls.js';\n");

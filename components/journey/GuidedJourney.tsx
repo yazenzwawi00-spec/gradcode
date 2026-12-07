@@ -33,6 +33,8 @@ import { DressCode, ExitVideo, GradRoute, OfficialPhoto, StepIcon, isFemale } fr
 import SeatPicker from '../tickets/SeatPicker';
 import Service, { ticketWallet, type ServiceId } from '../services/Services';
 import TaskForm from './TaskForm';
+import { StepPopup, type Popup } from './StepPopups';
+import { en } from '@/lib/en';
 import ShareSheet, { type ShareMsg } from '../ui/ShareSheet';
 import { copyText, openUrl } from '@/lib/share';
 import GradId, { UniMark } from './GradId';
@@ -47,7 +49,7 @@ import { keyFacts, type Grad } from '@/lib/personalize';
 import type { LiveState } from '@/lib/live';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Armchair, Backpack, Route, Bell, CalendarClock, CalendarPlus, Car, PenLine, Radio, ShoppingBag, Ticket, UtensilsCrossed, Check, ChevronLeft, ChevronRight, ExternalLink, LifeBuoy, Lock, LogOut, Mail, Map as MapIcon, MapPin, Volume2, VolumeX, X } from 'lucide-react';
+import { Armchair, Backpack, Route, Bell, CalendarClock, CalendarPlus, Car, PenLine, Radio, ShoppingBag, Ticket, UtensilsCrossed, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, LifeBuoy, Lock, LogOut, Mail, Map as MapIcon, MapPin, Volume2, VolumeX, X } from 'lucide-react';
 
 export interface ContactsDoc {
   contacts: { id: string; icon: string; name: Text; for: Text; url?: string; email?: string; phone?: string; sample?: boolean }[];
@@ -267,7 +269,7 @@ export default function GuidedJourney(p: {
         <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-1.5 px-2.5 py-2.5 sm:gap-2">
           <button onClick={p.onHome} disabled={!p.onHome} aria-label={L('بوابة الحفل', 'Ceremony portal')} title={L('بوابة الحفل', 'Ceremony portal')} className="shrink-0 rounded-lg p-0.5 ltr:order-last"><UniMark className="h-9" /></button>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold leading-tight text-ink-600">{L('الصفحة الرئيسية', 'Home')}</p>
+            <p className="truncate text-xs font-semibold leading-tight text-ink-600">{L('الدفعة ٥٧', 'Class of 57')}</p>
             <h1 className="truncate text-[15px] font-bold leading-tight">{L(`أهلًا ${grad.name.split(' ')[0]}`, `Hi ${nameIn(grad.name, lang).split(' ')[0]}`)}</h1>
           </div>
           <button onClick={openInbox} aria-label={L(`الرسائل${unread ? `، ${unread} جديدة` : ''}`, `Messages${unread ? `, ${unread} new` : ''}`)} title={L('الرسائل', 'Messages')}
@@ -305,15 +307,15 @@ export default function GuidedJourney(p: {
         {/* The graduation march: a road of milestones from the start to the stage.
             Green road = done, grey = still ahead. The cap sits on your step and is tossed to the next one. */}
         {tab === 'home' && <>
+        {/* What matters now comes first: on ceremony day the gate and report time, otherwise the next task (field guide: one task in focus). */}
+        {cur !== -1 && isCeremonyDay(now, ceremony) && <CeremonyHero s={stations[today.index]} grad={grad} now={now} lang={lang} ceremonyAt={ceremony} onGo={() => openNode(today.index, true)} onShare={shareFamily} />}
         <GradId grad={grad} lang={lang} done={doneCount} total={n} onCard={() => setCard(true)} />
         <div className="h-4" />
+        {cur !== -1 && !isCeremonyDay(now, ceremony) && next && <div className="mb-4"><TodayCard s={next} open={stationState(next, now) !== 'upcoming'} now={now} lang={lang} onStart={() => openNode(cur)} onRemind={remindAll} onShare={shareFamily} /></div>}
         {now.getTime() < Date.parse(ceremony) + 86_400_000 && (
           <div id="home" className="mb-5"><TowerCountdown now={now} ceremony={ceremony} lang={lang} onLive={() => setService('stream')}
             onTry={!p.preview && now.getTime() < Date.parse(stations[0].opens_at) ? () => p.setPreview(new Date('2027-04-15T17:30:00+03:00').toISOString()) : undefined} /></div>
         )}
-        {cur !== -1 && (isCeremonyDay(now, ceremony)
-          ? <CeremonyHero s={stations[today.index]} grad={grad} now={now} lang={lang} ceremonyAt={ceremony} onGo={() => openNode(today.index, true)} onShare={shareFamily} />
-          : next && <TodayCard s={next} open={stationState(next, now) !== 'upcoming'} now={now} lang={lang} onStart={() => openNode(cur)} onRemind={remindAll} onShare={shareFamily} />)}
         {/* Four shortcuts; everything else lives in the tabs above */}
         <div className="mt-4 grid grid-cols-4 gap-2">
           {([
@@ -618,7 +620,7 @@ function Sheet({ title, onClose, children, lang, reduce, top }: { title: string;
       initial={reduce ? { opacity: 0 } : { y: '100%' }} animate={reduce ? { opacity: 1 } : { y: 0 }} exit={reduce ? { opacity: 0 } : { y: '100%' }} transition={{ type: 'tween', duration: 0.25 }}
       className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[92dvh] w-full max-w-lg flex-col rounded-t-3xl bg-sand-50 shadow-2xl sm:bottom-6 sm:rounded-3xl">
       <div className="flex items-center gap-2 px-4 pb-2 pt-3">
-        <div className="min-w-0 flex-1">{top}<h2 className="truncate text-lg font-extrabold">{title}</h2></div>
+        <div className="min-w-0 flex-1">{top}<h2 className="text-2xl font-bold leading-tight">{title}</h2></div>
         <button autoFocus onClick={onClose} aria-label={lang === 'ar' ? 'إغلاق' : 'Close'} className="grid size-10 shrink-0 place-items-center rounded-full bg-card ring-1 ring-black/5"><X className="size-5" /></button>
       </div>
       <div className="overflow-y-auto px-4 pb-6">{children}</div>
@@ -642,6 +644,8 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
   const toggle = (k: number) => { if (waiting) return; (ticks.includes(k) ? sfx.untick : sfx.tick)(); writeTicks(s.id, ticks.includes(k) ? ticks.filter((x) => x !== k) : [...ticks, k]); };
   const kf = keyFacts(s, grad, lang);
   const [form, setForm] = useState<number | null>(null);
+  const [openHow, setOpenHow] = useState<number | null>(null);
+  const [popup, setPopup] = useState<Popup | null>(null);
   const runHow = (h: { type: string; label: unknown; url?: string }) => {
     if (h.type === 'link' && h.url) openUrl(h.url);
     else if (h.type === 'map') onMap();
@@ -675,67 +679,68 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
   }
 
   const tasks = s.tasks ?? s.steps.map((x) => ({ text: x, how: undefined, act: undefined }));
+  const plain = (t: string) => t.replace(/[[\]]/g, '');
+  const DETAIL: Record<string, string> = { rehearsal: 'rehearsal', seating: 'seating', march: 'march', 'route-to-gate': 'gather' };
+  // Every [word] opens a small sheet over this step (map place, link steps, or the personal detail), never a new page.
   const runAct = (k: number) => {
-    const a = tasks[k]?.act; if (!a) return;
+    const t = tasks[k]; const a = t?.act; if (!a) return;
+    const title = plain(tx(t.text, lang));
     if (a.type === 'form' || a.type === 'image' || a.type === 'route' || a.type === 'video' || a.type === 'dress' || a.type === 'photo') { setForm(form === k ? null : k); return; }
-    if (a.type === 'link' && a.url) openUrl(a.url);
-    else if (a.type === 'map') onMap();
+    if (a.type === 'link' && a.url) setPopup({ kind: 'link', title, url: a.url, how: t.how ? plain(tx(t.how, lang)) : undefined });
+    else if (a.type === 'map') setPopup({ kind: 'place', title, place: a.place || undefined, name: s.id === 'gown-pickup' ? kf.where : s.id === 'after' ? en(grad.stadium_exit, lang) : undefined });
     else if (a.type === 'inbox') onInbox();
     else if (a.type === 'calendar') runHow({ type: 'calendar', label: '' });
+    else if (DETAIL[s.id]) setPopup({ kind: 'detail', title, topic: DETAIL[s.id] });
     else onDetails();
   };
   const tickOn = (k: number) => { if (!ticks.includes(k)) { sfx.tick(); writeTicks(s.id, [...readTicks(s.id).filter((x) => x !== k), k]); } };
-  /** Task text with the [tappable word] turned into a link-style button. */
+  /** Task text with the [tappable word] turned into a link-style button that opens a sheet over the step. */
   const rich = (k: number, text: string) => text.split(/(\[[^\]]+\])/).map((part, j) =>
-    part.startsWith('[') && tasks[k]?.act?.type === 'link' && tasks[k].act!.url
-      ? <a key={j} href={tasks[k].act!.url} target="_blank" rel="noopener noreferrer" className="inline font-extrabold text-brand-700 underline decoration-2 underline-offset-4 hover:decoration-gold-500">
-          {part.slice(1, -1)}<ExternalLink className="ms-0.5 inline size-3.5 align-[-2px]" />
-        </a>
-    : part.startsWith('[') && tasks[k]?.act
-      ? <button key={j} onClick={() => runAct(k)} className="inline font-extrabold text-brand-700 underline decoration-2 underline-offset-4 hover:decoration-gold-500">
-          {part.slice(1, -1)}{tasks[k].act!.type === 'link' && <ExternalLink className="ms-0.5 inline size-3.5 align-[-2px]" />}
-        </button>
+    part.startsWith('[') && tasks[k]?.act
+      ? <button key={j} onClick={() => runAct(k)} className="inline font-bold text-brand-700 underline decoration-2 underline-offset-4 hover:decoration-gold-500">{part.slice(1, -1)}</button>
       : <span key={j}>{part.replace(/[[\]]/g, '')}</span>);
+  // Where: tappable when we know the place on the map.
+  const wherePlace = s.id === 'gown-pickup' || s.id === 'gown-appointment' ? 'b68' : s.id === 'route-to-gate' ? (/٦٠|60/.test(grad.gathering_point) ? 'b60' : 'b54') : s.id === 'rehearsal' ? 'بوابة الاستاد ٣' : undefined;
 
   return (
     <Sheet title={tx(s.label ?? s.title, lang)} onClose={onClose} lang={lang} reduce={reduce} top={top}>
-      {/* 1. What this step is, in one plain sentence */}
-      <p className="text-[17px] font-semibold leading-relaxed">{tx(s.short ?? s.summary, lang)}</p>
-      {/* 2. The facts that matter: when, where, what to bring, then what happens */}
+      {/* Reading order: title (sheet header) → one quiet line → when/where → tasks. */}
+      <p className="text-base leading-relaxed text-ink-600">{tx(s.short ?? s.summary, lang)}</p>
       {(kf.when || kf.where || kf.bring) && (
-        <dl className="mt-4 divide-y divide-black/5 rounded-2xl bg-card shadow-sm ring-1 ring-black/5">
-          {([[CalendarClock, L('متى', 'When'), kf.when], [MapPin, L('وين', 'Where'), kf.where], [Backpack, L('وش تجيب', 'Bring'), kf.bring]] as [typeof MapPin, string, string][]).filter(([, , v]) => v).map(([Icon, k, v]) => (
-            <div key={k} className="flex items-start gap-3 px-4 py-3">
-              <Icon className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
-              <dt className="w-16 shrink-0 text-sm text-ink-600">{k}</dt>
-              <dd className="min-w-0 flex-1 text-[15px] font-bold leading-snug">{v}</dd>
-            </div>
-          ))}
+        <dl className="mt-4 divide-y divide-black/5 rounded-2xl bg-card ring-1 ring-black/5">
+          {kf.when && <div className="flex items-baseline gap-3 px-4 py-3"><dt className="w-14 shrink-0 text-sm text-ink-600">{L('متى', 'When')}</dt><dd className="min-w-0 flex-1 text-base font-semibold">{kf.when}</dd></div>}
+          {kf.where && (wherePlace
+            ? <div><dt className="sr-only">{L('وين', 'Where')}</dt><dd><button onClick={() => setPopup({ kind: 'place', title: L('المكان على الخريطة', 'On the map'), place: wherePlace, name: kf.where })} className="flex min-h-12 w-full items-baseline gap-3 px-4 py-3 text-start">
+                <span aria-hidden className="w-14 shrink-0 text-sm text-ink-600">{L('وين', 'Where')}</span><span className="min-w-0 flex-1 text-base font-semibold text-brand-700 underline decoration-brand-700/30 underline-offset-4">{kf.where}</span>{ar ? <ChevronLeft className="size-4 shrink-0 self-center text-ink-400" aria-hidden /> : <ChevronRight className="size-4 shrink-0 self-center text-ink-400" aria-hidden />}</button></dd></div>
+            : <div className="flex items-baseline gap-3 px-4 py-3"><dt className="w-14 shrink-0 text-sm text-ink-600">{L('وين', 'Where')}</dt><dd className="min-w-0 flex-1 text-base font-semibold">{kf.where}</dd></div>)}
+          {kf.bring && <div className="flex items-baseline gap-3 px-4 py-3"><dt className="w-14 shrink-0 text-sm text-ink-600">{L('جيب', 'Bring')}</dt><dd className="min-w-0 flex-1 text-base">{kf.bring}</dd></div>}
         </dl>
       )}
-      {s.happens && <p className="mt-2.5 px-1 text-sm leading-relaxed text-ink-600">{L('بعدها: ', 'Then: ')}{tx(s.happens, lang)}</p>}
 
-      {/* 3. The actions, smallest text last */}
-      <h3 className="mt-6 text-sm font-extrabold">{L('سوّ هذي', 'Do this')}</h3>
-      <ol className="mt-2.5 space-y-2.5">
+      <h3 className="mt-6 text-sm font-bold text-ink-600">{L(`المطلوب منك (${num(tasks.length, lang)})`, `To do (${tasks.length})`)}</h3>
+      <ol className="mt-2 divide-y divide-black/5 rounded-2xl bg-card ring-1 ring-black/5">
         {tasks.map((task, k) => {
           const on = ticks.includes(k);
+          const open = openHow === k;
           return (
-            <li key={k} className={`rounded-2xl p-3.5 ring-1 transition ${on ? 'bg-brand-50 ring-brand-600/30' : 'bg-card shadow-sm ring-black/5'}`}>
-              <div className="flex items-start gap-3">
+            <li key={k} className="px-3 py-2.5">
+              <div className="flex items-center gap-3">
                 <motion.button onClick={() => toggle(k)} aria-pressed={on} aria-label={on ? L('علّمتها، اضغط لإلغاء العلامة', 'Ticked, tap to untick') : L('علّم عليها لما تخلص', 'Tick when done')}
-                  animate={on && !reduce ? { scale: [1, 1.25, 1] } : {}} className={`mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border-2 ${on ? 'border-brand-600 bg-brand-600 text-white' : 'border-ink-400/60 bg-card'}`}>
-                  {on && <Check className="size-4" strokeWidth={3} />}
+                  animate={on && !reduce ? { scale: [1, 1.2, 1] } : {}} className="grid size-11 shrink-0 place-items-center">
+                  <span className={`grid size-7 place-items-center rounded-lg border-2 ${on ? 'border-brand-700 bg-brand-700 text-white' : 'border-ink-400/70 bg-card'}`}>{on && <Check className="size-4" strokeWidth={3} />}</span>
                 </motion.button>
-                <div className="min-w-0 flex-1">
-                  <p className={`text-[15px] leading-relaxed ${on ? 'text-ink-600' : 'font-semibold'}`}>{rich(k, tx(task.text, lang))}</p>
-                  {task.how && <p className="mt-1 text-xs leading-relaxed text-ink-600">{rich(k, tx(task.how, lang))}</p>}
-                </div>
+                <p className={`min-w-0 flex-1 text-base leading-snug ${on ? 'text-ink-600 line-through decoration-ink-400/50' : 'font-medium'}`}>{rich(k, tx(task.text, lang))}</p>
+                {task.how && (
+                  <button onClick={() => setOpenHow(open ? null : k)} aria-expanded={open} aria-label={L('كيف؟', 'How?')} className="grid size-11 shrink-0 place-items-center rounded-full text-ink-600">
+                    <ChevronDown className={`size-5 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
+                  </button>
+                )}
               </div>
+              {open && task.how && <p className="ms-14 mt-1 pb-1 text-sm leading-relaxed text-ink-600">{rich(k, tx(task.how, lang))}</p>}
               {form === k && task.act?.type === 'image' && task.act.url && (
                 <figure className="mt-3 overflow-hidden rounded-2xl bg-card ring-1 ring-black/10">
-                  <a href={task.act.url} target="_blank" rel="noopener noreferrer"><img src={task.act.url} alt={tx(task.text, lang).replace(/[[\]]/g, '')} className="block w-full" loading="lazy" /></a>
-                  <figcaption className="p-2.5 text-xs text-ink-600">{L('الخريطة المعتمدة من المنظمين. اضغطها تكبر.', 'The organizers’ approved map. Tap to enlarge.')}</figcaption>
+                  <a href={task.act.url} target="_blank" rel="noopener noreferrer"><img src={task.act.url} alt={plain(tx(task.text, lang))} className="block w-full" loading="lazy" /></a>
+                  <figcaption className="p-2.5 text-sm text-ink-600">{L('الخريطة المعتمدة من المنظمين. اضغطها تكبر.', 'The organizers’ approved map. Tap to enlarge.')}</figcaption>
                 </figure>
               )}
               {form === k && task.act?.type === 'route' && <GradRoute female={isFemale(grad)} lang={lang} />}
@@ -749,6 +754,8 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
           );
         })}
       </ol>
+      {s.happens && <p className="mt-3 px-1 text-sm leading-relaxed text-ink-400">{L('بعدها: ', 'Then: ')}{tx(s.happens, lang)}</p>}
+      <StepPopup p={popup} grad={grad} lang={lang} onClose={() => setPopup(null)} />
 
       <div className="sticky bottom-0 -mx-4 mt-4 bg-sand-50 px-4 pt-2">
         {wasDone ? (
@@ -764,10 +771,10 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
             <button onClick={() => { writeTicks(s.id, s.steps.map((_, k) => k)); onDone(); }} className="mt-2 min-h-11 w-full rounded-xl text-sm font-semibold text-ink-600 ring-1 ring-black/10">{tx(s.optional, lang)}</button>
           )}
         </>)}
-        <button onClick={onDetails} className="mx-auto mt-1 flex min-h-10 items-center px-3 text-xs font-semibold text-ink-600 underline-offset-4 hover:underline">
+        <button onClick={onDetails} className="mx-auto mt-1 flex min-h-11 items-center px-3 text-sm font-semibold text-ink-600 underline-offset-4 hover:underline">
           {L('كل التفاصيل', 'All details')}{s.view?.startsWith('stadium') ? L(' والاستاد', ' and stadium') : s.view === 'map' ? L(' والخريطة', ' and map') : ''} {ar ? '←' : '→'}
         </button>
-        {(s.updated_at || s.source) && <p className="mt-1 text-center text-xs text-ink-600">
+        {(s.updated_at || s.source) && <p className="mt-1 pb-1 text-center text-xs text-ink-400">
           {s.updated_at && L(`آخر تحديث: ${new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-arab', { day: 'numeric', month: 'long' }).format(new Date(`${s.updated_at}T12:00:00+03:00`))}`, `Last updated: ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' }).format(new Date(`${s.updated_at}T12:00:00+03:00`))}`)}
           {s.updated_at && s.source ? ' · ' : ''}{s.source && L(`المصدر: ${tx(s.source, 'ar')}`, `Source: ${tx(s.source, 'en')}`)}
         </p>}

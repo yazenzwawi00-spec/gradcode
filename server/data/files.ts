@@ -32,7 +32,7 @@ const Station = z.object({
   male: Text.optional(), female: Text.optional(), bring: z.array(Text).optional().default([]), next_deadline: Text.optional(),
   source: z.string().optional(), view: z.string().optional(),
   short: Text.optional(), check: Text.optional(),
-  tasks: z.array(z.object({ text: Text, how: Text.optional(), act: z.object({ type: z.enum(['link', 'map', 'detail', 'calendar', 'form', 'inbox']), url: z.string().url().optional(), form: z.enum(['record', 'size', 'guests', 'invite']).optional() }).optional() })).optional(),
+  tasks: z.array(z.object({ text: Text, how: Text.optional(), act: z.object({ type: z.enum(['link', 'map', 'detail', 'calendar', 'form', 'inbox', 'image', 'route', 'video', 'dress', 'photo']), url: z.string().optional(), place: z.string().optional(), form: z.enum(['record', 'size', 'guests', 'invite']).optional() }).optional() }).passthrough()).optional(),
   label: Text.optional(), icon: z.string().optional(), stage: z.enum(['before', 'during', 'after']).optional(), optional: Text.optional(),
   ask: z.object({ q: Text, yes: Text, no: Text, how: z.array(z.object({ type: z.enum(['link', 'map', 'detail', 'calendar']), label: Text, url: z.string().url().optional() })).optional() }).optional(),
 }).passthrough();

@@ -63,6 +63,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .legend div{display:flex;align-items:center;gap:7px}
 .legend i{width:20px;height:5px;border-radius:3px;background:var(--c);flex:none}
 .legend small{color:var(--mut);font-size:11px}
+body.gc-place .chips,body.gc-place #tabs,body.gc-place .legend,body.gc-place .top{display:none}
+body.gc-place::after{content:"";position:fixed;left:50%;top:50%;width:22px;height:22px;margin:-30px 0 0 -11px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#c43c3c;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);z-index:5;pointer-events:none}
 .toast{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9;padding:10px 14px;max-width:min(320px,calc(100vw - 24px));text-align:center;display:none;font-size:14px}
 .vmode{font-size:12px;font-weight:700;text-align:center;padding:4px 0;border-radius:10px}
 .src{display:block;margin-top:6px;font-size:12px;opacity:.85;max-width:240px;line-height:1.5}
@@ -702,12 +704,15 @@ async function init3D(){
 { const g0 = qs.get('g'); if (g0 && groupsOf(mode).includes(g0)) group = g0; }
 addEventListener('message', (e) => { const d = e.data; if (d && d.type === 'gc-lang' && (d.lang === 'ar' || d.lang === 'en') && d.lang !== lang) $('#lang').click(); });
 $('#lang').addEventListener('click', () => { if (parent !== window) parent.postMessage({ type: 'gc-map-lang', lang }, '*'); });
+function gcFindPlace(key){ if(!key) return null; const all=placeList(); const byId=all.find(p=>{const i=p.info(); return i.id===key || i.lot===key;}); if(byId) return byId; const nk=norm(key); return all.find(p=>norm(p.ar).includes(nk) || norm(p.en).includes(nk)) || null; }
+addEventListener('message', (e) => { const d = e.data; if (d && d.type === 'gc-place') { const f = gcFindPlace(d.id); if (f) focusPlace(f); } });
 // ---------- start ----------
 (async()=>{
   renderChrome(); showLayer();
   if(!is3D){ svg2d=init2D(); if(want!=='2d') toast(u('lite')); }
   else { try{ three=await init3D(); }catch(err){ console.error(err); is3D=false; showLayer(); svg2d=init2D(); } }
   renderChrome(); $('#load').classList.add('off'); showMyLot();
+  { const pk = qs.get('place'); const f = gcFindPlace(pk); if (f) { document.body.classList.add('gc-place'); setTimeout(() => { if (is3D && three) three.focus(f.px, f.z); else if (svg2d) svg2d.focus(f.px); }, 300); } }
 })();
 }
 </script>
