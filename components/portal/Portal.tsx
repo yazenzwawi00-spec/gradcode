@@ -49,6 +49,8 @@ export default function Portal(p: PortalProps) {
   const [intro, setIntro] = useState(false);
   const [tour, setTour] = useState(false);
   const [role, setRole] = useState<string | null>(null);
+  const [isDemo, setIsDemo] = useState(false);
+  useEffect(() => { try { setIsDemo(!!localStorage.getItem('gc-demo')); } catch { /* blocked */ } }, []);
   const t = mkT(lang);
   const { live, act } = useLive();
   const banner = <LiveBanner live={live} lang={lang} />;
@@ -92,17 +94,27 @@ export default function Portal(p: PortalProps) {
   }, []);
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; }, [lang]);
 
-  const logout = async () => { await api('logout', {}); try { localStorage.removeItem('gc-signed'); } catch { /* blocked */ } setMe(null); go('home'); };
+  const logout = async () => { await api('logout', {}); try { localStorage.removeItem('gc-signed'); localStorage.removeItem('gc-demo'); } catch { /* blocked */ } setIsDemo(false); setMe(null); go('home'); };
+  // Demo mode: fictional account, no phone or password, with a clear "preview" badge while it is on.
+  const [demoErr, setDemoErr] = useState('');
+  const tryDemo = async (r: 'GRAD' | 'ORGANIZER') => {
+    setDemoErr('');
+    const res = await api<{ account: Account; graduate: unknown }>('demo', { role: r, id: r === 'GRAD' ? p.demo.grads?.[0]?.id : p.demo.org });
+    if (!res.ok) { setDemoErr(t('ما قدرنا نفتح الحساب التجريبي. تأكد من الاتصال وجرّب مرة ثانية.', 'Could not open the demo account. Check your connection and try again.')); return; }
+    try { localStorage.setItem('gc-demo', '1'); } catch { /* blocked */ }
+    setIsDemo(true); signedIn(res.data);
+  };
   const signedIn = (r: { account: Account; graduate: unknown }) => { try { localStorage.setItem('gc-signed', '1'); } catch { /* blocked */ } setMe(r as { account: Account; graduate: Grad | null }); go(r.account.role === 'GRAD' ? 'journey' : 'team'); };
 
   if (!ready) return <Skeleton />;
   const doneIntro = () => { setIntro(false); try { localStorage.setItem('gc-intro', '1'); } catch { /* blocked */ } };
+  const demoBadge = isDemo && me ? <DemoBadge lang={lang} onExit={logout} /> : null;
   const introEl = <><AnimatePresence>{intro && <Intro lang={lang} setLang={setLang} onDone={doneIntro} doc={p.flow} />}</AnimatePresence>{tour && <Tour lang={lang} onClose={() => setTour(false)} />}</>;
 
   // Logged-in graduate → the journey page (the main product).
   if (view === 'journey' && me?.account.role === 'GRAD' && me.graduate) {
-    if (detail === null) return <GuidedJourney stations={p.stations} grad={me.graduate} serverNow={p.serverNow} contacts={p.contacts} messages={p.messages} lang={lang} setLang={setLang}
-      preview={dateOverride} setPreview={setDateOverride} onDetails={setDetail} places={p.places} stadium={p.stadium} services={p.services} onHome={() => go('home')} onExit={logout} live={live} />;
+    if (detail === null) return <>{demoBadge}<GuidedJourney stations={p.stations} grad={me.graduate} serverNow={p.serverNow} contacts={p.contacts} messages={p.messages} lang={lang} setLang={setLang}
+      preview={dateOverride} setPreview={setDateOverride} onDetails={setDetail} places={p.places} stadium={p.stadium} services={p.services} onHome={() => go('home')} onExit={logout} live={live} /></>;
     return <Journey key={detail} stations={p.stations} colleges={p.colleges} stadium={p.stadium} samples={[]} initialGrad={null} startAt={detail} onSimple={() => setDetail(null)} onPreview={setDateOverride}
       serverNow={p.serverNow} grad={me.graduate} onExit={logout} live={live} onHome={() => go('home')} onLang={setLang} initialDate={dateOverride} />;
   }
@@ -111,7 +123,7 @@ export default function Portal(p: PortalProps) {
 
   if (view === 'team' && me?.account.role === 'ORGANIZER') {
     return <Shell lang={lang} setLang={setLang} banner={banner} onBack={() => go('home')} title={t('صفحة الفريق', 'Team page')} subtitle={`${me.account.first_name} ${me.account.last_name}`} right={logoutBtn}>
-      <TeamSpace lang={lang} account={me.account} doc={p.teams} now={now} live={live} act={act} colleges={p.colleges} places={p.places} /></Shell>;
+      {demoBadge}<TeamSpace lang={lang} account={me.account} doc={p.teams} now={now} live={live} act={act} colleges={p.colleges} places={p.places} /></Shell>;
   }
   if (view === 'grad' || view === 'org' || view === 'journey' || view === 'team') {
     const role = view === 'grad' || view === 'journey' ? 'GRAD' : 'ORGANIZER';
@@ -132,10 +144,10 @@ export default function Portal(p: PortalProps) {
   const next: { label: string; v: View } | null = me?.account.role === 'GRAD' ? { label: t(`رحلتك اليوم: ${tx(today.station.title, 'ar')}`, `Today: ${tx(today.station.title, 'en')}`), v: 'journey' }
     : me?.account.role === 'ORGANIZER' ? { label: t('افتح لوحة التحكم المباشر', 'Open the live control panel'), v: 'team' }
     : null; // no guessed role: visitors pick one of the three equal doors below
-  return <>{introEl}<Home lang={lang} setLang={setLang} go={go} me={me} live={live} colleges={p.colleges} next={next} now={now} start={sorted.find((x) => x.view === 'stadium-march')?.opens_at ?? sorted[sorted.length - 1].opens_at} openFlow={() => setIntro(true)} openTour={() => setTour(true)} /></>;
+  return <>{introEl}<Home lang={lang} setLang={setLang} go={go} me={me} live={live} colleges={p.colleges} next={next} tryDemo={tryDemo} demoErr={demoErr} now={now} start={sorted.find((x) => x.view === 'stadium-march')?.opens_at ?? sorted[sorted.length - 1].opens_at} openFlow={() => setIntro(true)} openTour={() => setTour(true)} /></>;
 }
 
-function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour, now, start }: { now: Date; start: string; openFlow: () => void; openTour: () => void; lang: Lang; setLang: (l: Lang) => void; go: (v: View) => void; me: { account: Account } | null; live: import('@/lib/live').LiveState; colleges: CollegesDoc; next: { label: string; v: View } | null }) {
+function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour, now, start, tryDemo, demoErr }: { now: Date; start: string; tryDemo: (r: 'GRAD' | 'ORGANIZER') => void; demoErr: string; openFlow: () => void; openTour: () => void; lang: Lang; setLang: (l: Lang) => void; go: (v: View) => void; me: { account: Account } | null; live: import('@/lib/live').LiveState; colleges: CollegesDoc; next: { label: string; v: View } | null }) {
   const t = mkT(lang);
   const doors: { v: View; icon: LucideIcon; title: string; body: string }[] = [
     { v: me?.account.role === 'GRAD' ? 'journey' : 'grad', icon: GraduationCap, title: t('أنا خريج', "I'm a graduate"), body: t('رحلتك من الرداء حتى المنصة، خطوة بخطوة', 'Your journey from gown to stage, step by step') },
@@ -175,6 +187,17 @@ function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour,
             </motion.button>
           ))}
         </div>
+        {!me && (
+          <div className="mt-5 rounded-3xl bg-white/[.07] p-4 text-center ring-1 ring-white/10">
+            <p className="font-bold">{t('تبي تشوف الموقع بدون تسجيل؟', 'Want to look around without signing up?')}</p>
+            <p className="mt-1 text-sm text-white/75">{t('ادخل بحساب تجريبي فيه بيانات وهمية. ما يحتاج جوال ولا كلمة مرور.', 'Enter a demo account with fictional data. No phone or password needed.')}</p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button onClick={() => tryDemo('GRAD')} className="min-h-12 rounded-2xl bg-white text-sm font-extrabold text-brand-900">{t('جرّب كخريج', 'Try as a graduate')}</button>
+              <button onClick={() => tryDemo('ORGANIZER')} className="min-h-12 rounded-2xl bg-white text-sm font-extrabold text-brand-900">{t('جرّب كمنظم', 'Try as an organizer')}</button>
+            </div>
+            {demoErr && <p role="alert" className="mt-2 text-sm font-semibold text-gold-400">{demoErr}</p>}
+          </div>
+        )}
         {me && <p className="mt-6 text-center text-sm text-white/75">{t('مسجّل دخول باسم', 'Signed in as')} {me.account.first_name} {me.account.last_name}</p>}
         <div className="mt-6 grid grid-cols-3 gap-2">
           {([[MapIcon, t('خريطة الجامعة', 'Campus map'), () => go('map')], [ListOrdered, t('مجريات الحفل', 'Ceremony flow'), openFlow], [PlayCircle, t('جولة توضيحية', 'Walkthrough'), openTour]] as const).map(([I, label, fn]) => (
@@ -193,5 +216,16 @@ function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour,
 function Skeleton() {
   return (
     <GradLoader text="نجهّز لك رحلتك… · Getting your journey ready" />
+  );
+}
+
+/** Shown on every signed-in screen while a demo account is in use. */
+function DemoBadge({ lang, onExit }: { lang: Lang; onExit: () => void }) {
+  const ar = lang === 'ar';
+  return (
+    <div role="status" className="fixed bottom-3 start-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-full bg-gold-500 py-1 ps-4 pe-1 text-sm font-bold text-brand-900 shadow-lg rtl:translate-x-1/2">
+      {ar ? 'معاينة تجريبية · بيانات وهمية' : 'Demo preview · fictional data'}
+      <button onClick={onExit} className="min-h-9 rounded-full bg-brand-900 px-3 text-xs font-bold text-white">{ar ? 'خروج' : 'Exit'}</button>
+    </div>
   );
 }

@@ -48,6 +48,19 @@ export function mockPortal(path: string, method: string, body: Record<string, un
       if (!a) return err(401, 'BAD_LOGIN', 'Wrong ID or password');
       d.session = a.id; save(d); return json(profile(a));
     }
+    case 'POST demo': {
+      // Demo mode: fictional demo accounts only, no phone or password.
+      const role = body.role === 'ORGANIZER' ? 'ORGANIZER' : 'GRAD';
+      const id = String(body.id ?? (role === 'ORGANIZER' ? orgsDoc.organizers[0].student_id : ''));
+      if (!eligible(role, id)) return err(403, 'NOT_DEMO', 'Not a demo account');
+      let a = d.accounts.find((x) => x.role === role && x.student_id === id);
+      if (!a) {
+        const nm = role === 'GRAD' ? String(findGrad(id)?.name ?? '').trim().split(/\s+/) : ['منظم', 'تجريبي'];
+        a = { id: `acc-${++d.seq}`, role, student_id: id, phone: '0500000000', first_name: nm[0] || 'تجريبي', last_name: nm[nm.length - 1] || 'تجريبي', team_id: role === 'ORGANIZER' ? teamsDoc.teams[0].id : null, pw: Math.random().toString(36) };
+        d.accounts.push(a);
+      }
+      d.session = a.id; save(d); return json(profile(a));
+    }
     case 'POST reset': {
       const tail = (x: unknown) => String(x ?? '').replace(/\D/g, '').slice(-9);
       const a = d.accounts.find((x) => x.role === body.role && x.student_id === body.id && tail(x.phone) === tail(body.phone));

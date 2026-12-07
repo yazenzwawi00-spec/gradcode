@@ -56,3 +56,25 @@ describe('portal accounts', () => {
     expect(await err(portal.setTask(account, 'p1', true))).toBe('BAD_TASK'); // another team's task
   });
 });
+
+describe('demo mode', () => {
+  it('opens a fictional demo graduate and organizer with no phone or password', async () => {
+    const ids = portal.demoIds();
+    const g = await portal.demoLogin('GRAD', ids.GRAD[0]);
+    expect(g.account.role).toBe('GRAD');
+    expect(await portal.accountFromToken(g.token)).not.toBeNull();
+    const again = await portal.demoLogin('GRAD', ids.GRAD[0]);
+    expect(again.account.id).toBe(g.account.id);
+    const o = await portal.demoLogin('ORGANIZER');
+    expect(o.account.team_id).toBeTruthy();
+  });
+  it('refuses any ID that is not a demo account', async () => {
+    const real = graduates().find((x) => !portal.demoIds().GRAD.includes(x.student_id))!;
+    await expect(portal.demoLogin('GRAD', real.student_id)).rejects.toMatchObject({ status: 403 });
+  });
+  it('is off when DEMO_MODE=off', async () => {
+    process.env.DEMO_MODE = 'off';
+    await expect(portal.demoLogin('GRAD')).rejects.toMatchObject({ status: 403 });
+    delete process.env.DEMO_MODE;
+  });
+});

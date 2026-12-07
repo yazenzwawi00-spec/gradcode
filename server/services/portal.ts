@@ -5,7 +5,8 @@
 import { pool, one, q } from '../db';
 import { hashPassword, newToken, normMobile, sha256, verifyPassword } from '../lib/crypto';
 import { AppError, bad, conflict } from '../lib/errors';
-import { findGraduate, isFemale, isOrganizer, normId, teams } from '../data/files';
+import { findGraduate, graduates, isFemale, isOrganizer, normId, organizers, teams } from '../data/files';
+import { demoGrads } from '@/lib/demo';
 
 export type PortalRole = 'GRAD' | 'ORGANIZER';
 export interface Account { id: string; role: PortalRole; student_id: string; phone: string; first_name: string; last_name: string; team_id: string | null }
@@ -127,4 +128,26 @@ export async function resetPassword(role: PortalRole, rawId: string, rawPhone: s
   await q(pool, `UPDATE portal_accounts SET password_hash=$2 WHERE id=$1`, [row.id, await hashPassword(password)]);
   await q(pool, `DELETE FROM portal_sessions WHERE account_id=$1`, [row.id]);
   return { ok: true };
+}
+
+/**
+ * Demo mode: enter as one of the fictional demo graduates or the first demo organizer, with no phone or password.
+ * Only those listed IDs work (never a real one), sessions last one day, and DEMO_MODE=off turns it off on the real day.
+ */
+export function demoIds() {
+  return { GRAD: demoGrads(graduates() as never).map((g) => g.id), ORGANIZER: [organizers()[0]?.student_id].filter(Boolean) as string[] };
+}
+export async function demoLogin(role: PortalRole, rawId?: string) {
+  if (process.env.DEMO_MODE === 'off') throw new AppError(403, 'DEMO_OFF', 'Demo mode is off');
+  const ids = demoIds()[role];
+  const id = normId(rawId ?? ids[0] ?? '');
+  if (!ids.includes(id)) throw new AppError(403, 'NOT_DEMO', 'Not a demo account');
+  let row = await one<Account>(pool, `SELECT id, role, student_id, phone, first_name, last_name, team_id FROM portal_accounts WHERE role=$1 AND student_id=$2`, [role, id]);
+  if (!row) {
+    const parts = role === 'GRAD' ? (findGraduate(id)?.name ?? '').trim().split(/\s+/) : ['منظم', 'تجريبي'];
+    row = await signup({ role, student_id: id, phone: '0500000000', first_name: parts[0] || 'تجريبي', last_name: parts[parts.length - 1] || 'تجريبي', password: newToken(), team_id: role === 'ORGANIZER' ? teams().teams[0]?.id : null });
+  }
+  const token = newToken();
+  await q(pool, `INSERT INTO portal_sessions (token_hash, account_id, expires_at) VALUES ($1,$2, now() + interval '1 day')`, [sha256(token), row.id]);
+  return { token, account: row, maxAge: 86400 };
 }
