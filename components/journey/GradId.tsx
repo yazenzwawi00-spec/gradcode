@@ -31,10 +31,10 @@ const pickTheme = (id: string) => [...id].reduce((h, ch) => (h * 31 + ch.charCod
  * Every design has the same layout: the card's details on top, and one picture strip of the same size at the bottom.
  * 0: the water tower, 1: the KFUPM hill sign with the tower, 2: the tower from the university logo.
  */
-const STRIP = 'pointer-events-none relative -mx-5 -mb-5 mt-4 block aspect-[878/263] w-[calc(100%+2.5rem)] max-w-none';
+const STRIP = 'pointer-events-none relative -mx-5 -mb-5 mt-3 block aspect-[21/5] w-[calc(100%+2.5rem)] max-w-none';
 function CardStrip({ t }: { t: number }) {
   if (t === 2) return (
-    <svg aria-hidden viewBox="0 0 878 263" className={STRIP}>
+    <svg aria-hidden viewBox="0 0 878 263" preserveAspectRatio="xMidYMax slice" className={STRIP}>
       <defs>
         <radialGradient id="gc-halo" cx="50%" cy="100%" r="70%"><stop offset="0" stopColor="#e0c25e" stopOpacity=".35" /><stop offset="1" stopColor="#e0c25e" stopOpacity="0" /></radialGradient>
         <linearGradient id="gc-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".35" stopColor="#fff" stopOpacity="1" /></linearGradient>
@@ -43,12 +43,12 @@ function CardStrip({ t }: { t: number }) {
       <g mask="url(#gc-m)">
         <rect width="878" height="263" fill="url(#gc-halo)" />
         {[110, 160, 210, 260].map((r, i) => <circle key={r} cx="439" cy="263" r={r} fill="none" stroke="#e0c25e" strokeOpacity={0.4 - i * 0.08} strokeWidth="2" />)}
-        <image href={EMBLEM_WHITE} x="369" y="93" width="140" height="144" opacity=".85" />
+        <image href={EMBLEM_WHITE} x="384" y="105" width="110" height="113" opacity=".85" />
         <rect x="0" y="250" width="878" height="13" fill="#e0c25e" opacity=".25" />
       </g>
     </svg>
   );
-  return <img src={t === 0 ? TOWER_PHOTO : HILL_PHOTO} alt="" aria-hidden className={`${STRIP} object-cover mix-blend-screen ${t === 0 ? "opacity-95 [mask-image:linear-gradient(to_bottom,transparent,black_8%)]" : "opacity-80 [mask-image:linear-gradient(to_bottom,transparent,black_30%)]"}`} />;
+  return <img src={t === 0 ? TOWER_PHOTO : HILL_PHOTO} alt="" aria-hidden className={`${STRIP} mix-blend-screen ${t === 0 ? "object-contain object-bottom opacity-95 [mask-image:linear-gradient(to_right,transparent,black_22%,black_78%,transparent)]" : "object-cover object-bottom opacity-85 [mask-image:linear-gradient(to_bottom,transparent,black_25%)]"}`} />;
 }
 
 const PHOTO_KEY = (id: string) => `gc-photo-${id}`;
@@ -103,7 +103,7 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
         </div>
       </div>
 
-      <div className="relative mt-5 flex items-center gap-4">
+      <div className="relative mt-4 flex items-center gap-4">
         <button onClick={() => file.current?.click()} aria-label={photo ? L('غيّر صورتك', 'Change your photo') : L('أضف صورتك', 'Add your photo')}
           className="group relative size-24 shrink-0 overflow-hidden rounded-2xl bg-white/10 ring-2 ring-gold-400 sm:size-28">
           {photo
@@ -121,13 +121,13 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
         </div>
       </div>
 
-      <dl className="relative mt-5 grid grid-cols-3 gap-2 rounded-2xl bg-white/10 p-3 text-center">
+      <dl className="relative mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-white/10 p-3 text-center">
         <div><dt className="text-[10px] text-white/65">{L('الرقم الجامعي', 'Student ID')}</dt><dd className="mt-0.5 text-sm font-bold tabular-nums">{num(grad.student_id, lang)}</dd></div>
         <div><dt className="text-[10px] text-white/65">{L('المقعد', 'Seat')}</dt><dd className="mt-0.5 text-sm font-bold">{grad.seat_zone}</dd></div>
         <div><dt className="text-[10px] text-white/65">{L('يوم الحفل', 'Ceremony')}</dt><dd className="mt-0.5 text-sm font-bold">{new Intl.DateTimeFormat(ar ? 'ar-SA-u-ca-gregory-nu-arab' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Riyadh' }).format(new Date(`${grad.ceremony_date}T12:00:00+03:00`))}</dd></div>
       </dl>
 
-      <div className="relative mt-4">
+      <div className="relative mt-3.5">
         <div className="flex items-baseline justify-between text-xs">
           <span className="font-bold">{L(`جاهزيتك للحفل ${num(pct, lang)}٪`, `Ready for the ceremony: ${pct}%`)}</span>
           <span className="flex items-center gap-2 text-white/70">{L(`${num(done, lang)} من ${num(total, lang)} خطوات`, `${done} of ${total} steps`)}
