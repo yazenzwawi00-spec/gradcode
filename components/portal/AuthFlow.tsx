@@ -70,6 +70,11 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
     const r = await api('signup', { role, student_id: id, phone: digits(f.phone), first_name: f.first, last_name: f.last, password: f.pw, team_id: grad ? null : f.team });
     setBusy(false);
     if (!r.ok) { fail(r.data.error?.code); if (r.data.error?.code === 'ACCOUNT_EXISTS') setStep('login'); return; }
+    // Sign in straight away: never make them type the password twice (WCAG 3.3.7).
+    setBusy(true);
+    const li = await api<{ account: Account; graduate: unknown }>('login', { role, id, password: f.pw });
+    setBusy(false);
+    if (li.ok) { try { localStorage.setItem(memo, id); } catch { /* blocked */ } onIn(li.data); return; }
     setNote(t('تم إنشاء حسابك ✅ الآن سجّل دخولك بالرقم الجامعي وكلمة المرور', 'Account created ✅ Now log in with your ID and password'));
     setPw(''); setStep('login');
   };
@@ -128,6 +133,17 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
               ? t('رقمك مو موجود في قائمة الخريجين المتوقعين لحفل الدفعة ٥٧. إذا تتوقع إنك متخرج هالفصل، راجع عمادة القبول والتسجيل.', 'Your ID is not on the expected graduates list for batch 57. If you expect to graduate this term, contact the Registrar.')
               : t('أنت لست ضمن قائمة المنظمين لدينا. إذا تبغى تنضم، تواصل مع المجلس الطلابي.', 'You are not on our organizers list. To join, contact the Student Council.')}</p>
             <p className="text-sm text-ink-400" dir="ltr">{id}</p>
+            {grad && (
+              <div className="rounded-2xl bg-card p-4 text-start ring-1 ring-black/5">
+                <p className="text-sm font-bold">{t('ليش ممكن ما يطلع اسمك؟', 'Why might your name be missing?')}</p>
+                <ol className="mt-2 list-decimal space-y-1.5 ps-5 text-sm text-ink-600">
+                  <li>{t('تأكد من الرقم: كتبت ', 'Check the number: you typed ')}<b dir="ltr">{id}</b></li>
+                  <li>{t('حالتك ما تحدّثت للحين: الأسماء تنزل بعد رصد الدرجات النهائية.', 'Your status is not updated yet: names are added after final grades are posted.')}</li>
+                  <li>{t('تتخرج في الفصل الصيفي: الصيفي له قائمة لاحقة.', 'You graduate in the summer term: summer graduates are added later.')}</li>
+                </ol>
+                <p className="mt-2 text-xs text-ink-600">{t('لو ما زال ناقص، كلّم عمادة القبول والتسجيل.', 'Still missing? Contact the Registrar.')}</p>
+              </div>
+            )}
             <Btn type="button" onClick={() => { setStep('id'); setId(''); }} className="bg-card !text-brand-700 ring-1 ring-black/10 hover:bg-sand-100">{t('جرّب رقم ثاني', 'Try another ID')}</Btn>
           </div>
         )}

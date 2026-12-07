@@ -106,7 +106,7 @@ export function CeremonyHero({ s, grad, now, lang, ceremonyAt, onGo, onShare }: 
 /** A short burst of green and gold pieces. */
 export function Confetti({ reduce }: { reduce: boolean }) {
   if (reduce) return null;
-  const colors = ['#00843d', '#d4af37', '#e0c25e', '#00703a', '#ffffff'];
+  const colors = ['#177782', '#d4af37', '#e0c25e', '#115f66', '#ffffff'];
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-[80] overflow-hidden">
       {Array.from({ length: 48 }, (_, k) => {

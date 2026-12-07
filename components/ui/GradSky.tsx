@@ -33,7 +33,7 @@ export default function GradSky() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       {/* soft light from above, like stadium lights */}
-      <div className="absolute inset-0" style={{ background: 'radial-gradient(70% 45% at 50% -5%, #0a7a43 0%, transparent 70%), radial-gradient(50% 30% at 50% 105%, #d4af3730 0%, transparent 70%)' }} />
+      <div className="absolute inset-0" style={{ background: 'radial-gradient(70% 45% at 50% -5%, #177782 0%, transparent 70%), radial-gradient(50% 30% at 50% 105%, #d4af3730 0%, transparent 70%)' }} />
       {CAPS.map(([x, s, d, o, dir, a], k) => (
         <div key={k} className="gs-rise absolute bottom-0" style={{ left: `${x}%`, animationDuration: `${d}s`, animationDelay: `-${o}s` }}>
           <div className="gs-sway text-gold-400" style={{ animationDuration: `${5 + (k % 3)}s`, ['--spin' as string]: `${dir * 24}deg`, opacity: Math.min(0.6, a * 1.7) }}>

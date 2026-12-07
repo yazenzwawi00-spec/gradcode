@@ -63,7 +63,7 @@ export function YearsIntro({ grad, lang, onDone }: { grad: Grad; lang: Lang; onD
     <motion.div role="dialog" aria-modal="true" aria-label={L('رحلتك في الجامعة', 'Your journey at the university')} onClick={onDone}
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.04 }} transition={{ duration: 0.4 }}
       className="fixed inset-0 z-[95] flex cursor-pointer flex-col items-center justify-center bg-brand-900 px-6 text-center text-white">
-      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(70% 45% at 50% 0%, #0a7a43 0%, transparent 70%)' }} />
+      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(70% 45% at 50% 0%, #177782 0%, transparent 70%)' }} />
       <UniWordmark className="relative h-9 opacity-90" />
       <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="relative mt-8 text-lg text-white/80">
         {L(`${first}، رحلتك في الجامعة`, `${first}, your journey at the university`)}
@@ -101,12 +101,12 @@ export function TowerCountdown({ now, ceremony, lang, onTry, onLive }: { now: Da
   const left = Math.max(0, end - now.getTime());
   const parts: [number, string, string][] = [[Math.floor(left / 86_400_000), 'يوم', 'days'], [Math.floor(left / 3_600_000) % 24, 'ساعة', 'hours'], [Math.floor(left / 60_000) % 60, 'دقيقة', 'min']];
   return (
-    <div className="overflow-hidden rounded-3xl bg-brand-900 p-4 text-white shadow-md" role="img"
+    <div className="overflow-hidden rounded-3xl bg-brand-900 p-4 text-white shadow-md" role="region"
       aria-label={ar ? `باقي ${num(days, lang)} يوم على الحفل، البرج تعبّى ${num(pct, lang)}٪` : `${days} days to the ceremony, the tower is ${pct}% full`}>
       <div className="flex items-center gap-3.5">
         <div className="relative h-20 w-16 shrink-0" style={mask} aria-hidden>
           <div className="absolute inset-0 bg-white/15" />
-          <motion.div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-500 to-[#3fbf7a]" initial={{ height: 0 }} animate={{ height: `${pct}%` }} transition={{ duration: 1.4, ease: 'easeOut' }} />
+          <motion.div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-500 to-[#3fb6c2]" initial={{ height: 0 }} animate={{ height: `${pct}%` }} transition={{ duration: 1.4, ease: 'easeOut' }} />
           <motion.div className="absolute inset-x-0 h-0.5 bg-gold-400" initial={{ bottom: 0 }} animate={{ bottom: `${pct}%` }} transition={{ duration: 1.4, ease: 'easeOut' }} />
         </div>
         <div className="min-w-0 flex-1">
@@ -145,7 +145,7 @@ export function Stats({ lang, college }: { lang: Lang; college?: string }) {
         {cols.map((c) => (
           <li key={c.code}>
             <div className="flex justify-between text-xs"><span className={c.code === college ? 'font-extrabold text-brand-700' : 'font-semibold'}>{ar ? c.name.ar : c.name.en}{c.code === college ? (ar ? ' · كليتك' : ' · your college') : ''}</span><span className="tabular-nums text-ink-600">{num(c.n, lang)}</span></div>
-            <div className="mt-1 h-2 overflow-hidden rounded-full bg-black/5"><motion.div className="h-full rounded-full" style={{ background: c.code === college ? '#00843d' : '#00843d55' }} initial={{ width: 0 }} whileInView={{ width: `${(100 * c.n) / max}%` }} viewport={{ once: true }} transition={{ duration: 0.8 }} /></div>
+            <div className="mt-1 h-2 overflow-hidden rounded-full bg-black/5"><motion.div className="h-full rounded-full" style={{ background: c.code === college ? '#177782' : '#17778255' }} initial={{ width: 0 }} whileInView={{ width: `${(100 * c.n) / max}%` }} viewport={{ once: true }} transition={{ duration: 0.8 }} /></div>
           </li>
         ))}
         <li className="pt-1 text-[11px] text-ink-600">{ar ? `منهم ${num(women, lang)} خريجة · الأرقام من ملف المنظمين (تقريبية)` : `${women.toLocaleString('en')} of them women · numbers from the organizers' file (approximate)`}</li>
@@ -168,7 +168,7 @@ export function CapToss({ grad, lang, onClose, onCard }: { grad: Grad; lang: Lan
   return (
     <motion.div role="dialog" aria-modal="true" aria-label={L('ارمِ قبعتك', 'Throw your cap')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       className="fixed inset-0 z-[85] flex flex-col overflow-hidden bg-brand-900 text-white">
-      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(70% 45% at 50% 0%, #0a7a43 0%, transparent 70%), radial-gradient(50% 30% at 50% 105%, #d4af3730 0%, transparent 70%)' }} />
+      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(70% 45% at 50% 0%, #177782 0%, transparent 70%), radial-gradient(50% 30% at 50% 105%, #d4af3730 0%, transparent 70%)' }} />
       <button onClick={onClose} className="absolute end-4 top-4 z-10 min-h-10 rounded-full px-3 text-sm text-white/70 hover:bg-white/10">{L('إغلاق', 'Close')}</button>
       <AnimatePresence mode="wait">
         {phase !== 'thanks' ? (

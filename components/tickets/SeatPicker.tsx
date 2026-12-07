@@ -86,10 +86,10 @@ export default function SeatPicker({ count, lang, grad, onClose, onBooked, acces
                 <rect x="458" y="150" width="660" height="585" rx="60" fill="#0f7a43" opacity=".9" />
                 <text x="788" y="450" textAnchor="middle" fill="#fff" fontSize="34" fontWeight="700">{L('أرض الملعب · الخريجين', 'Field · graduates')}</text>
                 <rect x="470" y="330" width="40" height="230" rx="8" fill="#d4af37" />
-                <text x="490" y="445" textAnchor="middle" fontSize="22" fontWeight="700" fill="#053d22" transform="rotate(-90 490 445)">{L('المنصة', 'Stage')}</text>
+                <text x="490" y="445" textAnchor="middle" fontSize="22" fontWeight="700" fill="#08363a" transform="rotate(-90 490 445)">{L('المنصة', 'Stage')}</text>
                 {DOC.sections.map((x) => {
                   const pref = col.preferredSections.includes(x.id), cx = x.poly.reduce((a, p) => a + p[0], 0) / x.poly.length, cy = x.poly.reduce((a, p) => a + p[1], 0) / x.poly.length;
-                  const fill = !x.bookable ? '#d6d3cc' : pref ? '#00703a' : '#bfe3cd';
+                  const fill = !x.bookable ? '#d6d3cc' : pref ? '#115f66' : '#bfe3cd';
                   return (
                     <g key={x.id} role="button" tabIndex={x.bookable ? 0 : -1} aria-disabled={!x.bookable} aria-label={x.bookable ? L(`مربع ${x.id}، ${free[x.id]} كرسي فاضي`, `Block ${x.id}, ${free[x.id]} free`) : L(`${x.id} غير متاح للحجز`, `${x.id} not bookable`)}
                       onClick={() => x.bookable && (sfx.tick(), setSec(x))} onKeyDown={(e) => { if (x.bookable && (e.key === 'Enter' || e.key === ' ')) setSec(x); }} className={x.bookable ? 'cursor-pointer' : ''}>

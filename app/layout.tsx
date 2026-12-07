@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', images: ['/og.png'] },
   appleWebApp: { capable: true, title: 'تخرج ٥٧', statusBarStyle: 'black-translucent' },
 };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#053d22' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#08363a' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

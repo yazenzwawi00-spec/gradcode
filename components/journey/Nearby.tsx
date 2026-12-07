@@ -1,5 +1,8 @@
 'use client';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Accessibility, BookOpen, Camera, ChevronLeft, ChevronRight, Cross, Droplet, Landmark, MapPin, ShoppingBasket, ShoppingCart, Toilet, type LucideIcon } from 'lucide-react';
+
+/** Line icons by service id (same family as the rest of the site); the emoji in the data is only a fallback. */
+export const SVC_ICON: Record<string, LucideIcon> = { water: Droplet, shop: ShoppingCart, essentials: ShoppingBasket, restroom: Toilet, photo: Camera, booklet: BookOpen, prayer: Landmark, aid: Cross, access: Accessibility };
 import { useState } from 'react';
 import { num, tx, type Lang, type Text } from '@/lib/i18n';
 import type { LiveState } from '@/lib/live';
@@ -14,19 +17,19 @@ export interface ServicesDoc { services: Service[] }
 export function NearbyStrip({ doc, lang, onOpen }: { doc: ServicesDoc; lang: Lang; onOpen: (id: string) => void }) {
   const ar = lang === 'ar';
   return (
-    <section aria-label={ar ? 'خدمات قريبة منك' : 'Nearby services'} className="mt-6">
+    <section aria-label={ar ? 'خدمات قريبة منك' : 'Nearby services'}>
       <div className="flex items-baseline justify-between px-1">
         <h2 className="text-[15px] font-extrabold">{ar ? 'قريب منك يوم الحفل' : 'Near you on the day'}</h2>
         <span className="text-xs text-ink-600">{ar ? 'اختياري · مو من الخطوات' : 'Optional · not a step'}</span>
       </div>
-      <div className="no-scrollbar -mx-3 mt-3 flex gap-2.5 overflow-x-auto px-3 pb-1">
-        {doc.services.map((s) => (
+      <div className="mt-3 grid grid-cols-3 gap-2.5">
+        {doc.services.map((s) => { const Icon = SVC_ICON[s.id] ?? MapPin; return (
           <button key={s.id} onClick={() => onOpen(s.id)}
-            className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 rounded-2xl bg-card px-1 py-3 text-center shadow-sm ring-1 ring-black/5 transition hover:ring-brand-600/40">
-            <span className="text-2xl" aria-hidden>{s.icon}</span>
-            <span className="text-[11px] font-semibold leading-tight">{tx(s.name, lang)}</span>
+            className="flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-2xl bg-card p-2 text-center shadow-sm ring-1 ring-black/5 transition hover:ring-brand-600 active:scale-[.98]">
+            <Icon className="size-7 text-brand-700" aria-hidden strokeWidth={1.8} />
+            <span className="text-xs font-bold leading-tight">{tx(s.name, lang)}</span>
           </button>
-        ))}
+        ); })}
       </div>
     </section>
   );
@@ -45,8 +48,8 @@ export function NearbyPanel({ doc, places, stadium, live, lang, start }: { doc: 
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="tablist">
         {doc.services.map((x) => (
           <button key={x.id} role="tab" aria-selected={x.id === s.id} onClick={() => setId(x.id)}
-            className={`h-10 shrink-0 rounded-full px-3.5 text-sm font-semibold ring-1 transition ${x.id === s.id ? 'bg-brand-700 text-white ring-brand-700' : 'bg-card ring-black/10'}`}>
-            {x.icon} {tx(x.name, lang)}
+            className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold ring-1 transition ${x.id === s.id ? 'bg-brand-700 text-white ring-brand-700' : 'bg-card ring-black/10'}`}>
+            {(() => { const I = SVC_ICON[x.id] ?? MapPin; return <I className="size-4" aria-hidden />; })()}{tx(x.name, lang)}
           </button>
         ))}
       </div>

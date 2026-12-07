@@ -22,7 +22,7 @@ export function UniWordmark({ className = 'h-7', tone = 'white' }: { className?:
 /** Three card designs. Each graduate gets one by chance (fixed by their ID), and can switch with the palette button. */
 const THEMES = [
   { bg: 'from-brand-700 via-brand-800 to-brand-900', name: { ar: 'البرج والبحيرة', en: 'Tower and lake' } },
-  { bg: 'from-[#163f2d] via-[#0d2b1f] to-[#061710]', name: { ar: 'تلة KFUPM', en: 'KFUPM hill' } },
+  { bg: 'from-[#10474d] via-[#0a3236] to-[#051b1e]', name: { ar: 'تلة KFUPM', en: 'KFUPM hill' } },
   { bg: 'from-[#11666d] via-[#0b4b51] to-[#062f33]', name: { ar: 'نقش الشعار', en: 'Logo pattern' } },
 ] as const;
 const pickTheme = (id: string) => [...id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % THEMES.length;

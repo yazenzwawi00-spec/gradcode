@@ -27,6 +27,7 @@ import { Stats, CapToss, TowerCountdown, YearsIntro } from './Milestones';
 import Store from '../store/Store';
 import Faq from './Faq';
 import News from './News';
+type Tab = 'home' | 'news' | 'services' | 'nearby' | 'stats';
 import { ExitVideo, GradRoute, StepIcon, isFemale } from './RouteMedia';
 import SeatPicker from '../tickets/SeatPicker';
 import Service, { ticketWallet, type ServiceId } from '../services/Services';
@@ -45,7 +46,7 @@ import { personalFacts, type Grad } from '@/lib/personalize';
 import type { LiveState } from '@/lib/live';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Bell, CalendarPlus, Check, ChevronLeft, ChevronRight, ExternalLink, LifeBuoy, Lock, LogOut, Mail, Map as MapIcon, MapPin, Volume2, VolumeX, X } from 'lucide-react';
+import { Armchair, Bell, CalendarPlus, Car, PenLine, Radio, ShoppingBag, Ticket, UtensilsCrossed, Check, ChevronLeft, ChevronRight, ExternalLink, LifeBuoy, Lock, LogOut, Mail, Map as MapIcon, MapPin, Volume2, VolumeX, X } from 'lucide-react';
 
 export interface ContactsDoc {
   contacts: { id: string; icon: string; name: Text; for: Text; url?: string; email?: string; phone?: string; sample?: boolean }[];
@@ -99,6 +100,7 @@ export default function GuidedJourney(p: {
   const [help, setHelp] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const [mapTab, setMapTab] = useState<'route' | 'campus'>('route');
+  const [tab, setTab] = useState<Tab>('home');
   const [nearby, setNearby] = useState<string | null>(null);
   const [shareMsg, setShareMsg] = useState<ShareMsg | null>(null);
   const [scrolled, setScrolled] = useState(false); // the "continue" bar appears once the top cards are out of view
@@ -283,14 +285,15 @@ export default function GuidedJourney(p: {
           <span className="hidden sm:contents"><ThemeButton lang={lang} /></span>
           <LangButton lang={lang} setLang={p.setLang} />
         </div>
-        <nav aria-label={L('أقسام الصفحة', 'Page sections')} className="mx-auto max-w-3xl overflow-x-auto px-2.5 pb-2 [scrollbar-width:none]">
+        <nav aria-label={L('أقسام الموقع', 'Site sections')} className="mx-auto max-w-3xl overflow-x-auto px-2.5 pb-2 [scrollbar-width:none]">
           <ul className="flex gap-1.5 whitespace-nowrap">
             {([
               ['home', L('الرئيسية', 'Home')], ['news', L('الأخبار', 'News')], ['services', L('الخدمات', 'Services')], ['nearby', L('المرافق', 'Facilities')],
               ['store', L('المتجر', 'Store')], ['live', L('🔴 البث', '🔴 Live')], ['stats', L('بالأرقام', 'Numbers')],
             ] as [string, string][]).map(([id, name]) => (
-              <li key={id}><button onClick={() => { sfx.tick(); if (id === 'store') setStore(''); else if (id === 'live') setService('stream'); else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
-                className={`min-h-9 rounded-full px-3.5 text-xs font-bold ring-1 ${id === 'live' ? 'bg-[#c81e1e]/10 text-[#b01818] ring-[#c81e1e]/25' : 'bg-card text-ink-800 ring-black/5 hover:ring-brand-600'}`}>{name}</button></li>
+              <li key={id}><button onClick={() => { sfx.tick(); if (id === 'store') setStore(''); else if (id === 'live') setService('stream'); else { setTab(id as Tab); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } }}
+                aria-current={tab === id ? 'page' : undefined}
+                className={`min-h-9 rounded-full px-3.5 text-xs font-bold ring-1 ${tab === id ? 'bg-brand-700 text-white ring-brand-700' : id === 'live' ? 'bg-[#c81e1e]/10 text-[#b01818] ring-[#c81e1e]/25' : 'bg-card text-ink-800 ring-black/5 hover:ring-brand-600'}`}>{name}</button></li>
             ))}
           </ul>
         </nav>
@@ -300,6 +303,7 @@ export default function GuidedJourney(p: {
       <main className="mx-auto w-full max-w-lg flex-1 overflow-x-clip px-3 pb-32 pt-4">
         {/* The graduation march: a road of milestones from the start to the stage.
             Green road = done, grey = still ahead. The cap sits on your step and is tossed to the next one. */}
+        {tab === 'home' && <>
         {now.getTime() < Date.parse(ceremony) + 86_400_000 && (
           <div id="home" className="mb-5 scroll-mt-28"><TowerCountdown now={now} ceremony={ceremony} lang={lang} onLive={() => setService('stream')}
             onTry={!p.preview && now.getTime() < Date.parse(stations[0].opens_at) ? () => p.setPreview(new Date('2027-04-15T17:30:00+03:00').toISOString()) : undefined} /></div>
@@ -309,6 +313,19 @@ export default function GuidedJourney(p: {
         {cur !== -1 && (isCeremonyDay(now, ceremony)
           ? <CeremonyHero s={stations[today.index]} grad={grad} now={now} lang={lang} ceremonyAt={ceremony} onGo={() => openNode(today.index, true)} onShare={shareFamily} />
           : next && <TodayCard s={next} open={stationState(next, now) !== 'upcoming'} now={now} lang={lang} onStart={() => openNode(cur)} onRemind={remindAll} onShare={shareFamily} />)}
+        {/* Four shortcuts; everything else lives in the tabs above */}
+        <div className="mt-4 grid grid-cols-4 gap-2">
+          {([
+            [Ticket, L('تذاكري', 'Tickets'), () => setService('exchange')],
+            [MapIcon, L('طريقي', 'My route'), () => { setMapTab('route'); setMapOpen(true); }],
+            [Radio, L('البث', 'Live'), () => setService('stream')],
+            [LifeBuoy, L('مساعدة', 'Help'), () => setHelp(true)],
+          ] as [typeof Ticket, string, () => void][]).map(([Icon, name, go]) => (
+            <button key={name} onClick={() => { sfx.tick(); go(); }} className="flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl bg-card p-2 text-center shadow-sm ring-1 ring-black/5 hover:ring-brand-600 active:scale-[.98]">
+              <Icon className="size-6 text-brand-700" aria-hidden strokeWidth={1.8} /><span className="text-xs font-bold leading-tight">{name}</span>
+            </button>
+          ))}
+        </div>
         <div className="h-8" />
         <ol className="relative">
           <li className="grid grid-cols-[1fr_56px_1fr] items-end">
@@ -391,32 +408,31 @@ export default function GuidedJourney(p: {
             </div>
           </li>
         </ol>
-        {/* Optional services live after the steps, so they never interrupt "what do I do next" */}
-        <div className="mx-1 mt-12 border-t border-black/10 pt-2" />
-        <section id="services" aria-labelledby="svc-h" className="mt-4 scroll-mt-28">
+        <div className="mt-8"><DatePreview lang={lang} value={p.preview} onChange={p.setPreview} now={now} ceremony={ceremony}
+          jumps={stations.map((st, i) => ({ label: `${num(i + 1, lang)}. ${label(st)}`, at: st.opens_at }))} /></div>
+        </>}
+        {tab === 'services' && <section id="services" aria-labelledby="svc-h">
           <h2 id="svc-h" className="text-lg font-extrabold">{L('خدمات يوم الحفل', 'Ceremony-day services')}</h2>
           <p className="text-xs text-ink-600">{L('اختيارية، تسهّل عليك وعلى أهلك اليوم.', 'Optional, to make the day easier for you and your family.')}</p>
           <div className="mt-3 grid grid-cols-3 gap-2.5">
             {([
-              ['🎟️', L('تذاكري', 'My tickets'), () => setService('exchange')],
-              ['🏟️', L('كراسي أهلي', 'Family seats'), () => setSeats(true)],
-              ['🛍️', L('المتجر', 'Store'), () => setStore('')],
-              ['🍽️', L('أكل لكرسيك', 'Food to seat'), () => setStore('food:')],
-              ['📺', L('البث المباشر', 'Live stream'), () => setService('stream')],
-              ['🚗', L('وين وقفت؟', 'My parking'), () => setService('parking')],
-              ['✍️', L('طلب خاص', 'Special request'), () => setService('request')],
-            ] as [string, string, () => void][]).map(([icon, name, go]) => (
+              [Ticket, L('تذاكري', 'My tickets'), () => setService('exchange')],
+              [Armchair, L('كراسي أهلي', 'Family seats'), () => setSeats(true)],
+              [ShoppingBag, L('المتجر', 'Store'), () => setStore('')],
+              [UtensilsCrossed, L('أكل لكرسيك', 'Food to seat'), () => setStore('food:')],
+              [Radio, L('البث المباشر', 'Live stream'), () => setService('stream')],
+              [Car, L('وين وقفت؟', 'My parking'), () => setService('parking')],
+              [PenLine, L('طلب خاص', 'Special request'), () => setService('request')],
+            ] as [typeof Ticket, string, () => void][]).map(([Icon, name, go]) => (
               <button key={name} onClick={() => { sfx.tick(); go(); }} className="flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-2xl bg-card p-2 text-center shadow-sm ring-1 ring-black/5 transition hover:ring-brand-600 active:scale-[.98]">
-                <span className="text-2xl" aria-hidden>{icon}</span><span className="text-xs font-bold leading-tight">{name}</span>
+                <Icon className="size-7 text-brand-700" aria-hidden strokeWidth={1.8} /><span className="text-xs font-bold leading-tight">{name}</span>
               </button>
             ))}
           </div>
-        </section>
-        <div id="nearby" className="scroll-mt-28"><NearbyStrip doc={p.services} lang={lang} onOpen={setNearby} /></div>
-        <News lang={lang} now={now} ceremony={ceremony} onSoon={(m) => say(m)} />
-        <Stats lang={lang} college={grad.college_code} />
-        <div className="mt-8"><DatePreview lang={lang} value={p.preview} onChange={p.setPreview} now={now} ceremony={ceremony}
-          jumps={stations.map((st, i) => ({ label: `${num(i + 1, lang)}. ${label(st)}`, at: st.opens_at }))} /></div>
+        </section>}
+        {tab === 'nearby' && <NearbyStrip doc={p.services} lang={lang} onOpen={setNearby} />}
+        {tab === 'news' && <News lang={lang} now={now} ceremony={ceremony} onSoon={(m) => say(m)} />}
+        {tab === 'stats' && <Stats lang={lang} college={grad.college_code} />}
       </main>
 
       {/* Shortcut: continue where you stopped */}

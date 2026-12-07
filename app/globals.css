@@ -1,20 +1,21 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-900: #053d22;
-  --color-brand-800: #075a31;
-  --color-brand-700: #00703a;
-  --color-brand-600: #00843d;
-  --color-brand-100: #d6eedf;
-  --color-brand-50: #ecf7f0;
+  --color-brand-900: #08363a;
+  --color-brand-800: #0c4a50;
+  --color-brand-700: #115f66;
+  --color-brand-600: #177782;
+  --color-brand-500: #1f8f9b;
+  --color-brand-100: #d3e8ea;
+  --color-brand-50: #eaf4f5;
   --color-gold-500: #d4af37;
   --color-gold-400: #e0c25e;
   --color-gold-100: #f8f0d4;
-  --color-sand-50: #f7faf8;
-  --color-sand-100: #eaf2ed;
-  --color-ink-900: #10231a;
-  --color-ink-600: #4a5f55;
-  --color-ink-400: #5f7268;
+  --color-sand-50: #f6f9f9;
+  --color-sand-100: #e7eff0;
+  --color-ink-900: #0f2225;
+  --color-ink-600: #4a5d60;
+  --color-ink-400: #5e7174;
   --color-card: #ffffff;
   --font-sans: var(--font-plex-arabic), var(--font-inter), system-ui, sans-serif;
   --ease-out-soft: cubic-bezier(.2, .8, .2, 1);
@@ -26,7 +27,7 @@ body { background: var(--color-sand-50); color: var(--color-ink-900); font-famil
 button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
-.label-3d { font: 600 12px/1.2 var(--font-sans); color: #fff; background: rgb(5 61 34 / .88); padding: 3px 8px; border-radius: 999px; white-space: nowrap; pointer-events: none; }
+.label-3d { font: 600 12px/1.2 var(--font-sans); color: #fff; background: rgb(8 54 58 / .88); padding: 3px 8px; border-radius: 999px; white-space: nowrap; pointer-events: none; }
 .label-3d.gold { background: var(--color-gold-500); color: #1d1606; }
 .label-3d.big { font-size: 13px; padding: 5px 10px; box-shadow: 0 4px 14px rgb(0 0 0 / .25); }
 .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -35,22 +36,22 @@ button { cursor: pointer; }
 /* Night mode: same tokens, darker values; every component follows automatically. */
 .dark {
   color-scheme: dark;
-  --color-card: #10261b;
-  --color-sand-50: #07160f;
-  --color-sand-100: #143022;
-  --color-ink-900: #e6f2eb;
-  --color-ink-600: #a6bdb0;
-  --color-ink-400: #88a194;
-  --color-brand-50: #12301f;
-  --color-brand-100: #1b4430;
-  --color-brand-700: #13824a;
-  --color-brand-600: #22a362;
+  --color-card: #0f2427;
+  --color-sand-50: #071618;
+  --color-sand-100: #12302f;
+  --color-ink-900: #e6f1f2;
+  --color-ink-600: #a6bcbe;
+  --color-ink-400: #88a0a2;
+  --color-brand-50: #10302f;
+  --color-brand-100: #1a4446;
+  --color-brand-700: #1b8a95;
+  --color-brand-600: #26a5b2;
   --color-gold-100: #3a3218;
 }
 .dark .ring-black\/5, .dark .ring-black\/10 { --tw-ring-color: rgb(255 255 255 / .08); }
 .dark .border-black\/5, .dark .border-black\/10 { border-color: rgb(255 255 255 / .08); }
 .dark input, .dark select, .dark textarea { color: var(--color-ink-900); }
-.dark .bg-emerald-50 { background: #0f3b2a; } .dark .ring-emerald-200 { --tw-ring-color: #1f6b4c; } .dark .ring-amber-200 { --tw-ring-color: #6b5316; } .dark .text-brand-800 { color: #d5f0e1; } .dark .text-brand-700, .dark .text-brand-600 { color: #8fdcb2; } .dark .text-emerald-800, .dark .text-emerald-900 { color: #a7f3d0; }
+.dark .bg-emerald-50 { background: #0f3b2a; } .dark .ring-emerald-200 { --tw-ring-color: #1f6b4c; } .dark .ring-amber-200 { --tw-ring-color: #6b5316; } .dark .text-brand-800 { color: #d5eef0; } .dark .text-brand-700, .dark .text-brand-600 { color: #8fd6de; } .dark .text-emerald-800, .dark .text-emerald-900 { color: #a7f3d0; }
 .dark .bg-amber-50 { background: #3d2f0c; } .dark .text-amber-800, .dark .text-amber-900 { color: #fde68a; }
 .dark .bg-red-50 { background: #431414; } .dark .text-red-800, .dark .text-red-900 { color: #fecaca; }
 

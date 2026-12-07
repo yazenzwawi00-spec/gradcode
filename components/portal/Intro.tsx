@@ -27,8 +27,6 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
   const wait = i === 0 ? 1500 : 1200 + (ph?.steps.length ?? 0) * 450;
   const [ready, setReady] = useState(false);
   useEffect(() => { setReady(false); const t = setTimeout(() => setReady(true), wait); return () => clearTimeout(t); }, [i, wait]);
-  const [returning, setReturning] = useState(false);
-  useEffect(() => { try { setReturning(!!localStorage.getItem('gc-intro')); } catch { /* blocked */ } }, []);
   const next = () => { if (!ready) return; sfx.tick(); if (last) onDone(); else { setDir(1); setI(i + 1); } };
   const back = () => { setDir(-1); setI(Math.max(0, i - 1)); };
   useEffect(() => {
@@ -62,7 +60,7 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
       <div className="relative mx-auto flex w-full max-w-md items-center justify-between px-5 pt-4">
         {i > 0 ? <button onClick={back} className="min-h-10 rounded-full px-3 text-sm font-semibold text-white/80 hover:bg-white/10">{ar ? '→ رجوع' : '← Back'}</button> : <span />}
         <div className="flex items-center gap-2">
-          {(returning || i === n) && <button onClick={onDone} className="min-h-10 rounded-full px-3 text-sm text-white/60 hover:bg-white/10">{L('تخطَّ', 'Skip')}</button>}
+          <button onClick={onDone} className="min-h-10 rounded-full px-3.5 text-sm font-semibold text-white/85 ring-1 ring-white/25 hover:bg-white/10">{L('تخطَّ', 'Skip')}</button>
           <LangButton lang={lang} setLang={setLang} onDark />
         </div>
       </div>
@@ -86,7 +84,7 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
             <motion.section key={ph.id} {...slide} className="pb-8 pt-6">
               <p className="text-sm font-semibold text-white/60">{L(`${num(i, lang)} من ${num(n, lang)}`, `${i} of ${n}`)}</p>
               <h1 id="flow-title" className="mt-1 inline-flex items-center gap-2 text-3xl font-extrabold">
-                <span className="grid size-10 place-items-center rounded-2xl" style={{ background: ph.color, color: ph.id === 'during' ? '#053d22' : '#fff' }}><Flag className="size-5" /></span>
+                <span className="grid size-10 place-items-center rounded-2xl" style={{ background: ph.color, color: ph.id === 'during' ? '#08363a' : '#fff' }}><Flag className="size-5" /></span>
                 {tx(ph.name, lang)}
               </h1>
               <ol className="relative mt-6 space-y-3 border-s-2 ps-5" style={{ borderColor: `${ph.color}88` }}>
