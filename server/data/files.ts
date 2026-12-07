@@ -32,7 +32,7 @@ const Station = z.object({
   male: Text.optional(), female: Text.optional(), bring: z.array(Text).optional().default([]), next_deadline: Text.optional(),
   source: z.string().optional(), view: z.string().optional(),
   short: Text.optional(), check: Text.optional(),
-  ask: z.object({ q: Text, yes: Text, no: Text }).optional(),
+  ask: z.object({ q: Text, yes: Text, no: Text, how: z.array(z.object({ type: z.enum(['link', 'map', 'detail', 'calendar']), label: Text, url: z.string().url().optional() })).optional() }).optional(),
 }).passthrough();
 const StationsDoc = z.union([z.array(Station), z.object({ stations: z.array(Station) }).passthrough()])
   .transform((d) => (Array.isArray(d) ? d : d.stations))
@@ -82,4 +82,5 @@ export const isOrganizer = (id: string) => organizers().some((o) => normId(o.stu
 export const places = () => load('places.json', z.any());
 export const flow = () => load('flow.json', z.any());
 const Contact = z.object({ id: z.string(), icon: z.string(), name: Text, for: Text, url: z.string().url().optional(), email: z.string().email().optional(), phone: z.string().optional(), sample: z.boolean().optional() });
+export const messages = () => load('messages.json', z.object({ from: Text, messages: z.array(z.object({ id: z.string(), at: Iso, station: z.string().optional(), text: Text })) }).passthrough());
 export const contacts = () => load('contacts.json', z.object({ contacts: z.array(Contact), emails: z.object({ title: Text, tips: z.array(Text) }).optional() }).passthrough());

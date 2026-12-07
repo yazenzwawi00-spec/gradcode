@@ -62,8 +62,8 @@
       "source": "تعليمات حفلي الدفعتين ٥٥ و٥٦",
       "view": "card",
       "short": {
-        "ar": "تأكد إنك في قائمة الخريجين وأكّد حضورك",
-        "en": "Check you are on the list and confirm attendance"
+        "ar": "تأكّد إن اسمك في قائمة الخريجين، وأكّد حضورك",
+        "en": "Check you are on the graduates list, then confirm attendance"
       },
       "check": {
         "ar": "تأكد إن حضورك انحفظ واستبيان المقاس انرسل",
@@ -79,9 +79,19 @@
           "en": "Great! You are on the list and confirmed."
         },
         "no": {
-          "ar": "ادخل بوابة الطالب وأكّد حضورك، واملأ استبيان مقاس الزي. آخر موعد ٢٧ مارس.",
-          "en": "Log in to the student portal, confirm attendance and fill in the gown size form. Deadline 27 March."
-        }
+          "ar": "اسمك موجود في القائمة ✓ (تأكدنا منه لما سجّلت). باقي عليك: افتح موقع العمادة من الزر تحت، وأكّد حضورك، واملأ استبيان مقاس الزي قبل ٢٧ مارس.",
+          "en": "Your name is on the list ✓ (we checked when you signed up). Now: open the Deanship site with the button below, confirm attendance and fill in the gown size form before 27 March."
+        },
+        "how": [
+          {
+            "type": "link",
+            "url": "https://registrar.kfupm.edu.sa",
+            "label": {
+              "ar": "افتح موقع عمادة القبول والتسجيل",
+              "en": "Open the Deanship of Registration site"
+            }
+          }
+        ]
       }
     },
     {
@@ -135,8 +145,8 @@
       "source": "تعليمات حفل الدفعة ٥٦",
       "view": "card",
       "short": {
-        "ar": "اعرف يومك المحدد لاستلام الزي",
-        "en": "Find your gown pickup day"
+        "ar": "اعرف يومك لاستلام الزي، وحطّه في تقويمك",
+        "en": "Find your gown pickup day and add it to your calendar"
       },
       "check": {
         "ar": "تأكد إنك حفظت يوم وموعد الاستلام",
@@ -144,17 +154,34 @@
       },
       "ask": {
         "q": {
-          "ar": "تعرف يومك لاستلام الزي؟",
-          "en": "Do you know your gown pickup day?"
+          "ar": "حطيت يوم استلام الزي في تقويمك؟",
+          "en": "Is your gown pickup day in your calendar?"
         },
         "yes": {
-          "ar": "حلو! حطه في تقويمك عشان ما تنساه.",
-          "en": "Nice! Put it in your calendar so you do not forget."
+          "ar": "حلو! بيجيك تذكير قبلها بيوم.",
+          "en": "Nice! You will get a reminder the day before."
         },
         "no": {
-          "ar": "يومك مكتوب تحت. إذا ما يناسبك كلّم عمادة القبول والتسجيل قبل ٣ أبريل.",
-          "en": "Your day is shown below. If it does not suit you, contact the Deanship of Registration before 3 April."
-        }
+          "ar": "يومك مكتوب فوق. اضغط «أضف لتقويمك» تحت عشان ما تنساه. إذا اليوم ما يناسبك، كلّم عمادة القبول والتسجيل قبل ٣ أبريل.",
+          "en": "Your day is shown above. Tap “Add to calendar” below so you do not forget. If it does not suit you, contact the Deanship of Registration before 3 April."
+        },
+        "how": [
+          {
+            "type": "calendar",
+            "label": {
+              "ar": "أضف يومك لتقويمك",
+              "en": "Add your day to your calendar"
+            }
+          },
+          {
+            "type": "link",
+            "url": "https://registrar.kfupm.edu.sa",
+            "label": {
+              "ar": "أبغى أغيّر اليوم",
+              "en": "I need another day"
+            }
+          }
+        ]
       }
     },
     {
@@ -213,8 +240,8 @@
       "source": "تعليمات حفل الدفعة ٥٦",
       "view": "card",
       "short": {
-        "ar": "استلم الروب والقبعة في يومك",
-        "en": "Pick up your gown and cap on your day"
+        "ar": "روح في يومك، واستلم الروب والقبعة",
+        "en": "Go on your day and pick up your gown and cap"
       },
       "check": {
         "ar": "تأكد إنك استلمت الزي وإن مقاسه مضبوط",
@@ -230,9 +257,18 @@
           "en": "Congrats! Try it on at home and check the fit."
         },
         "no": {
-          "ar": "روح في يومك ومعك بطاقتك الجامعية، وجرّب المقاس قبل ما تطلع. آخر يوم ٨ أبريل.",
-          "en": "Go on your day with your university ID and try it on before you leave. Last day 8 April."
-        }
+          "ar": "روح للمكان المكتوب فوق في يومك، وخذ معك بطاقتك الجامعية. جرّب المقاس قبل ما تطلع. آخر يوم ٨ أبريل.",
+          "en": "Go to the place shown above on your day and bring your university ID. Try it on before you leave. Last day 8 April."
+        },
+        "how": [
+          {
+            "type": "map",
+            "label": {
+              "ar": "وين المبنى؟ افتح الخريطة",
+              "en": "Where is it? Open the map"
+            }
+          }
+        ]
       }
     },
     {
@@ -290,8 +326,8 @@
       "source": "تعليمات حفل الدفعة ٥٦",
       "view": "invitations",
       "short": {
-        "ar": "أرسل دعوتين لأهلك",
-        "en": "Send your two invitations to family"
+        "ar": "أرسل دعواتك لأهلك قبل ١٠ أبريل",
+        "en": "Send your invitations to your family before 10 April"
       },
       "check": {
         "ar": "تأكد إن الدعوات وصلت لأهلك",
@@ -304,12 +340,21 @@
         },
         "yes": {
           "ar": "تمام! تأكد إنها وصلتهم وإنهم يعرفون بوابتهم.",
-          "en": "Good! Make sure they received them and know their gate."
+          "en": "Good! Make sure they got them and know their gate."
         },
         "no": {
-          "ar": "عدد دعواتك مكتوب تحت. أرسل لكل شخص رابطه الخاص قبل ١٠ أبريل. العوائل يدخلون من البوابة الغربية (١).",
-          "en": "Your number of invitations is shown below. Send each guest their own link before 10 April. Families enter by the West Gate (1)."
-        }
+          "ar": "اضغط «أرسل الدعوات» تحت، وأرسل لكل شخص رابطه. العوائل يدخلون من البوابة الغربية (١).",
+          "en": "Tap “Send invitations” below and send each guest their link. Families enter by the West Gate (1)."
+        },
+        "how": [
+          {
+            "type": "detail",
+            "label": {
+              "ar": "أرسل الدعوات",
+              "en": "Send invitations"
+            }
+          }
+        ]
       }
     },
     {
@@ -368,8 +413,8 @@
       "source": "تعليمات حفلي الدفعتين ٥٥ و٥٦",
       "view": "calendar",
       "short": {
-        "ar": "احضر البروفة في الاستاد",
-        "en": "Attend the rehearsal at the stadium"
+        "ar": "احضر البروفة في الاستاد، الأربعاء ٨:٣٠ م",
+        "en": "Attend the rehearsal at the stadium, Wednesday 8:30 PM"
       },
       "check": {
         "ar": "تأكد إنك عرفت مكانك ودورك في المسيرة",
@@ -382,12 +427,21 @@
         },
         "yes": {
           "ar": "ممتاز! بتعرف مكانك ودورك في المسيرة، والحفل بيكون أسهل.",
-          "en": "Great! You will learn your seat and turn in the march."
+          "en": "Great! You will learn your seat and your turn in the march."
         },
         "no": {
-          "ar": "البروفة الأربعاء ١٤ أبريل ٨:٣٠ م في الاستاد. ننصحك تحضرها، ما تحتاج الروب.",
-          "en": "Rehearsal is Wed 14 April, 8:30 PM at the stadium. We recommend going; no gown needed."
-        }
+          "ar": "احضرها لو تقدر: الأربعاء ١٤ أبريل ٨:٣٠ م في الاستاد، وما تحتاج الروب. اضغط تحت وحطها في تقويمك.",
+          "en": "Go if you can: Wed 14 April, 8:30 PM at the stadium, no gown needed. Tap below to add it to your calendar."
+        },
+        "how": [
+          {
+            "type": "calendar",
+            "label": {
+              "ar": "أضف البروفة لتقويمك",
+              "en": "Add the rehearsal to your calendar"
+            }
+          }
+        ]
       }
     },
     {
@@ -441,8 +495,8 @@
       "source": "خطة دخول المركبات للدفعة ٥٦",
       "view": "map",
       "short": {
-        "ar": "اعرف وين توقف سيارتك",
-        "en": "Know where to park"
+        "ar": "اختر وين توقف سيارتك يوم الحفل",
+        "en": "Choose where to park on ceremony day"
       },
       "check": {
         "ar": "تأكد إنك عارف موقفك والبوابة اللي تدخل منها",
@@ -458,9 +512,18 @@
           "en": "Good! Come early; traffic starts at 3 PM."
         },
         "no": {
-          "ar": "الطلاب الساكنون برا الجامعة يوقفون في P71. أهلك يوقفون في المواقف ٥٤ و٥٩ و٦٠. افتح الخريطة تحت.",
-          "en": "Off-campus students park at P71. Families use lots 54, 59 and 60. Open the map below."
-        }
+          "ar": "أقرب موقف لك مكتوب فوق. أهلك يوقفون في المواقف ٥٤ و٥٩ و٦٠. اضغط «افتح الخريطة» وشوف الطريق.",
+          "en": "Your closest lot is shown above. Families use lots 54, 59 and 60. Tap “Open the map” to see the way."
+        },
+        "how": [
+          {
+            "type": "map",
+            "label": {
+              "ar": "افتح الخريطة",
+              "en": "Open the map"
+            }
+          }
+        ]
       }
     },
     {
@@ -514,8 +577,8 @@
       "source": "خطة النقل للدفعة ٥٦",
       "view": "map",
       "short": {
-        "ar": "اركب الحافلة من السكن أو المواقف",
-        "en": "Take the shuttle from housing or parking"
+        "ar": "اركب الحافلة من محطة ٣٠٣ لو ما عندك سيارة",
+        "en": "Take the shuttle from stop 303 if you have no car"
       },
       "check": {
         "ar": "تأكد إنك راكب قبل ٥:٠٠ م",
@@ -527,13 +590,22 @@
           "en": "Are you coming by shuttle bus?"
         },
         "yes": {
-          "ar": "الحافلات من ٣:٠٠ إلى ٥:٠٠ م من محطة ٣٠٣، وتنزلك عند مبنى ٦٠.",
-          "en": "Buses run 3:00 to 5:00 PM from stop 303 and drop you at Building 60."
+          "ar": "اركب من محطة ٣٠٣ بين ٣:٠٠ و٥:٠٠ م، وانزل عند مبنى ٦٠.",
+          "en": "Board at stop 303 between 3:00 and 5:00 PM and get off at Building 60."
         },
         "no": {
           "ar": "تمام، روح على طول لمبنى التجمع قبل ٥:٠٠ م.",
           "en": "Fine, go straight to your gathering building before 5:00 PM."
-        }
+        },
+        "how": [
+          {
+            "type": "map",
+            "label": {
+              "ar": "وين المحطة؟ افتح الخريطة",
+              "en": "Where is the stop? Open the map"
+            }
+          }
+        ]
       }
     },
     {
@@ -596,8 +668,8 @@
       "source": "وصف يوم الحفل",
       "view": "stadium-route",
       "short": {
-        "ar": "روح لنقطة التجمع ثم البوابة",
-        "en": "Go to the gathering point, then the gate"
+        "ar": "روح لمبنى التجمع قبل ٥:٠٠ م",
+        "en": "Go to your gathering building before 5:00 PM"
       },
       "check": {
         "ar": "تأكد إنك وصلت التجمع قبل ٥:٠٠ م",
@@ -609,13 +681,22 @@
           "en": "Are you at your gathering building?"
         },
         "yes": {
-          "ar": "ممتاز! خلك داخل المبنى لين يجي دور كليتك، وبعدها تمشون للبوابة الشرقية (٣).",
+          "ar": "ممتاز! خلك داخل المبنى لين ينادون كليتك، بعدها امشوا للبوابة الشرقية (٣).",
           "en": "Great! Stay inside until your college is called, then walk to the East Gate (3)."
         },
         "no": {
-          "ar": "لازم توصل قبل ٥:٠٠ م. مبناك مكتوب تحت.",
-          "en": "You must arrive before 5:00 PM. Your building is shown below."
-        }
+          "ar": "روح لمبناك المكتوب فوق قبل ٥:٠٠ م. اضغط تحت وشوف الطريق خطوة خطوة.",
+          "en": "Go to your building shown above before 5:00 PM. Tap below to see the way."
+        },
+        "how": [
+          {
+            "type": "detail",
+            "label": {
+              "ar": "شوف الطريق في الاستاد",
+              "en": "See the route in the stadium"
+            }
+          }
+        ]
       }
     },
     {
@@ -686,9 +767,18 @@
           "en": "Nice! Stay seated; the ceremony starts at 8:00 PM with the royal anthem."
         },
         "no": {
-          "ar": "امشِ في الممر من المدخل الشرقي، ودوّر على لوحة منطقتك. رقم صفك ومقعدك تحت.",
-          "en": "Follow the aisle from the east entrance and look for your zone sign. Your row and seat are below."
-        }
+          "ar": "ادخل من المدخل الشرقي وامشِ في الممر لين تشوف لوحة منطقتك. صفك ومقعدك مكتوبة فوق.",
+          "en": "Enter from the east side and follow the aisle to your zone sign. Your row and seat are above."
+        },
+        "how": [
+          {
+            "type": "detail",
+            "label": {
+              "ar": "شوف مقعدك في الاستاد",
+              "en": "See your seat in the stadium"
+            }
+          }
+        ]
       }
     },
     {
@@ -742,7 +832,7 @@
       "source": "حركة المسيرة",
       "view": "stadium-march",
       "short": {
-        "ar": "امشِ في المسيرة واستلم شهادتك",
+        "ar": "امشِ في المسيرة، واستلم شهادتك",
         "en": "Walk in the march and receive your certificate"
       },
       "check": {
@@ -759,9 +849,18 @@
           "en": "Congratulations, graduate! 🎓 Continue to the exit."
         },
         "no": {
-          "ar": "انتظر دور كليتك، وامشِ خلف علم كليتك، وتستلم شهادتك قدام المنصة.",
-          "en": "Wait for your college, walk behind its flag, and receive your certificate in front of the stage."
-        }
+          "ar": "انتظر لين ينادون كليتك، وامشِ خلف علمها، واستلم شهادتك قدام المنصة.",
+          "en": "Wait for your college to be called, walk behind its flag and receive your certificate at the stage."
+        },
+        "how": [
+          {
+            "type": "detail",
+            "label": {
+              "ar": "شوف المسيرة",
+              "en": "Watch the march"
+            }
+          }
+        ]
       }
     },
     {
@@ -815,8 +914,8 @@
       "source": "وصف يوم الحفل، ورسالة رئيس الجامعة",
       "view": "after",
       "short": {
-        "ar": "قابل أهلك للتصوير وغادر بهدوء",
-        "en": "Meet your family for photos and leave calmly"
+        "ar": "قابل أهلك للتصوير، ورجّع الزي",
+        "en": "Meet your family for photos, then return the gown"
       },
       "check": {
         "ar": "تأكد إنك رجعت الزي إذا مطلوب",
@@ -828,13 +927,22 @@
           "en": "Have you met your family?"
         },
         "yes": {
-          "ar": "مبروك! استمتعوا بالتصوير، والمغادرة بهدوء لأنها تاخذ وقت.",
+          "ar": "مبروك! استمتعوا بالتصوير، واطلعوا بهدوء لأن الطلعة تاخذ وقت.",
           "en": "Congrats! Enjoy the photos and leave calmly; it takes time."
         },
         "no": {
-          "ar": "اتفقوا على نقطة لقاء قرب مبنى ٥٤ أو ٦٠، ولا تنسى ترجع الزي حسب التعليمات.",
-          "en": "Agree on a meeting point near Building 54 or 60, and return the gown as instructed."
-        }
+          "ar": "اتفقوا على مكان قريب من مبنى ٥٤ أو ٦٠. اضغط تحت وشوف المكان على الخريطة.",
+          "en": "Agree on a spot near Building 54 or 60. Tap below to see it on the map."
+        },
+        "how": [
+          {
+            "type": "map",
+            "label": {
+              "ar": "افتح الخريطة",
+              "en": "Open the map"
+            }
+          }
+        ]
       }
     }
   ]

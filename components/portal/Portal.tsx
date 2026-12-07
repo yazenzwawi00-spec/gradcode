@@ -7,7 +7,7 @@ import type { CollegesDoc, StadiumDoc } from '@/lib/stadium';
 import type { JStation } from '@/lib/journey';
 import type { Grad } from '@/lib/personalize';
 import Journey from '../journey/Journey';
-import GuidedJourney, { type ContactsDoc } from '../journey/GuidedJourney';
+import GuidedJourney, { type ContactsDoc, type MessagesDoc } from '../journey/GuidedJourney';
 import AuthFlow from './AuthFlow';
 import TeamSpace from './TeamSpace';
 import VisitorGuide, { VisitorPicker } from './VisitorGuide';
@@ -32,7 +32,7 @@ const VIEWS: View[] = ['home', 'grad', 'org', 'visitor', 'family', 'vip', 'journ
 export interface PortalProps {
   stations: JStation[]; colleges: CollegesDoc; stadium: StadiumDoc; teams: TeamsDoc; visitors: VisitorsDoc;
   demo: { grad: string; notGrad: string; org: string; notOrg: string }; serverNow: string;
-  places: PlacesDoc; booklet: BookletEntry[]; flow: FlowDoc; contacts: ContactsDoc;
+  places: PlacesDoc; booklet: BookletEntry[]; flow: FlowDoc; contacts: ContactsDoc; messages: MessagesDoc;
 }
 
 /** Home page: "Graduation ceremony 57" with three doors: graduate, visitor, organizer. */
@@ -97,7 +97,7 @@ export default function Portal(p: PortalProps) {
 
   // Logged-in graduate → the journey page (the main product).
   if (view === 'journey' && me?.account.role === 'GRAD' && me.graduate) {
-    if (detail === null) return <GuidedJourney stations={p.stations} grad={me.graduate} serverNow={p.serverNow} contacts={p.contacts} lang={lang} setLang={setLang}
+    if (detail === null) return <GuidedJourney stations={p.stations} grad={me.graduate} serverNow={p.serverNow} contacts={p.contacts} messages={p.messages} lang={lang} setLang={setLang}
       preview={dateOverride} setPreview={setDateOverride} onDetails={setDetail} onHome={() => go('home')} onExit={logout} live={live} />;
     return <Journey key={detail} stations={p.stations} colleges={p.colleges} stadium={p.stadium} samples={[]} initialGrad={null} startAt={detail} onSimple={() => setDetail(null)} onPreview={setDateOverride}
       serverNow={p.serverNow} grad={me.graduate} onExit={logout} live={live} onHome={() => go('home')} onLang={setLang} initialDate={dateOverride} />;

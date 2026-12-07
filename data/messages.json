@@ -1,0 +1,72 @@
+{
+  "_note": "Scheduled messages from the university (SAMPLE text). Each shows in the graduate messages panel once its time has come.",
+  "from": {
+    "ar": "عمادة القبول والتسجيل",
+    "en": "Deanship of Registration"
+  },
+  "messages": [
+    {
+      "id": "m1",
+      "at": "2027-03-21T08:00:00+03:00",
+      "station": "status",
+      "text": {
+        "ar": "انفتح تأكيد الحضور واستبيان مقاس الزي. أكّد حضورك قبل ٢٧ مارس.",
+        "en": "Attendance confirmation and the gown size form are open. Confirm before 27 March."
+      }
+    },
+    {
+      "id": "m2",
+      "at": "2027-03-28T08:00:00+03:00",
+      "station": "gown-appointment",
+      "text": {
+        "ar": "يومك لاستلام الزي صار جاهز. افتح الخطوة ٢ وشوفه.",
+        "en": "Your gown pickup day is ready. Open step 2 to see it."
+      }
+    },
+    {
+      "id": "m3",
+      "at": "2027-04-01T08:00:00+03:00",
+      "station": "invitations",
+      "text": {
+        "ar": "انفتح إرسال الدعوات. أرسلها لأهلك قبل ١٠ أبريل.",
+        "en": "Invitations are open. Send them to your family before 10 April."
+      }
+    },
+    {
+      "id": "m4",
+      "at": "2027-04-04T08:00:00+03:00",
+      "station": "gown-pickup",
+      "text": {
+        "ar": "بدأ استلام الزي اليوم. لا تنسى بطاقتك الجامعية.",
+        "en": "Gown pickup starts today. Bring your university ID."
+      }
+    },
+    {
+      "id": "m5",
+      "at": "2027-04-13T18:00:00+03:00",
+      "station": "rehearsal",
+      "text": {
+        "ar": "تذكير: البروفة بكرة الأربعاء ٨:٣٠ م في الاستاد.",
+        "en": "Reminder: rehearsal tomorrow, Wednesday 8:30 PM at the stadium."
+      }
+    },
+    {
+      "id": "m6",
+      "at": "2027-04-15T09:00:00+03:00",
+      "station": "route-to-gate",
+      "text": {
+        "ar": "اليوم حفلك! 🎓 كن في مبنى التجمع قبل ٥:٠٠ م.",
+        "en": "Today is your ceremony! 🎓 Be at your gathering building before 5:00 PM."
+      }
+    },
+    {
+      "id": "m7",
+      "at": "2027-04-15T22:30:00+03:00",
+      "station": "after",
+      "text": {
+        "ar": "ألف مبروك التخرج! لا تنسى ترجع الزي حسب التعليمات.",
+        "en": "Congratulations, graduate! Remember to return your gown as instructed."
+      }
+    }
+  ]
+}

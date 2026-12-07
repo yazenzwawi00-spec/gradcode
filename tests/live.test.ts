@@ -41,3 +41,14 @@ describe('live state', () => {
     await expect(updateLive({ ...account, role: 'GRAD' }, { type: 'reset' })).rejects.toThrow();
   });
 });
+
+describe('announcements history', () => {
+  it('keeps every broadcast, newest first, even after it is cleared', () => {
+    let s = applyLive(EMPTY_LIVE, { type: 'broadcast', text: 'Gate 3 is busy', level: 'warn' });
+    s = applyLive(s, { type: 'clear_broadcast' });
+    s = applyLive(s, { type: 'broadcast', text: 'Starting in 10 minutes', level: 'info' });
+    expect(s.broadcast?.text).toBe('Starting in 10 minutes');
+    expect(s.messages.map((m) => m.text)).toEqual(['Starting in 10 minutes', 'Gate 3 is busy']);
+    expect(new Set(s.messages.map((m) => m.id)).size).toBe(2);
+  });
+});
