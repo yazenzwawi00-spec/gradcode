@@ -1,4 +1,5 @@
 'use client';
+import ShareMyLocation from './ShareMyLocation';
 import Ticket, { ticketNo } from '../ui/Ticket';
 import LangButton from '@/components/ui/LangButton';
 import { saveFile } from '@/lib/save-file';
@@ -204,6 +205,8 @@ export default function Journey(p: JourneyProps) {
             <Ticket name={guestTicket.name || (lang === 'ar' ? 'ضيف' : 'Guest')} no={ticketNo(grad.graduate_id, guestTicket.k)} lang={lang} seat={guestTicket.seat} />
           </section>
         )}
+        {/* «التقِ بأهلك»: the guest can share their location with this graduate only, to be found after the ceremony. */}
+        {p.family && grad && guestTicket && <div className="-mt-1 mb-4"><ShareMyLocation g={grad.graduate_id} first={nameIn(grad.name, lang).split(' ')[0]} lang={lang} /></div>}
         {p.family && grad && familyNote && (
           <section className="mb-4 rounded-3xl bg-brand-800 p-5 text-white shadow-md ring-1 ring-gold-500/50">
             <p className="text-xs font-semibold text-gold-400">💌 {lang === 'ar' ? `رسالة من ${grad.name.split(' ')[0]} لكم` : `A note from ${grad.name.split(' ')[0]}`}</p>

@@ -16,7 +16,7 @@ const config: NextConfig = {
         // Only our own pages may frame the site (the 3D campus map is our own page shown inside the site).
         { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
         { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
-        { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self)' },
       ],
     }];
   },

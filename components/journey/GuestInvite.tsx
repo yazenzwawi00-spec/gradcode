@@ -5,6 +5,7 @@
  * the quietest time to arrive, the family parking and a button to follow X's full journey.
  * The link carries only the graduate's record id, never a name. All times are samples until the organizers confirm.
  */
+import ShareMyLocation from './ShareMyLocation';
 import { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { CalendarClock, CalendarPlus, Car, Clock, DoorOpen, Route } from 'lucide-react';
@@ -137,6 +138,8 @@ export default function GuestInvite({ grad, lang, setLang, colleges, stadium, on
           <p className="mt-1 text-sm text-ink-600">{L('الحافلة ', 'The ')}<b className="inline-flex items-center gap-1"><span aria-hidden className="inline-block size-2.5 rounded-full" style={{ background: famLots[0]?.color }} />{L(famLots[0]?.line ?? '', famLots[0]?.lineEn ?? '')}</b>{L(' تنقلكم من الموقف إلى بوابة الاستاد وتعيدكم بعد الحفل.', ' takes you from the lot to the stadium gate and back after the ceremony.')}</p>
           <a href="official/parking-buses.jpg" target="_blank" rel="noopener noreferrer" className="mt-3 block overflow-hidden rounded-xl ring-1 ring-black/10"><img src="official/parking-buses.jpg" alt={L('خريطة المواقف والحافلات المعتمدة', 'Approved parking and bus map')} className="w-full" loading="lazy" /></a>
         </section>
+
+        <ShareMyLocation g={grad.graduate_id} first={first} lang={lang} />
 
         <button onClick={onJourney} className="mt-4 flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl bg-gold-500 text-base font-extrabold text-brand-900 shadow-sm"><Route className="size-5" aria-hidden />{L(`تابع رحلة ${first} كاملة`, `Follow ${first}'s full journey`)}</button>
         <p className="mt-3 text-center text-xs text-ink-400">{L('معاينة تجريبية: الأسماء والأوقات وهمية.', 'Demo preview: names and times are fictional.')}</p>

@@ -21,6 +21,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Lock } from 'lucide-react';
 import Sheet from '../ui/Sheet';
+import MeetFamily from './MeetFamily';
 import { rehearsalStatus } from '@/lib/rehearsal';
 
 export type NodeState = 'done' | 'open' | 'todo' | 'waiting' | 'locked';
@@ -191,6 +192,7 @@ function StepBody({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduce
 
       {/* A step with nothing to tick (seating, march) is information only: it completes by itself when its time passes. */}
       {s.id === 'rehearsal' && <RehearsalStatusBox grad={grad} now={now} lang={lang} />}
+      {s.id === 'after' && <MeetFamily lang={lang} />}
       {tasks.length === 0 && s.id !== 'rehearsal' && <p className="mt-4 rounded-2xl bg-card px-3.5 py-2.5 text-sm text-ink-600 ring-1 ring-black/5">{L('لا يُطلب منك شيء هنا، وتكتمل هذه الخطوة تلقائيًا في وقتها.', 'Nothing to do here. This step completes by itself at its time.')}</p>}
       {tasks.length > 0 && <h3 className="mt-4 text-sm font-bold text-ink-600">{L(`المطلوب منك (${num(tasks.length, lang)})`, `To do (${tasks.length})`)}</h3>}
       {tasks.length > 0 && <ol className="mt-1.5 divide-y divide-black/5 rounded-2xl bg-card ring-1 ring-black/5">
