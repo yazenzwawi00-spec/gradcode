@@ -37,7 +37,7 @@ export function ExitVideo({ lang }: { lang: Lang }) {
 
 /** Step icons follow the KFUPM brand guide: line icons on an octagon tile, one colour (YAZEN 8 Dec: the 3D renders looked AI-made). */
 const STEP_ICON: Record<string, LucideIcon> = {
-  status: ClipboardCheck, 'gown-appointment': CalendarClock, 'gown-pickup': GraduationCap, invitations: Mail, rehearsal: Clapperboard,
+  status: ClipboardCheck, 'gown-appointment': CalendarClock, 'gown-pickup': GraduationCap, photo: Camera, invitations: Mail, rehearsal: Clapperboard,
   parking: SquareParking, buses: Bus, 'route-to-gate': Users, seating: Armchair, march: Flag, after: HeartHandshake,
 };
 export function StepIcon({ id, emoji, tone = 'brand' }: { id: string; emoji?: string; tone?: 'brand' | 'gold' | 'muted' }) {

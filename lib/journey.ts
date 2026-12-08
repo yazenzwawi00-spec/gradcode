@@ -49,7 +49,7 @@ export interface JStation {
   updated_at?: string;
   /** Key facts shown big on the step page: when, where (or gendered where_m / where_f), and what happens next. */
   when?: Text; where?: Text; where_m?: Text; where_f?: Text; happens?: Text;
-  tasks?: { text: Text; how?: Text; act?: { type: 'link' | 'map' | 'detail' | 'calendar' | 'form' | 'inbox' | 'image' | 'route' | 'video' | 'dress' | 'photo'; url?: string; place?: string; form?: 'record' | 'size' | 'guests' | 'invite' } }[];
+  tasks?: { text: Text; how?: Text; act?: { type: 'link' | 'map' | 'detail' | 'calendar' | 'form' | 'inbox' | 'image' | 'route' | 'video' | 'dress' | 'photo'; url?: string; place?: string; form?: 'record' | 'size' | 'guests' | 'invite' | 'photo' } }[];
   label?: Text; icon?: string; stage?: 'before' | 'during' | 'after'; optional?: Text;
   ask?: { q: Text; yes: Text; no: Text; how?: { type: 'link' | 'map' | 'detail' | 'calendar'; label: Text; url?: string }[] };
 }

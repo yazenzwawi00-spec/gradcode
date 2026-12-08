@@ -8,6 +8,7 @@ import { readBooking, type Booking } from '../tickets/SeatPicker';
  * - size: gown size survey
  * - guests: your guests' names
  * - invite: send each guest their own link
+ * - photo: book a graduation photo slot
  * Finishing a form ticks its task.
  */
 import { useEffect, useState } from 'react';
@@ -19,7 +20,7 @@ import type { Grad } from '@/lib/personalize';
 const read = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : d; } catch { return d; } };
 const write = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* blocked */ } };
 
-export default function TaskForm({ kind, grad, lang, onDone }: { kind: 'record' | 'size' | 'guests' | 'invite'; grad: Grad; lang: Lang; onDone: () => void }) {
+export default function TaskForm({ kind, grad, lang, onDone }: { kind: 'record' | 'size' | 'guests' | 'invite' | 'photo'; grad: Grad; lang: Lang; onDone: () => void }) {
   const ar = lang === 'ar';
   const L = (a: string, e: string) => (ar ? a : e);
   const box = 'mt-4 rounded-xl bg-sand-50 p-4 ring-1 ring-black/5';
@@ -41,6 +42,7 @@ export default function TaskForm({ kind, grad, lang, onDone }: { kind: 'record' 
     );
   }
 
+  if (kind === 'photo') return <PhotoForm L={L} box={box} btn={btn} sample={sample} onDone={onDone} lang={lang} female={grad.female} />;
   if (kind === 'size') return <SizeForm L={L} box={box} btn={btn} sample={sample} onDone={onDone} lang={lang} />;
   if (kind === 'guests') return <GuestsForm L={L} box={box} btn={btn} sample={sample} onDone={onDone} count={grad.guest_tickets || 2} lang={lang} />;
   return <InviteForm L={L} box={box} btn={btn} onDone={onDone} grad={grad} lang={lang} />;
@@ -142,6 +144,30 @@ function InviteForm({ L, box, btn, onDone, grad, lang }: Common & { grad: Grad }
       </button>
       <ShareSheet msg={msg?.m ?? null} lang={lang} onClose={() => setMsg(null)} onSent={() => msg && markSent(msg.no)} />
       <button disabled={!all} onClick={onDone} className={btn}>{all ? L('أرسلت الدعوات ✓', 'Invitations sent ✓') : L('أرسل الدعوات أول', 'Send the invitations first')}</button>
+    </div>
+  );
+}
+
+/** Graduation photo slot (sample days and times until the organizers publish the real schedule). */
+function PhotoForm({ L, box, btn, sample, onDone, lang, female }: Common & { sample: React.ReactNode; female: boolean }) {
+  const days = ['2027-04-05', '2027-04-06', '2027-04-07', '2027-04-08'];
+  const times = ['٩:٠٠ ص', '١٠:٣٠ ص', '١٢:٠٠ م', '١:٣٠ م'];
+  const timesEn = ['9:00 AM', '10:30 AM', '12:00 PM', '1:30 PM'];
+  const [v, setV] = useState(() => read('gc-form-photo', { day: '', t: -1 }));
+  const fmt = (d: string) => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-arab' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(d + 'T12:00:00+03:00'));
+  const chip = (on: boolean) => `min-h-11 rounded-xl px-3 text-sm font-bold ring-1 ${on ? 'bg-brand-700 text-white ring-brand-700' : 'bg-card ring-black/10'}`;
+  const ok = !!v.day && v.t >= 0;
+  return (
+    <div className={box}>
+      <p className="text-sm text-ink-600">{female ? L('استوديو الخريجات: مبنى ٦٠', 'Women’s studio: Building 60') : L('استوديو الخريجين: مبنى ٥٤', 'Men’s studio: Building 54')} · {L('بالرداء والقبعة', 'in gown and cap')}</p>
+      <p className="mt-3 text-sm font-bold">{L('اختر اليوم', 'Pick a day')}</p>
+      <div className="mt-2 grid grid-cols-2 gap-2">{days.map((d) => <button key={d} aria-pressed={v.day === d} onClick={() => setV({ ...v, day: d })} className={chip(v.day === d)}>{fmt(d)}</button>)}</div>
+      <p className="mt-4 text-sm font-bold">{L('اختر الوقت', 'Pick a time')}</p>
+      <div className="mt-2 grid grid-cols-2 gap-2">{times.map((t, k) => <button key={t} aria-pressed={v.t === k} onClick={() => setV({ ...v, t: k })} className={chip(v.t === k)}>{lang === 'ar' ? t : timesEn[k]}</button>)}</div>
+      <button disabled={!ok} onClick={() => { write('gc-form-photo', v); onDone(); }} className={btn}>
+        {ok ? L(`احجز ${fmt(v.day)} · ${times[v.t]}`, `Book ${fmt(v.day)} · ${timesEn[v.t]}`) : L('اختر اليوم والوقت', 'Pick a day and time')}
+      </button>
+      {sample}
     </div>
   );
 }

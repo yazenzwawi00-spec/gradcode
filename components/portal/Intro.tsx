@@ -12,7 +12,7 @@ export interface FlowDoc { phases: { id: string; name: Text; color: string; step
 
 /** Slide 1: the three phases orbit the cap in the centre. */
 const PHASES: { Icon: LucideIcon; t: Text; s: Text }[] = [
-  { Icon: CalendarCheck, t: { ar: 'قبل الحفل', en: 'Before' }, s: { ar: '٥ خطوات', en: '5 steps' } },
+  { Icon: CalendarCheck, t: { ar: 'قبل الحفل', en: 'Before' }, s: { ar: '٦ خطوات', en: '6 steps' } },
   { Icon: GraduationCap, t: { ar: 'يوم الحفل', en: 'On the day' }, s: { ar: '٥ خطوات', en: '5 steps' } },
   { Icon: HeartHandshake, t: { ar: 'بعد الحفل', en: 'After' }, s: { ar: 'خطوة واحدة', en: '1 step' } },
 ];
@@ -25,8 +25,20 @@ const TILES: { Icon: LucideIcon; t: Text }[] = [
   { Icon: Megaphone, t: { ar: 'أعلن تخرجك', en: 'Announce it' } },
   { Icon: ShoppingBag, t: { ar: 'المتجر', en: 'Store' } },
 ];
+/** Slide: the questions students really ask; every one is answered inside. Three calm rows drifting slowly. */
+const QS: string[][] = [
+  ['متى أستلم الرداء والقبعة؟', 'كيف أحجز موعد صورة التخرج؟', 'كيف أحجز تذاكر لأهلي؟', 'كم تذكرة إضافية يمكنني شراؤها؟', 'متى البروفة وأين؟'],
+  ['أين أوقف سيارتي؟', 'أي حافلة أركب إلى الاستاد؟', 'ماذا ألبس يوم الحفل؟', 'من أي بوابة أدخل؟', 'متى أصل إلى مكان التجمع؟'],
+  ['أين يجلس أهلي؟', 'متى دوري في المسيرة؟', 'كيف أجد أهلي بعد الحفل؟', 'أين أشاهد البث؟', 'متى تصلني صوري؟'],
+];
+const QS_EN: string[][] = [
+  ['When do I get my gown?', 'How do I book my photo?', 'How do I get tickets for family?', 'How many extra tickets can I buy?', 'When is the rehearsal?'],
+  ['Where do I park?', 'Which bus goes to the stadium?', 'What do I wear?', 'Which gate do I use?', 'When do I gather?'],
+  ['Where does my family sit?', 'When is my turn to march?', 'How do I find my family after?', 'Where is the live stream?', 'When do I get my photos?'],
+];
 const SLIDES: { id: string; name: Text; lead: Text }[] = [
-  { id: 'steps', name: { ar: 'خطوات تخرجك', en: 'Your graduation steps' }, lead: { ar: '١١ خطوة واضحة، خطوة واحدة في كل مرة.', en: '11 clear steps, one at a time.' } },
+  { id: 'questions', name: { ar: 'عندك أسئلة؟', en: 'Got questions?' }, lead: { ar: 'كلها لها جواب هنا، في مكانها وفي وقتها.', en: 'Every one is answered here, in the right place at the right time.' } },
+  { id: 'steps', name: { ar: 'خطوات تخرجك', en: 'Your graduation steps' }, lead: { ar: '١٢ خطوة واضحة، خطوة واحدة في كل مرة.', en: '12 clear steps, one at a time.' } },
   { id: 'services', name: { ar: 'كل خدمات الحفل', en: 'Every ceremony service' }, lead: { ar: 'في مكان واحد، على جوالك.', en: 'In one place, on your phone.' } },
 ];
 
@@ -82,12 +94,30 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
           )}
 
           {i === 1 && (
+            <motion.div key="questions" {...slide} className="-mx-6 flex flex-col items-center text-center">
+              <div dir="ltr" className="w-full space-y-3 overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]" aria-hidden>
+                {(ar ? QS : QS_EN).map((row, r) => (
+                  <motion.div key={r} dir="ltr" className="flex w-max gap-2.5"
+                    animate={reduce ? undefined : { x: r % 2 ? ['-50%', '0%'] : ['0%', '-50%'] }}
+                    transition={{ repeat: Infinity, duration: 38 + r * 6, ease: 'linear' }}>
+                    {[...row, ...row].map((q, k) => (
+                      <span key={k} dir={ar ? "rtl" : "ltr"} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ring-1 ${r === 1 ? 'bg-gold-500 text-brand-900 ring-gold-400' : 'bg-white/10 text-white/90 ring-white/15'}`}>{q}</span>
+                    ))}
+                  </motion.div>
+                ))}
+              </div>
+              <h1 id="flow-title" className="mt-8 px-6 text-3xl font-extrabold">{tx(SLIDES[0].name, lang)}</h1>
+              <p className="mt-2 px-6 text-base text-white/80">{tx(SLIDES[0].lead, lang)}</p>
+            </motion.div>
+          )}
+
+          {i === 2 && (
             <motion.div key="steps" {...slide} className="flex flex-col items-center text-center">
               {/* Orbit: the cap in the centre, the three phases around it. */}
               <div className="relative size-72" aria-hidden>
                 <motion.div className="absolute inset-6 rounded-full border-2 border-dashed border-gold-400/40" animate={reduce ? undefined : { rotate: 360 }} transition={{ repeat: Infinity, duration: 40, ease: 'linear' }} />
                 <motion.div {...pop(0)} className="octa absolute left-1/2 top-1/2 grid size-24 -translate-x-1/2 -translate-y-1/2 place-items-center bg-gold-500 text-brand-900">
-                  <span className="text-center"><span className="block text-3xl font-extrabold leading-none">{L('١١', '11')}</span><span className="text-sm font-bold">{L('خطوة', 'steps')}</span></span>
+                  <span className="text-center"><span className="block text-3xl font-extrabold leading-none">{L('١٢', '12')}</span><span className="text-sm font-bold">{L('خطوة', 'steps')}</span></span>
                 </motion.div>
                 {PHASES.map((p, k) => {
                   const a = (-90 + k * 120) * (Math.PI / 180);
@@ -100,12 +130,12 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
                   );
                 })}
               </div>
-              <h1 id="flow-title" className="mt-4 text-3xl font-extrabold">{tx(SLIDES[0].name, lang)}</h1>
-              <p className="mt-2 text-base text-white/80">{tx(SLIDES[0].lead, lang)}</p>
+              <h1 id="flow-title" className="mt-4 text-3xl font-extrabold">{tx(SLIDES[1].name, lang)}</h1>
+              <p className="mt-2 text-base text-white/80">{tx(SLIDES[1].lead, lang)}</p>
             </motion.div>
           )}
 
-          {i === 2 && (
+          {i === 3 && (
             <motion.div key="services" {...slide} className="flex flex-col items-center text-center">
               <ul className="grid w-full grid-cols-3 gap-3" aria-label={L('خدمات الحفل', 'Ceremony services')}>
                 {TILES.map((t, k) => (
@@ -117,8 +147,8 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
                   </motion.li>
                 ))}
               </ul>
-              <h1 id="flow-title" className="mt-7 text-3xl font-extrabold">{tx(SLIDES[1].name, lang)}</h1>
-              <p className="mt-2 text-base text-white/80">{tx(SLIDES[1].lead, lang)}</p>
+              <h1 id="flow-title" className="mt-7 text-3xl font-extrabold">{tx(SLIDES[2].name, lang)}</h1>
+              <p className="mt-2 text-base text-white/80">{tx(SLIDES[2].lead, lang)}</p>
             </motion.div>
           )}
         </AnimatePresence>

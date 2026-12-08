@@ -60,7 +60,7 @@ import { stations as loadStations } from '../server/data/files';
 describe('organizers data files', () => {
   it('stations.json loads on the real server (every task action type is allowed)', () => {
     const st = loadStations();
-    expect(st.length).toBe(11);
+    expect(st.length).toBe(12);
     const pickup = st.find((x) => x.id === 'gown-pickup')!;
     expect((pickup as { tasks?: { act?: { place?: string } }[] }).tasks?.[0].act?.place).toBe('b68');
   });

@@ -20,7 +20,7 @@ export default function About({ lang }: { lang: Lang }) {
       <div className="rounded-3xl bg-brand-900 p-5 text-white">
         <p className="text-sm text-gold-400">GradCode · {ar ? 'مسار رحلة الخريج الرقمية' : 'Digital graduate journey track'}</p>
         <h1 className="mt-1 text-2xl font-bold">{ar ? 'رفيق حفل التخرج' : 'Graduation companion'}</h1>
-        <p className="mt-2 text-white/75">{ar ? 'رحلة الخريج في ١١ خطوة مع استاد ثلاثي الأبعاد، ودليل للأهالي وضيوف الشرف، ولوحة مباشرة للمنظمين.' : 'An 11-station graduate journey with a 3D stadium, guides for families and guests of honor, and a live panel for organizers.'}</p>
+        <p className="mt-2 text-white/75">{ar ? 'رحلة الخريج في ١٢ خطوة مع استاد ثلاثي الأبعاد، ودليل للأهالي وضيوف الشرف، ولوحة مباشرة للمنظمين.' : 'An 11-station graduate journey with a 3D stadium, guides for families and guests of honor, and a live panel for organizers.'}</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {cards.map(({ Icon, t, b }) => (

@@ -208,8 +208,8 @@
         }
       },
       "label": {
-        "ar": "اعرف موعد استلام زيّك",
-        "en": "Find your gown pickup day"
+        "ar": "متى أستلم الرداء والقبعة؟",
+        "en": "When do I collect my gown and cap?"
       },
       "icon": "⏰",
       "stage": "before",
@@ -320,8 +320,8 @@
         }
       },
       "label": {
-        "ar": "استلم الرداء والقبعة",
-        "en": "Collect your gown and cap"
+        "ar": "أين وكيف أستلم الرداء والقبعة؟",
+        "en": "Where and how do I collect them?"
       },
       "icon": "🥼",
       "stage": "before",
@@ -379,8 +379,145 @@
       }
     },
     {
-      "id": "invitations",
+      "id": "photo",
       "order": 4,
+      "phase": {
+        "ar": "قبل الحفل",
+        "en": "Before the ceremony"
+      },
+      "title": {
+        "ar": "صورة التخرج",
+        "en": "Graduation photo"
+      },
+      "question": {
+        "ar": "متى وأين أتصوّر؟",
+        "en": "When and where is my photo?"
+      },
+      "opens_at": "2027-04-05T08:00:00+03:00",
+      "closes_at": "2027-04-08T16:00:00+03:00",
+      "summary": {
+        "ar": "احجز موعدًا للتصوير الرسمي بالرداء والقبعة، واحضر في موعدك.",
+        "en": "Book a slot for your official photo in gown and cap, then come on time."
+      },
+      "steps": [
+        {
+          "ar": "احجز موعد التصوير",
+          "en": "Book your photo slot"
+        },
+        {
+          "ar": "احضر بالرداء والقبعة",
+          "en": "Come in your gown and cap"
+        }
+      ],
+      "male": {
+        "ar": "الخريجون: مبنى ٥٤",
+        "en": "Men: Building 54"
+      },
+      "female": {
+        "ar": "الخريجات: مبنى ٦٠",
+        "en": "Women: Building 60"
+      },
+      "bring": [
+        {
+          "ar": "الرداء والقبعة",
+          "en": "Gown and cap"
+        },
+        {
+          "ar": "البطاقة الجامعية",
+          "en": "University ID"
+        }
+      ],
+      "next_deadline": {
+        "ar": "آخر موعد للتصوير ٨ أبريل",
+        "en": "Last photo day 8 April"
+      },
+      "source": "مواعيد تجريبية إلى أن تعلنها اللجنة",
+      "view": "card",
+      "short": {
+        "ar": "احجز موعدًا للتصوير الرسمي بالرداء والقبعة، واحضر في موعدك.",
+        "en": "Book a slot for your official photo in gown and cap, then come on time."
+      },
+      "check": {
+        "ar": "تأكد من حجز موعد التصوير",
+        "en": "Make sure your photo slot is booked"
+      },
+      "ask": {
+        "q": {
+          "ar": "هل حجزت موعد صورة التخرج؟",
+          "en": "Did you book your graduation photo?"
+        },
+        "yes": {
+          "ar": "ممتاز. احضر في موعدك بالرداء والقبعة.",
+          "en": "Great. Come on time in your gown and cap."
+        },
+        "no": {
+          "ar": "اضغط «احجز موعد التصوير» أدناه واختر اليوم والوقت. المواعيد من ٥ إلى ٨ أبريل.",
+          "en": "Tap “Book your photo slot” below and pick a day and time. Slots run 5 to 8 April."
+        }
+      },
+      "label": {
+        "ar": "متى وأين أتصوّر صورة التخرج؟",
+        "en": "When and where is my graduation photo?"
+      },
+      "icon": "📷",
+      "stage": "before",
+      "tasks": [
+        {
+          "text": {
+            "ar": "احجز [موعد التصوير]",
+            "en": "Book [your photo slot]"
+          },
+          "how": {
+            "ar": "اختر اليوم والوقت المناسبين لك.",
+            "en": "Pick the day and time that suit you."
+          },
+          "act": {
+            "type": "form",
+            "form": "photo"
+          }
+        },
+        {
+          "text": {
+            "ar": "اعرف [مكان الاستوديو]",
+            "en": "See [where the studio is]"
+          },
+          "how": {
+            "ar": "اضغط لعرض المبنى على الخريطة.",
+            "en": "Tap to see the building on the map."
+          },
+          "act": {
+            "type": "map",
+            "place": "b54"
+          }
+        },
+        {
+          "text": {
+            "ar": "احضر بالرداء والقبعة",
+            "en": "Come in your gown and cap"
+          },
+          "how": {
+            "ar": "استلم زيّك قبل موعد التصوير.",
+            "en": "Collect your gown before your photo slot."
+          }
+        }
+      ],
+      "updated_at": "2026-12-08",
+      "when": {
+        "ar": "٥ إلى ٨ أبريل، من ٩ ص إلى ٣ م",
+        "en": "5 to 8 April, 9 AM to 3 PM"
+      },
+      "where": {
+        "ar": "مبنى ٥٤ للخريجين، ومبنى ٦٠ للخريجات",
+        "en": "Building 54 (men), Building 60 (women)"
+      },
+      "happens": {
+        "ar": "تُرسل الصور إليك بعد الحفل في «صوري».",
+        "en": "Your photos are sent to «My photos» after the ceremony."
+      }
+    },
+    {
+      "id": "invitations",
+      "order": 5,
       "phase": {
         "ar": "قبل الحفل",
         "en": "Before the ceremony"
@@ -447,8 +584,8 @@
         }
       },
       "label": {
-        "ar": "أرسل دعوتي ضيوفك",
-        "en": "Send two invitations to your family"
+        "ar": "كيف أدعو أهلي وأشتري تذاكر إضافية؟",
+        "en": "How do I invite family and buy extra tickets?"
       },
       "icon": "💌",
       "stage": "before",
@@ -498,7 +635,7 @@
     },
     {
       "id": "rehearsal",
-      "order": 5,
+      "order": 6,
       "phase": {
         "ar": "البروفة والوصول",
         "en": "Rehearsal and arrival"
@@ -574,8 +711,8 @@
         }
       },
       "label": {
-        "ar": "احضر البروفة",
-        "en": "Attend the rehearsal"
+        "ar": "متى البروفة وأين؟",
+        "en": "When and where is the rehearsal?"
       },
       "icon": "🎭",
       "stage": "before",
@@ -627,7 +764,7 @@
     },
     {
       "id": "parking",
-      "order": 6,
+      "order": 7,
       "phase": {
         "ar": "البروفة والوصول",
         "en": "Rehearsal and arrival"
@@ -694,8 +831,8 @@
         }
       },
       "label": {
-        "ar": "اعرف موقف سيارتك",
-        "en": "Know where to park"
+        "ar": "أين أوقف سيارتي يوم الحفل؟",
+        "en": "Where do I park on the day?"
       },
       "icon": "🅿️",
       "stage": "during",
@@ -752,7 +889,7 @@
     },
     {
       "id": "buses",
-      "order": 7,
+      "order": 8,
       "phase": {
         "ar": "البروفة والوصول",
         "en": "Rehearsal and arrival"
@@ -819,8 +956,8 @@
         }
       },
       "label": {
-        "ar": "اركب حافلة خطك إلى الاستاد",
-        "en": "Take your line’s shuttle"
+        "ar": "أي حافلة أركب إلى الاستاد؟",
+        "en": "Which bus takes me to the stadium?"
       },
       "icon": "🚌",
       "stage": "during",
@@ -877,7 +1014,7 @@
     },
     {
       "id": "route-to-gate",
-      "order": 8,
+      "order": 9,
       "phase": {
         "ar": "البروفة والوصول",
         "en": "Rehearsal and arrival"
@@ -953,8 +1090,8 @@
         }
       },
       "label": {
-        "ar": "تجمّع مع كليتك مرتديًا الرداء",
-        "en": "Gather with your college in your gown"
+        "ar": "أين أتجمّع مع كليتي، ومتى؟",
+        "en": "Where and when do I gather with my college?"
       },
       "icon": "🚶",
       "stage": "during",
@@ -995,7 +1132,7 @@
     },
     {
       "id": "seating",
-      "order": 9,
+      "order": 10,
       "phase": {
         "ar": "داخل الاستاد وبعده",
         "en": "In the stadium and after"
@@ -1062,8 +1199,8 @@
         }
       },
       "label": {
-        "ar": "اجلس في قسم كليتك",
-        "en": "Sit in your seat"
+        "ar": "أين أجلس في الاستاد؟",
+        "en": "Where do I sit in the stadium?"
       },
       "icon": "💺",
       "stage": "during",
@@ -1100,7 +1237,7 @@
     },
     {
       "id": "march",
-      "order": 10,
+      "order": 11,
       "phase": {
         "ar": "داخل الاستاد وبعده",
         "en": "In the stadium and after"
@@ -1167,8 +1304,8 @@
         }
       },
       "label": {
-        "ar": "شارك في مسيرة التخرج",
-        "en": "Walk in the graduation march"
+        "ar": "متى دوري في المسيرة؟",
+        "en": "When is my turn in the march?"
       },
       "icon": "🚩",
       "stage": "during",
@@ -1216,7 +1353,7 @@
     },
     {
       "id": "after",
-      "order": 11,
+      "order": 12,
       "phase": {
         "ar": "داخل الاستاد وبعده",
         "en": "In the stadium and after"
@@ -1291,8 +1428,8 @@
         }
       },
       "label": {
-        "ar": "غادر بهدوء والتقِ بأهلك",
-        "en": "Leave calmly and meet your family"
+        "ar": "كيف أغادر وألتقي بأهلي؟",
+        "en": "How do I leave and meet my family?"
       },
       "icon": "📸",
       "stage": "after",

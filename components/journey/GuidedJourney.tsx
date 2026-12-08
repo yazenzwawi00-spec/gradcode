@@ -336,7 +336,7 @@ export default function GuidedJourney(p: {
             <button onClick={() => setCard(true)} className="inline-flex min-h-9 items-center gap-1 rounded-full bg-brand-50 px-3 text-xs font-bold text-brand-700 ring-1 ring-brand-100"><Share2 className="size-3.5" aria-hidden />{L('شارك بطاقة تخرجك', 'Share your grad card')}</button>
           </div>
           <div role="progressbar" aria-valuemin={0} aria-valuemax={n} aria-valuenow={doneCount} aria-label={L(`أنجزت ${num(doneCount, lang)} من ${num(n, lang)}`, `${doneCount} of ${n} done`)} />
-          <ol className="mt-2.5 grid grid-cols-11 gap-0.5">
+          <ol className="mt-2.5 grid gap-0.5" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
             {stations.map((x, j) => {
               const ok = finished(x);
               return (
@@ -514,8 +514,8 @@ export default function GuidedJourney(p: {
 
       {/* One "next step" pill on every tab (on home and the path only once their own next-step card is scrolled away). */}
       {next && sheet === null && (scrolled || (tab !== 'home' && tab !== 'path')) && (
-        <button onClick={() => openNode(cur)} style={{ bottom: 'calc(72px + env(safe-area-inset-bottom))' }}
-          className={`fixed start-1/2 z-30 flex min-h-12 max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-2 rounded-full px-4 py-1.5 text-start shadow-lg ring-2 ring-white/70 rtl:translate-x-1/2 ${nextState === 'open' ? 'bg-brand-700 text-white' : 'bg-card text-ink-900'}`}>
+        <button onClick={() => openNode(cur)} style={{ bottom: 'calc(84px + env(safe-area-inset-bottom))' }}
+          className={`fixed start-1/2 z-30 flex min-h-12 max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-2 rounded-full px-4 py-1.5 text-start shadow-lg ring-2 ring-white/70 rtl:translate-x-1/2 ${nextState === 'open' ? 'gc-nudge bg-brand-700 text-white' : 'bg-card text-ink-900'}`}>
           <Route className="size-5 shrink-0" aria-hidden />
           <span className="min-w-0 leading-tight">
             <span className="block truncate text-sm font-extrabold">{L(`الخطوة ${num(cur + 1, lang)}: ${label(next)}`, `Step ${cur + 1}: ${label(next)}`)}</span>
@@ -534,7 +534,7 @@ export default function GuidedJourney(p: {
             const on = id === 'more' ? MORE_TABS.includes(tab) : tab === id;
             return (
               <li key={id}><button onClick={() => goTab(id)} aria-current={on ? 'page' : undefined}
-                className={`flex h-16 w-full flex-col items-center justify-center gap-0.5 text-xs font-bold ${on ? 'text-brand-700' : 'text-ink-600'}`}>
+                className={`flex h-[4.6rem] w-full flex-col items-center justify-center gap-0.5 text-xs font-bold ${on ? 'text-brand-700' : 'text-ink-600'}`}>
                 <span className={`grid h-7 w-12 place-items-center rounded-full ${on ? 'bg-brand-50' : ''}`}><Icon className="size-5" aria-hidden strokeWidth={on ? 2.4 : 1.8} /></span>{name}
               </button></li>
             );

@@ -1,6 +1,6 @@
 'use client';
 /**
- * First visit to the graduation path: a short animated overview of all 11 steps as places on one road,
+ * First visit to the graduation path: a short animated overview of all the steps as places on one road,
  * grouped before / on the day / after, ending at the stage. Shown once (gc-path-intro), skippable,
  * and can be replayed from the path tab. With reduced motion everything appears at once.
  */

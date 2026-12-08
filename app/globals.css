@@ -140,3 +140,18 @@ button { cursor: pointer; }
 @keyframes gc-vt-out { to { opacity: 0; } }
 @keyframes gc-vt-in { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
+
+/* Next-step pill: every 5 s a soft gold ring and a light sweep invite a tap; quiet the rest of the time (YAZEN 8 Dec). */
+.gc-nudge { overflow: hidden; animation: gc-nudge-ring 5s ease-out infinite; }
+.gc-nudge::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .28) 50%, transparent 65%);
+  transform: translateX(-120%); animation: gc-nudge-sweep 5s ease-in-out infinite;
+}
+@keyframes gc-nudge-ring {
+  0%, 72%, 100% { box-shadow: 0 10px 15px -3px rgb(0 0 0 / .12), 0 0 0 0 rgb(240 186 79 / 0); }
+  82% { box-shadow: 0 10px 15px -3px rgb(0 0 0 / .12), 0 0 0 6px rgb(240 186 79 / .45); }
+  94% { box-shadow: 0 10px 15px -3px rgb(0 0 0 / .12), 0 0 0 12px rgb(240 186 79 / 0); }
+}
+@keyframes gc-nudge-sweep { 0%, 70% { transform: translateX(-120%); } 88%, 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .gc-nudge, .gc-nudge::after { animation: none; } }
