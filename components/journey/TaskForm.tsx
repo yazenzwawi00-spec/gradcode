@@ -1,6 +1,7 @@
 'use client';
 import ShareSheet, { type ShareMsg } from '../ui/ShareSheet';
 import Ticket, { ticketNo } from '../ui/Ticket';
+import { ticketWallet } from '../services/Services';
 import { readBooking, type Booking } from '../tickets/SeatPicker';
 /**
  * Small in-app forms for tasks that have no real university page yet (sample, saved on the phone only):
@@ -85,9 +86,14 @@ function GuestsForm({ L, box, btn, sample, onDone, count, lang }: Common & { sam
 }
 
 function InviteForm({ L, box, btn, onDone, grad, lang }: Common & { grad: Grad }) {
-  // Every graduate can invite two people for free (organizers' rule). Each gets their own ticket with a barcode.
-  const FREE = 2;
-  const [guests, setGuests] = useState<{ name: string; phone: string }[]>(() => Array.from({ length: FREE }, () => ({ name: '', phone: '' })));
+  // One invitation per guest ticket the graduate holds: 2 free, +1 once the rehearsal attendance is recorded, + the ones
+  // bought in the store, minus any sold back (ticketWallet, organizers' rules). Each guest gets their own barcode ticket.
+  const [tickets, setTickets] = useState(() => ticketWallet(grad));
+  useEffect(() => { const r = () => setTickets(ticketWallet(grad)); r(); window.addEventListener('gc-tickets', r); return () => window.removeEventListener('gc-tickets', r); }, [grad]);
+  const mine = tickets.active;
+  const FREE = mine.length;
+  const noOf = (k: number) => mine[k]?.no ?? ticketNo(grad.graduate_id, k);
+  const [guests, setGuests] = useState<{ name: string; phone: string }[]>(() => Array.from({ length: 2 }, () => ({ name: '', phone: '' })));
   const [sent, setSent] = useState<string[]>([]);
   const [booking, setBooking] = useState<Booking | null>(null);
   useEffect(() => { const r = () => setBooking(readBooking()); r(); window.addEventListener('gc-seats', r); return () => window.removeEventListener('gc-seats', r); }, []);
@@ -97,23 +103,29 @@ function InviteForm({ L, box, btn, onDone, grad, lang }: Common & { grad: Grad }
     const old = read<string[]>('gc-guests', []);
     setGuests(Array.from({ length: FREE }, (_, k) => saved[k] ?? { name: old[k] ?? '', phone: '' }));
     setSent(read<string[]>('gc-invited2', []));
-  }, []);
+  }, [FREE]);
   const edit = (k: number, f: 'name' | 'phone', v: string) => { const g = guests.map((x, j) => (j === k ? { ...x, [f]: f === 'phone' ? v.replace(/[^\d+ ]/g, '').slice(0, 15) : v.slice(0, 40) } : x)); setGuests(g); write('gc-guests2', g); };
   const [msg, setMsg] = useState<{ no: string; m: ShareMsg } | null>(null);
   const send = (k: number) => {
-    const g = guests[k]; const no = ticketNo(grad.graduate_id, k);
+    const g = guests[k]; const no = noOf(k);
     const url = new URL(window.location.href.split('#')[0].split('?')[0]); url.searchParams.set('g', grad.graduate_id); url.searchParams.set('t', `${k + 1}`); url.searchParams.set('n', g.name.trim());
     const st = seatOf(k); if (st) url.searchParams.set('s', `${st.block}.${st.row}.${st.seat}.${st.gate}.${st.wave ?? ''}`);
-    const text = L(`${g.name.trim()}، أدعوك لحفل تخرجي 🎓 الخميس ١٥ أبريل ٨:٠٠ م في استاد الجامعة. ${seatOf(k) ? `كرسيك: مربع ${seatOf(k)!.block}، صف ${seatOf(k)!.row}، كرسي ${seatOf(k)!.seat}، وتدخل من البوابة ${seatOf(k)!.gate}. بعد الحفل نتلاقى عند الحرف «${booking!.meeting}». ` : ''}دعوتك مجانية ولشخص واحد، ورقم تذكرتك \u2066${no}\u2069. افتح الرابط لتظهر لك التذكرة مع رمز الدخول، ويبدأ الدخول الساعة ٤:٠٠ م:`,
-      `${g.name.trim()}, you are invited to my graduation 🎓 Thu 15 April, 8:00 PM at the university stadium. Your invitation is free, for one person, ticket ${no}. Open the link for your barcode ticket; doors open at 4:00 PM:`);
+    const text = L(`${g.name.trim()}، أدعوك لحفل تخرجي 🎓 الخميس ١٥ أبريل ٨:٠٠ م في استاد الجامعة. ${seatOf(k) ? `كرسيك: مربع ${seatOf(k)!.block}، صف ${seatOf(k)!.row}، كرسي ${seatOf(k)!.seat}، وتدخل من البوابة ${seatOf(k)!.gate}. بعد الحفل نتلاقى عند الحرف «${booking!.meeting}». ` : ''}دعوتك لشخص واحد، ورقم تذكرتك \u2066${no}\u2069. افتح الرابط لتظهر لك التذكرة مع رمز الدخول، ويبدأ الدخول الساعة ٤:٠٠ م:`,
+      `${g.name.trim()}, you are invited to my graduation 🎓 Thu 15 April, 8:00 PM at the university stadium. Your invitation is for one person, ticket ${no}. Open the link for your barcode ticket; doors open at 4:00 PM:`);
     setMsg({ no, m: { title: L(`دعوة ${g.name.trim()}`, `Invite ${g.name.trim()}`), text, url: url.toString() } });
   };
   const markSent = (no: string) => { const next = [...new Set([...read<string[]>('gc-invited2', []), no])]; setSent(next); write('gc-invited2', next); };
   const named = guests.filter((g) => g.name.trim());
-  const all = named.length > 0 && guests.every((g, k) => !g.name.trim() || sent.includes(ticketNo(grad.graduate_id, k)));
+  const all = named.length > 0 && guests.every((g, k) => !g.name.trim() || sent.includes(noOf(k)));
   return (
     <div className={box}>
-      <p className="text-sm font-bold">{L('لك دعوتان مجانيتان 🎁', 'You have two free invitations 🎁')}</p>
+      <p className="text-sm font-bold">{L(`لك ${num(FREE, lang)} ${FREE === 2 ? 'دعوتان' : FREE <= 10 ? 'دعوات' : 'دعوة'} 🎁`, `You have ${FREE} invitations 🎁`)}</p>
+      <p className="mt-0.5 text-sm text-ink-600">{[
+        L('٢ مجانيتان', '2 free'),
+        tickets.rehearsal ? L('١ لحضور البروفة', '1 for the rehearsal') : '',
+        tickets.bought ? L(`${num(tickets.bought, lang)} مشتراة من المتجر`, `${tickets.bought} bought`) : '',
+        tickets.sold.length ? L(`ناقص ${num(tickets.sold.length, lang)} أُعيدت للجامعة`, `minus ${tickets.sold.length} sold back`) : '',
+      ].filter(Boolean).join(L('، و', ', '))}</p>
       <div className={`mt-2 rounded-2xl p-3 ring-1 ${booking ? 'bg-brand-50 ring-brand-100' : 'bg-gold-100 ring-gold-500/40'}`}>
         <p className="text-sm font-bold">{L('١. احجز لهم مقاعد متجاورة', '1. Book their seats together')}</p>
         <p className="mt-0.5 text-xs text-ink-600">{booking
@@ -124,10 +136,10 @@ function InviteForm({ L, box, btn, onDone, grad, lang }: Common & { grad: Grad }
       <p className="mt-3 text-sm font-bold">{L('٢. اكتب اسم كل ضيف ورقمه، ثم أرسل إليه تذكرته:', '2. Type each guest’s name and number, and send their ticket:')}</p>
       <ul className="mt-3 space-y-3">
         {guests.map((g, k) => {
-          const no = ticketNo(grad.graduate_id, k); const done = sent.includes(no);
+          const no = noOf(k); const done = sent.includes(no);
           return (
             <li key={k} className="rounded-2xl bg-card p-3 ring-1 ring-black/5">
-              <p className="text-xs font-bold text-ink-600">{L(`الدعوة ${num(k + 1, lang)}`, `Invitation ${k + 1}`)}</p>
+              <p className="text-xs font-bold text-ink-600">{L(`الدعوة ${num(k + 1, lang)}`, `Invitation ${k + 1}`)} · {mine[k]?.kind === 'bought' ? L('مشتراة', 'bought') : mine[k]?.kind === 'rehearsal' ? L('البروفة', 'rehearsal') : L('مجانية', 'free')}</p>
               {done ? <div className="mt-2"><Ticket name={g.name} no={no} lang={lang} seat={seatOf(k)} /><p className="mt-2 text-xs font-bold text-emerald-800">✓ {L('انرسلت', 'Sent')}</p></div> : (<>
                 <input value={g.name} onChange={(e) => edit(k, 'name', e.target.value)} placeholder={L('الاسم (مثال: أمي)', 'Name (e.g. Mum)')} aria-label={L(`اسم الضيف ${num(k + 1, lang)}`, `Guest ${k + 1} name`)}
                   className="mt-2 min-h-11 w-full rounded-xl bg-sand-50 px-3 text-sm ring-1 ring-black/10 focus:ring-2 focus:ring-brand-600" />

@@ -476,8 +476,8 @@
       },
       "steps": [
         {
-          "ar": "أرسل الدعوتين",
-          "en": "Send the two invitations"
+          "ar": "أرسل الدعوات",
+          "en": "Send the invitations"
         }
       ],
       "male": {
@@ -496,8 +496,8 @@
       "source": "تحديث المنظمين ٧ ديسمبر: دعوتان مجانيتان لكل خريج",
       "view": "invitations",
       "short": {
-        "ar": "لك دعوتان مجانيتان، كل دعوة لشخص واحد وتتضمن رمز دخول يُمسح عند البوابة.",
-        "en": "You have two free invitations. Each is for one person, with a barcode for the gate."
+        "ar": "لك دعوتان مجانيتان، وكل تذكرة إضافية (من البروفة أو المتجر) تضيف دعوة. كل دعوة لشخص واحد وفيها رمز دخول.",
+        "en": "You have two free invitations, and every extra ticket (rehearsal or store) adds one. Each is for one person with an entry code."
       },
       "check": {
         "ar": "تأكّد من وصول الدعوات إلى أهلك",
@@ -526,8 +526,8 @@
       "tasks": [
         {
           "text": {
-            "ar": "[أرسل الدعوتين]",
-            "en": "[Send the two invitations]"
+            "ar": "[أرسل الدعوات]",
+            "en": "[Send the invitations]"
           },
           "how": {
             "ar": "اكتب اسم كل ضيف ورقمه، وسنجهّز لك رسالة واتساب تتضمن تذكرته.",
@@ -586,12 +586,7 @@
         "ar": "تدريب على المسيرة في الاستاد، تتعرف فيه على قسم كليتك وترتيبها.",
         "en": "A practice of the march in the stadium. You learn your seat and your college’s turn."
       },
-      "steps": [
-        {
-          "ar": "حضرتُ البروفة",
-          "en": "I attended the rehearsal"
-        }
-      ],
+      "steps": [],
       "male": {
         "ar": "التجمع في مبنى ٥٤",
         "en": "Men gather at Building 54"
@@ -617,8 +612,8 @@
       "source": "تعليمات حفلي الدفعتين ٥٥ و٥٦",
       "view": "calendar",
       "short": {
-        "ar": "تدريب على المسيرة في الاستاد، تتعرف فيه على قسم كليتك وترتيبها.",
-        "en": "A practice of the march in the stadium. You learn your seat and your college’s turn."
+        "ar": "تدريب على المسيرة في الاستاد. احضر وأبرز بطاقتك الجامعية عند البوابة، ويُسجَّل حضورك تلقائيًا.",
+        "en": "A march practice at the stadium. Show your university card at the gate and your attendance is recorded."
       },
       "check": {
         "ar": "تأكد إنك عرفت مكانك ودورك في المسيرة",
@@ -644,22 +639,7 @@
       },
       "icon": "🎭",
       "stage": "before",
-      "optional": {
-        "ar": "لن أحضر البروفة",
-        "en": "I will not attend"
-      },
-      "tasks": [
-        {
-          "text": {
-            "ar": "حضرتُ البروفة",
-            "en": "I attended the rehearsal"
-          },
-          "how": {
-            "ar": "يمنحك حضورها تذكرة ثالثة مجانية لضيوفك.",
-            "en": "Attending gives you a third free guest ticket."
-          }
-        }
-      ],
+      "tasks": [],
       "updated_at": "2026-12-07",
       "when": {
         "ar": "الأربعاء ١٤ أبريل، ٨:٣٠ إلى ١٠:٣٠ م",

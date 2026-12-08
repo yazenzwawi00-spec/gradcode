@@ -1,4 +1,5 @@
 'use client';
+import { rehearsalStatus } from '@/lib/rehearsal';
 import StreamBox from '../live/StreamBox';
 /**
  * Ceremony-day services, one tap each from the home page:
@@ -76,7 +77,8 @@ function Request({ L, lang, grad }: { L: LFn; lang: Lang; grad: Grad }) {
 export const TICKET_PRICE = TICKETS.price; // SAMPLE price, data/tickets.json
 export const MAX_BUY = TICKETS.max_buy;
 export function ticketWallet(grad: Grad) {
-  const rehearsal = (() => { try { return JSON.parse(localStorage.getItem('gc-steps-rehearsal') ?? '[]').length >= 3; } catch { return false; } })();
+  // The rehearsal ticket appears once the organizers have recorded the graduate's attendance (lib/rehearsal.ts).
+  const rehearsal = rehearsalStatus(grad) === 'attended';
   const bought = Math.min(MAX_BUY, read<number>('gc-bought', 0));
   const sold = read<string[]>('gc-sold', []);
   const all = [

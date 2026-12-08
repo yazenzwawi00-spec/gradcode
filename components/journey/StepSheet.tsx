@@ -21,6 +21,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Lock } from 'lucide-react';
 import Sheet from '../ui/Sheet';
+import { rehearsalStatus } from '@/lib/rehearsal';
 
 export type NodeState = 'done' | 'open' | 'todo' | 'waiting' | 'locked';
 
@@ -189,7 +190,8 @@ function StepBody({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduce
       )}
 
       {/* A step with nothing to tick (seating, march) is information only: it completes by itself when its time passes. */}
-      {tasks.length === 0 && <p className="mt-4 rounded-2xl bg-card px-3.5 py-2.5 text-sm text-ink-600 ring-1 ring-black/5">{L('لا يُطلب منك شيء هنا، وتكتمل هذه الخطوة تلقائيًا في وقتها.', 'Nothing to do here. This step completes by itself at its time.')}</p>}
+      {s.id === 'rehearsal' && <RehearsalStatusBox grad={grad} now={now} lang={lang} />}
+      {tasks.length === 0 && s.id !== 'rehearsal' && <p className="mt-4 rounded-2xl bg-card px-3.5 py-2.5 text-sm text-ink-600 ring-1 ring-black/5">{L('لا يُطلب منك شيء هنا، وتكتمل هذه الخطوة تلقائيًا في وقتها.', 'Nothing to do here. This step completes by itself at its time.')}</p>}
       {tasks.length > 0 && <h3 className="mt-4 text-sm font-bold text-ink-600">{L(`المطلوب منك (${num(tasks.length, lang)})`, `To do (${tasks.length})`)}</h3>}
       {tasks.length > 0 && <ol className="mt-1.5 divide-y divide-black/5 rounded-2xl bg-card ring-1 ring-black/5">
         {tasks.map((task, k) => {
@@ -264,5 +266,22 @@ function StepBody({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduce
         </p>}
       </div>
     </>
+  );
+}
+
+/** Rehearsal attendance: the organizers record it when the card is scanned at the gate; the graduate only sees the result. */
+function RehearsalStatusBox({ grad, now, lang }: { grad: Grad; now: Date; lang: Lang }) {
+  const L = (a: string, e: string) => (lang === 'ar' ? a : e);
+  const st = rehearsalStatus(grad, now);
+  const tone = st === 'attended' ? 'bg-emerald-50 ring-emerald-700/25' : st === 'absent' ? 'bg-gold-100 ring-gold-500/40' : 'bg-card ring-black/5';
+  return (
+    <div className={`mt-4 rounded-2xl px-3.5 py-2.5 ring-1 ${tone}`}>
+      <p className="text-sm font-bold">{st === 'attended' ? L('✓ سُجّل حضورك للبروفة', '✓ Your attendance is recorded')
+        : st === 'absent' ? L('لم يُسجَّل حضورك للبروفة', 'No attendance recorded')
+        : L('حضورك يسجّله المنظمون', 'The organizers record your attendance')}</p>
+      <p className="mt-0.5 text-sm text-ink-600">{st === 'attended' ? L('أُضيفت إلى تذاكرك تذكرة ثالثة مجانية لضيوفك.', 'A third free guest ticket was added to your tickets.')
+        : st === 'absent' ? L('إن حضرت ولم يظهر حضورك، تواصل مع لجنة الحفل.', 'If you attended, contact the ceremony committee.')
+        : L('تُمسح بطاقتك الجامعية عند بوابة الاستاد ٣، ولا تحتاج إلى تحديد شيء هنا. من يحضر يحصل على تذكرة ثالثة مجانية لضيوفه.', 'Your university card is scanned at Stadium Gate 3; nothing to tick here. Attending adds a third free guest ticket.')}</p>
+    </div>
   );
 }

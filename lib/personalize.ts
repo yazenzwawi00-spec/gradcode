@@ -11,6 +11,8 @@ export interface Grad {
   degree_en?: string; major_en?: string;
   /** University housing building, if the graduate lives on campus (from the housing record). */
   housing_building?: string;
+  /** Recorded by the organizers when the graduate's card is scanned at the rehearsal (undefined = no list yet). */
+  rehearsal_attended?: boolean;
 }
 /** A seat zone code like "CEP-MB" in words a graduate understands: "قسم الهندسة والفيزياء · بكالوريوس". */
 export function seatZoneName(g: Pick<Grad, 'seat_zone' | 'college' | 'college_code'>, lang: Lang) {

@@ -171,6 +171,8 @@ export default function GuidedJourney(p: {
   }, []);
 
   // Demo mode: jumping to a day marks the steps before it as done, so the map shows that moment.
+  // Ticket rules that depend on the date (rehearsal ticket) follow the demo "time travel" date too (lib/rehearsal.ts appNow).
+  useEffect(() => { (window as unknown as { __gcNow?: string | null }).__gcNow = p.preview; window.dispatchEvent(new Event('gc-tickets')); }, [p.preview]);
   const lastPreview = useRef(p.preview);
   useEffect(() => {
     if (lastPreview.current === p.preview) return;
@@ -188,6 +190,12 @@ export default function GuidedJourney(p: {
     setClosure(false); setWasDone(s === 'done'); setSheet(i);
   };
   const closeSheet = () => { setSheet(null); setClosure(false); };
+  // From any other tab, a step opens on «خطواتي»: go there first, bring the step into view, then open its sheet (YAZEN 8 Dec).
+  const openOnPath = (i: number, force = false) => {
+    if (tab === 'path') { openNode(i, force); return; }
+    goTab('path');
+    setTimeout(() => { nodeRefs.current[i]?.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); setTimeout(() => openNode(i, force), reduce ? 0 : 380); }, 320);
+  };
 
   // Soft background music on the home page only. Browsers need a first tap before any sound,
   // so it starts after that tap; opening a step fades it out, closing the step brings it back.
@@ -321,10 +329,10 @@ export default function GuidedJourney(p: {
             Green road = done, grey = still ahead. The cap sits on your step and is tossed to the next one. */}
         {tab === 'home' && <>
         {/* What matters now comes first: on ceremony day the gate and report time, otherwise the next task (field guide: one task in focus). */}
-        {cur !== -1 && isCeremonyDay(now, ceremony) && <CeremonyHero s={stations[today.index]} grad={grad} now={now} lang={lang} ceremonyAt={ceremony} onGo={() => openNode(today.index, true)} onShare={shareFamily} />}
+        {cur !== -1 && isCeremonyDay(now, ceremony) && <CeremonyHero s={stations[today.index]} grad={grad} now={now} lang={lang} ceremonyAt={ceremony} onGo={() => openOnPath(today.index, true)} onShare={shareFamily} />}
         <GradId grad={grad} lang={lang} done={doneCount} total={n} onCard={() => setCard(true)} />
         {/* The button that takes you to your next step (YAZEN asked to keep it on the home page). */}
-        {cur !== -1 && !isCeremonyDay(now, ceremony) && next && <div className="mt-4"><TodayCard s={next} open={stationState(next, now) !== 'upcoming'} now={now} lang={lang} onStart={() => openNode(cur)} onRemind={remindAll} onShare={shareFamily} /></div>}
+        {cur !== -1 && !isCeremonyDay(now, ceremony) && next && <div className="mt-4"><TodayCard s={next} open={stationState(next, now) !== 'upcoming'} now={now} lang={lang} onStart={() => openOnPath(cur)} onRemind={remindAll} onShare={shareFamily} /></div>}
         <div className="h-4" />
         <HomeMore grad={grad} lang={lang} stadium={p.stadium} onMap={() => { setMapPlace(undefined); setMapOpen(true); }} />
         </>}
@@ -538,7 +546,7 @@ export default function GuidedJourney(p: {
 
       {/* One "next step" pill on every tab (on home and the path only once their own next-step card is scrolled away). */}
       {next && sheet === null && (scrolled || (tab !== 'home' && tab !== 'path')) && (
-        <button onClick={() => openNode(cur)} style={{ bottom: 'calc(84px + env(safe-area-inset-bottom))' }}
+        <button onClick={() => openOnPath(cur)} style={{ bottom: 'calc(84px + env(safe-area-inset-bottom))' }}
           className={`fixed start-1/2 z-30 flex min-h-12 max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-2 rounded-full px-4 py-1.5 text-start shadow-lg ring-2 ring-white/70 rtl:translate-x-1/2 ${nextState === 'open' ? 'gc-nudge bg-brand-700 text-white' : 'bg-card text-ink-900'}`}>
           <Route className="size-5 shrink-0" aria-hidden />
           <span className="min-w-0 leading-tight">
@@ -663,7 +671,7 @@ export default function GuidedJourney(p: {
                     <p className="flex items-center gap-2 text-xs text-ink-600"><b className="text-ink-900">{m.from}</b><span className="ms-auto shrink-0">{ago(m.at)}</span></p>
                     <p className="mt-1 text-[15px] leading-relaxed">{m.level === 'urgent' ? '🚨 ' : m.level === 'warn' ? '⚠️ ' : ''}{m.text}</p>
                     {si >= 0 && state(si) !== 'locked' && (
-                      <button onClick={() => { setInbox(false); openNode(si); }} className="mt-2 min-h-9 rounded-full bg-brand-700 px-3 text-xs font-bold text-white">
+                      <button onClick={() => { setInbox(false); openOnPath(si); }} className="mt-2 min-h-9 rounded-full bg-brand-700 px-3 text-xs font-bold text-white">
                         {L(`افتح «${label(stations[si])}»`, `Open “${label(stations[si])}”`)}
                       </button>
                     )}
