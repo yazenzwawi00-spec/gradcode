@@ -4,7 +4,9 @@ import { applyLive, EMPTY_LIVE, type LiveAction, type LiveState } from '@/lib/li
 import type { Account } from './portal';
 
 export async function getLive(): Promise<LiveState> {
-  const r = await one<{ state: Partial<LiveState>; version: number; updated_at: string }>(pool, `SELECT state, version, updated_at FROM live_state WHERE id=1`);
+  // Never fail the screens that poll this: if the database is unreachable, show the empty state.
+  const r = await one<{ state: Partial<LiveState>; version: number; updated_at: string }>(pool, `SELECT state, version, updated_at FROM live_state WHERE id=1`)
+    .catch((e) => { console.error('live_state unavailable', e?.code ?? e); return undefined; });
   return { ...EMPTY_LIVE, ...(r?.state ?? {}), version: r?.version ?? 0, updated_at: r?.updated_at ?? null };
 }
 

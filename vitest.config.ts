@@ -6,7 +6,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     globalSetup: './tests/global-setup.ts',
-    env: { DATABASE_URL: process.env.TEST_DATABASE_URL ?? 'postgres://grad:grad@localhost:5432/gradcode_test', NODE_ENV: 'test' },
+    // No TEST_DATABASE_URL: the tests run on the built-in in-memory Postgres.
+    env: { DATABASE_URL: process.env.TEST_DATABASE_URL ?? '', NODE_ENV: 'test' },
     fileParallelism: false,
     testTimeout: 20000,
   },

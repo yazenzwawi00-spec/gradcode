@@ -7,6 +7,42 @@ import { hashPassword, newToken, normMobile, sha256, verifyPassword } from '../l
 import { AppError, bad, conflict } from '../lib/errors';
 import { findGraduate, graduates, isFemale, isOrganizer, normId, organizers, teams } from '../data/files';
 import { demoGrads, demoPool } from '@/lib/demo';
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import { config, HAS_DB } from '../config';
+
+/*
+ * Sessions. With a real database a session is a random token stored hashed in portal_sessions.
+ * Without one (in-memory fallback on a serverless host), each request may reach a different server instance with its
+ * own memory, so the session is a signed token that carries the account itself, and the account row is re-created
+ * on whichever instance reads it.
+ */
+const SECRET = config.SESSION_SECRET ?? 'gradcode-demo-session-v1';
+const sign = (body: string) => createHmac('sha256', SECRET).update(body).digest('base64url');
+async function newSession(a: Account, days: number): Promise<string> {
+  let token = newToken();
+  if (!HAS_DB) {
+    const body = Buffer.from(JSON.stringify({ a, exp: Date.now() + days * 86400_000, n: token.slice(0, 8) })).toString('base64url');
+    token = `m.${body}.${sign(body)}`;
+  }
+  await q(pool, `INSERT INTO portal_sessions (token_hash, account_id, expires_at) VALUES ($1,$2, now() + make_interval(days => $3))`, [sha256(token), a.id, days]);
+  return token;
+}
+async function memorySession(token: string): Promise<Account | null> {
+  const [, body, mac] = token.split('.');
+  if (!body || !mac) return null;
+  const want = Buffer.from(sign(body)); const got = Buffer.from(mac);
+  if (want.length !== got.length || !timingSafeEqual(want, got)) return null;
+  const { a, exp } = JSON.parse(Buffer.from(body, 'base64url').toString()) as { a: Account; exp: number };
+  if (Date.now() > exp) return null;
+  // This instance knows the account: then its own session list decides (logout and password reset revoke here).
+  if (await one(pool, `SELECT 1 FROM portal_accounts WHERE id=$1`, [a.id])) {
+    return (await one(pool, `SELECT 1 FROM portal_sessions WHERE token_hash=$1 AND expires_at > now()`, [sha256(token)])) ? a : null;
+  }
+  await q(pool, `INSERT INTO portal_accounts (id, role, student_id, phone, first_name, last_name, password_hash, team_id)
+    VALUES ($1,$2,$3,$4,$5,$6,'none',$7) ON CONFLICT DO NOTHING`, [a.id, a.role, a.student_id, a.phone, a.first_name, a.last_name, a.team_id]);
+  await q(pool, `INSERT INTO portal_sessions (token_hash, account_id, expires_at) VALUES ($1,$2,to_timestamp($3::double precision / 1000)) ON CONFLICT DO NOTHING`, [sha256(token), a.id, exp]).catch(() => {});
+  return a;
+}
 
 export type PortalRole = 'GRAD' | 'ORGANIZER';
 export interface Account { id: string; role: PortalRole; student_id: string; phone: string; first_name: string; last_name: string; team_id: string | null }
@@ -57,8 +93,7 @@ export async function login(role: PortalRole, rawId: string, password: string) {
   const row = await one<Account & { password_hash: string }>(pool, `SELECT * FROM portal_accounts WHERE role=$1 AND student_id=$2`, [role, id]);
   // Same error for unknown ID and wrong password.
   if (!row || !(await verifyPassword(password, row.password_hash))) throw new AppError(401, 'BAD_LOGIN', 'Wrong ID or password');
-  const token = newToken();
-  await q(pool, `INSERT INTO portal_sessions (token_hash, account_id, expires_at) VALUES ($1,$2, now() + interval '${SESSION_DAYS} days')`, [sha256(token), row.id]);
+  const token = await newSession(strip(row), SESSION_DAYS);
   return { token, account: strip(row), maxAge: SESSION_DAYS * 86400 };
 }
 
@@ -68,6 +103,7 @@ export async function logout(token: string | undefined) {
 
 export async function accountFromToken(token: string | undefined): Promise<Account | null> {
   if (!token) return null;
+  if (token.startsWith('m.')) return HAS_DB ? null : memorySession(token);
   return (await one<Account>(pool,
     `SELECT a.id, a.role, a.student_id, a.phone, a.first_name, a.last_name, a.team_id
      FROM portal_sessions s JOIN portal_accounts a ON a.id = s.account_id WHERE s.token_hash=$1 AND s.expires_at > now()`, [sha256(token)])) ?? null;
@@ -147,7 +183,6 @@ export async function demoLogin(role: PortalRole, rawId?: string) {
     const parts = role === 'GRAD' ? (findGraduate(id)?.name ?? '').trim().split(/\s+/) : ['منظم', 'تجريبي'];
     row = await signup({ role, student_id: id, phone: '0500000000', first_name: parts[0] || 'تجريبي', last_name: parts[parts.length - 1] || 'تجريبي', password: newToken(), team_id: role === 'ORGANIZER' ? teams().teams[0]?.id : null });
   }
-  const token = newToken();
-  await q(pool, `INSERT INTO portal_sessions (token_hash, account_id, expires_at) VALUES ($1,$2, now() + interval '1 day')`, [sha256(token), row.id]);
+  const token = await newSession(row, 1);
   return { token, account: row, maxAge: 86400 };
 }

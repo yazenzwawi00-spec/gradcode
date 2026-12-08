@@ -4,7 +4,9 @@ const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   // The data/ folder is read at runtime, so include it in the server bundle on Vercel.
-  outputFileTracingIncludes: { '/**': ['./data/**/*', './db/migrations/**/*'] },
+  // PGlite (the in-memory Postgres used when no DATABASE_URL is set) loads its .wasm/.data files at runtime.
+  outputFileTracingIncludes: { '/**': ['./data/**/*', './db/migrations/**/*', './node_modules/@electric-sql/pglite/dist/**/*'] },
+  serverExternalPackages: ['@electric-sql/pglite'],
   async headers() {
     return [{
       source: '/(.*)',
