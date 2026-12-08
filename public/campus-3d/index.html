@@ -139,6 +139,10 @@ body.has-steps .legend{bottom:calc(150px + env(safe-area-inset-bottom))}
 .gnav svg{width:16px;height:16px}
 .sheet{touch-action:pan-x}
 .mk2{animation:mkin .35s cubic-bezier(.2,.8,.2,1)}@keyframes mkin{from{opacity:0;transform-box:fill-box}to{opacity:1}}
+#dim{width:auto;padding:0 12px;font-size:13px;white-space:nowrap}
+#compass.hide{display:none!important}
+
+@media(pointer:coarse){#zin,#zout{display:none}}
 </style>
 <link rel="icon" href="data:,">
 </head>
@@ -153,6 +157,7 @@ body.has-steps .legend{bottom:calc(150px + env(safe-area-inset-bottom))}
     <div class="card title"><h1 id="t1">خريطة يوم الحفل</h1><p id="t2">اسحب للتحريك، إصبعين للتدوير والتكبير، واضغط على أي مكان</p></div>
     <button class="card ib" id="find" aria-label="ابحث عن مكان"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
     <button class="card ib" id="lang" aria-label="English">EN</button>
+    <button class="card ib" id="dim" aria-label="2D / 3D">2D</button>
   </div>
   <div class="bar"><div class="card tabs" id="tabs" role="group"></div></div>
   <div class="chips" id="chips" role="group"></div>
@@ -161,9 +166,7 @@ body.has-steps .legend{bottom:calc(150px + env(safe-area-inset-bottom))}
 <div class="side">
   <button class="card ib" id="zin" aria-label="تكبير">+</button>
   <button class="card ib" id="zout" aria-label="تصغير">−</button>
-  <button class="card ib" id="compass" aria-label="الشمال"><svg viewBox="0 0 24 24"><path d="M12 2l4 10h-8z" fill="#E53935"/><path d="M12 22l-4-10h8z" fill="#9AA6B8"/></svg></button>
-  <button class="card ib" id="home" aria-label="الملعب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="13" rx="9" ry="6"/><ellipse cx="12" cy="13" rx="4.5" ry="2.6"/><path d="M3 13v-2c0-3.3 4-6 9-6s9 2.7 9 6v2"/></svg></button>
-  <button class="card ib" id="dim" aria-label="2D">2D</button><div class="card vmode" id="vmode" aria-live="polite"></div>
+  <button class="card ib" id="compass" aria-label="أعد الشمال إلى الأعلى" title="أعد الشمال إلى الأعلى"><svg viewBox="0 0 24 24"><path d="M12 2l4 10h-8z" fill="#E53935"/><path d="M12 22l-4-10h8z" fill="#9AA6B8"/></svg></button>
 </div>
 
 <div class="card legend" id="legend"></div>
@@ -392,8 +395,7 @@ function renderChrome(){
   $('#chips').innerHTML = `<button class="chip card" data-g="all" style="--c:#053d22" aria-pressed="${group==='all'}"><i></i>${u('all')}</button>` +
     gs.map(g=>`<button class="chip card" data-g="${g}" style="--c:${G[g].color}" aria-pressed="${group===g}"><i></i>${L(G[g])}</button>`).join('');
   $('#legend').innerHTML = `<strong>${u('leg')}: ${u(mode)}</strong>` + gs.map(g=>`<div style="--c:${G[g].color}"><i></i><span>${L(G[g])}${G[g].gate?` <small>(${lang==='ar'?G[g].gate:G[g].gateEn})</small>`:''}</span></div>`).join('');
-  $('#dim').textContent = is3D?'2D':'3D'; $('#dim').setAttribute('aria-label', u(is3D?'to2':'to3')); $('#dim').title=u(is3D?'to2':'to3'); $('#vmode').textContent=u(is3D?'now3':'now2');
-  $('#legend').insertAdjacentHTML('beforeend', `<small class="src">${u('src')}</small>`);
+  $('#dim').textContent = is3D?(lang==='ar'?'عرض 2D':'2D view'):(lang==='ar'?'عرض 3D':'3D view');
   const sel=$('#chips [aria-pressed=true]'); if(sel) sel.scrollIntoView({block:'nearest',inline:'center'});
 }
 $('#tabs').onclick = e=>{const b=e.target.closest('button'); if(!b||b.dataset.m===mode) return; mode=b.dataset.m; if(!ROLE && group!=='all' && !groupsOf(mode).includes(group)) group='all'; step=0; update(true); renderSteps(false);};
@@ -537,7 +539,7 @@ function renderRoleChrome(){
   $('#legend').innerHTML = `<strong>${u(mode)}</strong>` + (ROLE.car.length?`<div><i class="dash"></i><span>${u('car')}</span></div>`:'') +
     lines.map(r=>`<div style="--c:${G[r.g].color}"><i></i><span>${u('line')} ${num(r.line)}: ${L(G[r.g])}</span></div>`).join('') +
     (lines.length?`<div><i class="stn" style="--c:${c}"></i><span>${u('stn')}</span></div>`:'');
-  $('#dim').textContent = is3D?'2D':'3D';
+  $('#dim').textContent = is3D?(lang==='ar'?'عرض 2D':'2D view'):(lang==='ar'?'عرض 3D':'3D view');
 }
 function renderRoles(){ const box=$('#roles'); const ar=lang==='ar';
   box.innerHTML = `<div class="rbox card"><h2 id="rh">${ar?'من أنت؟':'Who are you?'}</h2><p>${ar?'اختر فئتك لنعرض لك طريقك فقط: البوابة، والموقف، والحافلة، والعودة بعد الحفل.':'Pick one and we show only your way: gate, parking, bus, and the way back.'}</p>
@@ -922,7 +924,7 @@ async function init3D(){
   function fitRoutes(){ const P=[]; for(const r of routesOf(mode)){ if(!visible(r)) continue; for(const q of routePts(r)){const [x,z]=W(q); P.push(new THREE.Vector3(x,0,z));} } fitPoints(P); }
   const home=()=>{ const t=new THREE.Vector3(sc[0],0,sc[1]); fly={t0:ctl.target.clone(),p0:cam.position.clone(),t1:t,p1:t.clone().add(new THREE.Vector3(380,780,900).multiplyScalar(innerWidth<600?1.35:1)),s:performance.now(),d:1000}; };
   cam.position.set(sc[0]+900,1500,sc[1]+1500); ctl.target.set(sc[0],0,sc[1]+60); ctl.update(); home();
-  $('#home').onclick=home;
+
   $('#compass').onclick=()=>{ const t=ctl.target.clone(); const d=cam.position.clone().sub(t); const hd=Math.hypot(d.x,d.z); fly={t0:t,p0:cam.position.clone(),t1:t,p1:new THREE.Vector3(t.x,cam.position.y,t.z+hd),s:performance.now(),d:700}; };
   const onResize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);labels.forEach(l=>l.w=0);uiTick=0;};
   addEventListener('resize',onResize); addEventListener('orientationchange',()=>setTimeout(onResize,250));
@@ -940,7 +942,7 @@ async function init3D(){
     if(!reduce){ for(const r of routeObjs) r.mat.uniforms.uT.value=t; for(const c of cars){ const d=c.userData; const s=((t*70/d.len)+d.off)%1; c.position.copy(d.curve.getPointAt(s)); c.position.y=9; }
       for(const c of chevs){ const d=c.userData; const s=((t*45/d.len)+d.off)%1; c.position.copy(d.curve.getPointAt(s)); c.position.y=7.5; c.quaternion.setFromUnitVectors(UPV,d.curve.getTangentAt(s)); } }
     renderer.render(scene,cam); placeLabels();
-    const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z); needle.style.transform=`rotate(${(az*180/Math.PI).toFixed(1)}deg)`;
+    const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z); needle.style.transform=`rotate(${(az*180/Math.PI).toFixed(1)}deg)`; { const off=Math.abs(((az*180/Math.PI)+540)%360-180)>8; const cb=$('#compass'); if(cb._off!==off){ cb._off=off; cb.classList.toggle('hide',!off); } }
     if(!fpsChecked){ frames++; const el=performance.now()-fpsT0; if(el>5000){ fpsChecked=true; const fps=frames*1000/el; if(fps<14) toast(u('slow'),[[u('yes'),()=>switchView(false)],[u('no'),null,1]]); } }
   }
   relabel(); buildRoutes(); tick();

@@ -60,8 +60,6 @@ html = html.replace(/lite:'[^']*',slow:/, "lite:'أنت على الخريطة ا
 html = html.replace(/lite:'Opened[^']*',slow:/, "lite:'You are on the light 2D map. Switch to 3D with the button.',slow:");
 swap("leg:'المسارات',", "leg:'المسارات',now2:'خريطة 2D',now3:'خريطة 3D',to2:'بدّل إلى 2D',to3:'بدّل إلى 3D',src:'المصدر: خرائط لجنة الحفل ومخطط الجامعة · آخر تحديث ٧ ديسمبر ٢٠٢٦. المواقع تقريبية، والمرجع النهائي لوحات الموقع ورجال الأمن.',");
 swap("leg:'Routes',", "leg:'Routes',now2:'2D map',now3:'3D map',to2:'Switch to 2D',to3:'Switch to 3D',src:'Source: ceremony committee maps and the campus plan · updated 7 Dec 2026. Positions are approximate; field signs and security staff are the final reference.',");
-swap('<button class="card ib" id="dim" aria-label="2D">2D</button>', '<button class="card ib" id="dim" aria-label="2D">2D</button><div class="card vmode" id="vmode" aria-live="polite"></div>');
-swap("  $('#dim').textContent = is3D?'2D':'3D';\n", "  $('#dim').textContent = is3D?'2D':'3D'; $('#dim').setAttribute('aria-label', u(is3D?'to2':'to3')); $('#dim').title=u(is3D?'to2':'to3'); $('#vmode').textContent=u(is3D?'now3':'now2');\n  $('#legend').insertAdjacentHTML('beforeend', `<small class=\"src\">${u('src')}</small>`);\n");
 // Arabic chip label for the consulate lot used a raw key in English mode: keep names translated.
 // Open on one exact place: ?place=b68 (building id), a lot key, or part of a name ("بوابة الاستاد ١").
 // Buttons inside a step use this so "go to the pickup place" shows that building, not the whole campus.
