@@ -20,7 +20,7 @@ export function NearbyStrip({ doc, lang, onOpen }: { doc: ServicesDoc; lang: Lan
     <section aria-label={ar ? 'خدمات قريبة منك' : 'Nearby services'}>
       <div className="flex items-baseline justify-between px-1">
         <h2 className="text-[15px] font-extrabold">{ar ? 'قريب منك يوم الحفل' : 'Near you on the day'}</h2>
-        <span className="text-xs text-ink-600">{ar ? 'اختياري · مو من الخطوات' : 'Optional · not a step'}</span>
+        <span className="text-xs text-ink-600">{ar ? 'اختياري · ليس من الخطوات' : 'Optional · not a step'}</span>
       </div>
       <div className="mt-3 grid grid-cols-3 gap-2.5">
         {doc.services.map((s) => { const Icon = SVC_ICON[s.id] ?? MapPin; return (
@@ -56,7 +56,7 @@ export function NearbyPanel({ doc, places, stadium, live, lang, start }: { doc: 
       {best && (
         <div className="rounded-2xl bg-brand-50 p-4 ring-1 ring-brand-600/20">
           <p className="text-xs font-bold text-brand-700">{ar ? 'الأقرب لك' : 'Closest to you'}</p>
-          <p className="mt-1 flex items-center gap-1.5 text-base font-extrabold">{tx(best.name, lang)} <Arrow className="size-4 opacity-40" aria-hidden /> <span className="text-sm font-semibold text-ink-600">{best.type === 'store' ? '🚗' : '🚶'} {num(best.walk_min, lang)} {best.type === 'store' ? (ar ? 'دقايق بالسيارة' : 'min drive') : ar ? 'دقايق مشي' : 'min walk'}</span></p>
+          <p className="mt-1 flex items-center gap-1.5 text-base font-extrabold">{tx(best.name, lang)} <Arrow className="size-4 opacity-40" aria-hidden /> <span className="text-sm font-semibold text-ink-600">{best.type === 'store' ? '🚗' : '🚶'} {num(best.walk_min, lang)} {best.type === 'store' ? (ar ? 'دقائق بالسيارة' : 'min drive') : ar ? 'دقائق سيرًا' : 'min walk'}</span></p>
           {best.note && <p className="mt-0.5 text-sm text-ink-600">{tx(best.note, lang)}</p>}
         </div>
       )}

@@ -13,7 +13,7 @@
         "cf2"
       ],
       "tip": {
-        "ar": "خذ معك قارورة ماء، الانتظار في مبنى التجمع طويل.",
+        "ar": "احمل معك قارورة ماء، فالانتظار في مبنى التجمع طويل.",
         "en": "Bring a bottle of water; the wait at the gathering building is long."
       }
     },
@@ -28,7 +28,7 @@
         "sh1"
       ],
       "tip": {
-        "ar": "تسكّر وقت الحفل غالبًا، اشترِ اللي تحتاجه قبل ٥ م.",
+        "ar": "تُغلق غالبًا أثناء الحفل، فاشترِ ما تحتاج إليه قبل ٥ م.",
         "en": "It may close during the ceremony; buy what you need before 5 PM."
       }
     },
@@ -36,7 +36,7 @@
       "id": "essentials",
       "icon": "🧴",
       "name": {
-        "ar": "أساسيات من برا",
+        "ar": "مستلزمات من خارج الجامعة",
         "en": "Essentials off campus"
       },
       "places": [
@@ -45,7 +45,7 @@
         "es3"
       ],
       "tip": {
-        "ar": "نسيت الشماغ أو تحتاج صابون أو دوا؟ هذي محلات قريبة برا الجامعة (أماكن عيّنة لين نأكدها). المدة بالسيارة.",
+        "ar": "هل نسيت الشماغ أو تحتاج إلى صابون أو دواء؟ هذه متاجر قريبة خارج الجامعة (أماكن مقترحة حتى التأكيد). المدة بالسيارة.",
         "en": "Forgot your shemagh or need soap or medicine? Shops near campus (sample places until confirmed). Times are by car."
       }
     },
@@ -62,7 +62,7 @@
         "wc3"
       ],
       "tip": {
-        "ar": "روح قبل ما تدخل الاستاد، لأنك ما تقدر تطلع وقت المسيرة.",
+        "ar": "توجّه إليها قبل دخول الاستاد، إذ لا يمكن الخروج أثناء المسيرة.",
         "en": "Go before entering the stadium; you cannot leave during the march."
       }
     },
@@ -104,7 +104,7 @@
         "bk1"
       ],
       "tip": {
-        "ar": "فيه أسماء كل الخريجين. وفيه نسخة رقمية في صفحة الزوار.",
+        "ar": "يضم أسماء جميع الخريجين، وتتوفر نسخة رقمية في صفحة الزوار.",
         "en": "It lists every graduate. A digital copy is on the visitors page."
       }
     },
@@ -134,7 +134,7 @@
         "fa1"
       ],
       "tip": {
-        "ar": "لو تعبت وقت الحفل، كلّم أقرب منظّم وبيوصلك.",
+        "ar": "إن شعرت بتعب أثناء الحفل، فتواصل مع أقرب منظّم لمساعدتك.",
         "en": "If you feel unwell, tell the nearest organizer."
       }
     },
@@ -151,7 +151,7 @@
         "ac3"
       ],
       "tip": {
-        "ar": "العربات توصلهم من المواقف والحافلات للبوابة.",
+        "ar": "تنقلهم العربات من المواقف والحافلات إلى البوابة.",
         "en": "Carts take them from the lots and buses to the gate."
       }
     }

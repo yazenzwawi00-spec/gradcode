@@ -17,14 +17,14 @@ export default function GateScan({ lang }: { lang: Lang }) {
     try {
       const r = await fetch('/api/tickets/scan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ticket: no }) });
       const d = await r.json();
-      setRes(r.ok ? d : { error: r.status === 400 ? t('هذي مو تذكرة من تذاكر الحفل. تأكد من الرقم.', 'Not a ticket of this ceremony. Check the number.') : t('ما قدرنا نتحقق. جرّب مرة ثانية.', 'Could not check. Try again.') });
-    } catch { setRes({ error: t('ما فيه اتصال. جرّب مرة ثانية.', 'No connection. Try again.') }); }
+      setRes(r.ok ? d : { error: r.status === 400 ? t('هذه ليست من تذاكر الحفل. تحقق من الرقم.', 'Not a ticket of this ceremony. Check the number.') : t('تعذّر التحقق. حاول مرة أخرى.', 'Could not check. Try again.') });
+    } catch { setRes({ error: t('لا يوجد اتصال. حاول مرة أخرى.', 'No connection. Try again.') }); }
     setBusy(false);
   };
   return (
     <section className="rounded-3xl bg-card p-4 shadow-sm ring-1 ring-black/5">
       <h3 className="font-bold">🎟️ {t('تحقق من تذكرة عند البوابة', 'Check a ticket at the gate')}</h3>
-      <p className="mt-1 text-sm text-ink-600">{t('كل تذكرة تدخل مرة وحدة بس. المثال: 202012345-T1', 'Each ticket gets in once. Example: 202012345-T1')}</p>
+      <p className="mt-1 text-sm text-ink-600">{t('تُستخدم كل تذكرة مرة واحدة فقط. مثال: 202012345-T1', 'Each ticket gets in once. Example: 202012345-T1')}</p>
       <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (no.trim()) scan(); }}>
         <label className="sr-only" htmlFor="gs-no">{t('رقم التذكرة', 'Ticket number')}</label>
         <input id="gs-no" value={no} onChange={(e) => setNo(e.target.value)} dir="ltr" inputMode="text" autoComplete="off"
@@ -34,7 +34,7 @@ export default function GateScan({ lang }: { lang: Lang }) {
       {res && (
         <div role="status" className={`mt-3 flex items-start gap-2 rounded-2xl p-3 text-base font-bold ${'ok' in res && res.ok ? 'bg-emerald-50 text-emerald-900' : 'bg-red-50 text-red-900'}`}>
           {'ok' in res && res.ok ? <CheckCircle2 className="mt-0.5 size-5 shrink-0" aria-hidden /> : <XCircle className="mt-0.5 size-5 shrink-0" aria-hidden />}
-          <span>{'error' in res ? res.error : res.ok ? t('تفضّل، التذكرة صالحة. سجلناها الحين.', 'Valid. Let them in. Recorded now.')
+          <span>{'error' in res ? res.error : res.ok ? t('التذكرة صالحة، وسُجّل الدخول الآن.', 'Valid. Let them in. Recorded now.')
             : t(`مستخدمة من قبل${res.at ? ` الساعة ${riyadhTime(res.at, 'ar')}` : ''}. لا تدخّل.`, `Already used${res.at ? ` at ${riyadhTime(res.at, 'en')}` : ''}. Do not let in.`)}</span>
         </div>
       )}

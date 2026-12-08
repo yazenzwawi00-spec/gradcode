@@ -52,7 +52,7 @@ export default function ContentEditor({ lang, live, act }: { lang: Lang; live: L
           </p>
           <div className="flex gap-2">
             <button disabled={!!dateErr} onClick={async () => { if (await act({ type: 'set_dates', station: sid, opens_at: fromLocal(o), closes_at: fromLocal(cl) })) done(t('تم الحفظ ✓', 'Saved ✓')); }} className="h-12 flex-1 rounded-2xl bg-brand-700 font-bold text-white disabled:opacity-40">{t('احفظ الموعد', 'Save date')}</button>
-            {c.dates[sid] && <button onClick={async () => { if (await act({ type: 'reset_dates', station: sid })) { setO(toLocal(base.opens_at)); setCl(toLocal(base.closes_at)); done(t('رجع لموعد الملف', 'Back to the file date')); } }} className="h-12 rounded-2xl px-3 text-sm font-semibold ring-1 ring-black/10">{t('رجّع الأصلي', 'Restore')}</button>}
+            {c.dates[sid] && <button onClick={async () => { if (await act({ type: 'reset_dates', station: sid })) { setO(toLocal(base.opens_at)); setCl(toLocal(base.closes_at)); done(t('رجع لموعد الملف', 'Back to the file date')); } }} className="h-12 rounded-2xl px-3 text-sm font-semibold ring-1 ring-black/10">{t('استعادة الأصل', 'Restore')}</button>}
           </div>
         </div>
       )}

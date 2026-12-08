@@ -40,12 +40,12 @@ export default function ShareSheet({ msg, lang, onClose, onSent }: { msg: ShareM
             <label className="mt-2 block">
               <span className="text-sm font-bold">{L('💌 كلمة شكر لأهلك (اختياري)', '💌 A thank-you note for your family (optional)')}</span>
               <textarea value={note} onChange={(e) => keep(e.target.value.slice(0, 180))} rows={2} maxLength={180}
-                placeholder={L('مثال: شكرًا يمه ويبه، هذا التخرج لكم قبل لي ❤️', 'e.g. Mom, Dad: this graduation is yours before it is mine ❤️')}
+                placeholder={L('مثال: شكرًا أمي وأبي، هذا التخرج لكما قبل أن يكون لي ❤️', 'e.g. Mom, Dad: this graduation is yours before it is mine ❤️')}
                 className="mt-1 w-full resize-none rounded-2xl bg-card p-3 text-sm ring-1 ring-black/10 focus:outline-none focus:ring-2 focus:ring-brand-600" />
-              <span className="text-xs text-ink-600">{L('تطلع لهم أول ما يفتحون الرابط.', 'They see it first when they open the link.')} {num(note.length, lang)}/{num(180, lang)}</span>
+              <span className="text-xs text-ink-600">{L('تظهر لهم فور فتح الرابط.', 'They see it first when they open the link.')} {num(note.length, lang)}/{num(180, lang)}</span>
             </label>
           )}
-          <p className="mt-1 text-sm text-ink-600">{L('هذي الرسالة اللي بتوصلهم:', 'This is the message they will get:')}</p>
+          <p className="mt-1 text-sm text-ink-600">{L('هذه الرسالة التي ستصلهم:', 'This is the message they will get:')}</p>
           <div className="mt-2 max-h-40 select-all overflow-y-auto whitespace-pre-wrap rounded-2xl bg-card p-3.5 text-sm leading-relaxed ring-1 ring-black/5">{full}</div>
           <div className="mt-4 grid gap-2.5">
             <a href={whatsapp(full)} target="_blank" rel="noopener noreferrer" onClick={() => onSent?.()}
@@ -54,10 +54,10 @@ export default function ShareSheet({ msg, lang, onClose, onSent }: { msg: ShareM
               {L('أرسلها بالواتساب', 'Send on WhatsApp')}
             </a>
             <button onClick={copy} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-card text-base font-bold ring-1 ring-black/10">
-              {copied === 'ok' ? <><Check className="size-5 text-emerald-700" />{L('انتسخت! الصقها وين ما تبغى', 'Copied! Paste it anywhere')}</> : <><Copy className="size-5" />{L('انسخ الرسالة', 'Copy the message')}</>}
+              {copied === 'ok' ? <><Check className="size-5 text-emerald-700" />{L('تم النسخ. الصقه حيث تشاء', 'Copied! Paste it anywhere')}</> : <><Copy className="size-5" />{L('انسخ الرسالة', 'Copy the message')}</>}
             </button>
             {copied === 'fail' && <p role="alert" className="text-center text-sm font-semibold text-[#a3261b]">{L('جهازك منع النسخ هنا. اضغط مطوّل على الرسالة فوق واختر «نسخ».', 'Copying is blocked here. Press and hold the message above and choose Copy.')}</p>}
-            {native && <button onClick={share} className="flex min-h-11 items-center justify-center gap-2 rounded-2xl text-sm font-bold text-brand-700"><Share2 className="size-4" />{L('تطبيقات ثانية', 'Other apps')}</button>}
+            {native && <button onClick={share} className="flex min-h-11 items-center justify-center gap-2 rounded-2xl text-sm font-bold text-brand-700"><Share2 className="size-4" />{L('تطبيقات أخرى', 'Other apps')}</button>}
           </div>
         </motion.div>
       </>)}

@@ -18,7 +18,7 @@ export function GradRoute({ female, lang, tall }: { female: boolean; lang: Lang;
     <figure className="mt-3 overflow-hidden rounded-2xl bg-card ring-1 ring-black/10">
       <iframe src={src} title={ar ? 'طريقك يوم الحفل' : 'Your route on the day'} loading="lazy" className={`block w-full border-0 ${tall ? 'h-[72dvh]' : 'h-[600px]'}`} />
       <figcaption className="flex items-center justify-between gap-2 p-2.5 text-xs text-ink-600">
-        <span>{ar ? 'اضغط «التالي» تحت الخريطة وتمشي معك خطوة خطوة بالوقت.' : 'Tap “Next” under the map to walk it step by step, with times.'}</span>
+        <span>{ar ? 'اضغط «التالي» أسفل الخريطة لعرض المسار خطوة بخطوة مع الأوقات.' : 'Tap “Next” under the map to walk it step by step, with times.'}</span>
         <a href={src} target="_blank" rel="noopener noreferrer" className="shrink-0 font-bold text-brand-700 underline">{ar ? 'افتحها كاملة' : 'Open full'}</a>
       </figcaption>
     </figure>
@@ -31,7 +31,7 @@ export function ExitVideo({ lang }: { lang: Lang }) {
   return (
     <figure className="mt-3 overflow-hidden rounded-2xl bg-black ring-1 ring-black/10">
       <video src="exit-plan/exit-plan.mp4" poster="exit-plan/poster.jpg" controls playsInline muted preload="none" className="block aspect-video w-full" aria-label={ar ? 'فيديو خطة الخروج بعد الحفل' : 'Exit plan video'} />
-      <figcaption className="bg-card p-2.5 text-xs text-ink-600">{ar ? 'خطة الخروج: كل موجة تطلع من بوابتها لحافلتها، والتوقيت توضيحي.' : 'Exit plan: each wave leaves through its gate to its bus. Timings are illustrative.'}</figcaption>
+      <figcaption className="bg-card p-2.5 text-xs text-ink-600">{ar ? 'خطة الخروج: تغادر كل دفعة من بوابتها إلى حافلتها، والتوقيت توضيحي.' : 'Exit plan: each wave leaves through its gate to its bus. Timings are illustrative.'}</figcaption>
     </figure>
   );
 }
@@ -51,7 +51,7 @@ export function DressCode({ female, lang }: { female: boolean; lang: Lang }) {
   const items = female ? d.female : d.male;
   return (
     <div className="mt-3 rounded-2xl bg-card p-3.5 ring-1 ring-black/10">
-      <p className="text-sm font-extrabold">{ar ? (female ? 'لبس الخريجة يوم الحفل' : 'لبس الخريج يوم الحفل') : 'What to wear on the day'}</p>
+      <p className="text-sm font-extrabold">{ar ? (female ? 'زي الخريجة يوم الحفل' : 'زي الخريج يوم الحفل') : 'What to wear on the day'}</p>
       <ul className="mt-2 grid grid-cols-2 gap-2">
         {items.map((x) => { const I = DRESS_ICON[x.icon] ?? Shirt; return (
           <li key={x.text.en} className="flex flex-col items-center gap-1.5 rounded-xl bg-brand-50 p-2.5 text-center">
@@ -62,7 +62,7 @@ export function DressCode({ female, lang }: { female: boolean; lang: Lang }) {
       </ul>
       <p className="mt-2.5 flex gap-1.5 text-xs text-ink-600"><GraduationCap className="size-4 shrink-0 text-brand-700" aria-hidden />{ar ? d.tassel.ar : d.tassel.en}</p>
       <p className="mt-1 flex gap-1.5 text-xs text-ink-600"><Info className="size-4 shrink-0 text-brand-700" aria-hidden />{ar ? d.avoid.ar : d.avoid.en}</p>
-      <p className="mt-1.5 text-xs text-ink-400">{ar ? 'تعليمات تجريبية حتى تعتمدها اللجنة.' : 'Sample guidance until the committee confirms.'}</p>
+      <p className="mt-1.5 text-xs text-ink-400">{ar ? 'تعليمات تجريبية إلى أن تعتمدها اللجنة.' : 'Sample guidance until the committee confirms.'}</p>
     </div>
   );
 }
@@ -79,7 +79,7 @@ export function OfficialPhoto({ grad, lang }: { grad: Grad; lang: Lang }) {
       <p className="mt-2 rounded-lg bg-brand-50 px-3 py-2 text-center font-mono text-sm font-bold" dir="ltr">{tag}</p>
       {url
         ? <a href={url} target="_blank" rel="noopener noreferrer" className="mt-2 flex min-h-11 items-center justify-center rounded-xl bg-brand-700 text-sm font-extrabold text-white">{ar ? 'افتح ألبوم الحفل' : 'Open the ceremony album'}</a>
-        : <p className="mt-2 text-center text-xs font-semibold text-ink-600">{ar ? 'الألبوم ينفتح بعد الحفل، ونرسل لك رسالة أول ما يجهز.' : 'The album opens after the ceremony; we will message you.'}</p>}
+        : <p className="mt-2 text-center text-xs font-semibold text-ink-600">{ar ? 'يُتاح الألبوم بعد الحفل، وسنرسل إليك رسالة فور جاهزيته.' : 'The album opens after the ceremony; we will message you.'}</p>}
     </div>
   );
 }

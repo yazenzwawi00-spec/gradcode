@@ -1,10 +1,10 @@
 {
   "_note": "Guest (family) checklist, same idea as the graduate road. Organizers edit this file; no code change needed.",
   "steps": [
-    { "id": "ticket", "label": { "ar": "خذ تذكرتك من رابط خريجك", "en": "Get your ticket from your graduate's link" }, "how": { "ar": "كل خريج عنده دعوتين مجانية. افتح الرابط وتطلع لك التذكرة بالباركود.", "en": "Each graduate has two free invitations. Open the link to see your barcode ticket." } },
-    { "id": "park", "label": { "ar": "خطّط موقفك وحافلتك", "en": "Plan your parking and shuttle" }, "how": { "ar": "مواقف العوائل: ١٠، ٤٢، ٤٨، ٥٨، ٥٩، ٧٢، ٧٣، ٨١. الحافلة الزرقاء توصلك للاستاد.", "en": "Family lots: 10, 42, 48, 58, 59, 72, 73, 81. The blue shuttle takes you to the stadium." } },
+    { "id": "ticket", "label": { "ar": "احصل على تذكرتك من رابط خريجك", "en": "Get your ticket from your graduate's link" }, "how": { "ar": "لكل خريج دعوتان مجانيتان. افتح الرابط لتظهر لك التذكرة مع رمز الدخول.", "en": "Each graduate has two free invitations. Open the link to see your barcode ticket." } },
+    { "id": "park", "label": { "ar": "خطّط موقفك وحافلتك", "en": "Plan your parking and shuttle" }, "how": { "ar": "مواقف العوائل: ١٠، ٤٢، ٤٨، ٥٨، ٥٩، ٧٢، ٧٣، ٨١. تنقلك الحافلة الزرقاء إلى الاستاد.", "en": "Family lots: 10, 42, 48, 58, 59, 72, 73, 81. The blue shuttle takes you to the stadium." } },
     { "id": "gate", "label": { "ar": "ادخل من بوابتك قبل ٧:٠٠ م", "en": "Enter through your gate before 7:00 PM" }, "how": { "ar": "العوائل من بوابة الاستاد ١ (الغربية). الدخول من ٤:٠٠ م.", "en": "Families use the West gate (1). Doors open at 4:00 PM." } },
-    { "id": "march", "label": { "ar": "تابع خريجك في المسيرة", "en": "Follow your graduate in the march" }, "how": { "ar": "من تبويب «وين خريجي؟» تعرف متى تمر كليته قدامك.", "en": "The “Find my grad” tab shows when their college passes you." } },
-    { "id": "meet", "label": { "ar": "بعد الحفل: انتظر موجتكم ولاقِ خريجك", "en": "After: wait for your wave and meet your graduate" }, "how": { "ar": "توصلك رسالة لما تبدأ موجتكم. نقطة اللقاء على حرف كليته.", "en": "You get a message when your wave starts. Meet at their college letter." } }
+    { "id": "march", "label": { "ar": "تابع خريجك في المسيرة", "en": "Follow your graduate in the march" }, "how": { "ar": "من تبويب «أين خريجي؟» تعرف متى تمر كليته أمامك.", "en": "The “Find my grad” tab shows when their college passes you." } },
+    { "id": "meet", "label": { "ar": "بعد الحفل: انتظروا دفعة انصرافكم والتقوا بخريجكم", "en": "After: wait for your wave and meet your graduate" }, "how": { "ar": "تصلك رسالة عند بدء دفعتكم، ونقطة اللقاء عند حرف كليته.", "en": "You get a message when your wave starts. Meet at their college letter." } }
   ]
 }

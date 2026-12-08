@@ -99,7 +99,7 @@ export default function FindGraduate({ lang, colleges, stadium, live, list = [] 
             <p className="mt-1 text-sm text-ink-600">{t(`خريجك يجلس في ${zone.z + zone.h / 2 < 0 ? 'الجزء الشمالي' : zone.z + zone.h / 2 > 15 ? 'الجزء الجنوبي' : 'وسط'} أرض الملعب، وهذا القسم هو الأقرب لمقعده.`, `Your graduate sits in the ${cz < 0 ? 'northern' : cz > 15 ? 'southern' : 'middle'} part of the field; this section is closest to their seat.`)}</p>
           </div>
           <div className="rounded-2xl bg-card p-4 ring-1 ring-black/5">
-            <p className="font-bold">📸 {t('لأجمل صورة وقت مرور المسيرة قدام المنصة: القسم A', 'Best photo as the march passes the stage: Section A')}</p>
+            <p className="font-bold">📸 {t('لأفضل صورة عند مرور المسيرة أمام المنصة: القسم A', 'Best photo as the march passes the stage: Section A')}</p>
             <p className="mt-1 text-sm text-ink-600">{t('المدرج الغربي بجانب المنصة، وهو قريب من بوابة العوائل (١). المسيرة تمر من أمامه.', 'The west stand beside the stage, close to the family gate (1). The march passes right in front of it.')}</p>
           </div>
           {turn && (
@@ -108,11 +108,11 @@ export default function FindGraduate({ lang, colleges, stadium, live, list = [] 
               <p className="text-lg font-bold">{turn.state === 'now' ? t('🎉 كلية خريجك على المنصة الآن! جهّز الكاميرا', '🎉 Your graduate’s college is on stage now! Cameras ready')
                 : turn.state === 'soon' ? t(`دورهم بعد حوالي ${num(turn.minutes, 'ar')} دقيقة (${num(turn.ahead, 'ar')} كليات قبلهم)`, `Their turn in about ${turn.minutes} min (${turn.ahead} colleges ahead)`)
                 : turn.state === 'done' ? t('مرّت كليتهم على المنصة ✅ التقِ بهم بعد الحفل في ساحة اللقاء', 'Their college has crossed the stage ✅ Meet them at the plaza after the ceremony')
-                : t(`المسيرة ما بدأت بعد. ترتيبهم ${num(turn.ahead + 1, 'ar')} في المسيرة`, `The march has not started. They are number ${turn.ahead + 1} in the march`)}</p>
+                : t(`لم تبدأ المسيرة بعد. ترتيبهم ${num(turn.ahead + 1, 'ar')} في المسيرة`, `The march has not started. They are number ${turn.ahead + 1} in the march`)}</p>
             </div>
           )}
         </motion.div>
-      ) : <p className="text-center text-sm text-ink-600">{t('اختر الكلية لنعرض لك مكان خريجك وأفضل مكان تجلس فيه', 'Choose the college to see where your graduate sits and the best place for you')}</p>}
+      ) : <p className="text-center text-sm text-ink-600">{t('اختر الكلية لنعرض لك موقع خريجك وأنسب مكان للجلوس', 'Choose the college to see where your graduate sits and the best place for you')}</p>}
     </div>
   );
 }

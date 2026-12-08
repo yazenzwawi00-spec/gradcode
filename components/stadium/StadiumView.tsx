@@ -8,7 +8,7 @@ import SafeBoundary from '../ui/SafeBoundary';
 import { ui, type Lang } from '@/lib/i18n';
 
 // Three.js is loaded only when a stadium station is opened, keeping the first page load light.
-const Stadium3D = dynamic(() => import('./Stadium3D'), { ssr: false, loading: () => <GradLoader variant="block" text="نجهّز لك الاستاد… · Building the stadium" /> });
+const Stadium3D = dynamic(() => import('./Stadium3D'), { ssr: false, loading: () => <GradLoader variant="block" text="جارٍ تجهيز الاستاد… · Building the stadium" /> });
 
 function canUse3D() {
   if (typeof window === 'undefined') return false;

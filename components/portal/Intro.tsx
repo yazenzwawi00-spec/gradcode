@@ -14,24 +14,24 @@ const ICONS: Record<string, LucideIcon> = { check: BadgeCheck, gown: Shirt, tick
 /** The intro tours the whole site: one slide per main part, each with a few plain rows. */
 type Slide = { id: string; name: Text; lead: Text; Icon: LucideIcon; rows: { Icon: LucideIcon; title: Text; sub: Text }[] };
 const TOUR: Slide[] = [
-  { id: 'path', name: { ar: 'مسار تخرجك', en: 'Your graduation path' }, lead: { ar: 'كل اللي عليك من اليوم لين تطلع من الحفل، خطوة وحدة كل مرة.', en: 'Everything you need to do, from today until you leave the ceremony, one step at a time.' }, Icon: Route, rows: [
+  { id: 'path', name: { ar: 'مسار تخرجك', en: 'Your graduation path' }, lead: { ar: 'كل ما عليك من اليوم حتى مغادرة الحفل، خطوة واحدة في كل مرة.', en: 'Everything you need to do, from today until you leave the ceremony, one step at a time.' }, Icon: Route, rows: [
     { Icon: CalendarCheck, title: { ar: 'قبل الحفل', en: 'Before' }, sub: { ar: 'أكّد حضورك، استلم زيّك، أرسل دعوات أهلك، احضر البروفة', en: 'Confirm, get your gown, invite family, attend the rehearsal' } },
-    { Icon: GraduationCap, title: { ar: 'يوم الحفل', en: 'On the day' }, sub: { ar: 'وين توقف، حافلتك، مبنى التجمع، مقعدك، المسيرة', en: 'Parking, your bus, gathering, your seat, the march' } },
-    { Icon: HeartHandshake, title: { ar: 'بعد الحفل', en: 'After' }, sub: { ar: 'اطلع مع موجة كليتك وقابل أهلك', en: 'Leave with your college wave and meet your family' } },
+    { Icon: GraduationCap, title: { ar: 'يوم الحفل', en: 'On the day' }, sub: { ar: 'الموقف، والحافلة، ومبنى التجمع، والقسم، والمسيرة', en: 'Parking, your bus, gathering, your seat, the march' } },
+    { Icon: HeartHandshake, title: { ar: 'بعد الحفل', en: 'After' }, sub: { ar: 'غادر مع دفعة كليتك والتقِ بأهلك', en: 'Leave with your college wave and meet your family' } },
   ] },
-  { id: 'map', name: { ar: 'خريطتك ومعالم الحفل', en: 'Your map and landmarks' }, lead: { ar: 'الجامعة والاستاد على خريطة وحدة، وكل زر يوديك للمكان نفسه.', en: 'Campus and stadium on one map; every button opens the exact place.' }, Icon: MapIcon, rows: [
+  { id: 'map', name: { ar: 'خريطتك ومعالم الحفل', en: 'Your map and landmarks' }, lead: { ar: 'الجامعة والاستاد على خريطة واحدة، وكل زر ينقلك إلى المكان نفسه.', en: 'Campus and stadium on one map; every button opens the exact place.' }, Icon: MapIcon, rows: [
     { Icon: MapPin, title: { ar: 'خريطة الجامعة', en: 'Campus map' }, sub: { ar: 'المواقف والمباني ونقاط الحافلات، بـ 3D أو 2D', en: 'Parking, buildings and bus stops, in 3D or 2D' } },
-    { Icon: DoorOpen, title: { ar: 'البوابات', en: 'Gates' }, sub: { ar: 'بوابات الجامعة للسيارات، وبوابات الاستاد للمشي للمدرج', en: 'Campus gates for cars, stadium gates to walk in' } },
+    { Icon: DoorOpen, title: { ar: 'البوابات', en: 'Gates' }, sub: { ar: 'بوابات الجامعة للسيارات، وبوابات الاستاد للدخول إلى المدرج سيرًا', en: 'Campus gates for cars, stadium gates to walk in' } },
     { Icon: Users, title: { ar: 'داخل الاستاد', en: 'Inside the stadium' }, sub: { ar: 'المنصة والمدرجات ومكان كل كلية', en: 'Stage, stands and where each college sits' } },
   ] },
-  { id: 'route', name: { ar: 'طريقك يوم الحفل', en: 'Your route on the day' }, lead: { ar: 'من سيارتك لين مقعدك، بأماكن تعرفها لما توصلها.', en: 'From your car to your seat, by places you will recognize.' }, Icon: Footprints, rows: [
+  { id: 'route', name: { ar: 'طريقك يوم الحفل', en: 'Your route on the day' }, lead: { ar: 'من سيارتك حتى مكانك، بمعالم تعرفها عند وصولك إليها.', en: 'From your car to your seat, by places you will recognize.' }, Icon: Footprints, rows: [
     { Icon: Bus, title: { ar: 'الموقف والحافلة', en: 'Parking and bus' }, sub: { ar: 'موقفك المعتمد وخط حافلتك للاستاد', en: 'Your lot and your bus line to the stadium' } },
-    { Icon: Users, title: { ar: 'مبنى التجمع', en: 'Gathering building' }, sub: { ar: 'تلبس الروب وتنتظر ينادون كليتك', en: 'Put on your gown and wait for your college' } },
+    { Icon: Users, title: { ar: 'مبنى التجمع', en: 'Gathering building' }, sub: { ar: 'ارتدِ الرداء وانتظر النداء على كليتك', en: 'Put on your gown and wait for your college' } },
     { Icon: DoorOpen, title: { ar: 'البوابة والمقعد', en: 'Gate and seat' }, sub: { ar: 'بوابتك وصفك ومقعدك، وبعدها المسيرة', en: 'Your gate, row and seat, then the march' } },
   ] },
-  { id: 'more', name: { ar: 'وكل شي ثاني تحتاجه', en: 'And everything else' }, lead: { ar: 'خدمات الحفل كلها في مكان واحد.', en: 'All ceremony services in one place.' }, Icon: Sparkles, rows: [
-    { Icon: Ticket, title: { ar: 'تذاكري ومقاعد أهلي', en: 'Tickets and family seats' }, sub: { ar: 'دعواتك، وحجز كراسي أهلك جنب بعض', en: 'Your invitations and seats together for family' } },
-    { Icon: Radio, title: { ar: 'البث والأخبار', en: 'Stream and news' }, sub: { ar: 'البث وقت الحفل، وآخر الأخبار والتنبيهات', en: 'The stream during the ceremony, news and alerts' } },
+  { id: 'more', name: { ar: 'وكل ما تحتاج إليه', en: 'And everything else' }, lead: { ar: 'خدمات الحفل كلها في مكان واحد.', en: 'All ceremony services in one place.' }, Icon: Sparkles, rows: [
+    { Icon: Ticket, title: { ar: 'تذاكري ومقاعد أهلي', en: 'Tickets and family seats' }, sub: { ar: 'دعواتك، وحجز مقاعد متجاورة لضيوفك', en: 'Your invitations and seats together for family' } },
+    { Icon: Radio, title: { ar: 'البث والأخبار', en: 'Stream and news' }, sub: { ar: 'البث أثناء الحفل، وآخر الأخبار والتنبيهات', en: 'The stream during the ceremony, news and alerts' } },
     { Icon: LifeBuoy, title: { ar: 'قريب منك ومساعدة', en: 'Nearby and help' }, sub: { ar: 'ماء وحمامات وإسعاف، وأسئلة وتواصل مع اللجنة', en: 'Water, restrooms, first aid, FAQ and the committee' } },
   ] },
 ];
@@ -103,9 +103,9 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
               </motion.div>
               <p className="mt-5 text-sm text-gold-400">{L('جامعة الملك فهد للبترول والمعادن', 'King Fahd University of Petroleum & Minerals')}</p>
               <h1 id="flow-title" className="mt-2 text-4xl font-extrabold leading-tight">{L('حفل تخرج الدفعة ٥٧', 'Class of 57 Graduation')}</h1>
-              <p className="mt-4 text-xl font-bold text-gold-400">{L('صفحتك لحفل التخرج: كل اللي تحتاجه، في مكان واحد', 'Your graduation page: everything you need, in one place')}</p>
+              <p className="mt-4 text-xl font-bold text-gold-400">{L('صفحتك لحفل التخرج: كل ما تحتاج إليه في مكان واحد', 'Your graduation page: everything you need, in one place')}</p>
               <p className="mt-3 text-white/75">{L('الخميس ١٥ أبريل ٢٠٢٧ · ٨:٠٠ مساءً', 'Thursday 15 April 2027 · 8:00 PM')}</p>
-              <p className="mt-8 max-w-xs text-sm leading-relaxed text-white/70">{L('خلّنا نوريك وش فيه بأربع شاشات سريعة.', 'Here is what is inside, in four quick screens.')}</p>
+              <p className="mt-8 max-w-xs text-sm leading-relaxed text-white/70">{L('تعرّف على الموقع في أربع شاشات سريعة.', 'Here is what is inside, in four quick screens.')}</p>
             </motion.div>
           ) : (
             <motion.section key={ph.id} {...slide} className="pb-8 pt-6">
@@ -140,7 +140,7 @@ export default function Intro({ lang, setLang, onDone, doc }: { lang: Lang; setL
         <motion.button onClick={() => next()} whileTap={{ scale: 0.97 }} autoFocus
           className="relative flex h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gold-500 text-lg font-extrabold text-brand-900 shadow-xl">
           <span className="relative flex items-center gap-2">
-          {i === 0 ? L('ابدأ', 'Start') : last ? L('يلا ندخل', "Let's go") : L(`التالي: ${tx(TOUR[i].name, lang)}`, `Next: ${tx(TOUR[i].name, lang)}`)}
+          {i === 0 ? L('ابدأ', 'Start') : last ? L('الدخول', "Let's go") : L(`التالي: ${tx(TOUR[i].name, lang)}`, `Next: ${tx(TOUR[i].name, lang)}`)}
           {ar ? <ChevronLeft className="size-5" /> : <ChevronRight className="size-5" />}
           </span>
         </motion.button>

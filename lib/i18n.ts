@@ -42,7 +42,7 @@ export const UI = {
   male: { ar: 'خريج', en: 'Male graduate' },
   female: { ar: 'خريجة', en: 'Female graduate' },
   change: { ar: 'تغيير', en: 'Change' },
-  previewDate: { ar: 'وضع العرض: جرّب يوم ثاني', en: 'Demo: try another day' },
+  previewDate: { ar: 'وضع العرض: جرّب يومًا آخر', en: 'Demo: try another day' },
   previewing: { ar: 'تعرض الرحلة كما ستبدو يوم', en: 'Showing the journey as on' },
   reset: { ar: 'الرجوع لليوم', en: 'Back to today' },
   share: { ar: 'شارك رحلتي مع أهلي', en: 'Share with my family' },

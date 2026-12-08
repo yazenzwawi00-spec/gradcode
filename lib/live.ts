@@ -61,7 +61,7 @@ export function applyLive(s: LiveState, a: LiveAction, now = new Date()): LiveSt
         const n = Math.max(0, Math.min(EXIT_WAVES.length, Math.round(a.n)));
         const w = EXIT_WAVES[n - 1];
         if (!w) return { ...s, exit_wave: n };
-        const text = `🚌 بعد الحفل: الموجة ${n} تطلع الحين (${w.who}). اللي في الموجة هذي يتوجه لساحة اللقاء، والباقي ينتظر في مكانه.`;
+        const text = `🚌 بعد الحفل: تغادر الدفعة ${n} الآن (${w.who}). يتوجه أفرادها إلى ساحة اللقاء، ويبقى الآخرون في أماكنهم.`;
         return { ...s, exit_wave: n, messages: [{ id: `w${s.version + 1}`, text, level: 'info' as const, at }, ...(s.messages ?? [])].slice(0, 30) };
       }
       case 'set_dates': {

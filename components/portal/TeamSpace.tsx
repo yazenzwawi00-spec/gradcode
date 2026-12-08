@@ -46,7 +46,7 @@ export default function TeamSpace({ lang, account, doc, now, live, act, colleges
           <span className="rounded-full bg-white/15 px-3 py-1">👥 {num(members.length, lang)} {t('أعضاء مسجلين', 'members signed up')}</span>
           <span className="rounded-full bg-white/15 px-3 py-1">✅ {t(`${num(doneCount, 'ar')} من ${num(team.tasks.length, 'ar')} مهام`, `${doneCount} of ${team.tasks.length} tasks`)}</span>
         </div>
-        {nextPlan && <p className="mt-3 rounded-2xl bg-black/20 px-3 py-2 text-sm">📅 {t('التدريب الجاي', 'Next session')}: <b>{tx(nextPlan.title, lang)}</b> · {day(nextPlan.at, lang)} {time(nextPlan.at, lang)}</p>}
+        {nextPlan && <p className="mt-3 rounded-2xl bg-black/20 px-3 py-2 text-sm">📅 {t('التدريب القادم', 'Next session')}: <b>{tx(nextPlan.title, lang)}</b> · {day(nextPlan.at, lang)} {time(nextPlan.at, lang)}</p>}
       </div>
 
       <div role="tablist" className="grid grid-cols-5 gap-1 max-[340px]:grid-cols-3 rounded-2xl bg-card p-1 shadow-sm ring-1 ring-black/5">

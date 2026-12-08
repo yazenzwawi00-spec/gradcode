@@ -178,7 +178,7 @@ export function CapToss({ grad, lang, onClose, onCard }: { grad: Grad; lang: Lan
         {phase !== 'thanks' ? (
           <motion.div key="toss" exit={{ opacity: 0 }} className="relative flex flex-1 flex-col items-center justify-end pb-16 text-center">
             <motion.h2 animate={{ opacity: phase === 'ready' ? 1 : 0 }} className="absolute top-[16%] px-6 text-3xl font-extrabold leading-snug">
-              {L('خلّصت كل الخطوات!', 'You finished every step!')}<br /><span className="text-gold-400">{L('ارمِ قبعتك 🎓', 'Throw your cap 🎓')}</span>
+              {L('أكملت جميع الخطوات!', 'You finished every step!')}<br /><span className="text-gold-400">{L('ارمِ قبعتك 🎓', 'Throw your cap 🎓')}</span>
             </motion.h2>
             <motion.div drag={phase === 'ready' ? 'y' : false} dragConstraints={{ top: -260, bottom: 0 }} dragElastic={0.25} dragSnapToOrigin
               onDragEnd={(_, info) => { if (info.offset.y < -70 || info.velocity.y < -500) toss(); }}
@@ -213,7 +213,7 @@ export function ThankYou({ grad, lang, onCard }: { grad: Grad; lang: Lang; onCar
       <UniWordmark className="h-10" />
       <FastMatrix cols={30} rows={1} fill={1} className="mt-5 h-6 w-48" seed={3} />
       <h2 className="mt-6 text-4xl font-extrabold">{L('شكرًا KFUPM 💚', 'Thank you, KFUPM 💚')}</h2>
-      <p className="mt-3 text-white/80">{L(`${num(years, lang)} ${yearsWord(years, true)}، وهذي النهاية اللي تستاهلها يا ${nameIn(grad.name, lang).split(' ')[0]}.`, `${years} ${yearsWord(years, false)}, and this is the ending you earned, ${nameIn(grad.name, lang).split(' ')[0]}.`)}</p>
+      <p className="mt-3 text-white/80">{L(`${num(years, lang)} ${yearsWord(years, true)}، وهذه النهاية التي تستحقها يا ${nameIn(grad.name, lang).split(' ')[0]}.`, `${years} ${yearsWord(years, false)}, and this is the ending you earned, ${nameIn(grad.name, lang).split(' ')[0]}.`)}</p>
       <div className="mt-7 grid w-full grid-cols-2 gap-3">
         <div className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/15">
           <p className="text-3xl font-extrabold text-gold-400">{num(BATCH_TOTAL, lang)}</p>
@@ -224,7 +224,7 @@ export function ThankYou({ grad, lang, onCard }: { grad: Grad; lang: Lang; onCar
           <p className="mt-1 text-xs text-white/75">{L(`من ${en(grad.college, 'ar')}`, `from the ${en(grad.college, 'en')}`)}</p>
         </div>
       </div>
-      <button onClick={onCard} className="mt-8 min-h-14 w-full rounded-2xl bg-gold-500 text-lg font-extrabold text-brand-900 shadow-xl">{L('🎓 بطاقة تخرجك، وشاركها', '🎓 Your graduation card, share it')}</button>
+      <button onClick={onCard} className="mt-8 min-h-14 w-full rounded-2xl bg-gold-500 text-lg font-extrabold text-brand-900 shadow-xl">{L('🎓 بطاقة تخرجك ومشاركتها', '🎓 Your graduation card, share it')}</button>
     </motion.div>
   );
 }

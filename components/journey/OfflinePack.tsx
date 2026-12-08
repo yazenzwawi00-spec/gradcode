@@ -29,18 +29,23 @@ export default function OfflinePack({ lang }: { lang: Lang }) {
     setBusy(0);
   };
   const pct = busy ? Math.round((100 * (busy - 1)) / PACK.length) : 0;
+  const [open, setOpen] = useState(false);
+  // Collapsed: just a cloud with an arrow. Tap it to read what it does and save.
   return (
-    <div className={`mt-4 flex items-center gap-3 rounded-2xl p-3.5 ring-1 ${saved ? 'bg-brand-50 ring-brand-100' : 'bg-card ring-black/5 shadow-sm'}`}>
-      {saved ? <CheckCircle2 className="size-7 shrink-0 text-brand-700" aria-hidden /> : <CloudDownload className="size-7 shrink-0 text-brand-700" aria-hidden />}
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-extrabold">{saved ? (ar ? 'يشتغل بدون نت ✓' : 'Works offline ✓') : ar ? 'حزمة يوم الحفل بدون نت' : 'Ceremony-day offline pack'}</p>
-        <p className="text-xs text-ink-600">{saved
-          ? (ar ? 'تذكرتك، كرسيك، طريقك والخرائط محفوظة في جوالك.' : 'Your ticket, seat, route and maps are saved on your phone.')
-          : ar ? 'النت يثقل في الاستاد. احفظ التذكرة والطريق والخرائط في جوالك من الحين.' : 'The network jams in the stadium. Save your ticket, route and maps now.'}</p>
-      </div>
-      <button onClick={save} disabled={!!busy} aria-live="polite" className={`min-h-11 shrink-0 rounded-xl px-3.5 text-sm font-extrabold ${saved ? 'bg-card text-brand-700 ring-1 ring-brand-100' : 'bg-brand-700 text-white'}`}>
-        {busy ? `${num(pct, lang)}٪` : saved ? (ar ? 'حدّثها' : 'Refresh') : ar ? 'احفظها' : 'Save'}
+    <div className="relative">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label={ar ? 'الحفظ للاستخدام دون إنترنت' : 'Save for offline use'} title={ar ? 'الحفظ دون إنترنت' : 'Offline'}
+        className={`grid size-11 place-items-center rounded-full ring-1 ${saved ? 'bg-brand-50 text-brand-700 ring-brand-100' : 'bg-card text-brand-700 shadow-sm ring-black/5'}`}>
+        {saved ? <CheckCircle2 className="size-5" aria-hidden /> : <CloudDownload className="size-5" aria-hidden />}
       </button>
+      {open && (
+        <div className="absolute end-0 top-12 z-20 w-72 max-w-[calc(100vw-24px)] rounded-2xl bg-card p-3.5 shadow-lg ring-1 ring-black/10">
+          <p className="text-sm font-extrabold">{saved ? (ar ? 'محفوظ للاستخدام دون إنترنت ✓' : 'Saved for offline use ✓') : ar ? 'الحفظ للاستخدام دون إنترنت' : 'Save for offline use'}</p>
+          <p className="mt-1 text-sm text-ink-600">{ar ? 'قد تضعف الشبكة داخل الاستاد. احفظ التذكرة والمسار والخرائط على جهازك مسبقًا.' : 'The network may be weak in the stadium. Save your ticket, route and maps on your phone in advance.'}</p>
+          <button onClick={save} disabled={!!busy} aria-live="polite" className="mt-2.5 min-h-11 w-full rounded-xl bg-brand-700 text-sm font-extrabold text-white">
+            {busy ? `${num(pct, lang)}٪` : saved ? (ar ? 'تحديث' : 'Refresh') : ar ? 'حفظ' : 'Save'}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -20,7 +20,7 @@ const riyadhDate = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'As
 /** "in 3 days" / "in 5 hours" / "in 20 minutes", in plain words. */
 export function timeLeft(ms: number, lang: Lang) {
   const ar = lang === 'ar';
-  if (ms <= 0) return ar ? 'الحين' : 'now';
+  if (ms <= 0) return ar ? 'الآن' : 'now';
   const m = Math.ceil(ms / 60_000), h = Math.floor(ms / 3_600_000), d = Math.floor(ms / DAY);
   if (d >= 1) return ar ? (d === 1 ? 'يوم واحد' : d === 2 ? 'يومين' : `${num(d, lang)} ${d <= 10 ? 'أيام' : 'يوم'}`) : `${d} day${d > 1 ? 's' : ''}`;
   if (h >= 1) return ar ? (h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : `${num(h, lang)} ${h <= 10 ? 'ساعات' : 'ساعة'}`) : `${h} hour${h > 1 ? 's' : ''}`;
@@ -37,14 +37,14 @@ export function TodayCard({ s, open, now, lang, onStart, onRemind, onShare }: {
   const left = open ? Date.parse(s.closes_at) - now.getTime() : Date.parse(s.opens_at) - now.getTime();
   const urgent = open && left < 2 * DAY;
   return (
-    <section aria-label={L('خطوتك الجاية', 'Your next step')} className="rounded-3xl bg-card p-4 shadow-sm ring-1 ring-gold-500/50">
+    <section aria-label={L('خطوتك التالية', 'Your next step')} className="rounded-3xl bg-card p-4 shadow-sm ring-1 ring-gold-500/50">
       <div className="flex items-center gap-3">
         <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gold-100 text-2xl" aria-hidden>{s.icon}</span>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold text-brand-700">{L('خطوتك الجاية', 'Your next step')}</p>
+          <p className="text-xs font-bold text-brand-700">{L('خطوتك التالية', 'Your next step')}</p>
           <p className="truncate text-lg font-extrabold leading-snug">{tx(s.label ?? s.title, lang)}</p>
           <p className={`mt-0.5 truncate text-xs font-semibold ${urgent ? 'text-[#a3261b]' : 'text-ink-600'}`}>
-            ⏳ {open ? L(`باقي ${timeLeft(left, lang)} على آخر موعد`, `${timeLeft(left, lang)} left`) : L(`موعدها بعد ${timeLeft(left, lang)}، تقدر تبدأ الحين`, `Opens in ${timeLeft(left, lang)}; start now`)}
+            ⏳ {open ? L(`باقي ${timeLeft(left, lang)} على آخر موعد`, `${timeLeft(left, lang)} left`) : L(`موعدها بعد ${timeLeft(left, lang)}، ويمكنك البدء الآن`, `Opens in ${timeLeft(left, lang)}; start now`)}
           </p>
         </div>
         <button onClick={onStart} className="flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-brand-700 px-3.5 text-sm font-extrabold text-white shadow-sm hover:bg-brand-800">
@@ -86,7 +86,7 @@ export function CeremonyHero({ s, grad, now, lang, ceremonyAt, onGo, onShare }: 
         ) : <p className="mt-2 text-3xl font-extrabold">{L('الحفل بدأ 🎉', 'The ceremony has started 🎉')}</p>}
       </div>
       <div className="my-5 rounded-2xl bg-white/10 p-4 ring-1 ring-white/15">
-        <p className="text-xs font-bold text-gold-400">{L('الحين لازم تكون:', 'Right now:')}</p>
+        <p className="text-xs font-bold text-gold-400">{L('يجب أن تكون الآن:', 'Right now:')}</p>
         <p className="mt-1 flex items-start gap-2 text-2xl font-extrabold leading-snug"><span aria-hidden>{s.icon}</span>{tx(s.label ?? s.title, lang)}</p>
         <p className="mt-1 text-sm leading-relaxed text-white/85">{tx(s.short ?? s.summary, lang)}</p>
       </div>
@@ -95,9 +95,9 @@ export function CeremonyHero({ s, grad, now, lang, ceremonyAt, onGo, onShare }: 
       </ul>
       <div className="mt-5 grid gap-2">
         <motion.button whileTap={{ scale: 0.97 }} onClick={onGo} className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-gold-500 text-lg font-extrabold text-brand-900 shadow-md">
-          <MapPin className="size-5" />{L('وين أروح الحين؟', 'Where do I go now?')}
+          <MapPin className="size-5" />{L('إلى أين أتوجه الآن؟', 'Where do I go now?')}
         </motion.button>
-        <button onClick={onShare} className="flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold text-white ring-1 ring-white/25"><Share2 className="size-4" />{L('خلّ أهلك يتابعونك مباشرة', 'Let your family follow live')}</button>
+        <button onClick={onShare} className="flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold text-white ring-1 ring-white/25"><Share2 className="size-4" />{L('دع أهلك يتابعونك مباشرة', 'Let your family follow live')}</button>
       </div>
     </section>
   );

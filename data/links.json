@@ -1,15 +1,99 @@
 {
-  "_note": "Social links: check with the university before launch. News items are SAMPLES. gallery_url stays empty until the organizers share the photo album (e.g. a Google Drive folder).",
-  "gallery_url": "",
-  "social": [
-    { "id": "web", "icon": "🌐", "name": { "ar": "موقع الجامعة", "en": "University website" }, "url": "https://www.kfupm.edu.sa" },
-    { "id": "x", "icon": "𝕏", "name": { "ar": "إكس", "en": "X" }, "url": "https://x.com/KFUPM" },
-    { "id": "ig", "icon": "📷", "name": { "ar": "إنستقرام", "en": "Instagram" }, "url": "https://www.instagram.com/kfupm/" },
-    { "id": "in", "icon": "💼", "name": { "ar": "لينكدإن", "en": "LinkedIn" }, "url": "https://www.linkedin.com/school/kfupm/" }
-  ],
-  "news": [
-    { "at": "2027-03-21", "title": { "ar": "فتح التسجيل في حفل تخرج الدفعة ٥٧", "en": "Class of 57 ceremony registration opens" }, "body": { "ar": "أكّد حضورك من بوابة العمادة واملأ مقاس الزي قبل ٣١ مارس.", "en": "Confirm attendance on the deanship portal and submit your gown size by 31 March." } },
-    { "at": "2027-04-01", "title": { "ar": "دعوتان مجانيتان لكل خريج، وتذكرة ثالثة لحضور البروفة", "en": "Two free invitations per graduate, a third for attending the rehearsal" }, "body": { "ar": "احجز كراسي أهلك جنب بعض من «كراسي أهلي».", "en": "Book your family’s seats together in “Family seats”." } },
-    { "at": "2027-04-10", "title": { "ar": "خطة الحافلات والمواقف المعتمدة ليوم الحفل", "en": "Approved bus and parking plan for the day" }, "body": { "ar": "كل فئة لها مواقفها ولون خطها. شوف خطوة «اختر موقفك».", "en": "Each group has its own lots and line colour. See the “Choose your parking” step." } }
-  ]
+ "_note": "Social links: check with the university before launch. News items are SAMPLES. gallery_url stays empty until the organizers share the photo album (e.g. a Google Drive folder).",
+ "gallery_url": "",
+ "social": [
+  {
+   "id": "web",
+   "icon": "🌐",
+   "name": {
+    "ar": "موقع الجامعة",
+    "en": "University website"
+   },
+   "url": "https://www.kfupm.edu.sa"
+  },
+  {
+   "id": "x",
+   "icon": "𝕏",
+   "name": {
+    "ar": "إكس",
+    "en": "X"
+   },
+   "url": "https://x.com/KFUPM"
+  },
+  {
+   "id": "ig",
+   "icon": "📷",
+   "name": {
+    "ar": "إنستقرام",
+    "en": "Instagram"
+   },
+   "url": "https://www.instagram.com/kfupm/"
+  },
+  {
+   "id": "in",
+   "icon": "💼",
+   "name": {
+    "ar": "لينكدإن",
+    "en": "LinkedIn"
+   },
+   "url": "https://www.linkedin.com/school/kfupm/"
+  }
+ ],
+ "news": [
+  {
+   "at": "2027-03-21",
+   "title": {
+    "ar": "فتح التسجيل في حفل تخرج الدفعة ٥٧",
+    "en": "Class of 57 ceremony registration opens"
+   },
+   "body": {
+    "ar": "أكّد حضورك عبر بوابة العمادة وأدخل مقاس الزي قبل ٣١ مارس.",
+    "en": "Confirm attendance on the deanship portal and submit your gown size by 31 March."
+   }
+  },
+  {
+   "at": "2027-04-01",
+   "title": {
+    "ar": "دعوتان مجانيتان لكل خريج، وتذكرة ثالثة لحضور البروفة",
+    "en": "Two free invitations per graduate, a third for attending the rehearsal"
+   },
+   "body": {
+    "ar": "يمكن شراء تذكرتين إضافيتين كحد أقصى من المتجر بسعر ٢٠٠ ريال للتذكرة حتى ٨ أبريل، ويبدأ حجز مقاعد الضيوف ١٠ أبريل على ثلاث دفعات.",
+    "en": "Up to two extra tickets can be bought in the store at SAR 200 each until 8 April; guest seat booking opens on 10 April in three batches."
+   }
+  },
+  {
+   "at": "2027-04-10",
+   "title": {
+    "ar": "خطة الحافلات والمواقف المعتمدة ليوم الحفل",
+    "en": "Approved bus and parking plan for the day"
+   },
+   "body": {
+    "ar": "لكل فئة مواقفها ولون خطها. راجع خطوة «اختر موقفك».",
+    "en": "Each group has its own lots and line colour. See the “Choose your parking” step."
+   }
+  },
+  {
+   "at": "2027-04-12",
+   "title": {
+    "ar": "طائرات مسيّرة لتنظيم الحركة يوم الحفل",
+    "en": "Drones to manage movement on ceremony day"
+   },
+   "body": {
+    "ar": "تستخدم اللجنة المنظمة طائرات مسيّرة لمتابعة حركة المرور حول الاستاد، وتوجيه الحافلات، ودعم التواصل بين فرق التنظيم، تسهيلًا لوصول الضيوف ومغادرتهم.",
+    "en": "The organizing committee will use drones to monitor traffic around the stadium, guide buses and support communication between teams, making arrival and departure smoother."
+   }
+  },
+  {
+   "at": "2027-04-13",
+   "title": {
+    "ar": "الانصراف حسب مناطق الجلوس A ثم B ثم C",
+    "en": "Leaving by seating zone: A, then B, then C"
+   },
+   "body": {
+    "ar": "قُسّمت مدرجات الضيوف إلى ثلاث مناطق، ومنطقتك مدونة على تذكرتك. بعد الحفل يُعلَن عبر مكبرات الصوت وفرق التنظيم انصراف المنطقة A أولًا، ثم B، ثم C، تفاديًا للازدحام.",
+    "en": "Guest stands are split into three zones, shown on each ticket. After the ceremony, announcers and staff call zone A first, then B, then C, to avoid crowding."
+   }
+  }
+ ]
 }

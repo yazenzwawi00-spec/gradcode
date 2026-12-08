@@ -200,7 +200,7 @@ export default function Journey(p: JourneyProps) {
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-36 pt-4">
         {p.family && grad && guestTicket && (
           <section className="mb-4">
-            <p className="mb-2 text-sm font-bold">🎟️ {lang === 'ar' ? 'تذكرتك للحفل، ورّها عند البوابة' : 'Your ceremony ticket, show it at the gate'}</p>
+            <p className="mb-2 text-sm font-bold">🎟️ {lang === 'ar' ? 'تذكرتك للحفل، اعرضها عند البوابة' : 'Your ceremony ticket, show it at the gate'}</p>
             <Ticket name={guestTicket.name || (lang === 'ar' ? 'ضيف' : 'Guest')} no={ticketNo(grad.graduate_id, guestTicket.k)} lang={lang} seat={guestTicket.seat} />
           </section>
         )}
@@ -249,14 +249,14 @@ export default function Journey(p: JourneyProps) {
               <section className="space-y-2">
                 <StadiumView className="h-[340px] sm:h-[420px]" stadium={p.stadium} zones={zones} lang={lang} mode={stadiumMode}
                   highlightZone={myZone?.code ?? null} highlightCollege={grad?.college_code ?? null} seat={seat} route={route} playKey={playKey}
-                  labels={{ seat: ui('yourSeat', lang), stage: ui('stage', lang), you: lang === 'ar' ? 'أنت' : 'You', certificate: lang === 'ar' ? '🎓 هنا تمر قدام المنصة' : '🎓 You pass the stage here' }} />
+                  labels={{ seat: ui('yourSeat', lang), stage: ui('stage', lang), you: lang === 'ar' ? 'أنت' : 'You', certificate: lang === 'ar' ? '🎓 هنا تمر أمام المنصة' : '🎓 You pass the stage here' }} />
                 <div className="flex flex-wrap items-center gap-2">
                   {(stadiumMode === 'route' || stadiumMode === 'march') && (
                     <button onClick={() => setPlayKey((k) => k + 1)} className="rounded-full bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm active:scale-[.98]">
                       ▶ {stadiumMode === 'march' ? ui('playMarch', lang) : ui('playRoute', lang)}
                     </button>
                   )}
-                  {!grad && <span className="text-xs text-ink-400">{lang === 'ar' ? 'أدخل رقمك الجامعي لترى مقعدك وطريقك' : 'Enter your ID to see your own seat and route'}</span>}
+                  {!grad && <span className="text-xs text-ink-400">{lang === 'ar' ? 'أدخل رقمك الجامعي لترى مكانك ومسارك' : 'Enter your ID to see your own seat and route'}</span>}
                 </div>
                 {stadiumMode === 'march' && grad && <MarchOrder grad={grad} colleges={p.colleges} lang={lang} />}
                 {stadiumMode === 'seat' && <Legend colleges={p.colleges} lang={lang} mine={grad?.college_code} />}
@@ -287,7 +287,7 @@ export default function Journey(p: JourneyProps) {
             {s.steps.length > 0 && (
               <section className="rounded-3xl bg-card p-4 shadow-sm ring-1 ring-black/5">
                 <h2 className="mb-2 text-sm font-semibold text-ink-600">{ui('steps', lang)}</h2>
-                <Checklist id={s.id} items={s.steps.map((x) => tx(x, lang))} locked={state === 'upcoming'} lockNote={lang === 'ar' ? `تقدر تأشّر الخطوات لما تفتح المحطة بعد ${num(daysTo, lang)} يوم` : `You can tick these when this step opens in ${daysTo} days`} />
+                <Checklist id={s.id} items={s.steps.map((x) => tx(x, lang))} locked={state === 'upcoming'} lockNote={lang === 'ar' ? `يمكنك تحديد المهام عند فتح الخطوة بعد ${num(daysTo, lang)} يوم` : `You can tick these when this step opens in ${daysTo} days`} />
               </section>
             )}
             {/* Bring + deadline + actions */}

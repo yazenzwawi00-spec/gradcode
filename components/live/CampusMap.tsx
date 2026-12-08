@@ -68,8 +68,8 @@ function MapFrame({ lang, title, hint, src, frame, onReady, loadingText, footer,
               <div>
                 <WifiOff className="mx-auto size-8" aria-hidden />
                 <p className="mt-2 text-lg font-bold">{t('ما قدرنا نحمّل الخريطة', 'The map did not load')}</p>
-                <p className="mt-1 text-sm text-white/80">{t('تأكد من الاتصال وجرّب مرة ثانية. الخريطة الرسمية بالصورة موجودة في خطوة «اعرف وين توقف سيارتك».', 'Check your connection and try again. The official map image is in the “Know where to park” step.')}</p>
-                <button onClick={() => { setState('loading'); setTries((n) => n + 1); }} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-brand-900"><RefreshCw className="size-4" aria-hidden />{t('حاول مرة ثانية', 'Try again')}</button>
+                <p className="mt-1 text-sm text-white/80">{t('تحقق من الاتصال ثم حاول مرة أخرى. الخريطة الرسمية متاحة في خطوة «اعرف موقف سيارتك».', 'Check your connection and try again. The official map image is in the “Know where to park” step.')}</p>
+                <button onClick={() => { setState('loading'); setTries((n) => n + 1); }} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-brand-900"><RefreshCw className="size-4" aria-hidden />{t('حاول مرة أخرى', 'Try again')}</button>
               </div>
             </div>
           )}
@@ -92,7 +92,7 @@ export default function CampusMap({ lang, group, place, compact }: { lang: Lang;
   return (
     <MapFrame lang={lang} frame={frame} src={src} onReady={send} title={t('خريطة الجامعة ليوم الحفل', 'Ceremony day campus map')}
       hint={place ? t('المكان في وسط الخريطة. كبّر بإصبعين.', 'The place is in the middle of the map. Pinch to zoom.') : t('اختر نوع المسار وفئتك، واضغط على أي مكان لتفاصيله', 'Pick a route type and your group, then tap any place for details')}
-      loadingText={t('نرسم لك خريطة الجامعة…', 'Drawing the campus map…')}
+      loadingText={t('جارٍ رسم خريطة الجامعة…', 'Drawing the campus map…')}
       footer={compact ? undefined : <GateNote lang={lang} />} compact={compact} />
   );
 }
@@ -102,9 +102,9 @@ export function GateNote({ lang }: { lang: Lang }) {
   const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
   return (
     <div className="rounded-2xl bg-card p-3 text-sm leading-relaxed text-ink-600 ring-1 ring-black/5">
-      <p><b className="text-ink-900">{t('بوابات الجامعة (١، ٢، ٣، ٥):', 'Campus gates (1, 2, 3, 5):')}</b> {t('تدخل منها بالسيارة للجامعة وتوصلك للمواقف.', 'where your car enters the university; they lead to the parking lots.')}</p>
-      <p><b className="text-ink-900">{t('بوابات الاستاد (١ إلى ٤):', 'Stadium gates (1 to 4):')}</b> {t('تدخل منها مشي للمدرج. بوابتك مكتوبة على تذكرتك.', 'where you walk into the stands. Your gate is on your ticket.')}</p>
-      <p className="mt-1 text-xs">{t('المصدر: خرائط لجنة الحفل ومخطط الجامعة · آخر تحديث ٧ ديسمبر ٢٠٢٦. المواقع تقريبية، والمرجع النهائي لوحات الموقع ورجال الأمن.', 'Source: ceremony committee maps and the campus plan · updated 7 Dec 2026. Positions are approximate; field signs and security staff are the final reference.')}</p>
+      <p><b className="text-ink-900">{t('بوابات الجامعة (١، ٢، ٣، ٥):', 'Campus gates (1, 2, 3, 5):')}</b> {t('تدخل منها بالسيارة إلى الجامعة وتصل إلى المواقف.', 'where your car enters the university; they lead to the parking lots.')}</p>
+      <p><b className="text-ink-900">{t('بوابات الاستاد (١ إلى ٤):', 'Stadium gates (1 to 4):')}</b> {t('تدخل منها سيرًا إلى المدرج، وبوابتك مدونة على تذكرتك.', 'where you walk into the stands. Your gate is on your ticket.')}</p>
+      <p className="mt-1 text-xs">{t('المصدر: خرائط لجنة الحفل ومخطط الجامعة · آخر تحديث ٧ ديسمبر ٢٠٢٦. المواقع تقريبية، والمرجع النهائي هو اللوحات الإرشادية ورجال الأمن.', 'Source: ceremony committee maps and the campus plan · updated 7 Dec 2026. Positions are approximate; field signs and security staff are the final reference.')}</p>
     </div>
   );
 }
@@ -131,8 +131,8 @@ export function StadiumMap({ lang, who, exit, college, wave }: { lang: Lang; who
   useEffect(sendWave, [wave]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <MapFrame lang={lang} frame={frame} src={src} onReady={sendWave} title={t('خريطة الاستاد للحضور', 'Stadium map for attendees')}
-      hint={t('اختر فئتك وتشوف بوابتك ومكانك وطريق الخروج', 'Pick your group to see your gate, your place and the way out (this map is in Arabic only)')}
-      loadingText={t('نجهّز لك خريطة الاستاد…', 'Getting the stadium map ready…')}
+      hint={t('اختر فئتك لتعرف بوابتك ومكانك وطريق الخروج', 'Pick your group to see your gate, your place and the way out (this map is in Arabic only)')}
+      loadingText={t('جارٍ تجهيز خريطة الاستاد…', 'Getting the stadium map ready…')}
       footer={<GateNote lang={lang} />} />
   );
 }

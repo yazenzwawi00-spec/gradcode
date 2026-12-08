@@ -31,15 +31,15 @@ export default function Ticket({ name, no, lang, paid, seat }: { name: string; n
       </div>
       <div className="px-4 pb-3 pt-2.5">
         <p className="text-lg font-extrabold">{name}</p>
-        <p className="text-xs text-ink-600">{ar ? `الخميس ١٥ أبريل ٢٠٢٧ · الدخول من ٤:٠٠ م · ${seat ? 'كرسي محجوز' : 'شخص واحد'}` : `Thu 15 April 2027 · doors 4:00 PM · ${seat ? 'reserved seat' : 'one person'}`}</p>
+        <p className="text-xs text-ink-600">{ar ? `الخميس ١٥ أبريل ٢٠٢٧ · الدخول من ٤:٠٠ م · ${seat ? 'مقعد محجوز' : 'شخص واحد'}` : `Thu 15 April 2027 · doors 4:00 PM · ${seat ? 'reserved seat' : 'one person'}`}</p>
         {seat && (
           <dl className="mt-2.5 grid grid-cols-4 gap-1 rounded-xl bg-brand-50 p-2 text-center ring-1 ring-brand-100">
-            {[[ar ? 'المربع' : 'Block', seat.block], [ar ? 'الصف' : 'Row', seat.row], [ar ? 'الكرسي' : 'Seat', String(seat.seat)], [ar ? 'بوابة الاستاد' : 'Stadium gate', seat.gate]].map(([k, v]) => (
+            {[[ar ? 'المربع' : 'Block', seat.block], [ar ? 'الصف' : 'Row', seat.row], [ar ? 'المقعد' : 'Seat', String(seat.seat)], [ar ? 'بوابة الاستاد' : 'Stadium gate', seat.gate]].map(([k, v]) => (
               <div key={k}><dt className="text-xs text-ink-600">{k}</dt><dd className="text-base font-extrabold" dir="ltr">{v}</dd></div>
             ))}
           </dl>
         )}
-        {seat?.wave ? <p className="mt-1 text-center text-xs text-ink-600">{ar ? `بعد الحفل تطلعون مع الموجة ${seat.wave}` : `After the ceremony you leave with wave ${seat.wave}`}</p> : null}
+        {seat?.wave ? <p className="mt-1 text-center text-xs text-ink-600">{ar ? `بعد الحفل تغادرون مع الدفعة ${seat.wave}` : `After the ceremony you leave with wave ${seat.wave}`}</p> : null}
         <div className="relative mt-2.5 overflow-hidden rounded-md">
           <Barcode value={no} className="h-12 w-full" />
           {/* Moving shine: a screenshot can't move, so the gate knows the ticket is live (like Tawakkalna / SafeTix). */}
@@ -47,7 +47,7 @@ export default function Ticket({ name, no, lang, paid, seat }: { name: string; n
         </div>
         <LiveClock ar={ar} />
         <p className="mt-1 text-center font-mono text-xs tracking-widest" dir="ltr">{no}</p>
-        <p className="mt-1 text-center text-xs text-ink-400">{ar ? 'يُمسح عند البوابة مرة وحدة · ارفع سطوع الجوال · باركود تجريبي' : 'Scanned once at the gate · turn up brightness · demo barcode'}</p>
+        <p className="mt-1 text-center text-xs text-ink-400">{ar ? 'يُمسح عند البوابة مرة واحدة · ارفع سطوع الشاشة · رمز تجريبي' : 'Scanned once at the gate · turn up brightness · demo barcode'}</p>
       </div>
     </div>
   );

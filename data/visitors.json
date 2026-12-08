@@ -94,7 +94,7 @@
       "en": "Buses to the stadium"
      },
      "body": {
-      "ar": "حافلات خاصة لمواقف العائلات، وحافلات لمواقف الأفراد، وحافلات مواقف السفارة للعائلات فقط. كلها تنزلك عند نقطة النزول قرب مبنى ٦٠، ثم تمشي لبوابتك. أقرب المواقف للاستاد: ٥٤ و٥٩ و٦٠.",
+      "ar": "حافلات خاصة لمواقف العائلات، وأخرى لمواقف الأفراد، وحافلات مواقف السفارة للعائلات فقط. تتوقف جميعها عند نقطة النزول قرب المبنى ٦٠، ثم تسير إلى بوابتك. أقرب المواقف للاستاد: ٥٤ و٥٩ و٦٠.",
       "en": "Separate shuttles serve the family lots, the individual-visitor lots, and the Embassy lots (families only). All drop you near Building 60, then walk to your gate. Closest lots to the stadium: 54, 59 and 60."
      }
     },
@@ -127,7 +127,7 @@
       "en": "After the ceremony"
      },
      "body": {
-      "ar": "اخرج من نفس بوابة الدخول. التقِ بخريجك في الساحات قرب مبنيي ٥٤ و٦٠ للتصوير. المغادرة قد تأخذ ساعتين بسبب الحافلات والزحام.",
+      "ar": "اخرج من نفس بوابة الدخول. التقِ بخريجك في الساحات قرب مبنيي ٥٤ و٦٠ للتصوير. قد تستغرق المغادرة ساعتين بسبب الحافلات والازدحام.",
       "en": "Leave by the gate you came in. Meet your graduate near buildings 54 and 60 for photos. Leaving can take two hours because of buses and traffic."
      }
     }
@@ -165,7 +165,7 @@
       "en": "Reserved parking"
      },
      "body": {
-      "ar": "مواقف VVIP وVIP بجوار الاستاد مباشرة، ويستقبلكم فريق المراسم عند الوصول.",
+      "ar": "مواقف كبار الضيوف بجوار الاستاد مباشرة، ويستقبلكم فريق المراسم عند الوصول.",
       "en": "VVIP and VIP lots right next to the stadium; the protocol team welcomes you on arrival."
      }
     },

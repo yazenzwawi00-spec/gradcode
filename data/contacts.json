@@ -18,11 +18,11 @@
       "id": "directory",
       "icon": "directory",
       "name": {
-        "ar": "دليل الجامعة (أرقام وإيميلات)",
+        "ar": "دليل الجامعة (الأرقام والبريد الإلكتروني)",
         "en": "University directory (phones and emails)"
       },
       "for": {
-        "ar": "تلاقي فيه إيميل ورقم أي جهة في الجامعة",
+        "ar": "يتضمن البريد الإلكتروني ورقم التواصل لجهات الجامعة",
         "en": "Find the email and phone of any university office"
       },
       "url": "https://dalil.kfupm.edu.sa"
@@ -44,12 +44,12 @@
   ],
   "emails": {
     "title": {
-      "ar": "وين تجيك إيميلات التخرج؟",
+      "ar": "أين تصل رسائل التخرج؟",
       "en": "Where do graduation emails arrive?"
     },
     "tips": [
       {
-        "ar": "على إيميلك الجامعي (Outlook) مو إيميلك الشخصي.",
+        "ar": "على بريدك الجامعي (Outlook) وليس بريدك الشخصي.",
         "en": "In your university email (Outlook), not your personal one."
       },
       {

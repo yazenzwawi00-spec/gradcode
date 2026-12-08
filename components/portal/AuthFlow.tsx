@@ -55,7 +55,7 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
     setBusy(false);
     if (!r.ok) { fail(r.data.error?.code); return; }
     if (!r.data.eligible) { setStep('no'); return; }
-    if (r.data.hasAccount) { setNote(t('عندك حساب من قبل، سجّل دخولك', 'You already have an account, please log in')); setStep('login'); return; }
+    if (r.data.hasAccount) { setNote(t('لديك حساب مسبقًا، سجّل دخولك', 'You already have an account, please log in')); setStep('login'); return; }
     setKnown(r.data.first_name ? { first: r.data.first_name, last: r.data.last_name ?? '' } : null);
     setF((x) => ({ ...x, id2: clean, first: r.data.first_name ?? x.first, last: r.data.last_name ?? x.last })); setStep('signup');
   };
@@ -75,7 +75,7 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
     const li = await api<{ account: Account; graduate: unknown }>('login', { role, id, password: f.pw });
     setBusy(false);
     if (li.ok) { try { localStorage.setItem(memo, id); } catch { /* blocked */ } onIn(li.data); return; }
-    setNote(t('تم إنشاء حسابك ✅ الآن سجّل دخولك بالرقم الجامعي وكلمة المرور', 'Account created ✅ Now log in with your ID and password'));
+    setNote(t('تم إنشاء حسابك ✅ سجّل دخولك الآن بالرقم الجامعي وكلمة المرور', 'Account created ✅ Now log in with your ID and password'));
     setPw(''); setStep('login');
   };
 
@@ -113,7 +113,7 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
           <form noValidate onSubmit={(e) => { e.preventDefault(); check(); }} className="space-y-4">
             <div>
               <h1 className="text-2xl font-bold">{grad ? t('أهلاً بالخريج 🎓', 'Welcome, graduate 🎓') : t('أهلاً بالمنظم 🧭', 'Welcome, organizer 🧭')}</h1>
-              <p className="mt-1 text-ink-600">{t('اكتب رقمك الجامعي ونشوف إذا اسمك في القائمة', 'Enter your student ID and we will check the list')}</p>
+              <p className="mt-1 text-ink-600">{t('اكتب رقمك الجامعي للتحقق من وجود اسمك في القائمة', 'Enter your student ID and we will check the list')}</p>
             </div>
             <Field label={t('الرقم الجامعي', 'Student ID')} inputMode="numeric" autoComplete="username" maxLength={9} placeholder="2021xxxxx" value={id} onChange={(e) => setId(digits(e.target.value).slice(0, 9))} hint={idHint} dir="ltr" autoFocus />
             {err && <Alert tone="warn">{err}</Alert>}
@@ -121,7 +121,7 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
             <button type="button" onClick={() => { setErr(''); setStep('login'); }} className="min-h-11 w-full text-sm font-semibold text-brand-700">{t('عندي حساب، تسجيل دخول', 'I have an account, log in')}</button>
             {grad && demo.grads?.length
               ? <DemoGrads lang={lang} grads={demo.grads} notOnList={demo.no} onPick={(v) => { setId(v); check(v); }} />
-              : <Demo lang={lang} items={[[demo.yes, grad ? t('في قائمة الخريجين', 'on the graduates list') : t('في قائمة المنظمين', 'on the organizers list')], [demo.no, t('مو في القائمة', 'not on the list')]]} onPick={(v) => { setId(v); check(v); }} />}
+              : <Demo lang={lang} items={[[demo.yes, grad ? t('في قائمة الخريجين', 'on the graduates list') : t('في قائمة المنظمين', 'on the organizers list')], [demo.no, t('غير مدرج في القائمة', 'not on the list')]]} onPick={(v) => { setId(v); check(v); }} />}
           </form>
         )}
 
@@ -130,12 +130,12 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
             <motion.div initial={{ scale: 0.5 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 200 }} className="mx-auto grid size-20 place-items-center rounded-full bg-gold-100 text-4xl">{grad ? '⏳' : '🙏'}</motion.div>
             <h1 className="text-2xl font-bold">{grad ? t('لسه تخرجك بعد سنة 😉', 'Your graduation is not this year yet 😉') : t('نعتذر منك', 'We are sorry')}</h1>
             <p className="text-ink-600">{grad
-              ? t('رقمك مو موجود في قائمة الخريجين المتوقعين لحفل الدفعة ٥٧. إذا تتوقع إنك متخرج هالفصل، راجع عمادة القبول والتسجيل.', 'Your ID is not on the expected graduates list for batch 57. If you expect to graduate this term, contact the Registrar.')
-              : t('أنت لست ضمن قائمة المنظمين لدينا. إذا تبغى تنضم، تواصل مع المجلس الطلابي.', 'You are not on our organizers list. To join, contact the Student Council.')}</p>
+              ? t('رقمك غير مدرج في قائمة الخريجين المتوقعين لحفل الدفعة ٥٧. إن كنت تتوقع تخرجك هذا الفصل، فراجع عمادة القبول والتسجيل.', 'Your ID is not on the expected graduates list for batch 57. If you expect to graduate this term, contact the Registrar.')
+              : t('أنت لست ضمن قائمة المنظمين. للانضمام، تواصل مع المجلس الطلابي.', 'You are not on our organizers list. To join, contact the Student Council.')}</p>
             <p className="text-sm text-ink-400" dir="ltr">{id}</p>
             {grad && (
               <div className="rounded-2xl bg-card p-4 text-start ring-1 ring-black/5">
-                <p className="text-sm font-bold">{t('ليش ممكن ما يطلع اسمك؟', 'Why might your name be missing?')}</p>
+                <p className="text-sm font-bold">{t('لماذا قد لا يظهر اسمك؟', 'Why might your name be missing?')}</p>
                 <ol className="mt-2 list-decimal space-y-1.5 ps-5 text-sm text-ink-600">
                   <li>{t('تأكد من الرقم: كتبت ', 'Check the number: you typed ')}<b dir="ltr">{id}</b></li>
                   <li>{t('حالتك ما تحدّثت للحين: الأسماء تنزل بعد رصد الدرجات النهائية.', 'Your status is not updated yet: names are added after final grades are posted.')}</li>
@@ -144,7 +144,7 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
                 <p className="mt-2 text-xs text-ink-600">{t('لو ما زال ناقص، كلّم عمادة القبول والتسجيل.', 'Still missing? Contact the Registrar.')}</p>
               </div>
             )}
-            <Btn type="button" onClick={() => { setStep('id'); setId(''); }} className="bg-card !text-brand-700 ring-1 ring-black/10 hover:bg-sand-100">{t('جرّب رقم ثاني', 'Try another ID')}</Btn>
+            <Btn type="button" onClick={() => { setStep('id'); setId(''); }} className="bg-card !text-brand-700 ring-1 ring-black/10 hover:bg-sand-100">{t('جرّب رقمًا آخر', 'Try another ID')}</Btn>
           </div>
         )}
 
@@ -155,7 +155,7 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
             <div className="flex flex-wrap gap-2 rounded-2xl bg-card p-3 text-sm ring-1 ring-black/5">
               {known && <span className="rounded-full bg-brand-50 px-3 py-1.5 font-semibold text-brand-700">👤 {known.first} {known.last}</span>}
               <span className="rounded-full bg-brand-50 px-3 py-1.5 font-semibold text-brand-700" dir="ltr">🎓 {id}</span>
-              <button type="button" onClick={() => { setStep('id'); setKnown(null); }} className="min-h-10 px-2 text-xs text-ink-600 underline">{t('مو أنا؟', 'Not me?')}</button>
+              <button type="button" onClick={() => { setStep('id'); setKnown(null); }} className="min-h-10 px-2 text-xs text-ink-600 underline">{t('لست أنا؟', 'Not me?')}</button>
             </div>
             {!known && (
               <div className="grid grid-cols-2 gap-3">
@@ -208,7 +208,7 @@ export default function AuthFlow({ role, lang, teams, demo, onIn }: {
           <form noValidate onSubmit={reset} className="space-y-4">
             <div>
               <h1 className="text-2xl font-bold">{t('نسيت كلمة المرور', 'Forgot password')}</h1>
-              <p className="mt-1 text-ink-600">{t('اكتب رقمك الجامعي والجوال اللي سجلت فيه، واختر كلمة مرور جديدة', 'Enter your ID and the mobile you signed up with, then pick a new password')}</p>
+              <p className="mt-1 text-ink-600">{t('اكتب رقمك الجامعي ورقم الجوال المسجّل، ثم اختر كلمة مرور جديدة', 'Enter your ID and the mobile you signed up with, then pick a new password')}</p>
             </div>
             <Field label={t('الرقم الجامعي', 'Student ID')} inputMode="numeric" maxLength={9} dir="ltr" value={id} onChange={(e) => setId(digits(e.target.value).slice(0, 9))} required />
             <Field label={t('رقم الجوال', 'Mobile')} inputMode="tel" dir="ltr" placeholder="05xxxxxxxx" value={rs.phone} onChange={(e) => setRs({ ...rs, phone: e.target.value })} required />
@@ -258,7 +258,7 @@ function DemoGrads({ lang, grads, notOnList, onPick }: { lang: Lang; grads: Demo
         ))}
       </div>
       <button type="button" onClick={() => onPick(notOnList)} className="mt-2 min-h-9 text-xs font-semibold text-brand-700 underline underline-offset-2">
-        {ar ? 'جرّب رقم مو في القائمة' : 'Try an ID that is not on the list'}
+        {ar ? 'جرّب رقمًا غير مدرج في القائمة' : 'Try an ID that is not on the list'}
       </button>
     </div>
   );
@@ -280,12 +280,12 @@ export function PrivacyNote({ lang }: { lang: Lang }) {
   const ar = lang === 'ar';
   return (
     <details className="mt-3 rounded-2xl bg-card p-3 text-sm text-ink-600 ring-1 ring-black/5">
-      <summary className="cursor-pointer font-bold text-ink-900">{ar ? 'خصوصيتك: وش نحفظ؟' : 'Your privacy: what we keep'}</summary>
+      <summary className="cursor-pointer font-bold text-ink-900">{ar ? 'خصوصيتك: ما البيانات التي نحفظها؟' : 'Your privacy: what we keep'}</summary>
       <ul className="mt-2 list-disc space-y-1 ps-5">
-        <li>{ar ? 'رقمك الجامعي وجوالك، عشان نتأكد إنك من الدفعة ونرجّع لك حسابك لو نسيت كلمة المرور.' : 'Your student ID and mobile, to check you are in the class and to recover your account.'}</li>
-        <li>{ar ? 'كلمة المرور محفوظة مشفّرة، وما أحد يقدر يقرأها حتى المنظمين.' : 'Your password is stored hashed; nobody can read it, not even organizers.'}</li>
-        <li>{ar ? 'صورتك في البطاقة تبقى في جوالك بس، ما ترفع لأي مكان.' : 'Your card photo stays on your phone only; it is never uploaded.'}</li>
-        <li>{ar ? 'ما نبيع بياناتك ولا نشاركها. وفي هذا النموذج كل الأسماء والأرقام وهمية.' : 'We never sell or share your data. In this prototype all names and numbers are fictional.'}</li>
+        <li>{ar ? 'رقمك الجامعي ورقم جوالك، للتحقق من أنك من الدفعة واستعادة حسابك عند نسيان كلمة المرور.' : 'Your student ID and mobile, to check you are in the class and to recover your account.'}</li>
+        <li>{ar ? 'تُحفظ كلمة المرور مشفّرة، ولا يمكن لأحد قراءتها بمن فيهم المنظمون.' : 'Your password is stored hashed; nobody can read it, not even organizers.'}</li>
+        <li>{ar ? 'تبقى صورتك في البطاقة على جهازك فقط، ولا تُرفع إلى أي مكان.' : 'Your card photo stays on your phone only; it is never uploaded.'}</li>
+        <li>{ar ? 'لا نبيع بياناتك ولا نشاركها، وجميع الأسماء والأرقام في هذا النموذج وهمية.' : 'We never sell or share your data. In this prototype all names and numbers are fictional.'}</li>
       </ul>
     </details>
   );

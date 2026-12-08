@@ -47,7 +47,7 @@ export default function PathPreview({ stations, lang, onClose }: { stations: JSt
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-gold-400">{L('قبل ما تبدأ', 'Before you start')}</p>
           <h2 id="pp-title" className="text-2xl font-bold leading-tight">{L(`طريقك للتخرج: ${num(stations.length, lang)} خطوة`, `Your road to graduation: ${stations.length} steps`)}</h2>
-          <p className="mt-1 text-base text-white/80">{L('هذي الأماكن والأشياء اللي بتمر عليها لين توقف على المنصة.', 'These are the places and tasks you pass through until you stand on the stage.')}</p>
+          <p className="mt-1 text-base text-white/80">{L('هذه الأماكن والمهام التي تمر بها حتى تقف أمام المنصة.', 'These are the places and tasks you pass through until you stand on the stage.')}</p>
         </div>
         <button autoFocus onClick={onClose} className="min-h-11 shrink-0 rounded-full px-4 text-sm font-bold ring-1 ring-white/30">{L('تخطَّ', 'Skip')}</button>
       </div>
@@ -82,7 +82,7 @@ export default function PathPreview({ stations, lang, onClose }: { stations: JSt
         </motion.li>
       </ol>
       <div className="mx-auto w-full max-w-md px-5 pb-6 pt-2">
-        <button onClick={onClose} className="min-h-13 w-full rounded-2xl bg-gold-500 py-3 text-lg font-bold text-brand-900">{L('يلا نبدأ أول خطوة', "Let's start the first step")}</button>
+        <button onClick={onClose} className="min-h-13 w-full rounded-2xl bg-gold-500 py-3 text-lg font-bold text-brand-900">{L('ابدأ الخطوة الأولى', "Let's start the first step")}</button>
       </div>
     </motion.div>
   );

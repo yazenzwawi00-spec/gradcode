@@ -103,6 +103,7 @@ export default function GuidedJourney(p: {
   const [sheet, setSheet] = useState<number | null>(null);
   const [wasDone, setWasDone] = useState(false); // opened an already-finished step (review mode)
   const [closure, setClosure] = useState(false);
+  const [moreOpen, setMoreOpen] = useState<string | null>(null);
   const [travelSeen, setTravelSeen] = useState(false);
   useEffect(() => { try { setTravelSeen(!!localStorage.getItem('gc-travel')); } catch { /* blocked */ } }, []);
   const [dir, setDir] = useState(1); // which way the step sheet slides when moving between steps
@@ -122,6 +123,7 @@ export default function GuidedJourney(p: {
   const [scrolled, setScrolled] = useState(false); // the "continue" bar appears once the top cards are out of view
   useEffect(() => { const f = () => setScrolled(window.scrollY > 640); f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f); }, []);
   const [inbox, setInbox] = useState(false);
+  const [msgAll, setMsgAll] = useState(false);
   const [read, setRead] = useState<string[]>([]);
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -171,7 +173,7 @@ export default function GuidedJourney(p: {
 
   const openNode = (i: number, force = false) => {
     const s = state(i);
-    if (s === 'locked' && !force) { sfx.nope(); say(L(`خلّص «${label(stations[cur])}» أول، بعدها تنفتح هذي`, `Finish “${label(stations[cur])}” first; this opens after`)); return; }
+    if (s === 'locked' && !force) { sfx.nope(); say(L(`أكمل «${label(stations[cur])}» أولًا لتُفتح هذه الخطوة`, `Finish “${label(stations[cur])}” first; this opens after`)); return; }
     let first = false; try { first = !sessionStorage.getItem('gc-fanfare'); sessionStorage.setItem('gc-fanfare', '1'); } catch { /* blocked */ }
     (first ? sfx.fanfare : sfx.open)();
     setClosure(false); setWasDone(s === 'done'); setSheet(i);
@@ -268,7 +270,7 @@ export default function GuidedJourney(p: {
   };
   const ago = (iso: string) => {
     const m = Math.max(0, Math.round((now.getTime() - Date.parse(iso)) / 60_000));
-    if (m < 1) return L('الحين', 'now');
+    if (m < 1) return L('الآن', 'now');
     if (m < 60) return L(`قبل ${num(m, lang)} دقيقة`, `${m} min ago`);
     const h = Math.round(m / 60); if (h < 24) return L(`قبل ${num(h, lang)} ساعة`, `${h} h ago`);
     const d = Math.round(h / 24); return L(d === 1 ? 'أمس' : d === 2 ? 'قبل يومين' : `قبل ${num(d, lang)} ${d <= 10 ? 'أيام' : 'يوم'}`, `${d} d ago`);
@@ -289,12 +291,12 @@ export default function GuidedJourney(p: {
             <h1 className="truncate text-[15px] font-bold leading-tight">{L(`أهلًا ${grad.name.split(' ')[0]}`, `Hi ${nameIn(grad.name, lang).split(' ')[0]}`)}</h1>
           </div>
           <button onClick={openInbox} aria-label={L(`الرسائل${unread ? `، ${unread} جديدة` : ''}`, `Messages${unread ? `, ${unread} new` : ''}`)} title={L('الرسائل', 'Messages')}
-            className={`relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-bold shadow-sm ring-1 ${unread ? 'bg-brand-700 text-white ring-brand-700' : 'bg-card text-brand-700 ring-black/5'}`}>
-            <Mail className="size-4" /><span className="max-[300px]:sr-only">{L('الرسائل', 'Messages')}</span>
+            className={`relative grid size-10 shrink-0 place-items-center rounded-full text-xs font-bold shadow-sm ring-1 ${unread ? 'bg-brand-700 text-white ring-brand-700' : 'bg-card text-brand-700 ring-black/5'}`}>
+            <Mail className="size-4" />
             {unread > 0 && <span className="absolute -end-1 -top-1 grid min-w-5 place-items-center rounded-full bg-[#c43c3c] px-1 text-xs font-bold leading-5 text-white">{num(unread, lang)}</span>}
           </button>
-          <button onClick={() => setHelp(true)} aria-label={L('مساعدة', 'Help')} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-card px-3 text-xs font-bold text-brand-700 shadow-sm ring-1 ring-black/5">
-            <LifeBuoy className="size-4" /><span className="max-[340px]:sr-only">{L('مساعدة', 'Help')}</span>
+          <button onClick={() => setHelp(true)} aria-label={L('المساعدة', 'Help')} title={L('المساعدة', 'Help')} className="grid size-10 shrink-0 place-items-center rounded-full bg-card text-brand-700 shadow-sm ring-1 ring-black/5">
+            <LifeBuoy className="size-4" />
           </button>
           <LangButton lang={lang} setLang={p.setLang} />
         </div>
@@ -302,7 +304,7 @@ export default function GuidedJourney(p: {
       </header>
 
       {/* ---- The step map ---- */}
-      <main className="mx-auto w-full max-w-lg flex-1 overflow-x-clip px-3 pb-32 pt-4">
+      <main className="mx-auto w-full max-w-lg flex-1 overflow-x-clip px-3 pb-40 pt-4">
         {/* The graduation march: a road of milestones from the start to the stage.
             Green road = done, grey = still ahead. The cap sits on your step and is tossed to the next one. */}
         {tab === 'home' && <>
@@ -323,9 +325,11 @@ export default function GuidedJourney(p: {
         {cur !== -1 && !isCeremonyDay(now, ceremony) && next && <div className="mb-4"><TodayCard s={next} open={stationState(next, now) !== 'upcoming'} now={now} lang={lang} onStart={() => openNode(cur)} onRemind={remindAll} onShare={shareFamily} /></div>}
         </>}
         {tab === 'path' && <>
-        <h2 className="text-xl font-extrabold">{L('مسار التخرج', 'Graduation path')}</h2>
-        <p className="mt-1 text-sm text-ink-600">{L(`${num(n, lang)} خطوات من تأكيد حضورك لين ما تطلع من الحفل. اضغط الخطوة الذهبية وتشوف وش تسوي.`, `${n} steps from confirming you’ll attend to leaving the ceremony. Tap the gold step to see what to do.`)}</p>
-        <button onClick={() => setPathIntro(true)} className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-brand-50 px-4 text-sm font-bold text-brand-700 ring-1 ring-brand-100"><Route className="size-4" aria-hidden />{L('شوف طريقك كامل', 'See your whole road')}</button>
+        <div className="flex items-center gap-2">
+          <h2 className="flex-1 text-xl font-extrabold">{L('مسار التخرج', 'Graduation path')} <span className="text-base font-bold text-ink-600">· {L(`${num(n, lang)} خطوة`, `${n} steps`)}</span></h2>
+          <button onClick={() => setPathIntro(true)} aria-label={L('عرض المسار كاملًا', 'See the whole path')} title={L('المسار كاملًا', 'Whole path')} className="grid size-11 place-items-center rounded-full bg-brand-50 text-brand-700 ring-1 ring-brand-100"><Route className="size-5" aria-hidden /></button>
+          <OfflinePack lang={lang} />
+        </div>
         {/* Achievement stamps: one per step, stamped when you finish it. */}
         <section aria-label={L('أختامك', 'Your stamps')} className="mt-3 rounded-2xl bg-card p-3 shadow-sm ring-1 ring-black/5">
           <div className="flex items-center justify-between gap-2">
@@ -347,7 +351,6 @@ export default function GuidedJourney(p: {
             })}
           </ol>
         </section>
-        <OfflinePack lang={lang} />
         <div className="h-6" />
         <ol className="relative">
           <li className="grid grid-cols-[44px_1fr] items-end">
@@ -375,7 +378,7 @@ export default function GuidedJourney(p: {
                 const done = st === 'done';
                 const card = (
                   <button ref={(el) => { nodeRefs.current[i] = el; }} onClick={() => openNode(i)} aria-disabled={st === 'locked'}
-                    aria-label={`${num(i + 1, lang)}. ${label(s)} · ${done ? L('خلصتها', 'done') : st === 'open' ? L('مفتوحة الحين', 'open now') : st === 'waiting' ? opensLabel(s, now, lang) : L('مقفلة', 'locked')}`}
+                    aria-label={`${num(i + 1, lang)}. ${label(s)} · ${done ? L('مكتملة', 'done') : st === 'open' ? L('متاحة الآن', 'open now') : st === 'waiting' ? opensLabel(s, now, lang) : L('مقفلة', 'locked')}`}
                     className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-start shadow-sm ring-1 transition hover:-translate-y-0.5 ${
                       st === 'open' ? 'bg-card ring-2 ring-gold-500 shadow-md'
                       : st === 'waiting' ? 'bg-card ring-gold-500/60'
@@ -387,8 +390,8 @@ export default function GuidedJourney(p: {
                       <span className={`block text-base leading-snug ${st === 'locked' ? 'font-semibold' : 'font-bold'}`}>{label(s)}</span>
                     </span>
                     <span className="shrink-0 text-xs font-bold">
-                      {done ? <span className="text-emerald-800">✓ {L('خلصتها', 'Done')}</span>
-                        : st === 'open' ? <span className="inline-block rounded-full bg-brand-700 px-2.5 py-1 text-white">{readTicks(s.id).length ? L('كمّل', 'Continue') : L('ابدأ', 'Start')} {ar ? '←' : '→'}</span>
+                      {done ? <span className="text-emerald-800">✓ {L('مكتملة', 'Done')}</span>
+                        : st === 'open' ? <span className="inline-block rounded-full bg-brand-700 px-2.5 py-1 text-white">{readTicks(s.id).length ? L('متابعة', 'Continue') : L('ابدأ', 'Start')} {ar ? '←' : '→'}</span>
                         : st === 'waiting' ? <span className="text-ink-600">{opensLabel(s, now, lang)}</span>
                         : null}
                     </span>
@@ -433,23 +436,33 @@ export default function GuidedJourney(p: {
         <div className="mt-8"><DatePreview lang={lang} value={p.preview} onChange={p.setPreview} now={now} ceremony={ceremony}
           jumps={stations.map((st, i) => ({ label: `${num(i + 1, lang)}. ${label(st)}`, at: st.opens_at }))} /></div>
         </>}
-        {tab === 'ticket' && <MyTicket grad={grad} lang={lang} onTickets={() => setService('exchange')} onSeats={() => setSeats(true)} onParking={() => setService('parking')} />}
+        {tab === 'ticket' && <MyTicket grad={grad} lang={lang} now={now} onTickets={() => setService('exchange')} onSeats={() => setSeats(true)} onParking={() => setService('parking')} onStore={() => setStore('ticket')} />}
         {tab === 'more' && <section aria-labelledby="more-h">
           <h2 id="more-h" className="text-xl font-extrabold">{L('المزيد', 'More')}</h2>
           <ul className="mt-3 divide-y divide-black/5 overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-black/5">
             {([
               [Newspaper, L('الأخبار', 'News'), L('آخر أخبار الحفل وروابط الجامعة', 'Ceremony news and university links'), () => goTab('news')],
-              [Ticket, L('خدمات يوم الحفل', 'Ceremony-day services'), L('تذاكر، كراسي، أكل لكرسيك، طلب خاص', 'Tickets, seats, food to seat, requests'), () => goTab('services')],
+              [Ticket, L('خدمات يوم الحفل', 'Ceremony-day services'), L('التذاكر، والمقاعد، والطعام، والطلبات الخاصة', 'Tickets, seats, food to seat, requests'), () => goTab('services')],
               [MapPin, L('المرافق القريبة', 'Nearby facilities'), L('ماء، حمامات، تصوير، صلاة', 'Water, restrooms, photos, prayer'), () => goTab('nearby')],
               [ShoppingBag, L('المتجر', 'Store'), L('اطلب مسبقًا واستلم يوم الحفل', 'Pre-order and pick up on the day'), () => setStore('')],
               [Radio, L('البث', 'Live stream'), L('يشتغل يوم الحفل الساعة ٨ م', 'Starts on the day at 8 PM'), () => setService('stream')],
               [BarChart3, L('الدفعة بالأرقام', 'The class in numbers'), L('كم خريج، وكم كلية', 'How many graduates and colleges'), () => goTab('stats')],
             ] as [typeof Ticket, string, string, () => void][]).map(([Icon, name, sub, go]) => (
-              <li key={name}><button onClick={() => { sfx.tick(); go(); }} className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2.5 text-start hover:bg-sand-100">
-                <span className="octa grid size-10 shrink-0 place-items-center bg-brand-50"><Icon className="size-5 text-brand-700" aria-hidden strokeWidth={1.8} /></span>
-                <span className="min-w-0 flex-1"><span className="block text-base font-bold">{name}</span><span className="block text-xs text-ink-600">{sub}</span></span>
-                {ar ? <ChevronLeft className="size-4 text-ink-400" aria-hidden /> : <ChevronRight className="size-4 text-ink-400" aria-hidden />}
-              </button></li>
+              <li key={name}>
+                <button onClick={() => { sfx.tick(); setMoreOpen(moreOpen === name ? null : name); }} aria-expanded={moreOpen === name} className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2.5 text-start hover:bg-sand-100">
+                  <span className="octa grid size-10 shrink-0 place-items-center bg-brand-50"><Icon className="size-5 text-brand-700" aria-hidden strokeWidth={1.8} /></span>
+                  <span className="min-w-0 flex-1 text-base font-bold">{name}</span>
+                  <ChevronDown className={`size-4 text-ink-400 transition-transform ${moreOpen === name ? 'rotate-180' : ''}`} aria-hidden />
+                </button>
+                <AnimatePresence initial={false}>{moreOpen === name && (
+                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                    <div className="flex items-center gap-3 px-3.5 pb-3 ps-[66px]">
+                      <p className="min-w-0 flex-1 text-sm text-ink-600">{sub}</p>
+                      <button onClick={() => { sfx.tick(); go(); }} className="min-h-10 shrink-0 rounded-xl bg-brand-700 px-4 text-sm font-bold text-white">{L('فتح', 'Open')}</button>
+                    </div>
+                  </motion.div>
+                )}</AnimatePresence>
+              </li>
             ))}
           </ul>
           <h3 className="mt-5 text-sm font-bold text-ink-600">{L('الإعدادات', 'Settings')}</h3>
@@ -469,15 +482,14 @@ export default function GuidedJourney(p: {
         {MORE_TABS.includes(tab) && tab !== 'more' && <button onClick={() => goTab('more')} className="-mt-1 mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-brand-700">{ar ? <ChevronRight className="size-4" aria-hidden /> : <ChevronLeft className="size-4" aria-hidden />}{L('المزيد', 'More')}</button>}
         {tab === 'services' && <section id="services" aria-labelledby="svc-h">
           <h2 id="svc-h" className="text-lg font-extrabold">{L('خدمات يوم الحفل', 'Ceremony-day services')}</h2>
-          <p className="text-xs text-ink-600">{L('اختيارية، تسهّل عليك وعلى أهلك اليوم.', 'Optional, to make the day easier for you and your family.')}</p>
           <div className="mt-3 grid grid-cols-3 gap-2.5">
             {([
               [Ticket, L('تذاكري', 'My tickets'), () => setService('exchange')],
-              [Armchair, L('كراسي أهلي', 'Family seats'), () => setSeats(true)],
+              [Armchair, L('مقاعد الضيوف', 'Family seats'), () => setSeats(true)],
               [ShoppingBag, L('المتجر', 'Store'), () => setStore('')],
-              [UtensilsCrossed, L('أكل لكرسيك', 'Food to seat'), () => setStore('food:')],
+              [UtensilsCrossed, L('طلب الطعام إلى المقعد', 'Food to seat'), () => setStore('food:')],
               [Radio, L('البث المباشر', 'Live stream'), () => setService('stream')],
-              [Car, L('وين وقفت؟', 'My parking'), () => setService('parking')],
+              [Car, L('أين أوقفت سيارتي؟', 'My parking'), () => setService('parking')],
               [PenLine, L('طلب خاص', 'Special request'), () => setService('request')],
             ] as [typeof Ticket, string, () => void][]).map(([Icon, name, go]) => (
               <button key={name} onClick={() => { sfx.tick(); go(); }} className="flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-2xl bg-card p-2 text-center shadow-sm ring-1 ring-black/5 transition hover:ring-brand-600 active:scale-[.98]">
@@ -499,7 +511,7 @@ export default function GuidedJourney(p: {
           <Route className="size-5 shrink-0" aria-hidden />
           <span className="min-w-0 leading-tight">
             <span className="block truncate text-sm font-extrabold">{L(`الخطوة ${num(cur + 1, lang)}: ${label(next)}`, `Step ${cur + 1}: ${label(next)}`)}</span>
-            <span className={`block truncate text-xs ${nextState === 'open' ? 'text-white/85' : 'text-ink-600'}`}>{nextState === 'open' ? L('مفتوحة الحين، اضغط وكمّل', 'Open now, tap to continue') : opensLabel(next, now, lang)}</span>
+            <span className={`block truncate text-xs ${nextState === 'open' ? 'text-white/85' : 'text-ink-600'}`}>{nextState === 'open' ? L('متاحة الآن، اضغط للمتابعة', 'Open now, tap to continue') : opensLabel(next, now, lang)}</span>
           </span>
           {ar ? <ChevronLeft className="size-5 shrink-0" aria-hidden /> : <ChevronRight className="size-5 shrink-0" aria-hidden />}
         </button>
@@ -509,7 +521,7 @@ export default function GuidedJourney(p: {
       <nav aria-label={L('أقسام الموقع', 'Site sections')} className="fixed inset-x-0 bottom-0 z-30 border-t border-black/10 bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <ul className="mx-auto grid max-w-lg grid-cols-4">
           {([
-            ['home', Home, L('الرئيسية', 'Home')], ['path', Route, L('مساري', 'My path')], ['ticket', Ticket, L('تذكرتي', 'My ticket')], ['more', Menu, L('المزيد', 'More')],
+            ['home', Home, L('الرئيسية', 'Home')], ['path', Route, L('مساري', 'My path')], ['ticket', Ticket, L('تذاكري', 'My tickets')], ['more', Menu, L('المزيد', 'More')],
           ] as [Tab, typeof Home, string][]).map(([id, Icon, name]) => {
             const on = id === 'more' ? MORE_TABS.includes(tab) : tab === id;
             return (
@@ -535,8 +547,8 @@ export default function GuidedJourney(p: {
           <StepSheet key="step" stations={stations} states={stations.map((_, j) => state(j))} onGo={(j) => { if (j < 0 || j >= n) return; setDir(j > sheet ? 1 : -1); openNode(j); }} dir={dir} s={stations[sheet]} i={sheet} n={n} grad={grad} lang={lang} now={now} st={state(sheet)} wasDone={wasDone} closure={closure}
             next={stations.slice(sheet + 1).find((x) => !finished(x)) ?? null} reduce={!!reduce}
             onClose={closeSheet} onDone={() => { sfx.done(); try { navigator.vibrate?.(20); } catch { /* not supported */ } setClosure(true); }} onDetails={() => p.onDetails(stations[sheet].id)} onMap={() => setMapOpen(true)} onInbox={() => { closeSheet(); openInbox(); }}
-            onFinish={(undo) => { const s = stations[sheet]; closeSheet(); say(L(`خلصت «${label(s)}» ✓`, `“${label(s)}” done ✓`), undo); }}
-            onUndone={() => say(L('رجّعناها غير منجزة', 'Marked as not done'))} />
+            onFinish={(undo) => { const s = stations[sheet]; closeSheet(); say(L(`أكملت «${label(s)}» ✓`, `“${label(s)}” done ✓`), undo); }}
+            onUndone={() => say(L('أُعيدت إلى غير مكتملة', 'Marked as not done'))} />
         )}
       </AnimatePresence>
 
@@ -546,7 +558,7 @@ export default function GuidedJourney(p: {
           <Sheet onClose={() => setHelp(false)} title={L('تحتاج مساعدة؟', 'Need help?')} lang={lang} reduce={!!reduce}>
             <Faq lang={lang} extra={p.live?.content?.faq} />
             <h3 className="font-extrabold">{L('تكلّم مع أحد', 'Talk to someone')}</h3>
-            <p className="text-sm text-ink-600">{L('هنا تلاقي مين تكلّم، ووين تجيك إيميلات التخرج.', 'Who to contact, and where graduation emails arrive.')}</p>
+            <p className="text-sm text-ink-600">{L('هنا تجد جهات التواصل، ومكان وصول رسائل التخرج.', 'Who to contact, and where graduation emails arrive.')}</p>
             <ul className="mt-3 space-y-2">
               {p.contacts.contacts.map((c) => {
                 const body = (
@@ -556,7 +568,7 @@ export default function GuidedJourney(p: {
                       <span className="flex items-center gap-1.5 font-bold">{tx(c.name, lang)}{c.url ? <ExternalLink className="size-3.5 text-ink-400" /> : <Mail className="size-3.5 text-ink-400" />}</span>
                       <span className="mt-0.5 block text-sm text-ink-600">{tx(c.for, lang)}</span>
                       {(c.email || c.phone) && <span dir="ltr" className="mt-0.5 block select-all text-start text-xs font-semibold text-brand-700">{c.email ?? c.phone}</span>}
-                      {c.sample && <span className="mt-1 inline-block rounded-full bg-gold-100 px-2 py-0.5 text-xs font-bold text-ink-900">{L('عنوان تجريبي، اللجنة تحدده', 'Sample address, set by the committee')}</span>}
+                      {c.sample && <span className="mt-1 inline-block rounded-full bg-gold-100 px-2 py-0.5 text-xs font-bold text-ink-900">{L('عنوان تجريبي تحدده اللجنة', 'Sample address, set by the committee')}</span>}
                     </span>
                   </>
                 );
@@ -584,9 +596,9 @@ export default function GuidedJourney(p: {
             <div className="mt-3 rounded-2xl bg-card p-4 text-sm shadow-sm ring-1 ring-black/5">
               <p className="font-bold">{L('كيف أستخدم القائمة؟', 'How does the checklist work?')}</p>
               <ul className="mt-1.5 space-y-1 text-ink-600">
-                <li>🟡 {L('الدائرة الصفراء: خطوتك الحين. اضغطها وابدأ.', 'Yellow circle: your step now. Tap it to start.')}</li>
-                <li>✅ {L('الخضراء: خلصتها.', 'Green: done.')}</li>
-                <li>🔒 {L('الرمادية: تنفتح لما تخلص اللي قبلها.', 'Grey: opens when you finish the one before.')}</li>
+                <li>🟡 {L('الدائرة الصفراء: خطوتك الحالية، اضغطها للبدء.', 'Yellow circle: your step now. Tap it to start.')}</li>
+                <li>✅ {L('الخضراء: مكتملة.', 'Green: done.')}</li>
+                <li>🔒 {L('الرمادية: تُفتح بعد إكمال ما قبلها.', 'Grey: opens when you finish the one before.')}</li>
               </ul>
             </div>
             <div className="mt-3 flex items-center justify-between rounded-2xl bg-card p-3 text-sm shadow-sm ring-1 ring-black/5 sm:hidden"><span className="font-semibold">{L('الوضع الليلي / النهاري', 'Dark / light mode')}</span><ThemeButton lang={lang} /></div>
@@ -608,8 +620,8 @@ export default function GuidedJourney(p: {
               <button autoFocus onClick={() => setInbox(false)} aria-label={L('إغلاق', 'Close')} className="grid size-10 place-items-center rounded-full hover:bg-card"><X className="size-5" /></button>
             </div>
             <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] [-webkit-overflow-scrolling:touch]">
-              {msgs.length === 0 && <p className="p-6 text-center text-sm text-ink-600">{L('ما فيه رسائل للحين. لما الجامعة ترسل شي، بيطلع هنا.', 'No messages yet. When the university sends something, it shows here.')}</p>}
-              {msgs.map((m) => {
+              {msgs.length === 0 && <p className="p-6 text-center text-sm text-ink-600">{L('لا توجد رسائل حتى الآن، وستظهر هنا رسائل الجامعة فور إرسالها.', 'No messages yet. When the university sends something, it shows here.')}</p>}
+              {(msgAll ? msgs : msgs.slice(0, 1)).map((m) => {
                 const si = m.station ? stations.findIndex((x) => x.id === m.station) : -1;
                 const tone = m.level === 'urgent' ? 'ring-red-500/40' : m.level === 'warn' ? 'ring-amber-500/50' : 'ring-black/5';
                 return (
@@ -624,6 +636,15 @@ export default function GuidedJourney(p: {
                   </article>
                 );
               })}
+              {/* Older messages stay stacked behind the newest one, like phone notifications. */}
+              {!msgAll && msgs.length > 1 && (
+                <button onClick={() => setMsgAll(true)} className="relative block w-full pt-1 text-center" aria-label={L(`عرض جميع الرسائل (${num(msgs.length, lang)})`, `Show all ${msgs.length} messages`)}>
+                  <span aria-hidden className="absolute inset-x-3 -top-3 h-4 rounded-b-2xl bg-card/80 shadow-sm ring-1 ring-black/5" />
+                  {msgs.length > 2 && <span aria-hidden className="absolute inset-x-6 -top-1 h-4 rounded-b-2xl bg-card/60 shadow-sm ring-1 ring-black/5" />}
+                  <span className="mt-3 inline-flex min-h-10 items-center rounded-full bg-card px-4 text-sm font-bold text-brand-700 ring-1 ring-black/5">{L(`عرض الكل (${num(msgs.length, lang)})`, `Show all (${msgs.length})`)}</span>
+                </button>
+              )}
+              {msgAll && msgs.length > 1 && <button onClick={() => setMsgAll(false)} className="mx-auto block min-h-10 rounded-full px-4 text-sm font-bold text-ink-600">{L('طي الرسائل', 'Collapse')}</button>}
             </div>
           </motion.aside>
         </>)}
@@ -635,7 +656,7 @@ export default function GuidedJourney(p: {
       <AnimatePresence>
         {nearby && (
           <Sheet title={L('قريب منك يوم الحفل', 'Near you on the day')} onClose={() => setNearby(null)} lang={lang} reduce={!!reduce}
-            top={<p className="text-xs font-semibold text-ink-600">{L('خدمات اختيارية، مو خطوات', 'Optional services, not steps')}</p>}>
+            top={<p className="text-xs font-semibold text-ink-600">{L('خدمات اختيارية، ليست من الخطوات', 'Optional services, not steps')}</p>}>
             <NearbyPanel doc={p.services} places={p.places} stadium={p.stadium} live={p.live ?? EMPTY_LIVE} lang={lang} start={nearby} />
           </Sheet>
         )}
@@ -659,8 +680,8 @@ export default function GuidedJourney(p: {
 
       {confetti && <Confetti reduce={!!reduce} />}
       <AnimatePresence>{pathIntro && <PathPreview stations={stations} lang={lang} onClose={() => setPathIntro(false)} />}</AnimatePresence>
-      <AnimatePresence>{seats && <SeatPicker count={Math.min(6, seatCount())} lang={lang} grad={grad} onClose={() => setSeats(false)} onBooked={(b) => { setSeats(false); setService(null); window.dispatchEvent(new Event('gc-seats')); say(L(`تم! مربع ${b.section} صف ${b.row}`, `Booked! Block ${b.section} row ${b.row}`)); }} />}</AnimatePresence>
-      <AnimatePresence>{store !== false && <Store grad={grad} lang={lang} cat={store.startsWith('food:') ? 'food' : 'shop'} focus={store.replace('food:', '') || undefined} onClose={() => setStore(false)} />}</AnimatePresence>
+      <AnimatePresence>{seats && <SeatPicker now={now} count={Math.min(6, seatCount())} lang={lang} grad={grad} onClose={() => setSeats(false)} onBooked={(b) => { setSeats(false); setService(null); window.dispatchEvent(new Event('gc-seats')); say(L(`تم! مربع ${b.section} صف ${b.row}`, `Booked! Block ${b.section} row ${b.row}`)); }} />}</AnimatePresence>
+      <AnimatePresence>{store !== false && <Store now={now} grad={grad} lang={lang} cat={store.startsWith('food:') ? 'food' : 'shop'} focus={store.replace('food:', '') || undefined} onClose={() => setStore(false)} />}</AnimatePresence>
       <AnimatePresence>{service && <Service id={service} grad={grad} lang={lang} now={now} ceremony={ceremony} onClose={() => setService(null)} />}</AnimatePresence>
       <AnimatePresence>{toss && <CapToss grad={grad} lang={lang} onClose={() => setToss(false)} onCard={() => { setToss(false); setCard(true); }} />}</AnimatePresence>
       <AnimatePresence>{years && <YearsIntro grad={grad} lang={lang} onDone={endYears} />}</AnimatePresence>
@@ -716,7 +737,7 @@ function StepSheet(props: StepProps) {
         return (
           <li key={x.id} className="shrink-0">
             <button onClick={() => j !== i && onGo(j)} aria-current={here ? 'step' : undefined}
-              aria-label={`${L('الخطوة', 'Step')} ${num(j + 1, lang)}: ${tx(x.label ?? x.title, lang)} · ${stt === 'done' ? L('خلصتها', 'done') : stt === 'open' ? L('مفتوحة', 'open') : L('مقفلة', 'locked')}`}
+              aria-label={`${L('الخطوة', 'Step')} ${num(j + 1, lang)}: ${tx(x.label ?? x.title, lang)} · ${stt === 'done' ? L('مكتملة', 'done') : stt === 'open' ? L('مفتوحة', 'open') : L('مقفلة', 'locked')}`}
               className={`grid size-[26px] place-items-center rounded-full text-xs font-extrabold transition ${here ? 'ring-2 ring-brand-700 ring-offset-2 ring-offset-sand-50' : ''} ${
                 stt === 'done' ? 'bg-brand-600 text-white' : stt === 'open' ? 'bg-gold-500 text-brand-900' : 'bg-ink-400/20 text-ink-600'}`}>
               {stt === 'done' ? <Check className="size-3.5" strokeWidth={3} aria-hidden /> : num(j + 1, lang)}
@@ -773,11 +794,11 @@ function StepBody({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduce
         <div className="py-4 text-center">
           <motion.div initial={reduce ? false : { scale: 0.3, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 12 }}
             className="mx-auto grid size-24 place-items-center rounded-full bg-brand-600 text-white shadow-lg"><Check className="size-12" strokeWidth={3} /></motion.div>
-          <p className="mt-4 text-2xl font-extrabold">{L('ممتاز! خلصت هذي الخطوة', 'Well done! Step complete')}</p>
+          <p className="mt-4 text-2xl font-extrabold">{L('أحسنت! أكملت هذه الخطوة', 'Well done! Step complete')}</p>
           {s.ask?.yes && <p className="mt-2 text-base leading-relaxed text-ink-600">{tx(s.ask.yes, lang)}</p>}
           {next && (
             <p className="mx-auto mt-4 inline-flex items-center gap-2 rounded-2xl bg-card px-4 py-2.5 text-sm shadow-sm ring-1 ring-black/5">
-              <span aria-hidden>{next.icon}</span>{L('الجاية:', 'Next:')} <b>{tx(next.label ?? next.title, lang)}</b>
+              <span aria-hidden>{next.icon}</span>{L('التالية:', 'Next:')} <b>{tx(next.label ?? next.title, lang)}</b>
               {stationState(next, now) === 'upcoming' && <span className="text-ink-600">· {opensLabel(next, now, lang)}</span>}
             </p>
           )}
@@ -819,10 +840,10 @@ function StepBody({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduce
         <dl className="mt-4 divide-y divide-black/5 rounded-2xl bg-card ring-1 ring-black/5">
           {kf.when && <div className="flex items-baseline gap-3 px-4 py-3"><dt className="w-14 shrink-0 text-sm text-ink-600">{L('متى', 'When')}</dt><dd className="min-w-0 flex-1 text-base font-semibold">{kf.when}</dd></div>}
           {kf.where && (wherePlace
-            ? <div><dt className="sr-only">{L('وين', 'Where')}</dt><dd><button onClick={() => setPopup({ kind: 'place', title: L('المكان على الخريطة', 'On the map'), place: wherePlace, name: kf.where })} className="flex min-h-12 w-full items-baseline gap-3 px-4 py-3 text-start">
-                <span aria-hidden className="w-14 shrink-0 text-sm text-ink-600">{L('وين', 'Where')}</span><span className="min-w-0 flex-1 text-base font-semibold text-brand-700 underline decoration-brand-700/30 underline-offset-4">{kf.where}</span>{ar ? <ChevronLeft className="size-4 shrink-0 self-center text-ink-400" aria-hidden /> : <ChevronRight className="size-4 shrink-0 self-center text-ink-400" aria-hidden />}</button></dd></div>
-            : <div className="flex items-baseline gap-3 px-4 py-3"><dt className="w-14 shrink-0 text-sm text-ink-600">{L('وين', 'Where')}</dt><dd className="min-w-0 flex-1 text-base font-semibold">{kf.where}</dd></div>)}
-          {kf.bring && <div className="flex items-baseline gap-3 px-4 py-3"><dt className="w-14 shrink-0 text-sm text-ink-600">{L('جيب', 'Bring')}</dt><dd className="min-w-0 flex-1 text-base">{kf.bring}</dd></div>}
+            ? <div><dt className="sr-only">{L('المكان', 'Where')}</dt><dd><button onClick={() => setPopup({ kind: 'place', title: L('المكان على الخريطة', 'On the map'), place: wherePlace, name: kf.where })} className="flex min-h-12 w-full items-baseline gap-3 px-4 py-3 text-start">
+                <span aria-hidden className="w-14 shrink-0 text-sm text-ink-600">{L('المكان', 'Where')}</span><span className="min-w-0 flex-1 text-base font-semibold text-brand-700 underline decoration-brand-700/30 underline-offset-4">{kf.where}</span>{ar ? <ChevronLeft className="size-4 shrink-0 self-center text-ink-400" aria-hidden /> : <ChevronRight className="size-4 shrink-0 self-center text-ink-400" aria-hidden />}</button></dd></div>
+            : <div className="flex items-baseline gap-3 px-4 py-3"><dt className="w-14 shrink-0 text-sm text-ink-600">{L('المكان', 'Where')}</dt><dd className="min-w-0 flex-1 text-base font-semibold">{kf.where}</dd></div>)}
+          {kf.bring && <div className="flex items-baseline gap-3 px-4 py-3"><dt className="w-14 shrink-0 text-sm text-ink-600">{L('أحضر', 'Bring')}</dt><dd className="min-w-0 flex-1 text-base">{kf.bring}</dd></div>}
         </dl>
       )}
 
@@ -834,7 +855,7 @@ function StepBody({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduce
           return (
             <li key={k} className="px-3 py-2.5">
               <div className="flex items-center gap-3">
-                <motion.button onClick={() => toggle(k)} aria-pressed={on} aria-label={on ? L('علّمتها، اضغط لإلغاء العلامة', 'Ticked, tap to untick') : L('علّم عليها لما تخلص', 'Tick when done')}
+                <motion.button onClick={() => toggle(k)} aria-pressed={on} aria-label={on ? L('محددة، اضغط لإلغاء التحديد', 'Ticked, tap to untick') : L('حدّدها عند الإنجاز', 'Tick when done')}
                   animate={on && !reduce ? { scale: [1, 1.2, 1] } : {}} className="grid size-11 shrink-0 place-items-center">
                   <span className={`grid size-7 place-items-center rounded-lg border-2 ${on ? 'border-brand-700 bg-brand-700 text-white' : 'border-ink-400/70 bg-card'}`}>{on && <Check className="size-4" strokeWidth={3} />}</span>
                 </motion.button>
@@ -863,6 +884,13 @@ function StepBody({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduce
           );
         })}
       </ol>
+      {s.id === 'invitations' && (
+        <button onClick={() => window.dispatchEvent(new CustomEvent('gc-open-store', { detail: 'ticket' }))} className="mt-3 flex min-h-12 w-full items-center gap-3 rounded-2xl bg-gold-100 px-4 py-2.5 text-start ring-1 ring-gold-500/40">
+          <span className="text-xl" aria-hidden>🎟️</span>
+          <span className="min-w-0 flex-1 text-sm font-semibold">{L('هل تحتاج إلى تذاكر إضافية؟ يمكنك شراؤها من المتجر (بحد أقصى تذكرتين).', 'Need more tickets? Buy them in the store (up to 2).')}</span>
+          {ar ? <ChevronLeft className="size-4 shrink-0" aria-hidden /> : <ChevronRight className="size-4 shrink-0" aria-hidden />}
+        </button>
+      )}
       {s.happens && <p className="mt-3 px-1 text-sm leading-relaxed text-ink-400">{L('بعدها: ', 'Then: ')}{tx(s.happens, lang)}</p>}
       <StepPopup p={popup} grad={grad} lang={lang} onClose={() => setPopup(null)} />
 
@@ -870,11 +898,11 @@ function StepBody({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduce
         {wasDone ? (
           <div className="flex gap-2">
             <button onClick={onClose} className="min-h-12 flex-1 rounded-2xl bg-brand-700 font-bold text-white">{L('تمام', 'OK')}</button>
-            <button onClick={() => { writeTicks(s.id, []); onUndone(); onClose(); }} className="min-h-12 rounded-2xl px-4 text-sm font-semibold text-ink-600 ring-1 ring-black/10">{L('ما خلصتها', 'Not done yet')}</button>
+            <button onClick={() => { writeTicks(s.id, []); onUndone(); onClose(); }} className="min-h-12 rounded-2xl px-4 text-sm font-semibold text-ink-600 ring-1 ring-black/10">{L('لم تكتمل', 'Not done yet')}</button>
           </div>
         ) : (<>
           <button onClick={onDone} disabled={!all || waiting} className="min-h-13 w-full rounded-2xl bg-brand-700 py-3 text-base font-extrabold text-white shadow-sm disabled:bg-ink-400/25 disabled:text-ink-600 disabled:shadow-none">
-            {waiting ? opensLabel(s, now, lang) : all ? L('خلصت ✓', 'Done ✓') : L(`باقي ${num(left, lang)} ${left === 1 ? 'شي' : 'أشياء'}`, `${left} left`)}
+            {waiting ? opensLabel(s, now, lang) : all ? L('تم ✓', 'Done ✓') : L(`باقي ${num(left, lang)} ${left === 1 ? 'شي' : 'أشياء'}`, `${left} left`)}
           </button>
           {s.optional && !waiting && (
             <button onClick={() => { writeTicks(s.id, s.steps.map((_, k) => k)); onDone(); }} className="mt-2 min-h-11 w-full rounded-xl text-sm font-semibold text-ink-600 ring-1 ring-black/10">{tx(s.optional, lang)}</button>
@@ -914,7 +942,7 @@ function CountdownRow({ base, ceremony, lang, preview, onToday }: { base: Date; 
     <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-2 gap-y-1 px-3 pb-2 text-xs font-semibold">
       {ms > 0
         ? <div role="timer" className="flex flex-wrap items-center gap-1.5" aria-label={L(`الحفل بعد ${d} يوم`, `Ceremony in ${d} days`)}><span className="font-bold">{L('الحفل بعد', 'Ceremony in')}</span>{box(d, L('يوم', 'd'))}{box(h, L('ساعة', 'h'))}{box(m, L('دقيقة', 'm'))}<span aria-hidden>{box(sec, L('ثانية', 's'))}</span></div>
-        : <p className="font-bold text-brand-700">{ms > -150 * 60_000 ? L('الحفل بدأ الحين 🎓', 'The ceremony is on now 🎓') : L('مبروك التخرج 🎓', 'Congratulations, graduate 🎓')}</p>}
+        : <p className="font-bold text-brand-700">{ms > -150 * 60_000 ? L('بدأ الحفل الآن 🎓', 'The ceremony is on now 🎓') : L('مبروك التخرج 🎓', 'Congratulations, graduate 🎓')}</p>}
       {preview && <button onClick={onToday} className="ms-auto inline-flex min-h-8 items-center gap-1 rounded-full bg-gold-500 px-3 font-bold text-brand-900">↩ {L('ارجع لليوم', 'Back to today')}</button>}
     </div>
   );

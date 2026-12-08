@@ -29,12 +29,12 @@ export default function StreamBox({ lang, now, start = CEREMONY_START, children 
       <div className="relative px-6" aria-live="polite">
         {!online ? (<>
           <WifiOff className="mx-auto size-8" aria-hidden />
-          <p className="mt-2 text-lg font-extrabold">{L('ما فيه اتصال بالإنترنت', 'You are offline')}</p>
+          <p className="mt-2 text-lg font-extrabold">{L('لا يوجد اتصال بالإنترنت', 'You are offline')}</p>
           <p className="text-sm text-white/80">{L('البث يحتاج اتصال. باقي الدليل يشتغل بدونه.', 'The stream needs a connection. The rest of the guide works offline.')}</p>
-          <button onClick={() => setOnline(navigator.onLine)} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-brand-900"><RefreshCw className="size-4" aria-hidden />{L('حاول مرة ثانية', 'Try again')}</button>
+          <button onClick={() => setOnline(navigator.onLine)} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-brand-900"><RefreshCw className="size-4" aria-hidden />{L('حاول مرة أخرى', 'Try again')}</button>
         </>) : phase === 'live' ? (<>
-          <p className="text-lg font-extrabold">{L('الحفل بدأ الحين', 'The ceremony is on now')}</p>
-          <p className="mt-1 text-sm text-white/80">{L('هنا يظهر البث الرسمي من الجامعة. هذا النموذج ما فيه بث حقيقي.', 'The official university stream appears here. This prototype has no real stream.')}</p>
+          <p className="text-lg font-extrabold">{L('بدأ الحفل الآن', 'The ceremony is on now')}</p>
+          <p className="mt-1 text-sm text-white/80">{L('هنا يظهر البث الرسمي للجامعة، ولا يتضمن هذا النموذج بثًا حقيقيًا.', 'The official university stream appears here. This prototype has no real stream.')}</p>
         </>) : phase === 'ended' ? (<>
           <p className="text-lg font-extrabold">{L('انتهى البث', 'The stream has ended')}</p>
           <p className="mt-1 text-sm text-white/80">{L('التسجيل ينزل هنا بعد ما تنشره الجامعة.', 'The recording appears here once the university posts it.')}</p>

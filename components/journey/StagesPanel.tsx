@@ -97,7 +97,7 @@ function DayCard({ grad, lang }: { grad: Grad; lang: Lang }) {
     ['🚪', ar ? 'ادخل من' : 'Enter by', en(grad.stadium_gate, lang)],
     ['💺', ar ? 'مقعدك' : 'Your seat', seatLine(grad, lang)],
     ['🎓', ar ? 'الحفل' : 'Ceremony', ar ? 'الخميس ١٥ أبريل · ٨:٠٠ م' : 'Thu 15 April · 8:00 PM'],
-    ['🎒', ar ? 'معك' : 'Bring', ar ? 'الروب والقبعة، البطاقة الجامعية، جوال مشحون' : 'Gown and cap, university ID, a charged phone'],
+    ['🎒', ar ? 'معك' : 'Bring', ar ? 'الرداء والقبعة، والبطاقة الجامعية، وجوال مشحون' : 'Gown and cap, university ID, a charged phone'],
   ];
   return (
     <div className="mt-3 rounded-2xl bg-brand-900 p-3 text-white">

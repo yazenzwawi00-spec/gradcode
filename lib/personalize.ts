@@ -17,8 +17,8 @@ export function seatZoneName(g: Pick<Grad, 'seat_zone' | 'college' | 'college_co
   if (lang !== 'ar') return `${g.college_code} section · ${pg ? 'Postgraduate' : "Bachelor's"}`;
   return `قسم ${g.college.replace(/^كلية\s+/, '')} · ${pg ? 'دراسات عليا' : 'بكالوريوس'}`;
 }
-/** Zone, row and seat in one line. */
-export const seatLine = (g: Grad, lang: Lang) => lang === 'ar' ? `${seatZoneName(g, lang)} · صف ${num(g.seat_row, lang)} · مقعد ${num(g.seat_number, lang)}` : `${seatZoneName(g, lang)} · row ${g.seat_row} · seat ${g.seat_number}`;
+/** Graduates have no numbered seat: they sit freely within their college's section on the field. */
+export const seatLine = (g: Grad, lang: Lang) => lang === 'ar' ? `${seatZoneName(g, lang)} (جلوس حر داخل القسم)` : `${seatZoneName(g, lang)} (free seating within the section)`;
 export interface Fact { icon: string; label: string; value: string }
 
 const fmtDate = (iso: string, lang: Lang) => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-arab' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Riyadh' }).format(new Date(`${iso}T12:00:00+03:00`));
@@ -50,9 +50,8 @@ export function personalFacts(stationId: string, g: Grad | null, lang: Lang): Fa
       { icon: '🚪', label: L('بوابتك', 'Your gate'), value: en(g.stadium_gate, lang) },
     ],
     seating: [
-      { icon: '🧭', label: L('منطقتك', 'Zone'), value: seatZoneName(g, lang) },
-      { icon: '↔️', label: L('الصف', 'Row'), value: num(g.seat_row, lang) },
-      { icon: '💺', label: L('المقعد', 'Seat'), value: num(g.seat_number, lang) },
+      { icon: '🧭', label: L('قسمك', 'Your section'), value: seatZoneName(g, lang) },
+      { icon: '💺', label: L('الجلوس', 'Seating'), value: L('حر داخل قسم كليتك', 'Free within your college section') },
     ],
     march: [
       { icon: '🚩', label: L('مجموعتك', 'Your group'), value: en(g.march_group, lang) },

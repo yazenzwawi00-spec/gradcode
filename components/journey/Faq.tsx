@@ -6,7 +6,7 @@ import faqDoc from '@/data/faq.json';
 import { tx, type Lang, type Text } from '@/lib/i18n';
 
 const FAQ = (faqDoc as { faq: { tag: string; q: Text; a: Text }[] }).faq;
-const TAGS: Record<string, Text> = { tickets: { ar: 'التذاكر', en: 'Tickets' }, seats: { ar: 'الكراسي', en: 'Seats' }, march: { ar: 'المسيرة', en: 'March' }, exit: { ar: 'الطلعة', en: 'Leaving' }, parking: { ar: 'المواقف', en: 'Parking' }, store: { ar: 'المتجر', en: 'Store' }, rules: { ar: 'التعليمات والممنوعات', en: 'Rules' } };
+const TAGS: Record<string, Text> = { tickets: { ar: 'التذاكر', en: 'Tickets' }, seats: { ar: 'المقاعد', en: 'Seats' }, march: { ar: 'المسيرة', en: 'March' }, exit: { ar: 'الطلعة', en: 'Leaving' }, parking: { ar: 'المواقف', en: 'Parking' }, store: { ar: 'المتجر', en: 'Store' }, rules: { ar: 'التعليمات والممنوعات', en: 'Rules' } };
 const norm = (s: string) => s.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ًٌٍَُِّْـ]/g, '');
 
 export default function Faq({ lang, extra = [] }: { lang: Lang; extra?: { q: string; a: string; at: string }[] }) {

@@ -14,7 +14,7 @@ import { FileCheck2, IdCard, MapPin } from 'lucide-react';
 
 // Entry rules shown before the hall (sample content based on the ceremony-day description).
 const RULES: { icon: string; t: Text; ok: boolean }[] = [
-  { icon: '🎓', t: { ar: 'الرداء والقبعة كاملين', en: 'Full gown and cap' }, ok: true },
+  { icon: '🎓', t: { ar: 'الرداء والقبعة كاملان', en: 'Full gown and cap' }, ok: true },
   { icon: '👞', t: { ar: 'حذاء رسمي داكن', en: 'Dark formal shoes' }, ok: true },
   { icon: '🪪', t: { ar: 'البطاقة الجامعية', en: 'University ID card' }, ok: true },
   { icon: '➡️', t: { ar: 'الشرّابة على اليمين قبل المنصة', en: 'Tassel on the right before the stage' }, ok: true },
@@ -43,9 +43,9 @@ export default function GradLiveCard({ grad, live, colleges, lang, stationTitle,
   : turn.state === 'now'
     ? { tone: 'from-gold-500 to-amber-600 text-brand-900', icon: '🎉', title: t('دورك الآن! توجّه للمنصة', "It's your turn! Head to the stage"), body: t('الشرّابة على اليمين، وابتسم للكاميرا 📸', 'Tassel on the right, smile for the camera 📸') }
     : turn.state === 'soon'
-      ? { tone: 'from-emerald-600 to-emerald-800 text-white', icon: '⏱️', title: t(`كليتك تمشي بعد ~${num(turn.minutes, 'ar')} دقيقة`, `Your college walks in ~${turn.minutes} min`), body: t(`على المنصة الآن: ${curName} · ${num(turn.ahead, 'ar')} قبلكم`, `On stage now: ${curName} · ${turn.ahead} ahead of you`) }
+      ? { tone: 'from-emerald-600 to-emerald-800 text-white', icon: '⏱️', title: t(`تبدأ مسيرة كليتك بعد ~${num(turn.minutes, 'ar')} دقيقة`, `Your college walks in ~${turn.minutes} min`), body: t(`على المنصة الآن: ${curName} · ${num(turn.ahead, 'ar')} قبلكم`, `On stage now: ${curName} · ${turn.ahead} ahead of you`) }
       : turn.state === 'done'
-        ? { tone: 'from-brand-600 to-brand-800 text-white', icon: '📸', title: t('مبروك! توجّه لساحة اللقاء والتصوير', 'Congratulations! Go to the meet & photo plaza'), body: t('بين مبنيي ٥٤ و٦٠، أهلك بانتظارك', 'Between buildings 54 and 60, your family is waiting') }
+        ? { tone: 'from-brand-600 to-brand-800 text-white', icon: '📸', title: t('مبروك! توجّه لساحة اللقاء والتصوير', 'Congratulations! Go to the meet & photo plaza'), body: t('بين المبنيين ٥٤ و٦٠، حيث ينتظرك أهلك', 'Between buildings 54 and 60, your family is waiting') }
         : { tone: 'from-brand-600 to-brand-900 text-white', icon: '🧭', title: t(`الآن: ${stationTitle}`, `Now: ${stationTitle}`), body: t(`يوم الحفل: تجمّع في ${grad.female ? 'مبنى ٦٠' : 'مبنى ٥٤'} قبل ٥:٠٠ م ثم بوابة الاستاد ٣ (الشرقية)`, `Ceremony day: gather in ${grad.female ? 'Building 60' : 'Building 54'} before 5:00 PM, then the East gate (3)`) };
   return (
     <div className="mb-4 space-y-2">

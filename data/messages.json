@@ -10,7 +10,7 @@
       "at": "2027-03-21T08:00:00+03:00",
       "station": "status",
       "text": {
-        "ar": "انفتح تأكيد الحضور واستبيان مقاس الزي. أكّد حضورك قبل ٢٧ مارس.",
+        "ar": "بدأ تأكيد الحضور واستبيان مقاس الزي. أكّد حضورك قبل ٢٧ مارس.",
         "en": "Attendance confirmation and the gown size form are open. Confirm before 27 March."
       }
     },
@@ -19,7 +19,7 @@
       "at": "2027-03-28T08:00:00+03:00",
       "station": "gown-appointment",
       "text": {
-        "ar": "يومك لاستلام الزي صار جاهز. افتح الخطوة ٢ وشوفه.",
+        "ar": "تحدد موعد استلام زيّك، افتح الخطوة ٢ للاطلاع عليه.",
         "en": "Your gown pickup day is ready. Open step 2 to see it."
       }
     },
@@ -28,7 +28,7 @@
       "at": "2027-04-01T08:00:00+03:00",
       "station": "invitations",
       "text": {
-        "ar": "انفتح إرسال الدعوات. أرسلها لأهلك قبل ١٠ أبريل.",
+        "ar": "بدأ إرسال الدعوات. أرسلها لضيوفك قبل ١٠ أبريل.",
         "en": "Invitations are open. Send them to your family before 10 April."
       }
     },
@@ -37,7 +37,7 @@
       "at": "2027-04-04T08:00:00+03:00",
       "station": "gown-pickup",
       "text": {
-        "ar": "بدأ استلام الزي اليوم. لا تنسى بطاقتك الجامعية.",
+        "ar": "بدأ استلام الزي اليوم. نذكّرك بإحضار بطاقتك الجامعية.",
         "en": "Gown pickup starts today. Bring your university ID."
       }
     },
@@ -64,7 +64,7 @@
       "at": "2027-04-15T22:30:00+03:00",
       "station": "after",
       "text": {
-        "ar": "ألف مبروك التخرج! لا تنسى ترجع الزي حسب التعليمات.",
+        "ar": "ألف مبروك التخرج! نذكّرك بإعادة الزي وفق التعليمات.",
         "en": "Congratulations, graduate! Remember to return your gown as instructed."
       }
     }

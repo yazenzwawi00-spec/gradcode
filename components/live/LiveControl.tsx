@@ -106,13 +106,13 @@ export default function LiveControl({ lang, live, act, colleges, places }: {
 
       <section className="rounded-3xl bg-card p-4 shadow-sm ring-1 ring-black/5">
         <h3 className="font-bold">🚌 {t('الطلعة بعد الحفل (موجات)', 'Leaving after the ceremony (waves)')}</h3>
-        <p className="mt-1 text-xs text-ink-600">{t('كل موجة تطلع لساحة اللقاء والباصات، والباقي ينتظر. كل ضغطة توصل رسالة للخريجين والأهالي.', 'Each wave goes to the meeting area and shuttles while the rest wait. Each tap messages graduates and families.')}</p>
+        <p className="mt-1 text-xs text-ink-600">{t('تغادر كل دفعة إلى ساحة اللقاء والحافلات بينما ينتظر الباقون، وكل ضغطة ترسل رسالة إلى الخريجين والأهالي.', 'Each wave goes to the meeting area and shuttles while the rest wait. Each tap messages graduates and families.')}</p>
         <ol className="mt-3 space-y-1.5">
           {EXIT_WAVES.map((w, i) => { const n = i + 1, cur = live.exit_wave ?? 0; return (
             <li key={n} className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm ring-1 ${n === cur ? 'bg-gold-100 font-bold ring-gold-500' : n < cur ? 'opacity-50 ring-black/5' : 'ring-black/5'}`}>
               <span className="grid size-7 place-items-center rounded-lg bg-brand-50 font-bold text-brand-700">{num(n, lang)}</span>
               <span className="flex-1">{lang === 'ar' ? w.who : w.whoEn}</span>
-              <span className="text-xs">{n === cur ? t('تطلع الحين', 'leaving now') : n < cur ? t('طلعت', 'left') : t('تنتظر', 'waiting')}</span>
+              <span className="text-xs">{n === cur ? t('تغادر الآن', 'leaving now') : n < cur ? t('طلعت', 'left') : t('تنتظر', 'waiting')}</span>
             </li>); })}
         </ol>
         <div className="mt-3 flex gap-2">

@@ -73,7 +73,9 @@ export default function Portal(p: PortalProps) {
     const l = new URLSearchParams(window.location.search).get('lang') ?? localStorage.getItem('gc-lang');
     setLangState(l === 'en' ? 'en' : 'ar');
     setRole(localStorage.getItem('gc-role'));
-    const q = new URLSearchParams(window.location.search); const d = q.get('now') ?? q.get('date'); // ?now=2027-04-15T19:30 travels the whole site in time if (d && !Number.isNaN(Date.parse(d))) setDateOverride(d);
+    const q = new URLSearchParams(window.location.search); const d = q.get('now') ?? q.get('date');
+    // ?now=2027-04-15T19:30 travels the whole site in time.
+    if (d && !Number.isNaN(Date.parse(d))) setDateOverride(d);
     if (!localStorage.getItem('gc-intro') && !window.location.hash) setIntro(true);
     const fromHash = () => { const h = window.location.hash.slice(1) as View; setView(VIEWS.includes(h) ? h : 'home'); };
     fromHash();
@@ -104,7 +106,7 @@ export default function Portal(p: PortalProps) {
     if (r === 'GRAD' && !pick && p.demo.pool?.length) { setOnboard(true); return; }
     setOnboard(false);
     const res = await api<{ account: Account; graduate: unknown }>('demo', { role: r, id: r === 'GRAD' ? pick ?? p.demo.grads?.[0]?.id : p.demo.org });
-    if (!res.ok) { setDemoErr(t('ما قدرنا نفتح الحساب التجريبي. تأكد من الاتصال وجرّب مرة ثانية.', 'Could not open the demo account. Check your connection and try again.')); return; }
+    if (!res.ok) { setDemoErr(t('تعذّر فتح الحساب التجريبي. تحقق من الاتصال ثم حاول مرة أخرى.', 'Could not open the demo account. Check your connection and try again.')); return; }
     try { localStorage.setItem('gc-demo', '1'); } catch { /* blocked */ }
     setIsDemo(true); signedIn(res.data);
   };
@@ -175,11 +177,11 @@ function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour,
           <motion.button onClick={() => go(next.v)} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 }} whileTap={{ scale: 0.98 }}
             className="mt-8 flex w-full items-center gap-3 rounded-3xl bg-gold-500 p-4 text-start text-brand-900 shadow-xl shadow-gold-500/20">
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-900/10"><Sparkles className="size-6" /></span>
-            <span className="min-w-0 flex-1"><span className="block text-xs font-semibold opacity-75">{t('وش أسوي الحين؟', 'What do I do now?')}</span><span className="block truncate text-lg font-bold">{next.label}</span></span>
+            <span className="min-w-0 flex-1"><span className="block text-xs font-semibold opacity-75">{t('ما المطلوب مني الآن؟', 'What do I do now?')}</span><span className="block truncate text-lg font-bold">{next.label}</span></span>
             {lang === 'ar' ? <ArrowLeft className="size-6" /> : <ArrowRight className="size-6" />}
           </motion.button>
         )}
-        <p className="mt-8 mb-3 text-center font-semibold">{next ? t('أو اختر صفتك', 'Or choose your role') : t('مين أنت؟', 'Who are you?')}</p>
+        <p className="mt-8 mb-3 text-center font-semibold">{next ? t('أو اختر صفتك', 'Or choose your role') : t('من أنت؟', 'Who are you?')}</p>
         <div className="space-y-3">
           {doors.map((d, i) => (
             <motion.button key={d.v} onClick={() => go(d.v)} initial={{ y: 20 }} animate={{ y: 0 }} transition={{ delay: 0.15 + i * 0.06, ease: [0.2, 0.8, 0.2, 1] }}
@@ -193,8 +195,8 @@ function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour,
         </div>
         {!me && (
           <div className="mt-5 rounded-3xl bg-white/[.07] p-4 text-center ring-1 ring-white/10">
-            <p className="font-bold">{t('تبي تشوف الموقع بدون تسجيل؟', 'Want to look around without signing up?')}</p>
-            <p className="mt-1 text-sm text-white/75">{t('ادخل بحساب تجريبي فيه بيانات وهمية. ما يحتاج جوال ولا كلمة مرور.', 'Enter a demo account with fictional data. No phone or password needed.')}</p>
+            <p className="font-bold">{t('هل تريد تجربة الموقع دون تسجيل؟', 'Want to look around without signing up?')}</p>
+            <p className="mt-1 text-sm text-white/75">{t('ادخل بحساب تجريبي ببيانات وهمية، دون رقم جوال أو كلمة مرور.', 'Enter a demo account with fictional data. No phone or password needed.')}</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <button onClick={() => tryDemo('GRAD')} className="min-h-12 rounded-2xl bg-white text-sm font-extrabold text-brand-900">{t('جرّب كخريج', 'Try as a graduate')}</button>
               <button onClick={() => tryDemo('ORGANIZER')} className="min-h-12 rounded-2xl bg-white text-sm font-extrabold text-brand-900">{t('جرّب كمنظم', 'Try as an organizer')}</button>
@@ -204,7 +206,7 @@ function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour,
         )}
         {me && <p className="mt-6 text-center text-sm text-white/75">{t('مسجّل دخول باسم', 'Signed in as')} {me.account.first_name} {me.account.last_name}</p>}
         <div className="mt-6 grid grid-cols-3 gap-2">
-          {([[MapIcon, t('خريطة الجامعة', 'Campus map'), () => go('map')], [ListOrdered, t('وش في الموقع', "What's inside"), openFlow], [PlayCircle, t('جولة توضيحية', 'Walkthrough'), openTour]] as const).map(([I, label, fn]) => (
+          {([[MapIcon, t('خريطة الجامعة', 'Campus map'), () => go('map')], [ListOrdered, t('ماذا يتضمن الموقع', "What's inside"), openFlow], [PlayCircle, t('جولة توضيحية', 'Walkthrough'), openTour]] as const).map(([I, label, fn]) => (
             <button key={label} onClick={fn} className="flex flex-col items-center gap-1.5 rounded-2xl bg-white/[.07] px-2 py-3 text-xs font-semibold ring-1 ring-white/10 active:scale-95"><I className="size-5 text-gold-400" />{label}</button>
           ))}
         </div>
@@ -219,7 +221,7 @@ function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour,
 
 function Skeleton() {
   return (
-    <GradLoader text="نجهّز لك رحلتك… · Getting your journey ready" />
+    <GradLoader text="جارٍ تجهيز رحلتك… · Getting your journey ready" />
   );
 }
 

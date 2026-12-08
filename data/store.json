@@ -30,7 +30,7 @@
         "en": "Graduation book (digital)"
       },
       "desc": {
-        "ar": "نفس الكتاب بصيغة PDF، يوصلك بعد الحفل على جوالك.",
+        "ar": "الكتاب نفسه بصيغة PDF، يصلك بعد الحفل على جوالك.",
         "en": "The same book as a PDF, sent to your phone after the ceremony."
       },
       "cat": "shop"
@@ -46,7 +46,7 @@
         "en": "Class of 57 hoodie"
       },
       "desc": {
-        "ar": "ادفع الحين واستلمه يوم الحفل من نقطة الاستلام بدون طابور.",
+        "ar": "ادفع الآن واستلمه يوم الحفل من نقطة الاستلام دون انتظار.",
         "en": "Pay now and pick it up on the day at the pickup point, no queue."
       }
     },
@@ -76,7 +76,7 @@
         "en": "March photo package"
       },
       "desc": {
-        "ar": "صورك وأنت تمر قدام المنصة، توصلك على جوالك بعد الحفل.",
+        "ar": "صورك أثناء مرورك أمام المنصة، تصلك على جوالك بعد الحفل.",
         "en": "Your photos passing the stage, sent to your phone after the ceremony."
       }
     },
@@ -87,11 +87,11 @@
       "price": 3,
       "max": 10,
       "name": {
-        "ar": "موية باردة",
+        "ar": "ماء بارد",
         "en": "Cold water"
       },
       "desc": {
-        "ar": "توصلك لكرسيك في المدرج.",
+        "ar": "يصلك إلى مقعدك في المدرج.",
         "en": "Delivered to your seat in the stands."
       }
     },
@@ -106,7 +106,7 @@
         "en": "Juice"
       },
       "desc": {
-        "ar": "برتقال أو تفاح، يوصلك لكرسيك.",
+        "ar": "برتقال أو تفاح، يصلك إلى مقعدك.",
         "en": "Orange or apple, delivered to your seat."
       }
     },
@@ -136,7 +136,7 @@
         "en": "Sandwich"
       },
       "desc": {
-        "ar": "خفيف لين يخلص الحفل.",
+        "ar": "خفيف حتى نهاية الحفل.",
         "en": "Something light until the ceremony ends."
       }
     }

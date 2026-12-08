@@ -57,9 +57,9 @@ export function LiveHealthBar({ health, lastOk, retry, lang }: { health: LiveHea
   return (
     <div role="status" className="bg-ink-900 text-white">
       <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2 text-sm">
-        <span className="flex-1">{health === 'offline' ? (ar ? 'ما فيه اتصال بالإنترنت.' : 'You are offline.') : (ar ? 'ما قدرنا نحدّث المعلومات المباشرة.' : 'Could not refresh live info.')}{' '}
+        <span className="flex-1">{health === 'offline' ? (ar ? 'لا يوجد اتصال بالإنترنت.' : 'You are offline.') : (ar ? 'ما قدرنا نحدّث المعلومات المباشرة.' : 'Could not refresh live info.')}{' '}
           {when ? (ar ? `المعروض من آخر تحديث ${when}.` : `Showing the last update from ${when}.`) : ''}</span>
-        <button onClick={retry} className="min-h-10 shrink-0 rounded-xl bg-white px-3 text-sm font-bold text-ink-900">{ar ? 'حاول مرة ثانية' : 'Try again'}</button>
+        <button onClick={retry} className="min-h-10 shrink-0 rounded-xl bg-white px-3 text-sm font-bold text-ink-900">{ar ? 'حاول مرة أخرى' : 'Try again'}</button>
       </div>
     </div>
   );

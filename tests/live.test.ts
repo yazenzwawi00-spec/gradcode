@@ -21,7 +21,7 @@ describe('live state', () => {
   it('reducer: exit waves are clamped and announce each wave', () => {
     let s = applyLive(EMPTY_LIVE, { type: 'exit_wave', n: 1 });
     expect(s.exit_wave).toBe(1);
-    expect(s.messages[0].text).toContain('الموجة 1');
+    expect(s.messages[0].text).toContain('الدفعة 1');
     s = applyLive(s, { type: 'exit_wave', n: 99 });
     expect(s.exit_wave).toBe(5);
     s = applyLive(s, { type: 'exit_wave', n: 0 });

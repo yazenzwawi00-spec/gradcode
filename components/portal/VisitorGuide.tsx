@@ -22,7 +22,7 @@ export function VisitorPicker({ lang, doc, onPick }: { lang: Lang; doc: Visitors
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold">{t('أهلاً بك في حفلنا 🌟', 'Welcome to our ceremony 🌟')}</h1>
-        <p className="mt-1 text-ink-600">{t('اختر نوع زيارتك ونعطيك كل اللي تحتاجه بشكل مبسط', 'Pick your visit type and we will show you what you need')}</p>
+        <p className="mt-1 text-ink-600">{t('اختر نوع زيارتك لنعرض لك ما تحتاج إليه', 'Pick your visit type and we will show you what you need')}</p>
       </div>
       {doc.types.map((v, i) => (
         <motion.button key={v.id} onClick={() => onPick(v.id)} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}
@@ -45,7 +45,7 @@ export default function VisitorGuide(p: {
   const t = mkT(lang);
   const [tab, setTab] = useState<VTab>('guide');
   const tabs: [VTab, LucideIcon, string][] = p.type === 'family'
-    ? [['guide', Compass, t('الدليل', 'Guide')], ['find', Search, t('وين خريجي؟', 'Find my grad')], ['map', MapIcon, t('الخرائط', 'Maps')], ['live', Tv, t('البث والكتيب', 'Stream')]]
+    ? [['guide', Compass, t('الدليل', 'Guide')], ['find', Search, t('أين خريجي؟', 'Find my grad')], ['map', MapIcon, t('الخرائط', 'Maps')], ['live', Tv, t('البث والكتيب', 'Stream')]]
     : [['guide', Compass, t('الدليل', 'Guide')], ['map', MapIcon, t('الخرائط', 'Maps')], ['live', Tv, t('البث والكتيب', 'Stream')]];
   return (
     <div className="space-y-5">
@@ -116,9 +116,9 @@ function Guide({ lang, doc, type, now, live }: { lang: Lang; doc: VisitorsDoc; t
       </section>
 
       <section aria-labelledby="exit-h">
-        <h2 id="exit-h" className="text-lg font-bold">{t('بعد الحفل: كيف تطلع بدون زحمة', 'After the ceremony: leaving without the crush')}</h2>
-        <p className="mb-2 mt-1 text-sm text-ink-600">{t('الخريجين يطلعون على موجات حسب الكلية. اختر كلية خريجك وتشوف وين تلاقونه ومتى دوركم. لما تبدأ موجتكم توصلك رسالة.', 'Graduates leave in waves by college. Pick your graduate’s college to see where to meet and when it’s your turn. You get a message when your wave starts.')}</p>
-        {(live.exit_wave ?? 0) > 0 && <p className="mb-2 rounded-xl bg-gold-100 px-3 py-2 text-sm font-bold">🚌 {t(`الحين تطلع الموجة ${num(live.exit_wave ?? 0, 'ar')}: ${EXIT_WAVES[(live.exit_wave ?? 1) - 1]?.who ?? ''}`, `Now leaving, wave ${live.exit_wave}: ${EXIT_WAVES[(live.exit_wave ?? 1) - 1]?.whoEn ?? ''}`)}</p>}
+        <h2 id="exit-h" className="text-lg font-bold">{t('بعد الحفل: كيف تغادر دون ازدحام', 'After the ceremony: leaving without the crush')}</h2>
+        <p className="mb-2 mt-1 text-sm text-ink-600">{t('يغادر الخريجون على دفعات حسب الكلية. اختر كلية خريجك لتعرف مكان اللقاء وموعده، وستصلك رسالة عند بدء دفعتكم.', 'Graduates leave in waves by college. Pick your graduate’s college to see where to meet and when it’s your turn. You get a message when your wave starts.')}</p>
+        {(live.exit_wave ?? 0) > 0 && <p className="mb-2 rounded-xl bg-gold-100 px-3 py-2 text-sm font-bold">🚌 {t(`تغادر الآن الدفعة ${num(live.exit_wave ?? 0, 'ar')}: ${EXIT_WAVES[(live.exit_wave ?? 1) - 1]?.who ?? ''}`, `Now leaving, wave ${live.exit_wave}: ${EXIT_WAVES[(live.exit_wave ?? 1) - 1]?.whoEn ?? ''}`)}</p>}
         <div className="mb-3"><ExitVideo lang={lang} /></div>
         <StadiumMap lang={lang} exit wave={live.exit_wave ?? 0} />
       </section>

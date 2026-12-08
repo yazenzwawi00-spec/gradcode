@@ -1,0 +1,9 @@
+{
+  "_note": "SAMPLE ticket rules for the demo (organizers to confirm). Every graduate gets 2 free invitations (+1 for attending the rehearsal). Extra tickets are bought in the store only, up to max_buy, until buy_until. Seat booking opens at seats_open, in `waves` batches of stands, wave_gap_min apart, closest to the stage first.",
+  "price": 200,
+  "max_buy": 2,
+  "buy_until": "2027-04-08T23:59:00+03:00",
+  "seats_open": "2027-04-10T18:00:00+03:00",
+  "waves": 3,
+  "wave_gap_min": 60
+}

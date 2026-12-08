@@ -57,7 +57,7 @@ export function StepPopup({ p, grad, lang, onClose }: { p: Popup | null; grad: G
               <MapPinOff className="mx-auto size-8 text-ink-400" aria-hidden />
               {p.name && <p className="mt-2 text-lg font-bold">{p.name}</p>}
               <p className="mt-1 text-base text-ink-600">{L('مكانه بالضبط على الخريطة يضاف لاحقًا، أول ما تعتمده لجنة الحفل.', 'Its exact spot will be added to the map once the committee confirms it.')}</p>
-              <p className="mt-1 text-sm text-ink-600">{L('لين ذاك الوقت: اتبع لوحات الموقع واسأل المنظمين.', 'Until then: follow the signs and ask the staff.')}</p>
+              <p className="mt-1 text-sm text-ink-600">{L('حتى ذلك الحين: اتبع اللوحات الإرشادية واسأل المنظمين.', 'Until then: follow the signs and ask the staff.')}</p>
             </div>
           ))}
           {p.kind === 'link' && (<>
@@ -65,7 +65,7 @@ export function StepPopup({ p, grad, lang, onClose }: { p: Popup | null; grad: G
             <a href={p.url} target="_blank" rel="noopener noreferrer" className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand-700 text-base font-bold text-white">
               {L('افتح الصفحة', 'Open the page')}<ExternalLink className="size-4" aria-hidden />
             </a>
-            <p className="mt-2 text-center text-sm text-ink-600">{L('تفتح في نافذة جديدة، وهذي الخطوة تبقى مفتوحة هنا.', 'Opens in a new tab; this step stays open here.')}</p>
+            <p className="mt-2 text-center text-sm text-ink-600">{L('تُفتح في نافذة جديدة، وتبقى هذه الخطوة مفتوحة هنا.', 'Opens in a new tab; this step stays open here.')}</p>
           </>)}
           {p.kind === 'detail' && <Detail topic={p.topic} grad={grad} lang={lang} />}
         </MiniSheet>
@@ -78,10 +78,11 @@ export function StepPopup({ p, grad, lang, onClose }: { p: Popup | null; grad: G
 function Detail({ topic, grad: g, lang }: { topic: string; grad: Grad; lang: Lang }) {
   const L = (a: string, e: string) => (lang === 'ar' ? a : e);
   const seat = (
-    <><p className="mb-2 text-center text-base font-bold">{seatZoneName(g, lang)}</p><dl className="grid grid-cols-2 gap-2 text-center">
-      <Fact k={L('الصف', 'Row')} v={num(g.seat_row, lang)} big />
-      <Fact k={L('المقعد', 'Seat')} v={num(g.seat_number, lang)} big />
-    </dl></>
+    <div className="text-center">
+      <p className="text-sm text-ink-600">{L('تجلس في', 'You sit in')}</p>
+      <p className="mt-1 text-xl font-extrabold">{seatZoneName(g, lang)}</p>
+      <p className="mt-2 text-sm leading-relaxed text-ink-600">{L('لا يوجد مقعد مرقّم للخريج. اجلس في أي مقعد متاح داخل قسم كليتك على أرض الملعب.', 'Graduates have no numbered seat. Sit in any free seat within your college’s section on the field.')}</p>
+    </div>
   );
   const march = (
     <dl className="grid grid-cols-2 gap-2">
@@ -95,15 +96,15 @@ function Detail({ topic, grad: g, lang }: { topic: string; grad: Grad; lang: Lan
   </>);
   if (topic === 'seating') return (<>
     {seat}
-    <p className="mt-3 text-base text-ink-600">{L(`تدخل من ${en(g.stadium_gate, lang)}، والمنظمين يوصلونك لصفك.`, `Enter by ${en(g.stadium_gate, lang)}; staff walk you to your row.`)}</p>
+    <p className="mt-3 text-base text-ink-600">{L(`تدخل من ${en(g.stadium_gate, lang)}، ويرشدك المنظمون إلى قسم كليتك.`, `Enter by ${en(g.stadium_gate, lang)}; staff walk you to your row.`)}</p>
   </>);
   if (topic === 'march') return (<>
     {march}
-    <p className="mt-3 text-base text-ink-600">{L('اصطفوا لما ينادون كليتك. تمشون لفة كاملة حول الملعب، وبعدها ترجعون لمقاعدكم لين تخلص كل المجموعات.', 'Line up when your college is called. Walk one full lap, then go back to your seats until every group finishes.')}</p>
+    <p className="mt-3 text-base text-ink-600">{L('اصطفوا عند النداء على كليتكم، ثم سيروا لفة كاملة حول الملعب، وعودوا إلى أماكنكم حتى تنتهي جميع المجموعات.', 'Line up when your college is called. Walk one full lap, then go back to your seats until every group finishes.')}</p>
   </>);
   if (topic === 'gather') return (<>
-    <dl className="grid grid-cols-2 gap-2"><Fact k={L('وين', 'Where')} v={en(g.gathering_point, lang)} /><Fact k={L('قبل', 'Before')} v={L('٥:٠٠ م', '5:00 PM')} big /></dl>
-    <p className="mt-3 text-base text-ink-600">{L('خلك داخل المبنى لين ينادون كليتك، بعدها تمشون مع بعض لبوابة الاستاد ٣ (الشرقية).', 'Stay inside until your college is called, then walk together to Stadium gate 3 (East).')}</p>
+    <dl className="grid grid-cols-2 gap-2"><Fact k={L('المكان', 'Where')} v={en(g.gathering_point, lang)} /><Fact k={L('قبل', 'Before')} v={L('٥:٠٠ م', '5:00 PM')} big /></dl>
+    <p className="mt-3 text-base text-ink-600">{L('ابقَ داخل المبنى حتى النداء على كليتك، ثم تتوجهون معًا إلى بوابة الاستاد ٣ (الشرقية).', 'Stay inside until your college is called, then walk together to Stadium gate 3 (East).')}</p>
   </>);
   return null;
 }

@@ -23,7 +23,7 @@ export default function TaskForm({ kind, grad, lang, onDone }: { kind: 'record' 
   const ar = lang === 'ar';
   const L = (a: string, e: string) => (ar ? a : e);
   const box = 'mt-4 rounded-xl bg-sand-50 p-4 ring-1 ring-black/5';
-  const sample = <p className="mt-3 text-xs text-ink-600">{L('نموذج تجريبي يتحفظ في جوالك. في النسخة الرسمية يرتبط بنظام الجامعة.', 'Sample form saved on your phone. The official version links to the university system.')}</p>;
+  const sample = <p className="mt-3 text-xs text-ink-600">{L('نموذج تجريبي يُحفظ على جهازك، ويرتبط في النسخة الرسمية بنظام الجامعة.', 'Sample form saved on your phone. The official version links to the university system.')}</p>;
   const btn = 'mt-3 min-h-11 w-full rounded-xl bg-brand-700 text-sm font-extrabold text-white disabled:bg-ink-400/25 disabled:text-ink-600';
 
   if (kind === 'record') {
@@ -35,7 +35,7 @@ export default function TaskForm({ kind, grad, lang, onDone }: { kind: 'record' 
       <div className={box}>
         <p className="text-sm font-extrabold text-emerald-800">✓ {L('اسمك موجود في قائمة خريجي الدفعة ٥٧', 'You are on the batch 57 graduates list')}</p>
         <ul className="mt-3 space-y-2 text-sm">{rows.map(([k, v]) => <li key={k} className="flex gap-2"><span className="text-ink-600">{k}</span><b className="ms-auto text-end">{v}</b></li>)}</ul>
-        <p className="mt-3 text-xs text-ink-600">{L('لو فيه خطأ في بياناتك، كلّم عمادة القبول والتسجيل.', 'If anything is wrong, contact the Deanship of Registration.')}</p>
+        <p className="mt-3 text-xs text-ink-600">{L('إن وجدت خطأ في بياناتك، فتواصل مع عمادة القبول والتسجيل.', 'If anything is wrong, contact the Deanship of Registration.')}</p>
         <button onClick={onDone} className={btn}>{L('بياناتي صحيحة ✓', 'My details are correct ✓')}</button>
       </div>
     );
@@ -69,7 +69,7 @@ function GuestsForm({ L, box, btn, sample, onDone, count, lang }: Common & { sam
   const [names, setNames] = useState<string[]>(() => { const s = read<string[]>('gc-guests', []); return Array.from({ length: count }, (_, k) => s[k] ?? ''); });
   return (
     <div className={box}>
-      <p className="text-sm font-bold">{L(`عندك ${num(count, lang)} دعوات. اكتب اسم كل ضيف:`, `You have ${count} invitations. Write each guest’s name:`)}</p>
+      <p className="text-sm font-bold">{L(`لديك ${num(count, lang)} دعوات. اكتب اسم كل ضيف:`, `You have ${count} invitations. Write each guest’s name:`)}</p>
       <div className="mt-3 space-y-2">
         {names.map((n, k) => (
           <input key={k} value={n} onChange={(e) => setNames(names.map((x, j) => (j === k ? e.target.value.slice(0, 40) : x)))} placeholder={L(`الضيف ${num(k + 1, lang)} (مثال: أمي)`, `Guest ${k + 1} (e.g. Mum)`)}
@@ -102,7 +102,7 @@ function InviteForm({ L, box, btn, onDone, grad, lang }: Common & { grad: Grad }
     const g = guests[k]; const no = ticketNo(grad.graduate_id, k);
     const url = new URL(window.location.href.split('#')[0].split('?')[0]); url.searchParams.set('g', grad.graduate_id); url.searchParams.set('t', `${k + 1}`); url.searchParams.set('n', g.name.trim());
     const st = seatOf(k); if (st) url.searchParams.set('s', `${st.block}.${st.row}.${st.seat}.${st.gate}.${st.wave ?? ''}`);
-    const text = L(`${g.name.trim()}، أدعوك لحفل تخرجي 🎓 الخميس ١٥ أبريل ٨:٠٠ م في استاد الجامعة. ${seatOf(k) ? `كرسيك: مربع ${seatOf(k)!.block}، صف ${seatOf(k)!.row}، كرسي ${seatOf(k)!.seat}، وتدخل من البوابة ${seatOf(k)!.gate}. بعد الحفل نتلاقى عند الحرف «${booking!.meeting}». ` : ''}دعوتك مجانية ولشخص واحد، رقم تذكرتك \u2066${no}\u2069. افتح الرابط وتطلع لك التذكرة بالباركود، والدخول من ٤:٠٠ م:`,
+    const text = L(`${g.name.trim()}، أدعوك لحفل تخرجي 🎓 الخميس ١٥ أبريل ٨:٠٠ م في استاد الجامعة. ${seatOf(k) ? `كرسيك: مربع ${seatOf(k)!.block}، صف ${seatOf(k)!.row}، كرسي ${seatOf(k)!.seat}، وتدخل من البوابة ${seatOf(k)!.gate}. بعد الحفل نتلاقى عند الحرف «${booking!.meeting}». ` : ''}دعوتك مجانية ولشخص واحد، ورقم تذكرتك \u2066${no}\u2069. افتح الرابط لتظهر لك التذكرة مع رمز الدخول، ويبدأ الدخول الساعة ٤:٠٠ م:`,
       `${g.name.trim()}, you are invited to my graduation 🎓 Thu 15 April, 8:00 PM at the university stadium. Your invitation is free, for one person, ticket ${no}. Open the link for your barcode ticket; doors open at 4:00 PM:`);
     setMsg({ no, m: { title: L(`دعوة ${g.name.trim()}`, `Invite ${g.name.trim()}`), text, url: url.toString() } });
   };
@@ -111,15 +111,15 @@ function InviteForm({ L, box, btn, onDone, grad, lang }: Common & { grad: Grad }
   const all = named.length > 0 && guests.every((g, k) => !g.name.trim() || sent.includes(ticketNo(grad.graduate_id, k)));
   return (
     <div className={box}>
-      <p className="text-sm font-bold">{L('لك دعوتين مجانًا 🎁', 'You have two free invitations 🎁')}</p>
+      <p className="text-sm font-bold">{L('لك دعوتان مجانيتان 🎁', 'You have two free invitations 🎁')}</p>
       <div className={`mt-2 rounded-2xl p-3 ring-1 ${booking ? 'bg-brand-50 ring-brand-100' : 'bg-gold-100 ring-gold-500/40'}`}>
-        <p className="text-sm font-bold">{L('١. احجز كراسيهم جنب بعض', '1. Book their seats together')}</p>
+        <p className="text-sm font-bold">{L('١. احجز لهم مقاعد متجاورة', '1. Book their seats together')}</p>
         <p className="mt-0.5 text-xs text-ink-600">{booking
-          ? L(`محجوز: مربع ${booking.section} · صف ${num(Number(booking.row), lang)} · كراسي ${booking.seats.map((x) => num(x, lang)).join('، ')} · بوابة ${num(Number(booking.gate), lang)} · بعد الحفل الموجة ${num(booking.exit_wave, lang)} وحرف اللقاء «${booking.meeting}»`, `Booked: block ${booking.section} · row ${booking.row} · seats ${booking.seats.join(', ')} · gate ${booking.gate}`)
-          : L('زي حجز المباريات: تختار المربع والصف، وما يدورون كراسي يوم الحفل.', 'Like booking a match: pick the block and row, so they don’t hunt for seats on the day.')}</p>
-        <button onClick={() => window.dispatchEvent(new Event('gc-open-seats'))} className="mt-2 min-h-10 w-full rounded-xl bg-brand-700 text-sm font-bold text-white">{booking ? L('غيّر الكراسي', 'Change seats') : L('🏟️ اختر الكراسي', '🏟️ Pick the seats')}</button>
+          ? L(`محجوز: مربع ${booking.section} · صف ${num(Number(booking.row), lang)} · مقاعد ${booking.seats.map((x) => num(x, lang)).join('، ')} · بوابة ${num(Number(booking.gate), lang)} · بعد الحفل الدفعة ${num(booking.exit_wave, lang)} وحرف اللقاء «${booking.meeting}»`, `Booked: block ${booking.section} · row ${booking.row} · seats ${booking.seats.join(', ')} · gate ${booking.gate}`)
+          : L('على غرار حجز مقاعد المباريات: تختار المربع والصف، فلا يبحث ضيوفك عن مقاعد يوم الحفل.', 'Like booking a match: pick the block and row, so they don’t hunt for seats on the day.')}</p>
+        <button onClick={() => window.dispatchEvent(new Event('gc-open-seats'))} className="mt-2 min-h-10 w-full rounded-xl bg-brand-700 text-sm font-bold text-white">{booking ? L('تغيير المقاعد', 'Change seats') : L('🏟️ اختر المقاعد', '🏟️ Pick the seats')}</button>
       </div>
-      <p className="mt-3 text-sm font-bold">{L('٢. اكتب اسم كل ضيف ورقمه، وأرسل له تذكرته:', '2. Type each guest’s name and number, and send their ticket:')}</p>
+      <p className="mt-3 text-sm font-bold">{L('٢. اكتب اسم كل ضيف ورقمه، ثم أرسل إليه تذكرته:', '2. Type each guest’s name and number, and send their ticket:')}</p>
       <ul className="mt-3 space-y-3">
         {guests.map((g, k) => {
           const no = ticketNo(grad.graduate_id, k); const done = sent.includes(no);
@@ -138,7 +138,7 @@ function InviteForm({ L, box, btn, onDone, grad, lang }: Common & { grad: Grad }
         })}
       </ul>
       <button onClick={() => window.dispatchEvent(new CustomEvent('gc-open-service', { detail: 'exchange' }))} className="mt-3 w-full rounded-xl py-2 text-sm font-bold text-brand-700 underline underline-offset-4">
-        {L('تبغى أكثر من شخصين؟ «تذاكري»: +١ للبروفة و+٣ للشراء 🎟️', 'Need more? “My tickets”: +1 for the rehearsal, +3 to buy 🎟️')}
+        {L('تحتاج إلى أكثر من ضيفين؟ تذكرة إضافية لحضور البروفة، ويمكن شراء تذكرتين من المتجر 🎟️', 'Need more? “My tickets”: +1 for the rehearsal, +3 to buy 🎟️')}
       </button>
       <ShareSheet msg={msg?.m ?? null} lang={lang} onClose={() => setMsg(null)} onSent={() => msg && markSent(msg.no)} />
       <button disabled={!all} onClick={onDone} className={btn}>{all ? L('أرسلت الدعوات ✓', 'Invitations sent ✓') : L('أرسل الدعوات أول', 'Send the invitations first')}</button>

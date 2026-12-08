@@ -104,7 +104,7 @@ export default function GuestInvite({ grad, lang, setLang, colleges, stadium, on
 
         {/* When the graduate walks past the stage */}
         <section className={`${card} mt-3`} aria-labelledby="walk-h">
-          <h2 id="walk-h" className="text-lg font-extrabold">{grad.female ? L(`متى تمر ${first} قدام المنصة؟`, `When does ${first} pass the stage?`) : L(`متى يمر ${first} قدام المنصة؟`, `When does ${first} pass the stage?`)}</h2>
+          <h2 id="walk-h" className="text-lg font-extrabold">{grad.female ? L(`متى تمر ${first} أمام المنصة؟`, `When does ${first} pass the stage?`) : L(`متى يمر ${first} أمام المنصة؟`, `When does ${first} pass the stage?`)}</h2>
           <p className="mt-1 text-2xl font-extrabold text-brand-700">{L(`بين ${clock(w.from, lang)} و${clock(w.to, lang)} م`, `${clock(w.from, lang)}–${clock(w.to, lang)} PM`)}</p>
           <div className="mt-3 flex h-7 gap-0.5 overflow-hidden rounded-lg" role="img" aria-label={L('ترتيب الكليات في المسيرة، وكلية خريجك مظللة', 'College order in the march, your graduate’s block highlighted')}>
             {w.blocks.map((b) => (
@@ -112,14 +112,14 @@ export default function GuestInvite({ grad, lang, setLang, colleges, stadium, on
             ))}
           </div>
           <div className="mt-1 flex flex-wrap justify-between gap-x-2 text-xs text-ink-600"><span>{L(`${clock(MARCH_START, lang)} م بداية المسيرة`, `${clock(MARCH_START, lang)} PM march starts`)}</span><span>{L(`${clock(MARCH_START + MARCH_MIN, lang)} م نهايتها`, `${clock(MARCH_START + MARCH_MIN, lang)} PM ends`)}</span></div>
-          <details className="mt-2 text-xs text-ink-600"><summary className="inline-flex min-h-6 cursor-pointer items-center gap-1 rounded-full px-2 ring-1 ring-black/10">{L('تقديري ⓘ', 'Estimate ⓘ')}</summary><p className="mt-1.5 leading-relaxed">{L(`محسوب من ترتيب المسيرة (الخريجون، ثم الخريجات بكالوريوس، ثم دراسات عليا) وعدد خريجي كل كلية، على أن المسيرة كلها تاخذ حوالي ${num(MARCH_MIN, lang)} دقيقة من ${clock(MARCH_START, lang)} م. يتأكد يوم الحفل.`, `Computed from the march order (men, then women bachelor’s, then postgraduate) and each college’s size, assuming the whole march takes about ${MARCH_MIN} minutes from ${clock(MARCH_START, lang)} PM. Confirmed on the day.`)}</p></details>
+          <details className="mt-2 text-xs text-ink-600"><summary className="inline-flex min-h-6 cursor-pointer items-center gap-1 rounded-full px-2 ring-1 ring-black/10">{L('تقديري ⓘ', 'Estimate ⓘ')}</summary><p className="mt-1.5 leading-relaxed">{L(`محسوب من ترتيب المسيرة (الخريجون، ثم الخريجات بكالوريوس، ثم دراسات عليا) وعدد خريجي كل كلية، على أن المسيرة كلها تستغرق نحو ${num(MARCH_MIN, lang)} دقيقة من ${clock(MARCH_START, lang)} م. يتأكد يوم الحفل.`, `Computed from the march order (men, then women bachelor’s, then postgraduate) and each college’s size, assuming the whole march takes about ${MARCH_MIN} minutes from ${clock(MARCH_START, lang)} PM. Confirmed on the day.`)}</p></details>
         </section>
 
         {/* When to arrive */}
         <section className={`${card} mt-3`} aria-labelledby="arrive-h">
-          <h2 id="arrive-h" className="text-lg font-extrabold">{L('متى توصلون؟', 'When to arrive?')}</h2>
-          <p className="mt-1 text-base">{L('أهدأ وقت: ', 'Quietest: ')}<b className="text-emerald-800">{L('٤:٠٠ إلى ٥:٠٠ م', '4:00 to 5:00 PM')}</b>{L(' · الزحمة: ', ' · Busiest: ')}<b className="text-[#a3261b]">{L('٦:٠٠ إلى ٧:٠٠ م', '6:00 to 7:00 PM')}</b></p>
-          <div className="mt-3 flex h-20 items-end gap-1.5" role="img" aria-label={L('الزحمة عند البوابة من ٤ إلى ٧:٣٠ م', 'Crowd at the gate from 4 to 7:30 PM')}>
+          <h2 id="arrive-h" className="text-lg font-extrabold">{L('متى تصلون؟', 'When to arrive?')}</h2>
+          <p className="mt-1 text-base">{L('أهدأ وقت: ', 'Quietest: ')}<b className="text-emerald-800">{L('٤:٠٠ إلى ٥:٠٠ م', '4:00 to 5:00 PM')}</b>{L(' · الذروة: ', ' · Busiest: ')}<b className="text-[#a3261b]">{L('٦:٠٠ إلى ٧:٠٠ م', '6:00 to 7:00 PM')}</b></p>
+          <div className="mt-3 flex h-20 items-end gap-1.5" role="img" aria-label={L('الازدحام عند البوابة من ٤ إلى ٧:٣٠ م', 'Crowd at the gate from 4 to 7:30 PM')}>
             {CROWD.map((v, k) => (
               <div key={k} className="flex flex-1 flex-col items-center gap-1">
                 <motion.span initial={reduce ? false : { height: 0 }} animate={{ height: `${v * 56}px` }} transition={{ delay: 0.1 * k }} className={`w-full rounded-t-md ${v < 0.5 ? 'bg-emerald-600' : v < 0.8 ? 'bg-gold-500' : 'bg-[#c43c3c]'}`} />
@@ -127,14 +127,14 @@ export default function GuestInvite({ grad, lang, setLang, colleges, stadium, on
               </div>
             ))}
           </div>
-          <details className="mt-2 text-xs text-ink-600"><summary className="inline-flex min-h-6 cursor-pointer items-center gap-1 rounded-full px-2 ring-1 ring-black/10">{L('تقديري ⓘ', 'Estimate ⓘ')}</summary><p className="mt-1.5 leading-relaxed">{L('من شكاوى الحفلات السابقة: أغلب العوائل توصل بين ٦ و٧ م فتزحم البوابة. البوابات تفتح ٤:٠٠ م، ولازم تكونون داخل قبل ٧:٠٠ م.', 'From past ceremonies’ complaints: most families arrive 6–7 PM, so the gate gets crowded. Gates open at 4:00 PM; be seated by 7:00 PM.')}</p></details>
+          <details className="mt-2 text-xs text-ink-600"><summary className="inline-flex min-h-6 cursor-pointer items-center gap-1 rounded-full px-2 ring-1 ring-black/10">{L('تقديري ⓘ', 'Estimate ⓘ')}</summary><p className="mt-1.5 leading-relaxed">{L('استنادًا إلى الحفلات السابقة: تصل أغلب العائلات بين ٦ و٧ م فتزدحم البوابة. تُفتح البوابات ٤:٠٠ م، ويجب أن تكونوا في أماكنكم قبل ٧:٠٠ م.', 'From past ceremonies’ complaints: most families arrive 6–7 PM, so the gate gets crowded. Gates open at 4:00 PM; be seated by 7:00 PM.')}</p></details>
         </section>
 
         {/* Parking */}
         <section className={`${card} mt-3`} aria-labelledby="park-h">
-          <h2 id="park-h" className="flex items-center gap-2 text-lg font-extrabold"><Car className="size-5 text-brand-700" aria-hidden />{L('وين توقفون؟', 'Where to park?')}</h2>
+          <h2 id="park-h" className="flex items-center gap-2 text-lg font-extrabold"><Car className="size-5 text-brand-700" aria-hidden />{L('أين توقفون سياراتكم؟', 'Where to park?')}</h2>
           <p className="mt-1 text-base">{L('مواقف العوائل: ', 'Family lots: ')}<b>{famLots.filter((l) => /\d/.test(l.id)).map((l) => num(l.id, lang)).join('، ')}</b></p>
-          <p className="mt-1 text-sm text-ink-600">{L('الحافلة ', 'The ')}<b className="inline-flex items-center gap-1"><span aria-hidden className="inline-block size-2.5 rounded-full" style={{ background: famLots[0]?.color }} />{L(famLots[0]?.line ?? '', famLots[0]?.lineEn ?? '')}</b>{L(' توصلكم من الموقف لبوابة الاستاد وترجعكم بعد الحفل.', ' takes you from the lot to the stadium gate and back after the ceremony.')}</p>
+          <p className="mt-1 text-sm text-ink-600">{L('الحافلة ', 'The ')}<b className="inline-flex items-center gap-1"><span aria-hidden className="inline-block size-2.5 rounded-full" style={{ background: famLots[0]?.color }} />{L(famLots[0]?.line ?? '', famLots[0]?.lineEn ?? '')}</b>{L(' تنقلكم من الموقف إلى بوابة الاستاد وتعيدكم بعد الحفل.', ' takes you from the lot to the stadium gate and back after the ceremony.')}</p>
           <a href="official/parking-buses.jpg" target="_blank" rel="noopener noreferrer" className="mt-3 block overflow-hidden rounded-xl ring-1 ring-black/10"><img src="official/parking-buses.jpg" alt={L('خريطة المواقف والحافلات المعتمدة', 'Approved parking and bus map')} className="w-full" loading="lazy" /></a>
         </section>
 
