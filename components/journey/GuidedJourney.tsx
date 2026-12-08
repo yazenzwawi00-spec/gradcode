@@ -679,7 +679,7 @@ export default function GuidedJourney(p: {
           </div>
           <div className="flex-1 overflow-y-auto p-3">
             {/* One map for the day (YAZEN 8 Dec): routes, steps, going/return and its own 2D/3D switch live inside it. */}
-            <CampusMap lang={lang} role={isFemale(grad) ? 'fem' : undefined} />
+            <CampusMap lang={lang} role={isFemale(grad) ? 'fem' : 'out'} />
           </div>
         </div>
       )}
@@ -879,7 +879,7 @@ function StepBody({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduce
                   <figcaption className="p-2.5 text-sm text-ink-600">{L('الخريطة المعتمدة من المنظمين. اضغطها تكبر.', 'The organizers’ approved map. Tap to enlarge.')}</figcaption>
                 </figure>
               )}
-              {form === k && task.act?.type === 'route' && <CampusMap lang={lang} role={isFemale(grad) ? 'fem' : undefined} compact />}
+              {form === k && task.act?.type === 'route' && <CampusMap lang={lang} role={isFemale(grad) ? 'fem' : 'out'} compact />}
               {form === k && task.act?.type === 'video' && <ExitVideo lang={lang} />}
               {form === k && task.act?.type === 'dress' && <DressCode female={isFemale(grad)} lang={lang} />}
               {form === k && task.act?.type === 'photo' && <OfficialPhoto grad={grad} lang={lang} />}

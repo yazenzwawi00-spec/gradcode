@@ -38,6 +38,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .tabs button[aria-pressed=true]{background:var(--navy);color:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto;padding-bottom:2px}
 .chips::-webkit-scrollbar{display:none}
+body.allmode .top>.bar:nth-child(2){display:none}
+.fbtn{display:inline-flex;align-items:center;gap:8px;font-weight:700}.fbtn i{width:10px;height:10px;border-radius:50%;background:var(--c)}.fbtn b{font-weight:500;opacity:.7}
+.filt{display:none;pointer-events:auto;margin-top:6px;padding:12px;max-width:340px;max-height:60vh;overflow:auto}.filt.on{display:block}
+.filt h4{margin:4px 2px 6px;font-size:12px;opacity:.65;font-weight:600}
+.filt .opts{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.filt .opts button{display:flex;align-items:center;gap:10px;text-align:start;padding:10px 10px;border:0;border-radius:10px;background:transparent;font:inherit;font-size:15px;color:inherit;cursor:pointer}
+.filt .opts button i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.filt .opts button[aria-pressed=true]{background:rgba(11,31,58,.08);font-weight:700}
+.filt .opts button[aria-pressed=true]::after{content:'✓';margin-inline-start:auto}
 .chip{flex:none;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:600;min-height:38px}
 .chip i{width:12px;height:12px;border-radius:50%;background:var(--c)}
 .chip[aria-pressed=true]{outline:2px solid var(--c);background:light-dark(#fff,#163a29)}
@@ -78,6 +87,10 @@ body.gc-place::after{content:"";position:fixed;left:50%;top:50%;width:22px;heigh
 @media(prefers-reduced-motion:reduce){.r2d{animation:none}}
 @media(max-width:600px){.legend{display:none}.title p{display:none}.tabs button{padding:8px 9px;font-size:13px}.sheet{inset-inline:6px;max-width:none}}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* YAZEN 8 Dec: top controls must stay readable in light and dark (solid card behind the text) */
+button.card,.top .chip.card{background:var(--card);color:var(--ink)}
+.rolechip b{color:var(--ink);opacity:.75}
+@supports not (color:light-dark(#000,#fff)){button.card,.top .chip.card{background:rgba(255,255,255,.92);color:#053d22}}
 .places{position:fixed;z-index:7;inset-inline:10px;top:max(10px,env(safe-area-inset-top));max-width:420px;margin-inline-start:auto;max-height:min(72vh,640px);display:none;flex-direction:column;overflow:hidden}
 .places.on{display:flex}
 .phead{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--line)}
@@ -130,6 +143,7 @@ body.has-steps .legend{bottom:calc(150px + env(safe-area-inset-bottom))}
 .steps .grab i{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 2px;background:light-dark(#C9D1DC,#3a4a66)}
 .steps.min .dots,.steps.min .more{display:none}
 .steps.min .st{margin:2px 0 0;min-height:0;font-size:14px}
+.steps.min .sh{display:none}.steps.min{cursor:pointer;padding-bottom:10px}.steps.min .st>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.steps.min .st::after{content:'▴';margin-inline-start:auto;opacity:.6;padding-inline-start:8px}
 .steps.min .st .tm,.steps.min .st .gr,.steps.min .st .lv{display:none}
 .steps .st span .tm,.steps .st span .gr,.steps .st span .lv{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;margin-inline-end:6px;vertical-align:1px}
 .steps .tm{background:light-dark(#E8F1EA,#123321);color:light-dark(#1F7A3A,#8fdca6)}
@@ -161,6 +175,7 @@ body.has-steps .legend{bottom:calc(150px + env(safe-area-inset-bottom))}
   </div>
   <div class="bar"><div class="card tabs" id="tabs" role="group"></div></div>
   <div class="chips" id="chips" role="group"></div>
+  <div class="card filt" id="filt" role="dialog"></div>
 </div>
 
 <div class="side">
@@ -391,15 +406,19 @@ function renderChrome(){
   $('#t1').textContent=u('t1'); $('#t2').textContent=u('t2'); $('#lang').textContent = lang==='ar'?'EN':'ع';
   if(ROLE){ renderRoleChrome(); return; }
   $('#tabs').innerHTML = ['in','out','bus'].map(m=>`<button data-m="${m}" aria-pressed="${m===mode}">${u(m)}</button>`).join('');
-  const gs = groupsOf(mode);
-  $('#chips').innerHTML = `<button class="chip card" data-g="all" style="--c:#053d22" aria-pressed="${group==='all'}"><i></i>${u('all')}</button>` +
-    gs.map(g=>`<button class="chip card" data-g="${g}" style="--c:${G[g].color}" aria-pressed="${group===g}"><i></i>${L(G[g])}</button>`).join('');
+  const gs = groupsOf(mode); document.body.classList.add('allmode');
+  const gc = group==='all'?'#053d22':G[group].color, gn = group==='all'?u('all'):L(G[group]);
+  $('#chips').innerHTML = `<button class="chip card fbtn" data-f style="--c:${gc}" aria-expanded="${$('#filt').classList.contains('on')}"><i></i>${u(mode)} · ${gn} <b>▾</b></button>`;
+  const ar=lang==='ar';
+  $('#filt').innerHTML = `<h4>${ar?'نوع المسار':'Route type'}</h4><div class="opts">`+['in','out','bus'].map(m=>`<button data-m="${m}" style="--c:#053d22" aria-pressed="${m===mode}">${u(m)}</button>`).join('')+`</div>`+
+    `<h4>${ar?'الفئة':'Group'}</h4><div class="opts"><button data-g="all" style="--c:#053d22" aria-pressed="${group==='all'}"><i></i>${u('all')}</button>`+gs.map(g=>`<button data-g="${g}" style="--c:${G[g].color}" aria-pressed="${group===g}"><i></i>${L(G[g])}</button>`).join('')+`</div>`;
   $('#legend').innerHTML = `<strong>${u('leg')}: ${u(mode)}</strong>` + gs.map(g=>`<div style="--c:${G[g].color}"><i></i><span>${L(G[g])}${G[g].gate?` <small>(${lang==='ar'?G[g].gate:G[g].gateEn})</small>`:''}</span></div>`).join('');
   $('#dim').textContent = is3D?(lang==='ar'?'عرض 2D':'2D view'):(lang==='ar'?'عرض 3D':'3D view');
   const sel=$('#chips [aria-pressed=true]'); if(sel) sel.scrollIntoView({block:'nearest',inline:'center'});
 }
 $('#tabs').onclick = e=>{const b=e.target.closest('button'); if(!b||b.dataset.m===mode) return; mode=b.dataset.m; if(!ROLE && group!=='all' && !groupsOf(mode).includes(group)) group='all'; step=0; update(true); renderSteps(false);};
-$('#chips').onclick = e=>{const b=e.target.closest('button'); if(!b) return; if(b.hasAttribute('data-role')){ openRoles(); return; } group=b.dataset.g; update(true);};
+$('#chips').onclick = e=>{const b=e.target.closest('button'); if(!b) return; if(b.hasAttribute('data-role')){ openRoles(); return; } if(b.hasAttribute('data-f')){ $('#filt').classList.toggle('on'); b.setAttribute('aria-expanded',$('#filt').classList.contains('on')); return; } group=b.dataset.g; update(true);};
+$('#filt').onclick = e=>{const b=e.target.closest('button'); if(!b) return; if(b.dataset.m){ mode=b.dataset.m; if(group!=='all' && !groupsOf(mode).includes(group)) group='all'; step=0; } else group=b.dataset.g; $('#filt').classList.remove('on'); update(true);};
 $('#lang').onclick = ()=>{lang = lang==='ar'?'en':'ar'; renderRoles(); setTimeout(()=>renderSteps(false)); showMyLot(); $('#sheet').classList.remove('on'); update(false); relabel(); if($('#places').classList.contains('on')) renderPlaces();};
 $('#sx').onclick = ()=>$('#sheet').classList.remove('on');
 // ---------- 8 Dec: "who are you?" first, then only YOUR way in and out ----------
@@ -531,7 +550,7 @@ function draw2DBus(r,p,el,txt,routeG,labelG){ const col=colOf(r);
   const d=dense(p), m=d[Math.floor(d.length*.45)];
   el('circle',{cx:m[0],cy:m[1],r:13,fill:col,stroke:'#fff','stroke-width':3},labelG);
   txt(m[0],m[1]+5,num(r.line),{'font-size':14,fill:'#fff',stroke:'none'},labelG); }
-function renderRoleChrome(){
+function renderRoleChrome(){ document.body.classList.remove('allmode'); $('#filt').classList.remove('on');
   $('#tabs').innerHTML = ['go','back'].map(m=>`<button data-m="${m}" aria-pressed="${m===mode}">${u(m)}</button>`).join('');
   const c = G[ROLE.bus[0]||ROLE.car[0]].color;
   $('#chips').innerHTML = `<button class="chip card rolechip" data-role style="--c:${c}"><span aria-hidden="true">${ROLE.icon}</span>${L(ROLE)}<b>${lang==='ar'?'غيّر':'Change'}</b></button>`;
@@ -558,7 +577,7 @@ function startRoles(){ const q=qs.get('role'); let saved=null; try{saved=localSt
   if(saved && ROLES.some(r=>r.id===saved)) return setRole(saved);
   openRoles(); }
 function focusPx(px){ if(is3D&&three) three.focus(px,320); else if(svg2d) svg2d.focus(px); }
-let stepsMin=false;
+let stepsMin=true; // YAZEN 8 Dec: steps start as a small tab
 function renderSteps(fly){ const box=$('#steps'); document.body.classList.toggle('has-steps',!!ROLE); if(!ROLE){ box.style.display='none'; if(three) three.mark(null); if(svg2d) svg2d.mark(null); return; }
   if(qs._lot && roleG()){ ASSIGNED[roleG()]=qs._lot; qs._lot=null; }
   const list=STEPS[ROLE.id][mode]; step=Math.max(0,Math.min(step,list.length-1)); const s=list[step], ar=lang==='ar';
@@ -573,7 +592,8 @@ function renderSteps(fly){ const box=$('#steps'); document.body.classList.toggle
    <div class="more">${nav}<div class="nav"><button class="act alt" id="sp" ${step===0?'disabled':''}>${ar?'السابق':'Back'}</button><button class="act" id="sn">${step===list.length-1?(mode==='go'?(ar?'اعرض طريق العودة ←':'See the way back →'):(ar?'من البداية':'Start over')):(ar?'التالي':'Next')}</button></div></div>`;
   $('#sp').onclick=()=>{ step--; renderSteps(true); };
   $('#sn').onclick=()=>{ if(step<list.length-1){ step++; renderSteps(true); } else { mode = mode==='go'?'back':'go'; step=0; update(true); renderSteps(false); } };
-  $('#sgrab').onclick=()=>{ stepsMin=!stepsMin; renderSteps(false); };
+  $('#sgrab').onclick=e=>{ e.stopPropagation(); stepsMin=!stepsMin; renderSteps(false); };
+  box.onclick=e=>{ if(stepsMin && !e.target.closest('a')){ stepsMin=false; renderSteps(false); } };
   const mp=s.px(); if(three) three.mark(ROLE?mp:null, num(step+1)+' · '+(lang==='ar'?'هنا':'here')); if(svg2d) svg2d.mark(ROLE?mp:null, num(step+1));
   if(fly) focusPx(mp); }
 // swipe the steps card down to tuck it away, up to bring it back; swipe the info sheet down to close it
@@ -636,7 +656,7 @@ function toast(msg,btns){const t=$('#toast');t.textContent='';const p=document.c
 function webglOK(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'));}catch(e){return false}}
 const weak = (navigator.deviceMemory && navigator.deviceMemory<=2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency<=2);
 const want = qs.get('view') || (location.hash==='#map-2d'?'2d':'');
-is3D = want==='2d' ? false : want==='3d' ? webglOK() : (webglOK() && !weak);
+is3D = want==='3d' ? webglOK() : false; // YAZEN 8 Dec: always open in 2D, 3D on the toggle
 
 let three=null, svg2d=null, switching=false;
 function update(fit){ renderChrome(); if(is3D && three) three.apply(fit); if(!is3D && svg2d) svg2d.apply(fit); }
@@ -671,14 +691,13 @@ function init2D(){
   function build(){
     s.textContent=''; lotEls={};
     el('image',{href:'base.jpg',x:35,y:140,width:1320,height:1435});
-    for(const k in T.lots){ const p=el('polygon',{points:pts(T.lots[k]),fill:lotColor(k),'fill-opacity':k==='STADIUM'?.9:.6,stroke:'#fff','stroke-width':1.5}); p.style.cursor='pointer'; tap(p,()=>openSheet(infoLot(k))); lotEls[k]=p; }
-    for(const b of BUILD){ const p=el('polygon',{points:pts(b.p),fill:b.hi?'#D9C9A8':'#E9E3D8',stroke:'#9C9283','stroke-width':1}); tap(p,()=>openSheet(b)); }
-    for(const c of CYL){ const e=el('circle',{cx:c.c[0],cy:c.c[1],r:c.r,fill:c.hi?'#D9C9A8':'#E9E3D8',stroke:'#9C9283'}); tap(e,()=>openSheet(c)); }
+    for(const k in T.lots){ if(['staff','yellow'].includes((LOTMETA[k]||{}).kind)) continue; const p=el('polygon',{points:pts(T.lots[k]),fill:lotColor(k),'fill-opacity':k==='STADIUM'?.9:.6,stroke:'#fff','stroke-width':1.5}); p.style.cursor='pointer'; tap(p,()=>openSheet(infoLot(k))); lotEls[k]=p; }
+    // 2D: no building blocks (YAZEN 8 Dec): plain base map + coloured lots and routes only
     for(const r of ROADS) txt(r.p[0],r.p[1],L(r),{'font-size':12,'font-style':'italic',fill:'#6B7280','font-weight':500});
     routeG=el('g',{}); labelG=el('g',{});
     for(const g of SG){ const a=g.a*Math.PI/180, x=ST.c[0]+Math.cos(a)*ST.r, y=ST.c[1]+Math.sin(a)*ST.r; const col=g.k==='gate'?'#0E7A55':'#C0392B'; const c=el('circle',{cx:x,cy:y,r:6,fill:col,stroke:'#fff','stroke-width':2}); tap(c,()=>openSheet(sgInfo(g))); }
     for(const g of CG){ const c=el('circle',{cx:g.p[0],cy:g.p[1],r:9,fill:'#fff',stroke:G[g.g].color,'stroke-width':3}); tap(c,()=>openSheet({...g,kindText:L(G[g.g])})); txt(g.p[0],g.p[1]-14,L(g),{'font-size':15,fill:G[g.g].color}); }
-    for(const k in T.lots){ if(NOLABEL.includes(k)) continue; const c=centroid(T.lots[k]); txt(c[0],c[1]+6,shortName(k),{'font-size':17}); }
+    for(const k in T.lots){ if(NOLABEL.includes(k)||!lotEls[k]) continue; const c=centroid(T.lots[k]); txt(c[0],c[1]+6,shortName(k),{'font-size':17}); }
     txt(ST.c[0],ST.c[1]+6,lang==='ar'?'الملعب':'Stadium',{'font-size':18});
     for(const id of ['b54','b60','b38']){ const b=BUILD.find(x=>x.id===id); const c=centroid(b.p); txt(c[0],c[1]+5,lang==='ar'?'مبنى '+num(id.slice(1)):'Bldg '+id.slice(1),{'font-size':14,fill:'#6B4F1D'}); }
     markG=el('g',{});
@@ -865,7 +884,7 @@ async function init3D(){
   function addLabel(l){ mkEl(l); labels.push(l); labels.sort((a,b)=>b.pri-a.pri); }
   function relabel(){ lab.textContent=''; for(const l of labels) mkEl(l); labels.sort((a,b)=>b.pri-a.pri); }
   const v=new THREE.Vector3(); let uiRects=[], uiTick=0;
-  function readUI(){ uiRects=[...document.querySelectorAll('.top .card,.chips .chip,.side .ib,.legend,.sheet.on,.places.on')].map(e=>{const r=e.getBoundingClientRect();return [r.left-4,r.top-4,r.right+4,r.bottom+4];}).filter(r=>r[2]>r[0]); }
+  function readUI(){ uiRects=[...document.querySelectorAll('.top .card,.chips .chip,.filt.on,.side .ib,.legend,.sheet.on,.places.on')].map(e=>{const r=e.getBoundingClientRect();return [r.left-4,r.top-4,r.right+4,r.bottom+4];}).filter(r=>r[2]>r[0]); }
   function placeLabels(){
     if(uiTick++%15===0) readUI();
     const taken=uiRects.slice(); const w=innerWidth,h=innerHeight; const dist=cam.position.distanceTo(ctl.target);
@@ -966,7 +985,7 @@ addEventListener('message', (e) => { const d = e.data; if (d && d.type === 'gc-p
 // ---------- start ----------
 (async()=>{
   renderChrome(); showLayer();
-  if(!is3D){ svg2d=init2D(); if(want!=='2d') toast(u('lite')); }
+  if(!is3D){ svg2d=init2D(); }
   else { try{ three=await init3D(); }catch(err){ console.error(err); is3D=false; showLayer(); svg2d=init2D(); } }
   renderChrome(); $('#load').classList.add('off'); showMyLot(); startRoles();
   { const pk = qs.get('place'); const f = gcFindPlace(pk); if (f) { document.body.classList.add('gc-place'); setTimeout(() => { if (is3D && three) three.focus(f.px, f.z); else if (svg2d) svg2d.focus(f.px); }, 300); } }
