@@ -89,7 +89,7 @@ export default function CampusMap({ lang, group, place, compact, role }: { lang:
   const frame = useRef<HTMLIFrameElement>(null);
   // The URL only sets the first language; later switches go by message so the map keeps its place.
   // A single place shows everything (?all=1) so the picker never covers it.
-  const [src] = useState(() => `${MAP_SRC}?lang=${lang}${group ? `&g=${group}` : ''}${place ? `&place=${encodeURIComponent(place)}&all=1` : role ? `&role=${role}` : ''}`);
+  const [src] = useState(() => `${MAP_SRC}?view=2d&lang=${lang}${group ? `&g=${group}` : ''}${place ? `&place=${encodeURIComponent(place)}&all=1` : role ? `&role=${role}` : ''}`);
   const send = () => frame.current?.contentWindow?.postMessage({ type: 'gc-lang', lang }, '*');
   useEffect(send, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
   return (

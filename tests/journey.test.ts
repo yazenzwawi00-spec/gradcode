@@ -62,6 +62,7 @@ describe('organizers data files', () => {
     const st = loadStations();
     expect(st.length).toBe(12);
     const pickup = st.find((x) => x.id === 'gown-pickup')!;
-    expect((pickup as { tasks?: { act?: { place?: string } }[] }).tasks?.[0].act?.place).toBe('b68');
+    // Guidance (dress, place, time) sits in the top card; the checklist keeps only real actions.
+    expect((pickup as { info?: { act?: { type?: string } }[] }).info?.[0]?.act?.type).toBe('dress');
   });
 });

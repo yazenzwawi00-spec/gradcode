@@ -6,8 +6,8 @@
  */
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef } from 'react';
-import { ExternalLink, MapPinOff, X } from 'lucide-react';
-import CampusMap from '../live/CampusMap';
+import { ExternalLink, Map as MapIcon, MapPinOff, X } from 'lucide-react';
+import { placeLink } from '@/lib/dayRoute';
 import { num, type Lang } from '@/lib/i18n';
 import { en } from '@/lib/en';
 import { seatZoneName, type Grad } from '@/lib/personalize';
@@ -43,15 +43,23 @@ function Fact({ k, v, big }: { k: string; v: string; big?: boolean }) {
   return <div className="rounded-2xl bg-card p-3 ring-1 ring-black/5"><dt className="text-sm text-ink-600">{k}</dt><dd className={`${big ? 'text-3xl' : 'text-lg'} font-bold leading-tight`} dir="auto">{v}</dd></div>;
 }
 
-export function StepPopup({ p, grad, lang, onClose }: { p: Popup | null; grad: Grad; lang: Lang; onClose: () => void }) {
+export function StepPopup({ p, grad, lang, onClose, onMap }: { p: Popup | null; grad: Grad; lang: Lang; onClose: () => void; onMap: (place?: string) => void }) {
   const L = (a: string, e: string) => (lang === 'ar' ? a : e);
   return (
     <AnimatePresence>
       {p && (
         <MiniSheet key={p.title} title={p.title} lang={lang} onClose={onClose}>
           {p.kind === 'place' && (p.place ? (<>
-            {p.name && <p className="mb-3 text-base font-semibold">{p.name}</p>}
-            <CampusMap lang={lang} place={p.place} compact />
+            {p.name && <p className="text-lg font-bold">{p.name}</p>}
+            {placeLink(p.place) && (
+              <a href={placeLink(p.place)!} target="_blank" rel="noopener noreferrer" className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand-700 text-base font-bold text-white">
+                {L('الطريق في خرائط Google', 'Directions in Google Maps')}<ExternalLink className="size-4" aria-hidden />
+              </a>
+            )}
+            <button onClick={() => onMap(p.place)} className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl text-base font-bold text-brand-700 ring-1 ring-brand-700/30">
+              <MapIcon className="size-4" aria-hidden />{L('اعرضه على خريطة الجامعة', 'Show it on the campus map')}
+            </button>
+            <p className="mt-2 text-center text-sm text-ink-600">{L('المواقع تقريبية.', 'Locations are approximate.')}</p>
           </>) : (
             <div className="rounded-2xl bg-card p-5 text-center ring-1 ring-black/5">
               <MapPinOff className="mx-auto size-8 text-ink-400" aria-hidden />
