@@ -303,7 +303,7 @@ export default function GuidedJourney(p: {
 
   return (
     <div className="gc-matrix-bg flex min-h-dvh flex-col bg-sand-50">
-      <header style={{ viewTransitionName: 'gc-head' }} className="sticky top-0 z-30 border-b border-black/5 bg-sand-50/90 backdrop-blur">
+      <header style={{ viewTransitionName: 'gc-head' }} className="relative z-30 border-b border-black/5 bg-sand-50/90 backdrop-blur">
         {p.live && <LiveBanner live={p.live} lang={lang} />}
         <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-1.5 px-2.5 py-2.5 sm:gap-2">
           <button onClick={p.onHome} disabled={!p.onHome} aria-label={L('بوابة الحفل', 'Ceremony portal')} title={L('بوابة الحفل', 'Ceremony portal')} className="shrink-0 rounded-lg p-0.5 ltr:order-last"><UniMark className="h-9" /></button>
