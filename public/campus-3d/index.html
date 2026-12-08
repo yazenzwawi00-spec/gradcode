@@ -459,7 +459,7 @@ const STEPS = {
    Sx('اخرج من بوابة الجامعة ٢','Leave by Campus Gate 2',()=>cgP('cg2'),{nav:[OUT,driveOut('cg2')]}),
  ]},
  res:{go:[
-   Sx('امشِ من سكنك إلى محطة ٣٠٣','Walk from your housing to station 303',()=>busStart('bus303'),{time:T_('٣:٠٠ م','3:00 PM'),nav:[WALK,()=>GM('walking',busStart('bus303'))]}),
+   Sx('اذهب إلى مواقف ٣٠٣، ومنها تركب الحافلة','Go to the 303 lot; the bus leaves from there',()=>busStart('bus303'),{time:T_('٣:٠٠ م','3:00 PM'),nav:[T_('الطريق إلى ٣٠٣ في خرائط Google','Route to 303 in Google Maps'),()=>GM('driving',busStart('bus303'))]}),
    Sx('اركب الحافلة البنية (خط ٧)','Take the brown bus (line 7)',()=>busMid('bus303'),{time:T_('٣:٠٠ – ٤:٣٠ م','3:00 – 4:30 PM')}),
    Sx('انزل عند نقطة الملعب ٢','Get off at stadium stop 2',()=>cgP('stop2')),
    Sx('امشِ إلى مبنى ٥٤ للتجمّع ولبس الروب','Walk to Building 54 to gather and gown up',()=>bP('b54'),{time:T_('قبل ٥:٠٠ م','before 5:00 PM'),grad:1,nav:[WALK,walk(()=>cgP('stop2'),()=>bP('b54'))]}),
