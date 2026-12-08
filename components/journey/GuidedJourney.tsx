@@ -28,8 +28,8 @@ import Store from '../store/Store';
 import Faq from './Faq';
 import News from './News';
 import OfflinePack from './OfflinePack';
-type Tab = 'home' | 'path' | 'ticket' | 'more' | 'news' | 'services' | 'nearby' | 'stats';
-const MORE_TABS: Tab[] = ['more', 'news', 'services', 'nearby', 'stats'];
+type Tab = 'home' | 'path' | 'ticket' | 'more' | 'news' | 'services' | 'nearby' | 'stats' | 'post' | 'photos';
+const MORE_TABS: Tab[] = ['more', 'news', 'services', 'nearby', 'stats', 'post', 'photos'];
 import { DressCode, ExitVideo, GradRoute, OfficialPhoto, StepIcon, isFemale } from './RouteMedia';
 import SeatPicker from '../tickets/SeatPicker';
 import Service, { ticketWallet, type ServiceId } from '../services/Services';
@@ -37,6 +37,9 @@ import TaskForm from './TaskForm';
 import { StepPopup, type Popup } from './StepPopups';
 import PathPreview from './PathPreview';
 import MyTicket from './MyTicket';
+import HomeMore from './HomeMore';
+import GradPost from './GradPost';
+import MyPhotos from './MyPhotos';
 import { en } from '@/lib/en';
 import ShareSheet, { type ShareMsg } from '../ui/ShareSheet';
 import { copyText, openUrl } from '@/lib/share';
@@ -52,7 +55,7 @@ import { keyFacts, type Grad } from '@/lib/personalize';
 import type { LiveState } from '@/lib/live';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Armchair, Backpack, BarChart3, Share2, Home, Menu, Newspaper, Route, Bell, CalendarClock, CalendarPlus, Car, PenLine, Radio, ShoppingBag, Ticket, UtensilsCrossed, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, LifeBuoy, Lock, LogOut, Mail, Map as MapIcon, MapPin, X } from 'lucide-react';
+import { Camera, Megaphone, Armchair, Backpack, BarChart3, Share2, Home, Menu, Newspaper, Route, Bell, CalendarClock, CalendarPlus, Car, PenLine, Radio, ShoppingBag, Ticket, UtensilsCrossed, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, LifeBuoy, Lock, LogOut, Mail, Map as MapIcon, MapPin, X } from 'lucide-react';
 
 export interface ContactsDoc {
   contacts: { id: string; icon: string; name: Text; for: Text; url?: string; email?: string; phone?: string; sample?: boolean }[];
@@ -104,8 +107,6 @@ export default function GuidedJourney(p: {
   const [wasDone, setWasDone] = useState(false); // opened an already-finished step (review mode)
   const [closure, setClosure] = useState(false);
   const [moreOpen, setMoreOpen] = useState<string | null>(null);
-  const [travelSeen, setTravelSeen] = useState(false);
-  useEffect(() => { try { setTravelSeen(!!localStorage.getItem('gc-travel')); } catch { /* blocked */ } }, []);
   const [dir, setDir] = useState(1); // which way the step sheet slides when moving between steps
   const [help, setHelp] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
@@ -281,7 +282,7 @@ export default function GuidedJourney(p: {
   const nextState = cur >= 0 ? state(cur) : null;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-sand-50">
+    <div className="gc-matrix-bg flex min-h-dvh flex-col bg-sand-50">
       <header className="sticky top-0 z-30 border-b border-black/5 bg-sand-50/90 backdrop-blur">
         {p.live && <LiveBanner live={p.live} lang={lang} />}
         <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-1.5 px-2.5 py-2.5 sm:gap-2">
@@ -310,23 +311,17 @@ export default function GuidedJourney(p: {
         {tab === 'home' && <>
         {/* What matters now comes first: on ceremony day the gate and report time, otherwise the next task (field guide: one task in focus). */}
         {cur !== -1 && isCeremonyDay(now, ceremony) && <CeremonyHero s={stations[today.index]} grad={grad} now={now} lang={lang} ceremonyAt={ceremony} onGo={() => openNode(today.index, true)} onShare={shareFamily} />}
-        {!p.preview && !travelSeen && now.getTime() < Date.parse(stations[0].opens_at) && (
-          <motion.section initial={reduce ? false : { opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mb-3 rounded-2xl bg-gold-100 p-3.5 ring-1 ring-gold-500/40">
-            <p className="text-base font-extrabold">✨ {L(`رحلتك تبدأ ${fmtDay(stations[0].opens_at)}`, `Your journey starts ${fmtDay(stations[0].opens_at)}`)}</p>
-            <p className="mt-0.5 text-sm text-ink-800">{L('لا تنتظر! انتقل بالزمن وجرّب الرحلة من أول خطوة كأنك هناك.', 'No need to wait: travel in time and try the journey from step one.')}</p>
-            <div className="mt-2.5 flex gap-2">
-              <button onClick={() => { sfx.tick(); p.setPreview(new Date(Date.parse(stations[0].opens_at) + 60_000).toISOString()); }} className="min-h-11 flex-1 rounded-xl bg-brand-700 text-sm font-bold text-white">{L('جرّب من الخطوة ١', 'Try from step 1')}</button>
-              <button onClick={() => { setTravelSeen(true); try { localStorage.setItem('gc-travel', '1'); } catch { /* blocked */ } }} className="min-h-11 rounded-xl px-4 text-sm font-bold text-ink-800 ring-1 ring-black/15">{L('لاحقًا', 'Later')}</button>
-            </div>
-          </motion.section>
-        )}
         <GradId grad={grad} lang={lang} done={doneCount} total={n} onCard={() => setCard(true)} />
         <div className="h-4" />
         {cur !== -1 && !isCeremonyDay(now, ceremony) && next && <div className="mb-4"><TodayCard s={next} open={stationState(next, now) !== 'upcoming'} now={now} lang={lang} onStart={() => openNode(cur)} onRemind={remindAll} onShare={shareFamily} /></div>}
+        <HomeMore grad={grad} lang={lang} stadium={p.stadium} onMap={() => setMapOpen(true)} onStats={() => goTab('stats')} onNews={() => goTab('news')} />
         </>}
         {tab === 'path' && <>
         <div className="flex items-center gap-2">
-          <h2 className="flex-1 text-xl font-extrabold">{L('مسار التخرج', 'Graduation path')} <span className="text-base font-bold text-ink-600">· {L(`${num(n, lang)} خطوة`, `${n} steps`)}</span></h2>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-xl font-extrabold">{L('خطوات تخرجك', 'Your graduation steps')}</h2>
+            <p className="text-sm text-ink-600">{L(`${num(n, lang)} خطوة تُكملها قبل الحفل وفي يومه`, `${n} steps to complete before and on the day`)}</p>
+          </div>
           <button onClick={() => setPathIntro(true)} aria-label={L('عرض المسار كاملًا', 'See the whole path')} title={L('المسار كاملًا', 'Whole path')} className="grid size-11 place-items-center rounded-full bg-brand-50 text-brand-700 ring-1 ring-brand-100"><Route className="size-5" aria-hidden /></button>
           <OfflinePack lang={lang} />
         </div>
@@ -441,11 +436,13 @@ export default function GuidedJourney(p: {
           <h2 id="more-h" className="text-xl font-extrabold">{L('المزيد', 'More')}</h2>
           <ul className="mt-3 divide-y divide-black/5 overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-black/5">
             {([
+              [Megaphone, L('أعلن تخرجك', 'Announce your graduation'), L('منشور جاهز باسمك لـ LinkedIn وX وواتساب', 'A ready post with your name for LinkedIn, X and WhatsApp'), () => goTab('post')],
               [Newspaper, L('الأخبار', 'News'), L('آخر أخبار الحفل وروابط الجامعة', 'Ceremony news and university links'), () => goTab('news')],
               [Ticket, L('خدمات يوم الحفل', 'Ceremony-day services'), L('التذاكر، والمقاعد، والطعام، والطلبات الخاصة', 'Tickets, seats, food to seat, requests'), () => goTab('services')],
               [MapPin, L('المرافق القريبة', 'Nearby facilities'), L('ماء، حمامات، تصوير، صلاة', 'Water, restrooms, photos, prayer'), () => goTab('nearby')],
               [ShoppingBag, L('المتجر', 'Store'), L('اطلب مسبقًا واستلم يوم الحفل', 'Pre-order and pick up on the day'), () => setStore('')],
               [Radio, L('البث', 'Live stream'), L('يشتغل يوم الحفل الساعة ٨ م', 'Starts on the day at 8 PM'), () => setService('stream')],
+              [Camera, L('صوري', 'My photos'), L('صورك من الحفل، يختارها النظام لك بعد الحفل', 'Your ceremony photos, picked for you after the ceremony'), () => goTab('photos')],
               [BarChart3, L('الدفعة بالأرقام', 'The class in numbers'), L('كم خريج، وكم كلية', 'How many graduates and colleges'), () => goTab('stats')],
             ] as [typeof Ticket, string, string, () => void][]).map(([Icon, name, sub, go]) => (
               <li key={name}>
@@ -477,6 +474,11 @@ export default function GuidedJourney(p: {
               </button></li>
             ))}
             <li className="flex min-h-13 items-center justify-between gap-3 px-3.5 py-2"><span className="text-base font-semibold">{L('الوضع الليلي', 'Dark mode')}</span><ThemeButton lang={lang} /></li>
+            {/* Demo: jump to the day step 1 opens, to try the journey now. */}
+            {!p.preview && now.getTime() < Date.parse(stations[0].opens_at) && <li><button onClick={() => { sfx.tick(); p.setPreview(new Date(Date.parse(stations[0].opens_at) + 60_000).toISOString()); goTab('home'); }} className="flex min-h-13 w-full items-center justify-between gap-3 px-3.5 py-2.5 text-start">
+              <span className="min-w-0"><span className="block text-base font-semibold">{L('جرّب الرحلة من الخطوة ١', 'Try the journey from step 1')}</span><span className="block text-xs text-ink-600">{L(`تبدأ فعليًا ${fmtDay(stations[0].opens_at)}`, `Really starts ${fmtDay(stations[0].opens_at)}`)}</span></span>
+              <span className="shrink-0 rounded-full bg-brand-700 px-3 py-1.5 text-sm font-bold text-white">{L('جرّب', 'Try')}</span>
+            </button></li>}
           </ul>
         </section>}
         {MORE_TABS.includes(tab) && tab !== 'more' && <button onClick={() => goTab('more')} className="-mt-1 mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-brand-700">{ar ? <ChevronRight className="size-4" aria-hidden /> : <ChevronLeft className="size-4" aria-hidden />}{L('المزيد', 'More')}</button>}
@@ -501,6 +503,8 @@ export default function GuidedJourney(p: {
         {tab === 'nearby' && <NearbyStrip doc={p.services} lang={lang} onOpen={setNearby} />}
         {tab === 'news' && <News lang={lang} now={now} ceremony={ceremony} extra={p.live?.content?.news} onSoon={(m) => say(m)} />}
         {tab === 'stats' && <Stats lang={lang} college={grad.college_code} />}
+        {tab === 'post' && <GradPost grad={grad} lang={lang} />}
+        {tab === 'photos' && <MyPhotos grad={grad} lang={lang} now={now} />}
         <div aria-hidden className="h-28" />
       </main>
 
@@ -521,7 +525,7 @@ export default function GuidedJourney(p: {
       <nav aria-label={L('أقسام الموقع', 'Site sections')} className="fixed inset-x-0 bottom-0 z-30 border-t border-black/10 bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <ul className="mx-auto grid max-w-lg grid-cols-4">
           {([
-            ['home', Home, L('الرئيسية', 'Home')], ['path', Route, L('مساري', 'My path')], ['ticket', Ticket, L('تذاكري', 'My tickets')], ['more', Menu, L('المزيد', 'More')],
+            ['home', Home, L('الرئيسية', 'Home')], ['path', Route, L('خطواتي', 'My steps')], ['ticket', Ticket, L('تذاكري', 'My tickets')], ['more', Menu, L('المزيد', 'More')],
           ] as [Tab, typeof Home, string][]).map(([id, Icon, name]) => {
             const on = id === 'more' ? MORE_TABS.includes(tab) : tab === id;
             return (

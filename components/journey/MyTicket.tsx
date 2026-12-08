@@ -22,7 +22,7 @@ export default function MyTicket({ grad, lang, now, onTickets, onSeats, onParkin
   const L = (a: string, e: string) => (ar ? a : e);
   const [, bump] = useState(0);
   const [mounted, setMounted] = useState(false);
-  const [front, setFront] = useState(0);
+  const [front, setFront] = useState(-1); // -1 = all cards collapsed
   useEffect(() => {
     setMounted(true);
     const f = () => bump((v) => v + 1);
@@ -43,7 +43,7 @@ export default function MyTicket({ grad, lang, now, onTickets, onSeats, onParkin
     ['🕔', L('التجمّع قبل ٥:٠٠ م', 'Gather before 5:00 PM'), en(grad.gathering_point, lang)],
   ];
 
-  // Wallet: the passes are stacked like cards in a phone wallet; tap one to bring it to the front.
+  // Wallet: the passes are stacked like cards in a phone wallet; tap one to bring it to the front, tap it again to collapse all.
   const guests = (() => { try { return JSON.parse(localStorage.getItem('gc-guests2') ?? '[]') as { name: string }[]; } catch { return []; } })();
   const passes = [
     { key: 'grad', tone: 'bg-brand-800 text-white', title: L('تذكرة دخول خريج', 'Graduate entry'), name: nameIn(grad.name, lang), code: grad.graduate_id,
@@ -68,7 +68,7 @@ export default function MyTicket({ grad, lang, now, onTickets, onSeats, onParkin
           const open = k === front;
           return (
             <motion.li key={p.key} layout transition={{ type: 'spring', stiffness: 380, damping: 34 }} className={`relative overflow-hidden rounded-2xl bg-card shadow-md ring-1 ring-black/10 ${k ? '-mt-3' : ''}`} style={{ zIndex: open ? 20 : k }}>
-              <button onClick={() => setFront(k)} aria-expanded={open} className={`flex w-full items-center justify-between gap-2 px-4 py-3 text-start ${p.tone}`}>
+              <button onClick={() => setFront(open ? -1 : k)} aria-expanded={open} className={`flex w-full items-center justify-between gap-2 px-4 py-3 text-start ${p.tone}`}>
                 <span className="min-w-0"><span className="block text-xs opacity-80">{p.title} · {L('الدفعة ٥٧', 'Class of 57')}</span><span className="block truncate text-base font-extrabold">{p.name}</span></span>
                 <span className="shrink-0 text-xs opacity-80">{L('الخميس ١٥ أبريل', 'Thu 15 April')}</span>
               </button>
