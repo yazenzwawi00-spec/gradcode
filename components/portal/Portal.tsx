@@ -20,6 +20,7 @@ import About from './About';
 import { todaysStation } from '@/lib/journey';
 import { tx } from '@/lib/i18n';
 import { AnimatePresence } from 'motion/react';
+import { smooth } from '@/lib/transition';
 import { ArrowLeft, ArrowRight, Compass, GraduationCap, ListOrdered, Map as MapIcon, PlayCircle, Sparkles, Users, type LucideIcon } from 'lucide-react';
 import { LiveBanner, LiveHealthBar, LiveStatus } from '../live/LiveBanner';
 import type { PlacesDoc } from '../live/LiveControl';
@@ -61,7 +62,7 @@ export default function Portal(p: PortalProps) {
   const now = dateOverride ? new Date(dateOverride) : new Date();
 
   const go = useCallback((v: View) => {
-    setView(v);
+    smooth(() => setView(v));
     if (['grad', 'org', 'family', 'vip', 'visitor'].includes(v)) { setRole(v); try { localStorage.setItem('gc-role', v); } catch { /* blocked */ } }
     try { history.pushState(null, '', v === 'home' ? window.location.pathname + window.location.search : `#${v}`); } catch { /* sandboxed */ }
     window.scrollTo({ top: 0 });

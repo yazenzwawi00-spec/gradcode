@@ -38,6 +38,7 @@ import { StepPopup, type Popup } from './StepPopups';
 import PathPreview from './PathPreview';
 import MyTicket from './MyTicket';
 import HomeMore from './HomeMore';
+import { smooth } from '@/lib/transition';
 import GradPost from './GradPost';
 import MyPhotos from './MyPhotos';
 import { en } from '@/lib/en';
@@ -109,7 +110,8 @@ export default function GuidedJourney(p: {
   const [moreOpen, setMoreOpen] = useState<string | null>(null);
   const [dir, setDir] = useState(1); // which way the step sheet slides when moving between steps
   const [help, setHelp] = useState(false);
-  const [mapOpen, setMapOpen] = useState(false);
+  const [mapOpen, setMapOpenRaw] = useState(false);
+  const setMapOpen = (v: Parameters<typeof setMapOpenRaw>[0]) => smooth(() => setMapOpenRaw(v)); // full-screen pages open and close smoothly
   const [mapTab, setMapTab] = useState<'route' | 'campus'>('route');
   const [tab, setTab] = useState<Tab>('home');
   // First visit to the path tab: a one-time overview of the whole road (replayable from the tab).
@@ -118,7 +120,7 @@ export default function GuidedJourney(p: {
     if (tab !== 'path') return;
     try { if (!localStorage.getItem('gc-path-intro')) { localStorage.setItem('gc-path-intro', '1'); setPathIntro(true); } } catch { /* blocked */ }
   }, [tab]);
-  const goTab = (t: Tab) => { sfx.tick(); setTab(t); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); };
+  const goTab = (t: Tab) => { sfx.tick(); smooth(() => { setTab(t); window.scrollTo({ top: 0 }); }); };
   const [nearby, setNearby] = useState<string | null>(null);
   const [shareMsg, setShareMsg] = useState<ShareMsg | null>(null);
   const [scrolled, setScrolled] = useState(false); // the "continue" bar appears once the top cards are out of view
@@ -223,9 +225,12 @@ export default function GuidedJourney(p: {
   const [card, setCard] = useState(false);
   const [toss, setToss] = useState(false);
   // The ceremony store opens from home, or from the invitations step (extra tickets).
-  const [store, setStore] = useState<string | false>(false);
-  const [seats, setSeats] = useState(false);
-  const [service, setService] = useState<ServiceId | null>(null);
+  const [store, setStoreRaw] = useState<string | false>(false);
+  const setStore = (v: Parameters<typeof setStoreRaw>[0]) => smooth(() => setStoreRaw(v)); // full-screen pages open and close smoothly
+  const [seats, setSeatsRaw] = useState(false);
+  const setSeats = (v: Parameters<typeof setSeatsRaw>[0]) => smooth(() => setSeatsRaw(v)); // full-screen pages open and close smoothly
+  const [service, setServiceRaw] = useState<ServiceId | null>(null);
+  const setService = (v: Parameters<typeof setServiceRaw>[0]) => smooth(() => setServiceRaw(v)); // full-screen pages open and close smoothly
   useEffect(() => { const o = (e: Event) => setService((e as CustomEvent<ServiceId>).detail); window.addEventListener('gc-open-service', o); return () => window.removeEventListener('gc-open-service', o); }, []);
   useEffect(() => { const o = () => setSeats(true); window.addEventListener('gc-open-seats', o); return () => window.removeEventListener('gc-open-seats', o); }, []);
   // Family seats: the 2 free invitations plus any extra tickets bought in the store.
@@ -283,7 +288,7 @@ export default function GuidedJourney(p: {
 
   return (
     <div className="gc-matrix-bg flex min-h-dvh flex-col bg-sand-50">
-      <header className="sticky top-0 z-30 border-b border-black/5 bg-sand-50/90 backdrop-blur">
+      <header style={{ viewTransitionName: 'gc-head' }} className="sticky top-0 z-30 border-b border-black/5 bg-sand-50/90 backdrop-blur">
         {p.live && <LiveBanner live={p.live} lang={lang} />}
         <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-1.5 px-2.5 py-2.5 sm:gap-2">
           <button onClick={p.onHome} disabled={!p.onHome} aria-label={L('بوابة الحفل', 'Ceremony portal')} title={L('بوابة الحفل', 'Ceremony portal')} className="shrink-0 rounded-lg p-0.5 ltr:order-last"><UniMark className="h-9" /></button>
@@ -522,7 +527,7 @@ export default function GuidedJourney(p: {
       )}
 
       {/* Bottom bar: four places, always in reach of the thumb. */}
-      <nav aria-label={L('أقسام الموقع', 'Site sections')} className="fixed inset-x-0 bottom-0 z-30 border-t border-black/10 bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+      <nav aria-label={L('أقسام الموقع', 'Site sections')} style={{ viewTransitionName: 'gc-nav' }} className="fixed inset-x-0 bottom-0 z-30 border-t border-black/10 bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <ul className="mx-auto grid max-w-lg grid-cols-4">
           {([
             ['home', Home, L('الرئيسية', 'Home')], ['path', Route, L('خطواتي', 'My steps')], ['ticket', Ticket, L('تذاكري', 'My tickets')], ['more', Menu, L('المزيد', 'More')],

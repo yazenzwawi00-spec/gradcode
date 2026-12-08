@@ -131,3 +131,12 @@ button { cursor: pointer; }
     rgb(255 255 255 / .035) 20px 26px, transparent 26px 31px,
     rgb(255 255 255 / .02) 31px 34px, transparent 34px 48px);
 }
+
+/* Smooth page changes (lib/transition.ts): the old page fades out, the new one fades in and lifts 10px.
+   The header and bottom bar keep still (their own view-transition names), so only the content moves. */
+::view-transition-old(root) { animation: 160ms ease-in both gc-vt-out; }
+::view-transition-new(root) { animation: 260ms cubic-bezier(.2,.8,.2,1) both gc-vt-in; }
+::view-transition-old(gc-nav), ::view-transition-new(gc-nav), ::view-transition-old(gc-head), ::view-transition-new(gc-head) { animation: none; }
+@keyframes gc-vt-out { to { opacity: 0; } }
+@keyframes gc-vt-in { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
