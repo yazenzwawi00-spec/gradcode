@@ -1,9 +1,8 @@
 'use client';
 /** Media made in the maps thread: the graduate's timed ceremony-day route, the exit-plan video, and 3D step icons. */
-import { useState } from 'react';
 import dressDoc from '@/data/dress.json';
 import linksDoc from '@/data/links.json';
-import { Camera, Footprints, GraduationCap, Crown, Shirt, Info, type LucideIcon } from 'lucide-react';
+import { Camera, Footprints, GraduationCap, Crown, Shirt, Info, ClipboardCheck, CalendarClock, Mail, Clapperboard, SquareParking, Bus, Users, Armchair, Flag, HeartHandshake, type LucideIcon } from 'lucide-react';
 
 import type { Lang } from '@/lib/i18n';
 import type { Grad } from '@/lib/personalize';
@@ -36,11 +35,16 @@ export function ExitVideo({ lang }: { lang: Lang }) {
   );
 }
 
-/** 3D icon for a step (public/step-icons/<id>-96.webp), falls back to the emoji. */
-export function StepIcon({ id, emoji }: { id: string; emoji?: string }) {
-  const [bad, setBad] = useState(false);
-  if (bad) return <span aria-hidden className="text-base">{emoji}</span>;
-  return <img src={`step-icons/${id}-96.webp`} srcSet={`step-icons/${id}-96.webp 1x, step-icons/${id}-192.webp 2x`} alt="" aria-hidden width={40} height={40} loading="lazy" onError={() => setBad(true)} className="size-10 -my-1.5 object-contain" />;
+/** Step icons follow the KFUPM brand guide: line icons on an octagon tile, one colour (YAZEN 8 Dec: the 3D renders looked AI-made). */
+const STEP_ICON: Record<string, LucideIcon> = {
+  status: ClipboardCheck, 'gown-appointment': CalendarClock, 'gown-pickup': GraduationCap, invitations: Mail, rehearsal: Clapperboard,
+  parking: SquareParking, buses: Bus, 'route-to-gate': Users, seating: Armchair, march: Flag, after: HeartHandshake,
+};
+export function StepIcon({ id, emoji, tone = 'brand' }: { id: string; emoji?: string; tone?: 'brand' | 'gold' | 'muted' }) {
+  const I = STEP_ICON[id];
+  if (!I) return <span aria-hidden className="text-base">{emoji}</span>;
+  const c = tone === 'gold' ? 'bg-gold-500 text-brand-900' : tone === 'muted' ? 'bg-sand-100 text-ink-600' : 'bg-brand-50 text-brand-700';
+  return <span aria-hidden className={`octa grid size-10 place-items-center ${c}`}><I className="size-5" strokeWidth={1.8} /></span>;
 }
 
 /** What to wear on the day, with pictures, for the graduate's gender (data/dress.json). */

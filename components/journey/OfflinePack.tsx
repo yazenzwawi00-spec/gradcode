@@ -5,8 +5,7 @@ import { CloudDownload, CheckCircle2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { num, type Lang } from '@/lib/i18n';
 
-const PACK = ['grad-route/index.html', 'grad-route/map.jpg', 'official/parking-buses.jpg', 'stadium-map/index.html', 'exit-plan/poster.jpg',
-  ...['status', 'gown-appointment', 'gown-pickup', 'invitations', 'rehearsal', 'parking', 'buses', 'route-to-gate', 'seating', 'march', 'after'].map((id) => `step-icons/${id}-96.webp`)];
+const PACK = ['grad-route/index.html', 'grad-route/map.jpg', 'official/parking-buses.jpg', 'stadium-map/index.html', 'exit-plan/poster.jpg'];
 const KEY = 'gc-offline';
 
 export default function OfflinePack({ lang }: { lang: Lang }) {

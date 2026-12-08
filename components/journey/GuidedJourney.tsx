@@ -379,7 +379,7 @@ export default function GuidedJourney(p: {
                       : st === 'waiting' ? 'bg-card ring-gold-500/60'
                       : done ? 'bg-brand-50 ring-brand-600/25'
                       : 'bg-card/60 ring-black/5 opacity-55'}`}>
-                    <span className="shrink-0"><StepIcon id={s.id} emoji={s.icon} /></span>
+                    <span className="shrink-0"><StepIcon id={s.id} emoji={s.icon} tone={st === 'open' ? 'gold' : st === 'locked' ? 'muted' : 'brand'} /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-xs font-bold text-ink-600">{L(`الخطوة ${num(i + 1, lang)}`, `Step ${i + 1}`)}</span>
                       <span className={`block text-base leading-snug ${st === 'locked' ? 'font-semibold' : 'font-bold'}`}>{label(s)}</span>
