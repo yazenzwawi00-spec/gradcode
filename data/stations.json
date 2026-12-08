@@ -132,10 +132,6 @@
         {
           "ar": "اختر مقاس الزي",
           "en": "Choose your gown size"
-        },
-        {
-          "ar": "أضف موعد الاستلام إلى تقويمك",
-          "en": "Add the pickup day to your calendar"
         }
       ],
       "male": {
@@ -195,19 +191,6 @@
             "type": "form",
             "form": "size"
           }
-        },
-        {
-          "text": {
-            "ar": "أضف [موعد الاستلام إلى تقويمك]",
-            "en": "Add [the pickup day to your calendar]"
-          },
-          "how": {
-            "ar": "يُضاف إلى جوالك مع تذكير قبلها بيوم.",
-            "en": "It goes into your phone with a reminder the day before."
-          },
-          "act": {
-            "type": "calendar"
-          }
         }
       ],
       "updated_at": "2026-12-07",
@@ -219,10 +202,21 @@
         "ar": "مكان الاستلام يظهر هنا",
         "en": "Pickup place shows here"
       },
-      "happens": {
-        "ar": "يصلك تذكير قبلها بيوم.",
-        "en": "You get a reminder the day before."
-      }
+      "info": [
+        {
+          "k": {
+            "ar": "تذكير",
+            "en": "Reminder"
+          },
+          "v": {
+            "ar": "أضف الموعد إلى تقويمك",
+            "en": "Add the day to your calendar"
+          },
+          "act": {
+            "type": "calendar"
+          }
+        }
+      ]
     },
     {
       "id": "gown-pickup",
@@ -247,12 +241,8 @@
       },
       "steps": [
         {
-          "ar": "استلم الرداء والقبعة، ووقّع على الاستلام",
-          "en": "Collect the gown and cap, and sign for them"
-        },
-        {
-          "ar": "جرّب الرداء قبل المغادرة",
-          "en": "Try the gown on before you leave"
+          "ar": "استلم الرداء والقبعة وجرّبهما، ووقّع على الاستلام",
+          "en": "Collect the gown and cap, try them on, and sign for them"
         }
       ],
       "male": {
@@ -306,22 +296,12 @@
       "tasks": [
         {
           "text": {
-            "ar": "استلم الرداء والقبعة، ووقّع على الاستلام",
-            "en": "Collect the gown and cap, and sign for them"
+            "ar": "استلم الرداء والقبعة وجرّبهما، ووقّع على الاستلام",
+            "en": "Collect the gown and cap, try them on, and sign for them"
           },
           "how": {
-            "ar": "أبرز بطاقتك الجامعية عند الطاولة.",
-            "en": "Show your university ID at the desk."
-          }
-        },
-        {
-          "text": {
-            "ar": "جرّب الرداء قبل المغادرة",
-            "en": "Try the gown on before you leave"
-          },
-          "how": {
-            "ar": "إن لم يناسبك المقاس، اطلب استبداله في المكان نفسه.",
-            "en": "If it does not fit, ask to swap it there."
+            "ar": "أبرز بطاقتك الجامعية عند الطاولة. إن لم يناسبك المقاس، اطلب استبداله في المكان نفسه.",
+            "en": "Show your university ID at the desk. If it does not fit, ask to swap it there."
           }
         }
       ],
@@ -689,10 +669,6 @@
         "ar": "الاستاد، من بوابة الاستاد ٣ (الشرقية)",
         "en": "The stadium, East gate (3)"
       },
-      "happens": {
-        "ar": "بعد البروفة تصبح جاهزًا ليوم الحفل.",
-        "en": "After the rehearsal you are ready for the day."
-      },
       "info": [
         {
           "k": {
@@ -1028,12 +1004,7 @@
         "ar": "لكل كلية قسم على أرض الملعب، وتجلس في أي مقعد متاح داخل قسم كليتك.",
         "en": "Each college has a zone, and you have a set row and seat."
       },
-      "steps": [
-        {
-          "ar": "جلستُ في قسم كليتي",
-          "en": "I am seated in my college section"
-        }
-      ],
+      "steps": [],
       "male": {
         "ar": "",
         "en": ""
@@ -1077,14 +1048,7 @@
       },
       "icon": "💺",
       "stage": "during",
-      "tasks": [
-        {
-          "text": {
-            "ar": "جلستُ في قسم كليتي",
-            "en": "I am seated in my college section"
-          }
-        }
-      ],
+      "tasks": [],
       "updated_at": "2026-12-07",
       "when": {
         "ar": "قرابة ٧:٠٠ م",
@@ -1116,12 +1080,7 @@
         "ar": "بدلًا من استلام الشهادة، تسير مع كليتك لفة كاملة حول الملعب مرورًا أمام المنصة.",
         "en": "Instead of a certificate handover, you walk a full lap with your college past the stage."
       },
-      "steps": [
-        {
-          "ar": "أكملتُ المسيرة",
-          "en": "I finished the march"
-        }
-      ],
+      "steps": [],
       "male": {
         "ar": "بعد مسيرتكم تعودون إلى أماكنكم، وتغادرون مع دفعة كليتكم بعد انتهاء مسيرة الخريجات.",
         "en": "After your march, return to your places and leave with your college’s wave once the women’s march ends."
@@ -1165,14 +1124,7 @@
       },
       "icon": "🚩",
       "stage": "during",
-      "tasks": [
-        {
-          "text": {
-            "ar": "أكملتُ المسيرة",
-            "en": "I finished the march"
-          }
-        }
-      ],
+      "tasks": [],
       "updated_at": "2026-12-07",
       "when": {
         "ar": "بعد الكلمات، قرابة ٨:٣٠ م",
@@ -1205,10 +1157,6 @@
         "en": "You leave in waves, one college at a time, so there is no crush."
       },
       "steps": [
-        {
-          "ar": "التقيتُ بأهلي",
-          "en": "I met my family"
-        },
         {
           "ar": "أعدتُ الزي وفق التعليمات",
           "en": "I returned the gown per the instructions"
@@ -1258,12 +1206,6 @@
       "icon": "📸",
       "stage": "after",
       "tasks": [
-        {
-          "text": {
-            "ar": "التقيتُ بأهلي",
-            "en": "I met my family"
-          }
-        },
         {
           "text": {
             "ar": "أعدتُ الزي وفق [التعليمات]",

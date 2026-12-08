@@ -9,11 +9,17 @@ export const PT = {
   cg2: '26.316753,50.139302', cg5: '26.304107,50.159762',
   lot20: '26.304066,50.143575', sch: '26.299242,50.153108', r303: '26.314628,50.142971',
   stop1: '26.306038,50.149984', stop2: '26.306196,50.153681',
+  // Points on the organizers' official car route inside campus (campus-3d routes.in): Google must pass them, so it
+  // drives through the campus roads from the gate instead of going round the outer ring road.
+  in2a: '26.307562,50.140538', in2b: '26.305317,50.142737', in5a: '26.300389,50.156381', in5b: '26.300557,50.154146',
   b54: '26.307193,50.154407', b60: '26.306965,50.153436', b68: '26.309504,50.143992', sg3: '26.307346,50.152818',
 } as const;
 
-export const GM = (to: string, o: { via?: string; from?: string; mode?: 'driving' | 'walking' } = {}) =>
-  `https://www.google.com/maps/dir/?api=1${o.mode ? `&travelmode=${o.mode}` : ''}${o.from ? `&origin=${o.from}` : ''}&destination=${to}${o.via ? `&waypoints=${o.via}` : ''}`;
+/** Google Maps directions. Waypoints are kept to 3 at most, the limit Google Maps honours on phones. */
+export const GM = (to: string, o: { via?: string | string[]; from?: string; mode?: 'driving' | 'walking' } = {}) => {
+  const via = ([] as string[]).concat(o.via ?? []).slice(0, 3).join('%7C');
+  return `https://www.google.com/maps/dir/?api=1${o.mode ? `&travelmode=${o.mode}` : ''}${o.from ? `&origin=${o.from}` : ''}&destination=${to}${via ? `&waypoints=${via}` : ''}`;
+};
 
 /** Google Maps directions to a known place (by map id or name), or null. */
 export function placeLink(place?: string): string | null {
@@ -43,8 +49,8 @@ export function dayStep(id: string, role: RouteRole, gather: string): { short: T
   const from = role === 'out' ? PT.stop1 : PT.stop2;
   const S: Record<string, Record<RouteRole, { short: T2; where?: T2; link?: string } | null>> = {
     parking: {
-      out: { short: ['ادخل من بوابة الجامعة ٢، وأوقف سيارتك في مواقف ٢٠.', 'Enter by Campus Gate 2 and park in lot 20.'], where: ['مواقف ٢٠ (المفتوحة لك الآن)', 'Lot 20 (open for you now)'], link: GM(PT.lot20, { via: PT.cg2, mode: 'driving' }) },
-      fem: { short: ['ادخلي من بوابة الجامعة ٥، وأوقفي سيارتك في مواقف المدارس.', 'Enter by Campus Gate 5 and park at the school lot.'], where: ['مواقف المدارس', 'The school lot'], link: GM(PT.sch, { via: PT.cg5, mode: 'driving' }) },
+      out: { short: ['ادخل من بوابة الجامعة ٢، وأوقف سيارتك في مواقف ٢٠.', 'Enter by Campus Gate 2 and park in lot 20.'], where: ['مواقف ٢٠ (المفتوحة لك الآن)', 'Lot 20 (open for you now)'], link: GM(PT.lot20, { via: [PT.cg2, PT.in2a, PT.in2b], mode: 'driving' }) },
+      fem: { short: ['ادخلي من بوابة الجامعة ٥، وأوقفي سيارتك في مواقف المدارس.', 'Enter by Campus Gate 5 and park at the school lot.'], where: ['مواقف المدارس', 'The school lot'], link: GM(PT.sch, { via: [PT.cg5, PT.in5a, PT.in5b], mode: 'driving' }) },
       res: null,
     },
     buses: {

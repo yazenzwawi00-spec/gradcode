@@ -451,8 +451,10 @@ const roleG=()=>ROLE?(ROLE.car[0]||null):null;
 const curLot=()=>{const g=roleG();return g?ASSIGNED[g]:null};
 const lotName=k=>k==='SCH'?(lang==='ar'?'مواقف المدارس':'the school lot'):k==='VIP'?(lang==='ar'?'مواقف كبار الزوار':'the VIP lot'):(lang==='ar'?'مواقف '+num(k):'lot '+k);
 const sgP=i=>{const g=SG[i],a=g.a*Math.PI/180;return [ST.c[0]+Math.cos(a)*ST.r,ST.c[1]+Math.sin(a)*ST.r]};
-const GM=(mode,to,via,from)=>'https://www.google.com/maps/dir/?api=1&travelmode='+mode+(from?'&origin='+LL(from):'')+'&destination='+LL(to)+(via?'&waypoints='+LL(via):'');
-const driveIn=gate=>()=>GM('driving',lotP(curLot()),cgP(gate));
+const GM=(mode,to,via,from)=>'https://www.google.com/maps/dir/?api=1&travelmode='+mode+(from?'&origin='+LL(from):'')+'&destination='+LL(to)+(via?'&waypoints='+[].concat(Array.isArray(via[0])?via:[via]).slice(0,3).map(LL).join('%7C'):'');
+// Gate plus two points on the organizers' car route that starts at that gate, so Google drives through campus, not round the ring road.
+const inside=(gate,to)=>{const g=cgP(gate),d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);const r=T.routes.in.map(x=>x.p).sort((a,b)=>d(a[0],g)-d(b[0],g))[0];if(!r||d(r[0],g)>80)return [g];let k=0;r.forEach((q,i)=>{if(d(q,to)<d(r[k],to))k=i});if(d(r[k],to)>120)return [g];const pts=r.slice(0,k+1).filter(q=>d(q,to)>40&&d(q,g)>40);return pts.length<2?[g]:[g,pts[Math.floor(pts.length*.5)],pts[Math.floor(pts.length*.85)]]};
+const driveIn=gate=>()=>{const to=lotP(curLot());return GM('driving',to,inside(gate,to))};
 const driveOut=gate=>()=>GM('driving',cgP(gate),null,lotP(curLot()));
 const walk=(a,b)=>()=>GM('walking',b(),null,a());
 const T_=(ar,en)=>({ar,en});

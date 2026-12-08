@@ -929,8 +929,10 @@ function StepBody({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduce
         </figure>
       )}
 
-      <h3 className="mt-4 text-sm font-bold text-ink-600">{L(`المطلوب منك (${num(tasks.length, lang)})`, `To do (${tasks.length})`)}</h3>
-      <ol className="mt-1.5 divide-y divide-black/5 rounded-2xl bg-card ring-1 ring-black/5">
+      {/* A step with nothing to tick (seating, march) is information only: it completes by itself when its time passes. */}
+      {tasks.length === 0 && <p className="mt-4 rounded-2xl bg-card px-3.5 py-2.5 text-sm text-ink-600 ring-1 ring-black/5">{L('لا يُطلب منك شيء هنا، وتكتمل هذه الخطوة تلقائيًا في وقتها.', 'Nothing to do here. This step completes by itself at its time.')}</p>}
+      {tasks.length > 0 && <h3 className="mt-4 text-sm font-bold text-ink-600">{L(`المطلوب منك (${num(tasks.length, lang)})`, `To do (${tasks.length})`)}</h3>}
+      {tasks.length > 0 && <ol className="mt-1.5 divide-y divide-black/5 rounded-2xl bg-card ring-1 ring-black/5">
         {tasks.map((task, k) => {
           const on = ticks.includes(k);
           const open = openHow === k;
@@ -965,7 +967,7 @@ function StepBody({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduce
             </li>
           );
         })}
-      </ol>
+      </ol>}
       {s.id === 'invitations' && (
         <button onClick={() => window.dispatchEvent(new CustomEvent('gc-open-store', { detail: 'ticket' }))} className="mt-2 flex min-h-11 w-full items-center gap-3 rounded-2xl bg-gold-100 px-3.5 py-2 text-start ring-1 ring-gold-500/40">
           <span className="text-lg" aria-hidden>🎟️</span>
@@ -977,7 +979,9 @@ function StepBody({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduce
       <StepPopup p={popup} grad={grad} lang={lang} onClose={() => setPopup(null)} onMap={(pl) => { setPopup(null); onMap(pl); }} />
 
       <div className="sticky bottom-0 -mx-4 mt-3 bg-sand-50 px-4 pt-2">
-        {wasDone ? (
+        {tasks.length === 0 ? (
+          <button onClick={onClose} className="min-h-12 w-full rounded-2xl bg-brand-700 py-2.5 text-base font-extrabold text-white">{L('حسنًا', 'OK')}</button>
+        ) : wasDone ? (
           <div className="flex gap-2">
             <button onClick={onClose} className="min-h-12 flex-1 rounded-2xl bg-brand-700 font-bold text-white">{L('تمام', 'OK')}</button>
             <button onClick={() => { writeTicks(s.id, []); onUndone(); onClose(); }} className="min-h-12 rounded-2xl px-4 text-sm font-semibold text-ink-600 ring-1 ring-black/10">{L('لم تكتمل', 'Not done yet')}</button>
