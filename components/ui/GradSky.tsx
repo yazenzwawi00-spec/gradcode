@@ -34,6 +34,8 @@ export default function GradSky() {
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       {/* soft light from above, like stadium lights */}
       <div className="absolute inset-0" style={{ background: 'radial-gradient(70% 45% at 50% -5%, #177782 0%, transparent 70%), radial-gradient(50% 30% at 50% 105%, #f0ba4f30 0%, transparent 70%)' }} />
+      {/* Caps fade out behind the text band in the middle, so they never cross the words. */}
+      <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,black_0%,black_16%,transparent_27%,transparent_70%,black_82%)]">
       {CAPS.map(([x, s, d, o, dir, a], k) => (
         <div key={k} className="gs-rise absolute bottom-0" style={{ left: `${x}%`, animationDuration: `${d}s`, animationDelay: `-${o}s` }}>
           <div className="gs-sway text-gold-400" style={{ animationDuration: `${5 + (k % 3)}s`, ['--spin' as string]: `${dir * 24}deg`, opacity: Math.min(0.6, a * 1.7) }}>
@@ -41,6 +43,7 @@ export default function GradSky() {
           </div>
         </div>
       ))}
+      </div>
       {SPARKS.map(([x, y, dl], k) => (
         <span key={k} className="gs-spark absolute size-1 rounded-full bg-gold-400" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${dl}s` }} />
       ))}

@@ -26,7 +26,8 @@ import type { PlacesDoc } from '../live/LiveControl';
 import type { ServicesDoc } from '../journey/Nearby';
 import { UniWordmark } from '../journey/GradId';
 import GradLoader from '../ui/GradLoader';
-import type { DemoGrad } from '@/lib/demo';
+import type { DemoGrad, DemoPick } from '@/lib/demo';
+import DemoOnboard from './DemoOnboard';
 import type { BookletEntry } from '../live/Booklet';
 import { api, mkT, Shell, type Account, type TeamsDoc, type VisitorsDoc } from './shared';
 
@@ -35,7 +36,7 @@ const VIEWS: View[] = ['home', 'grad', 'org', 'visitor', 'family', 'vip', 'journ
 
 export interface PortalProps {
   stations: JStation[]; colleges: CollegesDoc; stadium: StadiumDoc; teams: TeamsDoc; visitors: VisitorsDoc;
-  demo: { grads?: DemoGrad[]; grad: string; notGrad: string; org: string; notOrg: string }; serverNow: string;
+  demo: { grads?: DemoGrad[]; pool?: DemoPick[]; grad: string; notGrad: string; org: string; notOrg: string }; serverNow: string;
   places: PlacesDoc; booklet: BookletEntry[]; flow: FlowDoc; contacts: ContactsDoc; messages: MessagesDoc; services: ServicesDoc;
 }
 
@@ -72,7 +73,7 @@ export default function Portal(p: PortalProps) {
     const l = new URLSearchParams(window.location.search).get('lang') ?? localStorage.getItem('gc-lang');
     setLangState(l === 'en' ? 'en' : 'ar');
     setRole(localStorage.getItem('gc-role'));
-    const d = new URLSearchParams(window.location.search).get('date'); if (d && !Number.isNaN(Date.parse(d))) setDateOverride(d);
+    const q = new URLSearchParams(window.location.search); const d = q.get('now') ?? q.get('date'); // ?now=2027-04-15T19:30 travels the whole site in time if (d && !Number.isNaN(Date.parse(d))) setDateOverride(d);
     if (!localStorage.getItem('gc-intro') && !window.location.hash) setIntro(true);
     const fromHash = () => { const h = window.location.hash.slice(1) as View; setView(VIEWS.includes(h) ? h : 'home'); };
     fromHash();
@@ -97,9 +98,12 @@ export default function Portal(p: PortalProps) {
   const logout = async () => { await api('logout', {}); try { localStorage.removeItem('gc-signed'); localStorage.removeItem('gc-demo'); } catch { /* blocked */ } setIsDemo(false); setMe(null); go('home'); };
   // Demo mode: fictional account, no phone or password, with a clear "preview" badge while it is on.
   const [demoErr, setDemoErr] = useState('');
-  const tryDemo = async (r: 'GRAD' | 'ORGANIZER') => {
+  const [onboard, setOnboard] = useState(false);
+  const tryDemo = async (r: 'GRAD' | 'ORGANIZER', pick?: string) => {
     setDemoErr('');
-    const res = await api<{ account: Account; graduate: unknown }>('demo', { role: r, id: r === 'GRAD' ? p.demo.grads?.[0]?.id : p.demo.org });
+    if (r === 'GRAD' && !pick && p.demo.pool?.length) { setOnboard(true); return; }
+    setOnboard(false);
+    const res = await api<{ account: Account; graduate: unknown }>('demo', { role: r, id: r === 'GRAD' ? pick ?? p.demo.grads?.[0]?.id : p.demo.org });
     if (!res.ok) { setDemoErr(t('ما قدرنا نفتح الحساب التجريبي. تأكد من الاتصال وجرّب مرة ثانية.', 'Could not open the demo account. Check your connection and try again.')); return; }
     try { localStorage.setItem('gc-demo', '1'); } catch { /* blocked */ }
     setIsDemo(true); signedIn(res.data);
@@ -109,7 +113,7 @@ export default function Portal(p: PortalProps) {
   if (!ready) return <Skeleton />;
   const doneIntro = () => { setIntro(false); try { localStorage.setItem('gc-intro', '1'); } catch { /* blocked */ } };
   const demoBadge = isDemo && me ? <DemoBadge lang={lang} onExit={logout} /> : null;
-  const introEl = <><AnimatePresence>{intro && <Intro lang={lang} setLang={setLang} onDone={doneIntro} doc={p.flow} />}</AnimatePresence>{tour && <Tour lang={lang} onClose={() => setTour(false)} />}</>;
+  const introEl = <><AnimatePresence>{intro && <Intro lang={lang} setLang={setLang} onDone={doneIntro} doc={p.flow} />}</AnimatePresence><AnimatePresence>{onboard && p.demo.pool && <DemoOnboard lang={lang} pool={p.demo.pool} colleges={p.colleges} onPick={(id) => tryDemo('GRAD', id)} onClose={() => setOnboard(false)} />}</AnimatePresence>{tour && <Tour lang={lang} onClose={() => setTour(false)} />}</>;
 
   // Logged-in graduate → the journey page (the main product).
   if (view === 'journey' && me?.account.role === 'GRAD' && me.graduate) {

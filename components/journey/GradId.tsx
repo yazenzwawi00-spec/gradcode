@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { en, nameIn } from '@/lib/en';
 import { num, type Lang } from '@/lib/i18n';
 import type { Grad } from '@/lib/personalize';
-import { EMBLEM_TEAL, EMBLEM_WHITE, HILL_PHOTO, TOWER_PHOTO, WORD_TEAL, WORD_WHITE } from '@/lib/brand';
+import { COLLEGE_COLOR, EMBLEM_TEAL, EMBLEM_WHITE, HILL_PHOTO, TOWER_PHOTO, WORD_TEAL, WORD_WHITE } from '@/lib/brand';
 
 /** KFUPM emblem. `auto` = teal in light mode, white in dark mode; `white` for green backgrounds. */
 export function UniMark({ className = 'h-9', tone = 'auto' }: { className?: string; tone?: 'auto' | 'white' }) {
@@ -44,12 +44,14 @@ function CardStrip({ t, pct }: { t: number; pct: number }) {
 }
 
 /** Default photo until the graduate adds one: a graduate in cap and gown with a small KFUPM badge. */
-export function GradAvatar({ badge = true }: { badge?: boolean }) {
+export function GradAvatar({ badge = true, stole }: { badge?: boolean; stole?: string }) {
   return (
     <span className="relative grid size-full place-items-center bg-gradient-to-b from-white/15 to-white/5">
       <svg viewBox="0 0 64 64" className="size-[78%]" aria-hidden>
         <path d="M10 64 C10 48 20 42 32 42 C44 42 54 48 54 64 Z" fill="#f2c56c" opacity=".9" />
         <path d="M26 42 L32 54 L38 42 Z" fill="#fff" opacity=".85" />
+        {/* The college stole in its official colour */}
+        {stole && <><path d="M22 43.5 L27 42 L31 64 L25 64 Z" fill={stole} /><path d="M42 43.5 L37 42 L33 64 L39 64 Z" fill={stole} /></>}
         <circle cx="32" cy="29" r="10" fill="#f4efe2" />
         <path d="M32 8 L52 16 L32 24 L12 16 Z" fill="#0b2a1c" stroke="#f2c56c" strokeWidth="1.2" strokeLinejoin="round" />
         <path d="M21 19.5 V24 C21 25.5 26 27 32 27 C38 27 43 25.5 43 24 V19.5 L32 24 Z" fill="#103d29" />
@@ -116,14 +118,14 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
           className="group relative size-24 shrink-0 overflow-hidden rounded-2xl bg-white/10 ring-2 ring-gold-400 sm:size-28">
           {photo
             ? <img src={photo} alt="" className="size-full object-cover" />
-            : <GradAvatar />}
+            : <GradAvatar stole={COLLEGE_COLOR[grad.college_code]} />}
           <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-black/45 py-1 text-xs font-bold">
             <Camera className="size-3" />{photo ? L('غيّر', 'Change') : L('أضف صورتك', 'Add photo')}
           </span>
         </button>
         <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
         <div className="min-w-0 flex-1">
-          <h2 className="text-2xl font-extrabold leading-tight sm:text-3xl">{name}</h2>
+          <h2 className="text-2xl font-extrabold leading-tight sm:text-3xl"><span className="gc-shine-dark">{name}</span></h2>
           <p className="mt-1.5 text-sm font-semibold text-gold-400">{major}</p>
           <p className="mt-0.5 text-xs leading-snug text-white/80">{degree} · {en(grad.college, lang)}</p>
         </div>

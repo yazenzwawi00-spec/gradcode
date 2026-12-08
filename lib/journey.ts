@@ -21,7 +21,13 @@ export function buildICS(input: CalEvent | CalEvent[]) {
     ...(o.alarms ?? ['-PT2H']).flatMap((a) => ['BEGIN:VALARM', `TRIGGER:${a}`, 'ACTION:DISPLAY', `DESCRIPTION:${esc(o.title)}`, 'END:VALARM']),
     'END:VEVENT',
   ];
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//GradCode//Ceremony//EN', 'CALSCALE:GREGORIAN', ...(Array.isArray(input) ? input : [input]).flatMap(ev), 'END:VCALENDAR'].join('\r\n');
+  // RFC 5545: lines longer than 75 bytes are folded (CRLF + space), never splitting an Arabic letter.
+  const fold = (line: string) => {
+    const enc = new TextEncoder(); const out: string[] = []; let cur = ''; let bytes = 0;
+    for (const ch of line) { const n = enc.encode(ch).length; if (bytes + n > (out.length ? 74 : 75)) { out.push(cur); cur = ''; bytes = 0; } cur += ch; bytes += n; }
+    out.push(cur); return out.join('\r\n ');
+  };
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//GradCode//Ceremony//EN', 'CALSCALE:GREGORIAN', ...(Array.isArray(input) ? input : [input]).flatMap(ev), 'END:VCALENDAR'].map(fold).join('\r\n');
 }
 
 // ───────── Organizer-format journey (stations.json) ─────────

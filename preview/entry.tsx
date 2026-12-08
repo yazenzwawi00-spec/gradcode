@@ -7,7 +7,7 @@ import FamilyJourney from '@/components/journey/FamilyJourney';
 import Portal from '@/components/portal/Portal';
 import { mockLive, mockPortal } from './mock-portal';
 import placesDoc from '@/data/places.json';
-import { demoGrads } from '@/lib/demo';
+import { demoGrads, demoPool } from '@/lib/demo';
 import servicesDoc from '@/data/services.json';
 import flowDoc from '@/data/flow.json';
 import contactsDoc from '@/data/contacts.json';
@@ -62,7 +62,7 @@ const samples = [
 ].map((g) => ({ id: String(g.graduate_id), name: String(g.name), label: String(g.college_code) }));
 
 const shared = new URLSearchParams(location.search).get('g');
-const demo = { grads: demoGrads(grads as any), grad: String(grads[0].student_id), notGrad: '202499999', org: orgsDoc.organizers[0].student_id, notOrg: String(grads[1].student_id) };
+const demo = { grads: demoGrads(grads as any), pool: demoPool(grads as any), grad: String(grads[0].student_id), notGrad: '202499999', org: orgsDoc.organizers[0].student_id, notOrg: String(grads[1].student_id) };
 createRoot(document.getElementById('root')!).render(shared
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ? <FamilyJourney stations={(stationsDoc as any).stations} colleges={colleges as any} stadium={stadium as any} samples={samples}

@@ -52,7 +52,7 @@ import { keyFacts, type Grad } from '@/lib/personalize';
 import type { LiveState } from '@/lib/live';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Armchair, Backpack, BarChart3, Home, Menu, Newspaper, Route, Bell, CalendarClock, CalendarPlus, Car, PenLine, Radio, ShoppingBag, Ticket, UtensilsCrossed, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, LifeBuoy, Lock, LogOut, Mail, Map as MapIcon, MapPin, X } from 'lucide-react';
+import { Armchair, Backpack, BarChart3, Share2, Home, Menu, Newspaper, Route, Bell, CalendarClock, CalendarPlus, Car, PenLine, Radio, ShoppingBag, Ticket, UtensilsCrossed, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, LifeBuoy, Lock, LogOut, Mail, Map as MapIcon, MapPin, X } from 'lucide-react';
 
 export interface ContactsDoc {
   contacts: { id: string; icon: string; name: Text; for: Text; url?: string; email?: string; phone?: string; sample?: boolean }[];
@@ -103,6 +103,9 @@ export default function GuidedJourney(p: {
   const [sheet, setSheet] = useState<number | null>(null);
   const [wasDone, setWasDone] = useState(false); // opened an already-finished step (review mode)
   const [closure, setClosure] = useState(false);
+  const [travelSeen, setTravelSeen] = useState(false);
+  useEffect(() => { try { setTravelSeen(!!localStorage.getItem('gc-travel')); } catch { /* blocked */ } }, []);
+  const [dir, setDir] = useState(1); // which way the step sheet slides when moving between steps
   const [help, setHelp] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const [mapTab, setMapTab] = useState<'route' | 'campus'>('route');
@@ -295,6 +298,7 @@ export default function GuidedJourney(p: {
           </button>
           <LangButton lang={lang} setLang={p.setLang} />
         </div>
+        <CountdownRow key={p.preview ?? 'live'} base={now} ceremony={ceremony} lang={lang} preview={!!p.preview} onToday={() => p.setPreview(null)} />
       </header>
 
       {/* ---- The step map ---- */}
@@ -304,6 +308,16 @@ export default function GuidedJourney(p: {
         {tab === 'home' && <>
         {/* What matters now comes first: on ceremony day the gate and report time, otherwise the next task (field guide: one task in focus). */}
         {cur !== -1 && isCeremonyDay(now, ceremony) && <CeremonyHero s={stations[today.index]} grad={grad} now={now} lang={lang} ceremonyAt={ceremony} onGo={() => openNode(today.index, true)} onShare={shareFamily} />}
+        {!p.preview && !travelSeen && now.getTime() < Date.parse(stations[0].opens_at) && (
+          <motion.section initial={reduce ? false : { opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mb-3 rounded-2xl bg-gold-100 p-3.5 ring-1 ring-gold-500/40">
+            <p className="text-base font-extrabold">✨ {L(`رحلتك تبدأ ${fmtDay(stations[0].opens_at)}`, `Your journey starts ${fmtDay(stations[0].opens_at)}`)}</p>
+            <p className="mt-0.5 text-sm text-ink-800">{L('لا تنتظر! انتقل بالزمن وجرّب الرحلة من أول خطوة كأنك هناك.', 'No need to wait: travel in time and try the journey from step one.')}</p>
+            <div className="mt-2.5 flex gap-2">
+              <button onClick={() => { sfx.tick(); p.setPreview(new Date(Date.parse(stations[0].opens_at) + 60_000).toISOString()); }} className="min-h-11 flex-1 rounded-xl bg-brand-700 text-sm font-bold text-white">{L('جرّب من الخطوة ١', 'Try from step 1')}</button>
+              <button onClick={() => { setTravelSeen(true); try { localStorage.setItem('gc-travel', '1'); } catch { /* blocked */ } }} className="min-h-11 rounded-xl px-4 text-sm font-bold text-ink-800 ring-1 ring-black/15">{L('لاحقًا', 'Later')}</button>
+            </div>
+          </motion.section>
+        )}
         <GradId grad={grad} lang={lang} done={doneCount} total={n} onCard={() => setCard(true)} />
         <div className="h-4" />
         {cur !== -1 && !isCeremonyDay(now, ceremony) && next && <div className="mb-4"><TodayCard s={next} open={stationState(next, now) !== 'upcoming'} now={now} lang={lang} onStart={() => openNode(cur)} onRemind={remindAll} onShare={shareFamily} /></div>}
@@ -312,6 +326,27 @@ export default function GuidedJourney(p: {
         <h2 className="text-xl font-extrabold">{L('مسار التخرج', 'Graduation path')}</h2>
         <p className="mt-1 text-sm text-ink-600">{L(`${num(n, lang)} خطوات من تأكيد حضورك لين ما تطلع من الحفل. اضغط الخطوة الذهبية وتشوف وش تسوي.`, `${n} steps from confirming you’ll attend to leaving the ceremony. Tap the gold step to see what to do.`)}</p>
         <button onClick={() => setPathIntro(true)} className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-brand-50 px-4 text-sm font-bold text-brand-700 ring-1 ring-brand-100"><Route className="size-4" aria-hidden />{L('شوف طريقك كامل', 'See your whole road')}</button>
+        {/* Achievement stamps: one per step, stamped when you finish it. */}
+        <section aria-label={L('أختامك', 'Your stamps')} className="mt-3 rounded-2xl bg-card p-3 shadow-sm ring-1 ring-black/5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-bold">{L('أختامك', 'Your stamps')} <span className="text-ink-600">{num(doneCount, lang)}/{num(n, lang)}</span></p>
+            <button onClick={() => setCard(true)} className="inline-flex min-h-9 items-center gap-1 rounded-full bg-brand-50 px-3 text-xs font-bold text-brand-700 ring-1 ring-brand-100"><Share2 className="size-3.5" aria-hidden />{L('شارك بطاقة تخرجك', 'Share your grad card')}</button>
+          </div>
+          <div role="progressbar" aria-valuemin={0} aria-valuemax={n} aria-valuenow={doneCount} aria-label={L(`أنجزت ${num(doneCount, lang)} من ${num(n, lang)}`, `${doneCount} of ${n} done`)} />
+          <ol className="mt-2.5 grid grid-cols-11 gap-0.5">
+            {stations.map((x, j) => {
+              const ok = finished(x);
+              return (
+                <li key={x.id} title={label(x)} aria-label={`${label(x)} · ${ok ? L('مختومة', 'stamped') : L('باقي', 'not yet')}`} className="grid place-items-center">
+                  {ok
+                    ? <motion.span initial={reduce ? false : { scale: 1.8, opacity: 0, rotate: 8 }} animate={{ scale: 1, opacity: 1, rotate: -12 }} transition={{ delay: 0.05 * j, type: 'spring', stiffness: 300, damping: 14 }}
+                        className="grid aspect-square w-full max-w-8 place-items-center rounded-full bg-brand-600 text-sm shadow-sm ring-2 ring-gold-500 ring-offset-1 ring-offset-card" aria-hidden>{x.icon}</motion.span>
+                    : <span className="grid aspect-square w-full max-w-8 place-items-center rounded-full border-2 border-dashed border-ink-400/40 text-xs font-bold text-ink-400" aria-hidden>{num(j + 1, lang)}</span>}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
         <OfflinePack lang={lang} />
         <div className="h-6" />
         <ol className="relative">
@@ -497,9 +532,9 @@ export default function GuidedJourney(p: {
       {/* ---- One step: the walkthrough ---- */}
       <AnimatePresence>
         {sheet !== null && (
-          <StepSheet key={stations[sheet].id} s={stations[sheet]} i={sheet} n={n} grad={grad} lang={lang} now={now} st={state(sheet)} wasDone={wasDone} closure={closure}
+          <StepSheet key="step" stations={stations} states={stations.map((_, j) => state(j))} onGo={(j) => { if (j < 0 || j >= n) return; setDir(j > sheet ? 1 : -1); openNode(j); }} dir={dir} s={stations[sheet]} i={sheet} n={n} grad={grad} lang={lang} now={now} st={state(sheet)} wasDone={wasDone} closure={closure}
             next={stations.slice(sheet + 1).find((x) => !finished(x)) ?? null} reduce={!!reduce}
-            onClose={closeSheet} onDone={() => { sfx.done(); setClosure(true); }} onDetails={() => p.onDetails(stations[sheet].id)} onMap={() => setMapOpen(true)} onInbox={() => { closeSheet(); openInbox(); }}
+            onClose={closeSheet} onDone={() => { sfx.done(); try { navigator.vibrate?.(20); } catch { /* not supported */ } setClosure(true); }} onDetails={() => p.onDetails(stations[sheet].id)} onMap={() => setMapOpen(true)} onInbox={() => { closeSheet(); openInbox(); }}
             onFinish={(undo) => { const s = stations[sheet]; closeSheet(); say(L(`خلصت «${label(s)}» ✓`, `“${label(s)}” done ✓`), undo); }}
             onUndone={() => say(L('رجّعناها غير منجزة', 'Marked as not done'))} />
         )}
@@ -662,10 +697,50 @@ function Sheet({ title, onClose, children, lang, reduce, top }: { title: string;
 }
 
 /** One step: what to do (tick each task), buttons that show how, then a clear "done" screen. */
-function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduce, onClose, onDone, onFinish, onUndone, onDetails, onMap, onInbox }: {
+type StepProps = {
   s: JStation; i: number; n: number; grad: Grad; lang: Lang; now: Date; st: NodeState; wasDone: boolean; closure: boolean; next: JStation | null; reduce: boolean;
   onClose: () => void; onDone: () => void; onFinish: (undo: () => void) => void; onUndone: () => void; onDetails: () => void; onMap: () => void; onInbox: () => void;
-}) {
+  stations: JStation[]; states: NodeState[]; onGo: (j: number) => void; dir: number;
+};
+
+/** The step sheet: numbered dots on top (jump to any open step), then the step itself, sliding sideways when you move between steps. */
+function StepSheet(props: StepProps) {
+  const { s, i, n, lang, reduce, closure, onClose, onFinish, states, stations, onGo, dir } = props;
+  const ar = lang === 'ar';
+  const L = (a: string, e: string) => (ar ? a : e);
+  const close = closure ? () => { const before = readTicks(s.id); onFinish(() => writeTicks(s.id, before.slice(0, -1))); } : onClose;
+  const top = (<>
+    <ol aria-label={L('كل الخطوات', 'All steps')} className="-mx-1 mb-2 flex items-center gap-[3px] overflow-x-auto px-1 py-1 [scrollbar-width:none]">
+      {stations.map((x, j) => {
+        const stt = states[j]; const here = j === i;
+        return (
+          <li key={x.id} className="shrink-0">
+            <button onClick={() => j !== i && onGo(j)} aria-current={here ? 'step' : undefined}
+              aria-label={`${L('الخطوة', 'Step')} ${num(j + 1, lang)}: ${tx(x.label ?? x.title, lang)} · ${stt === 'done' ? L('خلصتها', 'done') : stt === 'open' ? L('مفتوحة', 'open') : L('مقفلة', 'locked')}`}
+              className={`grid size-[26px] place-items-center rounded-full text-xs font-extrabold transition ${here ? 'ring-2 ring-brand-700 ring-offset-2 ring-offset-sand-50' : ''} ${
+                stt === 'done' ? 'bg-brand-600 text-white' : stt === 'open' ? 'bg-gold-500 text-brand-900' : 'bg-ink-400/20 text-ink-600'}`}>
+              {stt === 'done' ? <Check className="size-3.5" strokeWidth={3} aria-hidden /> : num(j + 1, lang)}
+            </button>
+          </li>
+        );
+      })}
+    </ol>
+    <p className="text-xs font-bold text-ink-400">{L(`الخطوة ${num(i + 1, lang)} من ${num(n, lang)}`, `Step ${i + 1} of ${n}`)}</p>
+  </>);
+  const off = (reduce ? 0 : 48) * dir * (ar ? -1 : 1);
+  return (
+    <Sheet title={tx(s.label ?? s.title, lang)} onClose={close} lang={lang} reduce={reduce} top={top}>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={s.id} initial={{ opacity: 0, x: off }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -off }} transition={{ duration: 0.2, ease: 'easeOut' }}>
+          <StepBody {...props} />
+        </motion.div>
+      </AnimatePresence>
+    </Sheet>
+  );
+}
+
+function StepBody({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduce, onClose, onDone, onFinish, onUndone, onDetails, onMap, onInbox, stations, states, onGo }: StepProps) {
+  void n;
   const ar = lang === 'ar';
   const L = (a: string, e: string) => (ar ? a : e);
   const [ticks, setTicks] = useState<number[]>(() => readTicks(s.id));
@@ -689,11 +764,12 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
     } else onDetails();
   };
   const finishAndClose = () => { const before = ticks; onFinish(() => writeTicks(s.id, before.slice(0, -1))); };
-  const top = <p className="text-xs font-bold text-ink-400">{L(`الخطوة ${num(i + 1, lang)} من ${num(n, lang)}`, `Step ${i + 1} of ${n}`)}</p>;
+  const after = stations[i + 1] ?? null;
+  const dayOf = (iso: string) => new Intl.DateTimeFormat(ar ? 'ar-SA-u-ca-gregory-nu-arab' : 'en-GB', { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(iso));
 
   if (closure) {
     return (
-      <Sheet title={tx(s.label ?? s.title, lang)} onClose={finishAndClose} lang={lang} reduce={reduce} top={top}>
+      <>
         <div className="py-4 text-center">
           <motion.div initial={reduce ? false : { scale: 0.3, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 12 }}
             className="mx-auto grid size-24 place-items-center rounded-full bg-brand-600 text-white shadow-lg"><Check className="size-12" strokeWidth={3} /></motion.div>
@@ -707,7 +783,7 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
           )}
           <button onClick={finishAndClose} className="mt-6 min-h-13 w-full rounded-2xl bg-brand-700 py-3 text-base font-extrabold text-white shadow-sm">{L('ارجع لقائمتي', 'Back to my checklist')}</button>
         </div>
-      </Sheet>
+      </>
     );
   }
 
@@ -736,7 +812,7 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
   const wherePlace = s.id === 'gown-pickup' || s.id === 'gown-appointment' ? 'b68' : s.id === 'route-to-gate' ? (/٦٠|60/.test(grad.gathering_point) ? 'b60' : 'b54') : s.id === 'rehearsal' ? 'بوابة الاستاد ٣' : undefined;
 
   return (
-    <Sheet title={tx(s.label ?? s.title, lang)} onClose={onClose} lang={lang} reduce={reduce} top={top}>
+    <>
       {/* Reading order: title (sheet header) → one quiet line → when/where → tasks. */}
       <p className="text-base leading-relaxed text-ink-600">{tx(s.short ?? s.summary, lang)}</p>
       {(kf.when || kf.where || kf.bring) && (
@@ -804,14 +880,42 @@ function StepSheet({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduc
             <button onClick={() => { writeTicks(s.id, s.steps.map((_, k) => k)); onDone(); }} className="mt-2 min-h-11 w-full rounded-xl text-sm font-semibold text-ink-600 ring-1 ring-black/10">{tx(s.optional, lang)}</button>
           )}
         </>)}
-        <button onClick={onDetails} className="mx-auto mt-1 flex min-h-11 items-center px-3 text-sm font-semibold text-ink-600 underline-offset-4 hover:underline">
-          {L('كل التفاصيل', 'All details')}{s.view?.startsWith('stadium') ? L(' والاستاد', ' and stadium') : s.view === 'map' ? L(' والخريطة', ' and map') : ''} {ar ? '←' : '→'}
-        </button>
+        {after && <p className="mt-2 text-center text-sm text-ink-600">{L('التالي: ', 'Next: ')}<b className="text-ink-800">{tx(after.label ?? after.title, lang)}</b> · {dayOf(after.opens_at)}</p>}
+        <div className="mt-1 flex items-center justify-between">
+          <button onClick={() => onGo(i - 1)} disabled={i === 0} className="inline-flex min-h-11 items-center gap-1 rounded-xl px-2 text-sm font-bold text-ink-600 disabled:opacity-30">{ar ? <ChevronRight className="size-4" aria-hidden /> : <ChevronLeft className="size-4" aria-hidden />}{L('السابقة', 'Previous')}</button>
+          <button onClick={onDetails} className="min-h-11 px-2 text-sm font-semibold text-ink-600 underline-offset-4 hover:underline">{L('كل التفاصيل', 'All details')}</button>
+          <button onClick={() => onGo(i + 1)} disabled={!after} aria-disabled={!after || states[i + 1] === 'locked'} className={`inline-flex min-h-11 items-center gap-1 rounded-xl px-2 text-sm font-bold disabled:opacity-30 ${after && states[i + 1] !== 'locked' ? 'text-brand-700' : 'text-ink-400'}`}>{after && states[i + 1] === 'locked' && <Lock className="size-3.5" aria-hidden />}{L('التالية', 'Next')}{ar ? <ChevronLeft className="size-4" aria-hidden /> : <ChevronRight className="size-4" aria-hidden />}</button>
+        </div>
         {(s.updated_at || s.source) && <p className="mt-1 pb-1 text-center text-xs text-ink-400">
           {s.updated_at && L(`آخر تحديث: ${new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-arab', { day: 'numeric', month: 'long' }).format(new Date(`${s.updated_at}T12:00:00+03:00`))}`, `Last updated: ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' }).format(new Date(`${s.updated_at}T12:00:00+03:00`))}`)}
           {s.updated_at && s.source ? ' · ' : ''}{s.source && L(`المصدر: ${tx(s.source, 'ar')}`, `Source: ${tx(s.source, 'en')}`)}
         </p>}
       </div>
-    </Sheet>
+    </>
+  );
+}
+
+/** A slim live countdown under the header (seconds tick). In "time travel" it shows the travelled date and a way back to today. */
+function CountdownRow({ base, ceremony, lang, preview, onToday }: { base: Date; ceremony: string; lang: Lang; preview: boolean; onToday: () => void }) {
+  const ar = lang === 'ar';
+  const L = (a: string, e: string) => (ar ? a : e);
+  const [t0] = useState(() => Date.now());
+  const [tick, setTick] = useState(0);
+  useEffect(() => { const id = setInterval(() => setTick((v) => v + 1), 1000); return () => clearInterval(id); }, []);
+  void tick;
+  const now = base.getTime() + (Date.now() - t0);
+  const start = new Date(`${new Date(ceremony).toISOString().slice(0, 10)}T20:00:00+03:00`).getTime();
+  const ms = start - now;
+  const d = Math.floor(ms / 86_400_000), h = Math.floor((ms % 86_400_000) / 3_600_000), m = Math.floor((ms % 3_600_000) / 60_000), sec = Math.floor((ms % 60_000) / 1000);
+  const box = (v: number, unit: string) => (
+    <span className="inline-flex items-baseline gap-0.5"><span className="min-w-[1.6em] rounded-md bg-brand-700 px-1 text-center font-extrabold tabular-nums text-white">{num(String(v).padStart(2, '0'), lang)}</span><span className="text-ink-600">{unit}</span></span>
+  );
+  return (
+    <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-2 gap-y-1 px-3 pb-2 text-xs font-semibold">
+      {ms > 0
+        ? <div role="timer" className="flex flex-wrap items-center gap-1.5" aria-label={L(`الحفل بعد ${d} يوم`, `Ceremony in ${d} days`)}><span className="font-bold">{L('الحفل بعد', 'Ceremony in')}</span>{box(d, L('يوم', 'd'))}{box(h, L('ساعة', 'h'))}{box(m, L('دقيقة', 'm'))}<span aria-hidden>{box(sec, L('ثانية', 's'))}</span></div>
+        : <p className="font-bold text-brand-700">{ms > -150 * 60_000 ? L('الحفل بدأ الحين 🎓', 'The ceremony is on now 🎓') : L('مبروك التخرج 🎓', 'Congratulations, graduate 🎓')}</p>}
+      {preview && <button onClick={onToday} className="ms-auto inline-flex min-h-8 items-center gap-1 rounded-full bg-gold-500 px-3 font-bold text-brand-900">↩ {L('ارجع لليوم', 'Back to today')}</button>}
+    </div>
   );
 }

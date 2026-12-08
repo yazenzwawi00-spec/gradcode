@@ -6,7 +6,7 @@ import { pool, one, q } from '../db';
 import { hashPassword, newToken, normMobile, sha256, verifyPassword } from '../lib/crypto';
 import { AppError, bad, conflict } from '../lib/errors';
 import { findGraduate, graduates, isFemale, isOrganizer, normId, organizers, teams } from '../data/files';
-import { demoGrads } from '@/lib/demo';
+import { demoGrads, demoPool } from '@/lib/demo';
 
 export type PortalRole = 'GRAD' | 'ORGANIZER';
 export interface Account { id: string; role: PortalRole; student_id: string; phone: string; first_name: string; last_name: string; team_id: string | null }
@@ -135,7 +135,7 @@ export async function resetPassword(role: PortalRole, rawId: string, rawPhone: s
  * Only those listed IDs work (never a real one), sessions last one day, and DEMO_MODE=off turns it off on the real day.
  */
 export function demoIds() {
-  return { GRAD: demoGrads(graduates() as never).map((g) => g.id), ORGANIZER: [organizers()[0]?.student_id].filter(Boolean) as string[] };
+  return { GRAD: [...new Set([...demoGrads(graduates() as never).map((g) => g.id), ...demoPool(graduates() as never).map((g) => g.id)])], ORGANIZER: [organizers()[0]?.student_id].filter(Boolean) as string[] };
 }
 export async function demoLogin(role: PortalRole, rawId?: string) {
   if (process.env.DEMO_MODE === 'off') throw new AppError(403, 'DEMO_OFF', 'Demo mode is off');

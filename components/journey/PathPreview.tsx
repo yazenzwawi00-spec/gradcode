@@ -37,6 +37,8 @@ export default function PathPreview({ stations, lang, onClose }: { stations: JSt
     }, step * 1000);
     return () => clearInterval(id);
   }, [reduce, step]);
+  // Only the road scrolls: the page behind stays still (no second scrollbar).
+  useEffect(() => { const b = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = b; }; }, []);
   let lastStage = '';
   return (
     <motion.div role="dialog" aria-modal="true" aria-labelledby="pp-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -49,7 +51,7 @@ export default function PathPreview({ stations, lang, onClose }: { stations: JSt
         </div>
         <button autoFocus onClick={onClose} className="min-h-11 shrink-0 rounded-full px-4 text-sm font-bold ring-1 ring-white/30">{L('تخطَّ', 'Skip')}</button>
       </div>
-      <ol ref={list} tabIndex={0} aria-label={L("المحطات", "Stops")} className="relative mx-auto w-full max-w-md flex-1 overflow-y-auto px-5 pb-4">
+      <ol ref={list} tabIndex={0} aria-label={L("الخطوات", "Steps")} className="relative mx-auto min-h-0 w-full max-w-md flex-1 overflow-y-auto overscroll-contain px-5 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {/* the road draws itself from top to bottom */}
         <motion.span aria-hidden className="absolute start-[38px] top-2 w-1.5 origin-top rounded-full bg-gold-500/80" style={{ bottom: 16 }}
           initial={{ scaleY: reduce ? 1 : 0 }} animate={{ scaleY: 1 }} transition={{ duration: reduce ? 0 : endAt, ease: 'linear' }} />

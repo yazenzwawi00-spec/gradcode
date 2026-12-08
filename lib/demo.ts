@@ -19,3 +19,19 @@ export function demoGrads(all: G[]): DemoGrad[] {
   }
   return out;
 }
+
+/** One fictional graduate per gender × college × degree level, for the 4-tap demo start. */
+export interface DemoPick { id: string; name: string; female: boolean; college: string; post: boolean }
+export function demoPool(all: G[]): DemoPick[] {
+  const seen = new Set<string>();
+  const out: DemoPick[] = [];
+  for (const g of all) {
+    const female = g.gender === 'أنثى';
+    const post = g.degree !== 'بكالوريوس';
+    const k = `${female}|${g.college_code}|${post}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push({ id: String(g.student_id), name: g.name, female, college: g.college_code, post });
+  }
+  return out;
+}
