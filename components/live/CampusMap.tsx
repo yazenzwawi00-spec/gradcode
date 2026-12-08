@@ -94,22 +94,15 @@ export default function CampusMap({ lang, group, place, compact, role }: { lang:
   useEffect(send, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <MapFrame lang={lang} frame={frame} src={src} onReady={send} title={t('خريطة الجامعة ليوم الحفل', 'Ceremony day campus map')}
-      hint={place ? t('المكان في وسط الخريطة. كبّر بإصبعين.', 'The place is in the middle of the map. Pinch to zoom.') : t('اختر نوع المسار وفئتك، واضغط على أي مكان لتفاصيله', 'Pick a route type and your group, then tap any place for details')}
+      hint={place ? t('المكان في وسط الخريطة. كبّر بإصبعين.', 'The place is in the middle of the map. Pinch to zoom.') : t('اتبع خطواتك على الخريطة، واضغط على أي مكان لتفاصيله', 'Follow your steps on the map; tap any place for details')}
       loadingText={t('جارٍ رسم خريطة الجامعة…', 'Drawing the campus map…')}
       footer={compact ? undefined : <GateNote lang={lang} />} compact={compact} />
   );
 }
 
-/** Campus gates and stadium gates are two different things. Said once, the same way, under every map. */
+/** One quiet source line under a map (YAZEN 8 Dec: the gate explanation box was noise; the map names the gates itself). */
 export function GateNote({ lang }: { lang: Lang }) {
-  const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
-  return (
-    <div className="rounded-2xl bg-card p-3 text-sm leading-relaxed text-ink-600 ring-1 ring-black/5">
-      <p><b className="text-ink-900">{t('بوابات الجامعة (١، ٢، ٣، ٥):', 'Campus gates (1, 2, 3, 5):')}</b> {t('تدخل منها بالسيارة إلى الجامعة وتصل إلى المواقف.', 'where your car enters the university; they lead to the parking lots.')}</p>
-      <p><b className="text-ink-900">{t('بوابات الاستاد (١ إلى ٤):', 'Stadium gates (1 to 4):')}</b> {t('تدخل منها سيرًا إلى المدرج، وبوابتك مدونة على تذكرتك.', 'where you walk into the stands. Your gate is on your ticket.')}</p>
-      <p className="mt-1 text-xs">{t('المصدر: خرائط لجنة الحفل ومخطط الجامعة · آخر تحديث ٧ ديسمبر ٢٠٢٦. المواقع تقريبية، والمرجع النهائي هو اللوحات الإرشادية ورجال الأمن.', 'Source: ceremony committee maps and the campus plan · updated 7 Dec 2026. Positions are approximate; field signs and security staff are the final reference.')}</p>
-    </div>
-  );
+  return <p className="px-1 text-xs text-ink-600">{lang === 'ar' ? 'المواقع تقريبية · آخر تحديث ٨ ديسمبر ٢٠٢٦' : 'Positions are approximate · updated 8 Dec 2026'}</p>;
 }
 
 /** Who the stadium map opens for: families, single guests, male or female graduates, or people needing access help. */
