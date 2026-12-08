@@ -314,7 +314,7 @@ export default function GuidedJourney(p: {
         <GradId grad={grad} lang={lang} done={doneCount} total={n} onCard={() => setCard(true)} />
         <div className="h-4" />
         {cur !== -1 && !isCeremonyDay(now, ceremony) && next && <div className="mb-4"><TodayCard s={next} open={stationState(next, now) !== 'upcoming'} now={now} lang={lang} onStart={() => openNode(cur)} onRemind={remindAll} onShare={shareFamily} /></div>}
-        <HomeMore grad={grad} lang={lang} stadium={p.stadium} onMap={() => setMapOpen(true)} onStats={() => goTab('stats')} onNews={() => goTab('news')} />
+        <HomeMore grad={grad} lang={lang} stadium={p.stadium} onMap={() => setMapOpen(true)} />
         </>}
         {tab === 'path' && <>
         <div className="flex items-center gap-2">
