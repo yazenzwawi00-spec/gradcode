@@ -9,6 +9,8 @@ export interface Grad {
   guest_tickets: number; gown_pickup_date: string; gown_pickup_location: string; rehearsal_date: string; ceremony_date: string;
   gathering_point: string; stadium_gate: string; stadium_exit: string;
   degree_en?: string; major_en?: string;
+  /** University housing building, if the graduate lives on campus (from the housing record). */
+  housing_building?: string;
 }
 /** A seat zone code like "CEP-MB" in words a graduate understands: "قسم الهندسة والفيزياء · بكالوريوس". */
 export function seatZoneName(g: Pick<Grad, 'seat_zone' | 'college' | 'college_code'>, lang: Lang) {

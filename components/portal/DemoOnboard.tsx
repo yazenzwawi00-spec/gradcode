@@ -25,6 +25,8 @@ export default function DemoOnboard({ lang, pool, colleges, onPick, onClose }: {
   const cols = useMemo(() => colleges.colleges.filter((c) => pool.some((g) => g.female === female && g.college === c.code)), [colleges, pool, female]);
   const levels = [false, true].filter((pp) => pool.some((g) => g.female === female && g.college === college && g.post === pp));
   const match = pool.find((g) => g.female === female && g.college === college && g.post === post);
+  // In the real site housing comes from the university record; the demo lets you try both journeys.
+  const pickYou = (f: boolean, res: boolean) => { try { localStorage.setItem('gc-housing', res ? '1' : '0'); } catch { /* blocked */ } setFemale(f); };
   const back = () => { if (step === 3) setPost(null); else if (step === 2) setCollege(null); else if (step === 1) setFemale(null); else onClose(); };
   const Back = ar ? ChevronRight : ChevronLeft;
   const tile = 'flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-card px-3 py-3 text-center text-base font-bold shadow-sm ring-1 ring-black/10 transition hover:ring-brand-600 active:scale-[.98]';
@@ -70,8 +72,9 @@ export default function DemoOnboard({ lang, pool, colleges, onPick, onClose }: {
             {step === 0 && (<>
               <h2 className="text-xl font-extrabold">{L('أنت…', 'You are…')}</h2>
               <div className="mt-3 grid grid-cols-2 gap-2.5">
-                <button className={`${tile} min-h-24 flex-col`} onClick={() => setFemale(false)}><span className="text-3xl" aria-hidden>🎓</span>{L('خريج', 'A graduate (m)')}</button>
-                <button className={`${tile} min-h-24 flex-col`} onClick={() => setFemale(true)}><span className="text-3xl" aria-hidden>🎓</span>{L('خريجة', 'A graduate (f)')}</button>
+                <button className={`${tile} min-h-24 flex-col`} onClick={() => pickYou(false, false)}><span className="text-3xl" aria-hidden>🎓</span>{L('خريج', 'A graduate (m)')}<span className="text-sm font-semibold text-ink-600">{L('يسكن خارج الجامعة', 'Lives off campus')}</span></button>
+                <button className={`${tile} min-h-24 flex-col`} onClick={() => pickYou(false, true)}><span className="text-3xl" aria-hidden>🏠</span>{L('خريج', 'A graduate (m)')}<span className="text-sm font-semibold text-ink-600">{L('في السكن الجامعي', 'In university housing')}</span></button>
+                <button className={`${tile} col-span-2 min-h-16`} onClick={() => pickYou(true, false)}><span className="text-2xl" aria-hidden>🎓</span>{L('خريجة', 'A graduate (f)')}</button>
               </div>
             </>)}
             {step === 1 && (<>

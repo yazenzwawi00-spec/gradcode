@@ -33,6 +33,7 @@ const Station = z.object({
   source: z.string().optional(), view: z.string().optional(),
   short: Text.optional(), check: Text.optional(),
   tasks: z.array(z.object({ text: Text, how: Text.optional(), act: z.object({ type: z.enum(['link', 'map', 'detail', 'calendar', 'form', 'inbox', 'image', 'route', 'video', 'dress', 'photo']), url: z.string().optional(), place: z.string().optional(), form: z.enum(['record', 'size', 'guests', 'invite', 'photo']).optional() }).optional() }).passthrough()).optional(),
+  info: z.array(z.object({ k: Text, v: Text, act: z.object({ type: z.enum(['map', 'detail', 'image', 'route', 'video', 'dress', 'calendar']), url: z.string().optional(), place: z.string().optional() }).optional() })).optional(),
   label: Text.optional(), icon: z.string().optional(), stage: z.enum(['before', 'during', 'after']).optional(), optional: Text.optional(),
   ask: z.object({ q: Text, yes: Text, no: Text, how: z.array(z.object({ type: z.enum(['link', 'map', 'detail', 'calendar']), label: Text, url: z.string().url().optional() })).optional() }).optional(),
 }).passthrough();
@@ -84,6 +85,7 @@ export const isOrganizer = (id: string) => organizers().some((o) => normId(o.stu
 export const places = () => load('places.json', z.any());
 export const services = () => load('services.json', z.object({ services: z.array(z.object({ id: z.string(), icon: z.string(), name: Text, places: z.array(z.string()), tip: Text.optional(), tips: z.array(Text).optional() })) }));
 export const flow = () => load('flow.json', z.any());
+export const faq = () => load('faq.json', z.object({ faq: z.array(z.object({ q: Text, a: Text }).passthrough()) }).passthrough());
 const Contact = z.object({ id: z.string(), icon: z.string(), name: Text, for: Text, url: z.string().url().optional(), email: z.string().email().optional(), phone: z.string().optional(), sample: z.boolean().optional() });
 export const messages = () => load('messages.json', z.object({ from: Text, messages: z.array(z.object({ id: z.string(), at: Iso, station: z.string().optional(), text: Text })) }).passthrough());
 export const contacts = () => load('contacts.json', z.object({ contacts: z.array(Contact), emails: z.object({ title: Text, tips: z.array(Text) }).optional() }).passthrough());

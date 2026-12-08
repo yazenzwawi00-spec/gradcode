@@ -1,5 +1,6 @@
 'use client';
-import { Camera, Palette } from 'lucide-react';
+import { Camera } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import FastMatrix from '../ui/FastMatrix';
 import { useEffect, useRef, useState } from 'react';
 import { en, nameIn } from '@/lib/en';
@@ -20,12 +21,12 @@ export function UniWordmark({ className = 'h-7', tone = 'white' }: { className?:
   return <img src={tone === 'white' ? WORD_WHITE : WORD_TEAL} alt="KFUPM" className={`w-auto ${className}`} />;
 }
 
-/** Three card designs. Each graduate gets one by chance (fixed by their ID), and can switch with the palette button. */
-const THEMES = [
-  { bg: 'from-brand-700 via-brand-800 to-brand-900', name: { ar: 'احلم وأنجز', en: 'Dream Big & Accomplish' } },
-  { bg: 'from-[#0f5a60] via-[#0b4b51] to-[#06343a]', name: { ar: 'رؤية الجامعة', en: 'University vision' } },
-  { bg: 'from-[#10474d] via-[#0a3236] to-[#051b1e]', name: { ar: 'تلة KFUPM', en: 'KFUPM hill' } },
-  { bg: 'from-[#11666d] via-[#0b4b51] to-[#062f33]', name: { ar: 'نمط KFUPM يتعبّى مع جاهزيتك', en: 'KFUPM matrix, fills as you get ready' } },
+/** Four card designs from KFUPM artwork. They take turns by themselves every few seconds with a soft crossfade (YAZEN 8 Dec). */
+export const THEMES = [
+  { stops: ['#115f66', '#0b4b51', '#08363a'], bg: 'from-brand-700 via-brand-800 to-brand-900', name: { ar: 'احلم وأنجز', en: 'Dream Big & Accomplish' } },
+  { stops: ['#0f5a60', '#0b4b51', '#06343a'], bg: 'from-[#0f5a60] via-[#0b4b51] to-[#06343a]', name: { ar: 'رؤية الجامعة', en: 'University vision' } },
+  { stops: ['#10474d', '#0a3236', '#051b1e'], bg: 'from-[#10474d] via-[#0a3236] to-[#051b1e]', name: { ar: 'تلة KFUPM', en: 'KFUPM hill' } },
+  { stops: ['#11666d', '#0b4b51', '#062f33'], bg: 'from-[#11666d] via-[#0b4b51] to-[#062f33]', name: { ar: 'نمط KFUPM يتعبّى مع جاهزيتك', en: 'KFUPM matrix, fills as you get ready' } },
 ] as const;
 const pickTheme = (id: string) => [...id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % THEMES.length;
 
@@ -33,11 +34,11 @@ const pickTheme = (id: string) => [...id].reduce((h, ch) => (h * 31 + ch.charCod
  * Every design has the same layout: the card's details on top, and one picture strip of the same size at the bottom.
  * 0: painted Dream Big tile, 1: the Vision-page campus cut-out, 2: the KFUPM hill sign, 3: the FAST Matrix lit by readiness.
  */
-const STRIP = 'pointer-events-none relative -mx-5 -mb-5 mt-3 block aspect-[21/5] w-[calc(100%+2.5rem)] max-w-none';
+const STRIP = 'pointer-events-none relative -mx-5 -mb-5 mt-3 block aspect-[21/7] w-[calc(100%+2.5rem)] max-w-none';
 function CardStrip({ t, pct }: { t: number; pct: number }) {
   // KFUPM FAST Matrix (brand 8.x): its lit units follow your readiness, so the pattern fills as you finish steps.
-  if (t === 0) return <img src={PAINTED_ART} alt="" aria-hidden className={`${STRIP} !aspect-[21/8] object-cover object-[50%_70%] [mask-image:linear-gradient(to_bottom,transparent,black_35%)]`} />;
-  if (t === 1) return <img src={VISION_ART} alt="" aria-hidden className={`${STRIP} !aspect-[21/7] object-cover object-bottom`} />;
+  if (t === 0) return <img src={PAINTED_ART} alt="" aria-hidden className={`${STRIP} object-cover object-[50%_70%] [mask-image:linear-gradient(to_bottom,transparent,black_35%)]`} />;
+  if (t === 1) return <img src={VISION_ART} alt="" aria-hidden className={`${STRIP} object-cover object-bottom`} />;
   if (t === 3) return (
     <span aria-hidden className={`${STRIP} overflow-hidden`}>
       <FastMatrix cols={34} rows={3} fill={pct / 100} on="#f0ba4f" off="rgb(255 255 255 / .16)" className="absolute inset-0 size-full" seed={7} />
@@ -90,8 +91,9 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
   const L = (a: string, e: string) => (ar ? a : e);
   const [photo, setPhoto] = useState<string | null>(null);
   const [theme, setTheme] = useState(() => pickTheme(grad.student_id));
-  useEffect(() => { try { const v = localStorage.getItem(`gc-card-${grad.graduate_id}`); if (v !== null) setTheme(+v % THEMES.length); } catch { /* blocked */ } }, [grad.graduate_id]);
-  const nextTheme = () => { const v = (theme + 1) % THEMES.length; setTheme(v); try { localStorage.setItem(`gc-card-${grad.graduate_id}`, String(v)); } catch { /* blocked */ } };
+  const reduce = useReducedMotion();
+  // The designs take turns by themselves (paused for reduced motion).
+  useEffect(() => { if (reduce) return; const id = setInterval(() => setTheme((v) => (v + 1) % THEMES.length), 7000); return () => clearInterval(id); }, [reduce]);
   const file = useRef<HTMLInputElement>(null);
   useEffect(() => { try { setPhoto(localStorage.getItem(PHOTO_KEY(grad.graduate_id))); } catch { /* blocked */ } }, [grad.graduate_id]);
   const pick = async (f?: File) => {
@@ -105,7 +107,8 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
 
   return (
     <section aria-label={L('بطاقة الخريج', 'Graduate card')}
-      className={`relative overflow-hidden rounded-[28px] bg-gradient-to-br ${THEMES[theme].bg} p-5 text-white shadow-xl ring-1 ring-gold-500/40`}>
+      className="relative overflow-hidden rounded-[28px] bg-brand-900 p-5 text-white shadow-xl ring-1 ring-gold-500/40">
+      {THEMES.map((th, k) => <div key={k} aria-hidden className={`absolute inset-0 bg-gradient-to-br ${th.bg} transition-opacity duration-1000 ${k === theme ? 'opacity-100' : 'opacity-0'}`} />)}
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-400 via-gold-500 to-gold-400" aria-hidden />
 
       <div className="relative flex items-center gap-3">
@@ -143,10 +146,7 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
       <div className="relative mt-3.5">
         <div className="flex items-baseline justify-between text-xs">
           <span className="font-bold">{L(`جاهزيتك للحفل ${num(pct, lang)}٪`, `Ready for the ceremony: ${pct}%`)}</span>
-          <span className="flex items-center gap-2 text-white/70">{L(`${num(done, lang)} من ${num(total, lang)} خطوات`, `${done} of ${total} steps`)}
-            <button onClick={nextTheme} aria-label={L(`غيّر تصميم البطاقة (الحالي: ${THEMES[theme].name.ar})`, `Change card design (now: ${THEMES[theme].name.en})`)} title={L('غيّر التصميم', 'Change design')}
-              className="grid size-8 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25"><Palette className="size-4" /></button>
-          </span>
+          <span className="text-white/70">{L(`${num(done, lang)} من ${num(total, lang)} خطوات`, `${done} of ${total} steps`)}</span>
         </div>
         <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={L('تقدّمك', 'Your progress')}>
           <div className="h-full rounded-full bg-gold-400 transition-all duration-700" style={{ width: `${pct}%` }} />
@@ -155,7 +155,11 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
           <button onClick={onCard} className="mt-3 min-h-10 w-full rounded-xl bg-gold-500 text-sm font-extrabold text-brand-900">{L('شارك بطاقة تخرجك 🎉', 'Share your graduation card 🎉')}</button>
         )}
       </div>
-      <CardStrip t={theme} pct={pct} />
+      <div className="relative">
+        <AnimatePresence initial={false}>
+          <motion.div key={theme} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, position: 'absolute', inset: 0 } as never} transition={{ duration: 1 }}><CardStrip t={theme} pct={pct} /></motion.div>
+        </AnimatePresence>
+      </div>
     </section>
   );
 }
