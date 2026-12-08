@@ -53,21 +53,21 @@ Works on phone and desktop, Arabic and English on every screen, night mode, offl
 
 ```bash
 npm install
-cp .env.example .env               # set DATABASE_URL (local Postgres, Neon or Supabase)
-npm run db:migrate
 npm run dev                        # http://localhost:3000
-npm test                           # unit + database tests (needs a gradcode_test database)
+npm test                           # unit + database tests
 ```
 
-Without a database, the journey and visitor guides still work (they read `data/*.json`); accounts, team chat and the live panel need Postgres.
+That is all: with no database configured, the site runs on a built-in in-memory PostgreSQL (fallback for demos and tests; data resets on restart). For real use, set `DATABASE_URL` in `.env` (see `.env.example`); tables are created automatically on the first request. Details: [docs/DATABASE.md](docs/DATABASE.md).
 
-**Deploy on Vercel:** import the repo, add `DATABASE_URL` (Neon free tier works) and `COOKIE_SECURE=true`, run `npm run db:migrate` once against that database.
+**Deploy on Vercel:** import the repo. For saved accounts, add a Neon database from the project's **Storage** tab and redeploy; nothing else to run.
+
+**Contributing / adding a feature:** see [CONTRIBUTING.md](CONTRIBUTING.md) (layers, rules, a worked example).
 
 ## Change the content, not the code
 
 | File | Content |
 |---|---|
-| `data/stations.json` | The 11 steps: question, open/close time, summary, steps, what to bring, a one-line summary and a "make sure" note |
+| `data/stations.json` | The 12 steps: the question, open/close time, the answer line, an info card (`info`), and the checklist of real actions (`tasks`) |
 | `data/graduates.json` | Graduate records in the organizers' fields (seat_zone, seat_row, gathering_point, stadium_gate, …) |
 | `data/colleges.json`, `data/stadium.json` | Colleges and counts (zone sizes), stage, gates, exits, march path |
 | `data/flow.json` | The ceremony-flow screen |
@@ -80,19 +80,29 @@ Files are validated when loaded, so a typo gives a clear error instead of a brok
 
 ```
 app/page.tsx                  server page: loads data/*.json
+app/api/**/route.ts           thin HTTP routes: validate input (zod) -> call a service -> JSON
 app/api/portal/*              accounts (scrypt passwords, httpOnly cookie), team chat and tasks, password reset
 app/api/live                  live state: public read, organizers write (row lock, one shared reducer)
+app/api/assistant             «اسأل المساعد»: Claude answers only from our data; FAQ matching when no API key
+server/config.ts, db.ts       environment, the one database pool (PostgreSQL, or in-memory PGlite fallback)
+server/migrate.ts             applies db/migrations automatically on first use
+server/services/              business rules: portal (accounts, sessions, teams), live, tickets
+server/data/files.ts          reads and validates data/*.json (cached until the file changes)
+server/http.ts                route wrapper: CSRF, rate limit, one error shape
 components/portal/            home, ceremony flow, sign-up / log-in, visitor guides, team page
-components/journey/           simple guide (GuidedJourney), the 11-step journey, all-steps panel, demo bar
+components/journey/           graduate app (GuidedJourney: home, steps, tickets, more), StepSheet (one step), cards, forms
+components/ui/                shared pieces: Sheet, ShareSheet, buttons, loaders, FAST Matrix
 components/stadium/           Stadium3D (Three.js, loaded only when needed), Stadium2D (SVG fallback)
 components/live/              live banner, organizer panel, crowd map, find my graduate, booklet, 3D campus map
 components/motion/            MotionProvider (Lenis smooth scroll on the GSAP ticker + ScrollTrigger section reveals), Count (count-up numbers)
 components/bits/              React Bits components we use: BlurText (home title), LightRays (home hero), StarBorder (primary button)
 public/campus-3d/             the 3D campus map page (scripts/import-campus3d.mjs)
 lib/journey.ts                which step is "today", step state, calendar file (pure, unit tested)
+lib/dayRoute.ts               ceremony-day route per graduate (gate, lot, bus, gathering) and Google Maps links
 lib/live.ts                   live-state reducer shared by server and browser
 lib/en.ts                     English for the organizers' Arabic-only fields
-db/migrations/                SQL: accounts, sessions, team chat, task ticks, live state
+db/migrations/                SQL: accounts, sessions, team chat, task ticks, live state, ticket scans (docs/DATABASE.md)
+tests/                        vitest: journey logic, gates, portal, live, tickets (run on the in-memory DB by default)
 ```
 
 Decisions: Next.js (pages and API in one app, deploys to Vercel); plain SQL migrations with rules as constraints; polling every 4 s plus a browser channel for the live panel (works on serverless); Three.js loaded only on stadium steps; motion respects `prefers-reduced-motion`; a crash in a 3D view falls back to the 2D view.
