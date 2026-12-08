@@ -31,9 +31,10 @@ Without a database, sign-in sessions are signed tokens that carry the account (s
 | `team_messages` | Organizer team chat | 1 to 500 characters per message. |
 | `team_task_done` | Team task ticks | A task is done for the whole team once anyone ticks it (primary key team + task). |
 | `live_state` | The live ceremony panel (broadcast, who is on stage, crowd levels, check-ins, exit waves, date changes) | Exactly one row. `version` goes up on each change; updates take a row lock, so two organizers pressing at once never lose an update. |
+| `meet_locations` | «التقِ بأهلك»: a family member's shared location for their graduate | One row per guest invitation, replaced on each update (no history). Only that graduate can read it; it expires at the end of the ceremony night. |
 | `ticket_scans` | Guest tickets scanned at the gates | Primary key on the ticket number, so a ticket can only be scanned in once, even from two gates at the same moment. |
 
-Source: `db/migrations/001_portal.sql`, `002_live.sql`, `003_ticket_scans.sql`.
+Source: `db/migrations/001_portal.sql`, `002_live.sql`, `003_ticket_scans.sql`, `004_meet_locations.sql`.
 
 ## Hosting a persistent database on Vercel
 
