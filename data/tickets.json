@@ -5,5 +5,11 @@
   "buy_until": "2027-04-08T23:59:00+03:00",
   "seats_open": "2027-04-10T18:00:00+03:00",
   "waves": 3,
-  "wave_gap_min": 60
+  "wave_gap_min": 60,
+  "resale": {
+    "_note": "SAMPLE resale rules (FIFA-style, inside the site only). Quick sale: the university buys the ticket at quick_price and resells it in the store at the normal price. Your price: the graduate lists it between min_price and max_price; the buyer pays through the site and gets a new barcode tied to their ID.",
+    "quick_price": 180,
+    "min_price": 150,
+    "max_price": 300
+  }
 }

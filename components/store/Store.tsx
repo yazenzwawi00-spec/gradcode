@@ -14,6 +14,7 @@ import { sfx } from '@/lib/sound';
 import { readBooking } from '../tickets/SeatPicker';
 import { TICKETS, buyUntilText, canBuy } from '@/lib/tickets';
 import { ticketWallet } from '../services/Services';
+import { marketForSale, markListingsBought, myListings } from '@/lib/resale';
 
 interface Item { id: string; cat: 'shop' | 'food'; icon: string; price: number; max: number; name: Text; desc: Text }
 interface Order { no: string; at: string; lines: { id: string; qty: number }[]; total: number; to?: string }
@@ -54,8 +55,19 @@ export default function Store({ grad, lang, onClose, focus, cat = 'shop', now = 
   const ticketOpen = canBuy(now) && ticketLeft > 0;
   const TICKET: Item = { id: 'ticket', cat: 'shop', icon: '🎟️', price: TICKETS.price, max: ticketOpen ? ticketLeft : 0,
     name: { ar: 'تذكرة ضيف إضافية', en: 'Extra guest ticket' },
-    desc: { ar: `الحد الأقصى تذكرتان لكل خريج، مرتبطتان بهويته. آخر موعد للشراء: ${buyUntilText('ar')}.`, en: `Up to 2 per graduate, tied to their ID. Last day to buy: ${buyUntilText('en')}.` } };
-  const items = cat === 'shop' ? [TICKET, ...ITEMS.filter((i) => i.cat === cat)] : ITEMS.filter((i) => i.cat === cat);
+    desc: { ar: `من الجامعة: جديدة، أو أعادها خريج بالبيع السريع. الحد الأقصى تذكرتان لكل خريج، مرتبطتان بهويته. آخر موعد للشراء: ${buyUntilText('ar')}.`, en: `From the university: new, or sold back by a graduate. Up to 2 per graduate, tied to their ID. Last day to buy: ${buyUntilText('en')}.` } };
+  // Resale market (FIFA-style, lib/resale.ts): tickets other graduates listed at their own price. They count toward the
+  // same per-graduate limit; the buyer gets a new ticket in their own name.
+  const [market, setMarket] = useState<ReturnType<typeof marketForSale>>([]);
+  const [mine, setMine] = useState(0);
+  useEffect(() => { setMarket(marketForSale()); setMine(myListings().length); }, [step]);
+  const ticketQty = (q: Record<string, number>) => Object.entries(q).reduce((a, [k, v]) => a + (k === 'ticket' || k.startsWith('m:') ? v : 0), 0);
+  const room = ticketOpen ? ticketLeft - ticketQty(qty) : 0;
+  const MARKET: Item[] = market.map((m) => ({ id: `m:${m.no}`, cat: 'shop', icon: '🔁', price: m.price, max: (qty[`m:${m.no}`] ?? 0) > 0 || room > 0 ? 1 : 0,
+    name: { ar: 'تذكرة من سوق إعادة البيع', en: 'Resale market ticket' },
+    desc: { ar: `عرضها ${m.seller.ar} بسعره (مثال). تصلك تذكرة جديدة باسمك، ويتوقف رمز البائع.`, en: `Listed by ${m.seller.en} at their price (sample). You get a new ticket in your name; the seller's code stops working.` } }));
+  TICKET.max = ticketOpen ? (qty.ticket ?? 0) + Math.max(0, room) : 0;
+  const items = cat === 'shop' ? [TICKET, ...(ticketOpen ? MARKET : []), ...ITEMS.filter((i) => i.cat === cat)] : ITEMS.filter((i) => i.cat === cat);
   const food = cat === 'food';
   const [to, setTo] = useState('');
   useEffect(() => { const b = readBooking(); if (b) setTo(ar ? `مربع ${b.section} · صف ${b.row} · مقعد ${b.seats[0]}` : `Block ${b.section} · Row ${b.row} · Seat ${b.seats[0]}`); }, [ar]);
@@ -67,7 +79,8 @@ export default function Store({ grad, lang, onClose, focus, cat = 'shop', now = 
   const place = () => {
     const o: Order = { no: `GC57-${grad.graduate_id.replace(/\D/g, '').slice(-4)}-${String(Date.now()).slice(-5)}`, at: new Date().toISOString(), lines: lines.map((i) => ({ id: i.id, qty: qty[i.id] })), total, to: food ? to.trim() : undefined };
     try { localStorage.setItem('gc-orders', JSON.stringify([o, ...read()].slice(0, 10))); } catch { /* blocked */ }
-    const t = qty.ticket ?? 0;
+    const t = ticketQty(qty);
+    markListingsBought(Object.keys(qty).filter((k) => k.startsWith('m:') && qty[k] > 0).map((k) => k.slice(2)));
     if (t > 0) { try { localStorage.setItem('gc-bought', JSON.stringify(Math.min(TICKETS.max_buy, bought + t))); } catch { /* blocked */ } setBought(Math.min(TICKETS.max_buy, bought + t)); window.dispatchEvent(new Event('gc-tickets')); }
     setOrder(o); setPast(read()); setStep('done'); sfx.done();
   };
@@ -86,6 +99,7 @@ export default function Store({ grad, lang, onClose, focus, cat = 'shop', now = 
           {step === 'shop' && (
             <motion.div key="shop" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-3">
               <p className="text-sm text-ink-600">{food ? L('اطلب وأنت في مقعدك، ويصلك الطلب في المدرج أثناء الحفل.', 'Order from your seat; it is brought to you in the stands during the ceremony.') : L('ادفع الآن، واستلم طلبك يوم الحفل دون انتظار.', 'Pay now; on the day you just pick it up, no queue.')}</p>
+              {!food && mine > 0 && <p className="rounded-2xl bg-gold-100 p-3 text-sm ring-1 ring-gold-500/40">{L(`لك ${num(mine, lang)} ${mine === 1 ? 'تذكرة معروضة' : 'تذاكر معروضة'} في سوق إعادة البيع. تُدار من «بِع تذاكري».`, `You have ${mine} ticket(s) listed for resale. Manage them in “Sell my tickets”.`)}</p>}
               {items.map((i) => {
                 const q = qty[i.id] ?? 0;
                 return (
@@ -106,7 +120,7 @@ export default function Store({ grad, lang, onClose, focus, cat = 'shop', now = 
                       </div>
                     </div>
                     {i.id === 'ticket' && !ticketOpen && <p className="mt-1 text-xs font-semibold text-ink-600">{ticketLeft === 0 ? L('اشتريت الحد الأقصى (تذكرتان).', 'You bought the maximum (2).') : L('انتهت فترة شراء التذاكر.', 'Ticket sales have ended.')}</p>}
-                    {q >= i.max && i.max > 0 && <p className="mt-1 text-xs text-ink-600">{L(`الحد ${num(i.max, lang)} لكل خريج`, `Limit ${i.max} per graduate`)}</p>}
+                    {q >= i.max && i.max > 0 && !i.id.startsWith('m:') && <p className="mt-1 text-xs text-ink-600">{L(`الحد ${num(i.max, lang)} لكل خريج`, `Limit ${i.max} per graduate`)}</p>}
                   </article>
                 );
               })}
@@ -136,7 +150,7 @@ export default function Store({ grad, lang, onClose, focus, cat = 'shop', now = 
                   <span className="text-xs text-ink-600">{L('يُعبّأ تلقائيًا من حجز المقاعد إن وُجد.', 'Filled from your seat booking if you made one.')}</span>
                 </label>
               )}
-              {(qty.ticket ?? 0) > 0 && <p className="rounded-2xl bg-card p-3 text-sm ring-1 ring-black/5">🪪 {L('تُربط التذاكر بهويتك الوطنية عبر نفاذ (تجريبي)، وتظهر في «تذاكري» فور الشراء.', 'Tickets are tied to your national ID via Nafath (demo) and appear in “My tickets” right away.')}</p>}
+              {ticketQty(qty) > 0 && <p className="rounded-2xl bg-card p-3 text-sm ring-1 ring-black/5">🪪 {L('تُربط التذاكر بهويتك الوطنية عبر نفاذ (تجريبي)، وتظهر في «تذاكري» فور الشراء.', 'Tickets are tied to your national ID via Nafath (demo) and appear in “My tickets” right away.')}</p>}
               <p className="text-xs text-ink-600">{L(`الطلب باسم ${grad.name} · ${grad.student_id}`, `Order for ${grad.name} · ${grad.student_id}`)}</p>
             </motion.div>
           )}

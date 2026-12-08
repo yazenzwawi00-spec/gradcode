@@ -1,9 +1,10 @@
 'use client';
 import { rehearsalStatus } from '@/lib/rehearsal';
+import { RESALE, clampPrice, listTicket, myListings, unlistTicket } from '@/lib/resale';
 import StreamBox from '../live/StreamBox';
 /**
  * Ceremony-day services, one tap each from the home page:
- * live stream, special request, official ticket exchange (face value, no black market), and "where did I park?".
+ * live stream, special request, official ticket resale (quick sale to the university or a listing at your price, lib/resale.ts), and "where did I park?".
  * Everything here is a DEMO kept on this device; nothing is sent or paid.
  */
 import { motion } from 'motion/react';
@@ -40,7 +41,7 @@ export default function Service({ id, grad, lang, now, ceremony, onClose }: { id
   const L = (a: string, e: string) => (lang === 'ar' ? a : e);
   if (id === 'stream') return <Shell title={L('البث المباشر', 'Live stream')} lang={lang} onClose={onClose}><Stream L={L} lang={lang} now={now} ceremony={ceremony} /></Shell>;
   if (id === 'request') return <Shell title={L('طلب خاص', 'Special request')} lang={lang} onClose={onClose}><Request L={L} lang={lang} grad={grad} /></Shell>;
-  if (id === 'exchange') return <Shell title={L('تذاكر الضيوف', 'Guest tickets')} lang={lang} onClose={onClose}><Exchange L={L} lang={lang} grad={grad} now={now} /></Shell>;
+  if (id === 'exchange') return <Shell title={L('تذاكري: بيع وشراء', 'My tickets: buy and sell')} lang={lang} onClose={onClose}><Exchange L={L} lang={lang} grad={grad} now={now} /></Shell>;
   return <Shell title={L('أين أوقفت سيارتي؟', 'Where did I park?')} lang={lang} onClose={onClose}><Parking L={L} lang={lang} /></Shell>;
 }
 type LFn = (a: string, e: string) => string;
@@ -86,36 +87,70 @@ export function ticketWallet(grad: Grad) {
     ...(rehearsal ? [{ no: `${grad.graduate_id}-R1`, kind: 'rehearsal' as const }] : []),
     ...Array.from({ length: bought }, (_, k) => ({ no: `${grad.graduate_id}-B${k + 1}`, kind: 'bought' as const })),
   ];
-  return { rehearsal, bought, sold, active: all.filter((t) => !sold.includes(t.no)), all };
+  const listed = myListings();
+  return { rehearsal, bought, sold, listed, active: all.filter((t) => !sold.includes(t.no) && !listed.some((l) => l.no === t.no)), all };
 }
 
 function Exchange({ L, lang, grad, now }: { L: LFn; lang: Lang; grad: Grad; now: Date }) {
   const [, bump] = useState(0);
   const refresh = () => { bump((v) => v + 1); window.dispatchEvent(new Event('gc-tickets')); };
   const [mounted, setMounted] = useState(false);
+  const [picking, setPicking] = useState<string | null>(null);
+  const [price, setPrice] = useState(TICKET_PRICE);
   useEffect(() => { setMounted(true); const f = () => bump((v) => v + 1); window.addEventListener('gc-tickets', f); return () => window.removeEventListener('gc-tickets', f); }, []);
   if (!mounted) return null;
   const w = ticketWallet(grad);
   const left = Math.max(0, MAX_BUY - w.bought);
   const kindName = (k: string) => (k === 'free' ? L('مجانية من الجامعة', 'Free from the university') : k === 'rehearsal' ? L('مكافأة حضور البروفة', 'Rehearsal bonus') : L('مشتراة من المتجر', 'Bought in the store'));
-  const sell = (no: string) => { write('gc-sold', [...w.sold, no]); sfx.tick(); refresh(); };
+  const quickSell = (no: string) => { write('gc-sold', [...w.sold, no]); setPicking(null); sfx.done(); refresh(); };
+  const list = (no: string) => { listTicket(no, price); setPicking(null); sfx.done(); refresh(); };
   const open = seatsOpen(now);
+  const money = (v: number) => L(`${num(v, lang)} ر.س`, `SAR ${v}`);
   return (<>
     <div className="rounded-3xl bg-brand-800 p-4 text-white shadow-md">
-      <p className="text-xs text-white/75">{L('تذاكرك الحالية', 'Your tickets now')}</p>
+      <p className="text-xs text-white/75">{L('تذاكرك الحالية (دعوة لكل تذكرة)', 'Your tickets now (one invitation each)')}</p>
       <p className="text-4xl font-extrabold">{num(w.active.length, lang)}</p>
     </div>
 
-    <ul className="mt-4 space-y-2">
+    <h3 className="mt-4 text-base font-extrabold">{L('بِع تذكرة لا تحتاج إليها', 'Sell a ticket you do not need')}</h3>
+    <p className="mt-0.5 text-sm text-ink-600">{L(`بيع سريع للجامعة بمبلغ ${num(RESALE.quick_price, lang)} ر.س فورًا، أو اعرضها في سوق إعادة البيع بسعرك (من ${num(RESALE.min_price, lang)} إلى ${num(RESALE.max_price, lang)} ر.س). يتوقف رمز التذكرة القديم، ويحصل المشتري على تذكرة جديدة باسمه عبر نفاذ.`, `Quick sale to the university for SAR ${RESALE.quick_price} now, or list it in the resale market at your price (SAR ${RESALE.min_price}–${RESALE.max_price}). The old code stops working and the buyer gets a new ticket in their name via Nafath.`)}</p>
+    <ul className="mt-3 space-y-2">
       {w.active.map((t) => (
-        <li key={t.no} className="flex items-center gap-3 rounded-2xl bg-card p-3 ring-1 ring-black/5">
-          <span className="text-2xl" aria-hidden>{t.kind === 'free' ? '🎁' : t.kind === 'rehearsal' ? '🎟️' : '🛒'}</span>
-          <span className="min-w-0 flex-1"><span className="block font-mono text-sm" dir="ltr">{t.no}</span><span className="block text-xs text-ink-600">{kindName(t.kind)}</span></span>
-          <button onClick={() => sell(t.no)} className="min-h-9 shrink-0 rounded-lg px-2.5 text-xs font-bold text-[#a3261b] ring-1 ring-[#a3261b]/30">{L('إعادتها للجامعة', 'Sell back')}</button>
+        <li key={t.no} className="rounded-2xl bg-card p-3 ring-1 ring-black/5">
+          <div className="flex items-center gap-3">
+            <span className="text-2xl" aria-hidden>{t.kind === 'free' ? '🎁' : t.kind === 'rehearsal' ? '🎟️' : '🛒'}</span>
+            <span className="min-w-0 flex-1"><span className="block font-mono text-sm" dir="ltr">{t.no}</span><span className="block text-xs text-ink-600">{kindName(t.kind)}</span></span>
+            <button onClick={() => { setPicking(picking === t.no ? null : t.no); setPrice(TICKET_PRICE); }} aria-expanded={picking === t.no} className="min-h-10 shrink-0 rounded-xl px-3 text-sm font-bold text-brand-700 ring-1 ring-brand-700/30">{L('بِع', 'Sell')}</button>
+          </div>
+          {picking === t.no && (
+            <div className="mt-3 space-y-2 border-t border-black/5 pt-3">
+              <button onClick={() => quickSell(t.no)} className="flex min-h-12 w-full items-center justify-between rounded-xl bg-brand-700 px-3 text-sm font-bold text-white">
+                <span>⚡ {L('بيع سريع للجامعة', 'Quick sale to the university')}</span><span>{money(RESALE.quick_price)}</span></button>
+              <div className="rounded-xl bg-sand-50 p-3 ring-1 ring-black/10">
+                <label className="block text-sm font-bold" htmlFor={`price-${t.no}`}>{L('أو اعرضها في السوق بسعرك', 'Or list it in the market at your price')}</label>
+                <div className="mt-2 flex items-center gap-2">
+                  <input id={`price-${t.no}`} type="number" inputMode="numeric" min={RESALE.min_price} max={RESALE.max_price} step={10} value={price}
+                    onChange={(e) => setPrice(Number(e.target.value))} onBlur={() => setPrice(clampPrice(price))}
+                    className="min-h-11 w-28 rounded-xl bg-card px-3 text-base font-bold ring-1 ring-black/10 focus:ring-2 focus:ring-brand-600" />
+                  <span className="text-sm text-ink-600">{L('ر.س', 'SAR')}</span>
+                  <button onClick={() => list(t.no)} className="ms-auto min-h-11 rounded-xl bg-gold-500 px-3 text-sm font-bold text-brand-900">{L('اعرضها', 'List it')}</button>
+                </div>
+                <p className="mt-1 text-xs text-ink-600">{L(`بين ${num(RESALE.min_price, lang)} و${num(RESALE.max_price, lang)} ر.س. تبقى معروضة حتى تُباع أو تلغي العرض.`, `Between SAR ${RESALE.min_price} and ${RESALE.max_price}. Listed until sold or you cancel.`)}</p>
+              </div>
+            </div>
+          )}
         </li>
       ))}
     </ul>
-    {w.sold.length > 0 && <p className="mt-2 text-xs text-ink-600">↩️ {L(`أعدت ${num(w.sold.length, lang)} إلى الجامعة، وستُتاح لقائمة الانتظار.`, `You sold ${w.sold.length} back; they go to the waiting list.`)}</p>}
+    {w.listed.length > 0 && (
+      <div className="mt-3 rounded-2xl bg-gold-100 p-3 ring-1 ring-gold-500/40">
+        <p className="text-sm font-bold">{L('معروضة في سوق إعادة البيع', 'Listed in the resale market')}</p>
+        <ul className="mt-1 space-y-1">{w.listed.map((l) => (
+          <li key={l.no} className="flex items-center gap-2 text-sm"><span className="flex-1"><span className="font-mono" dir="ltr">{l.no}</span> · {money(l.price)}</span>
+            <button onClick={() => { unlistTicket(l.no); refresh(); }} className="min-h-9 rounded-lg px-2.5 text-xs font-bold text-ink-900 ring-1 ring-black/15">{L('إلغاء العرض', 'Cancel listing')}</button></li>))}</ul>
+      </div>
+    )}
+    {w.sold.length > 0 && <p className="mt-2 text-xs text-ink-600">↩️ {L(`بعت ${num(w.sold.length, lang)} للجامعة بمبلغ ${num(RESALE.quick_price, lang)} ر.س لكل تذكرة، وستُعرض في المتجر.`, `You sold ${w.sold.length} to the university for SAR ${RESALE.quick_price} each; they go back on sale in the store.`)}</p>}
 
     {canBuy(now) && left > 0
       ? <button onClick={() => window.dispatchEvent(new CustomEvent('gc-open-store', { detail: 'ticket' }))} className="mt-4 min-h-12 w-full rounded-2xl bg-brand-700 text-base font-extrabold text-white">🛒 {L(`تحتاج إلى المزيد؟ اشترِ من المتجر (بحد أقصى ${num(MAX_BUY, lang)})`, `Need more? Buy in the store (max ${MAX_BUY})`)}</button>

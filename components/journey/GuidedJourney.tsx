@@ -42,6 +42,7 @@ import MyTicket from './MyTicket';
 import HomeMore from './HomeMore';
 import { smooth } from '@/lib/transition';
 import Sheet from '../ui/Sheet';
+import EdgeDock from '../ui/EdgeDock';
 import StepSheet, { readTicks, writeTicks, type NodeState } from './StepSheet';
 import GradPost from './GradPost';
 import MyPhotos from './MyPhotos';
@@ -249,7 +250,7 @@ export default function GuidedJourney(p: {
   useEffect(() => { const o = () => setSeats(true); window.addEventListener('gc-open-seats', o); return () => window.removeEventListener('gc-open-seats', o); }, []);
   // Family seats: the 2 free invitations plus any extra tickets bought in the store.
   const seatCount = () => Math.max(1, ticketWallet(grad).active.length);
-  useEffect(() => { const o = (e: Event) => setStore((e as CustomEvent<string>).detail || ''); window.addEventListener('gc-open-store', o); return () => window.removeEventListener('gc-open-store', o); }, []);
+  useEffect(() => { const o = (e: Event) => { setService(null); setStore((e as CustomEvent<string>).detail || ''); }; window.addEventListener('gc-open-store', o); return () => window.removeEventListener('gc-open-store', o); }, []);
   // "Your journey at the university": once per graduate, the first time they land here.
   const [years, setYears] = useState(false);
   useEffect(() => { try { if (!localStorage.getItem(`gc-years-${grad.graduate_id}`)) { setYears(true); localStorage.setItem(`gc-years-${grad.graduate_id}`, '1'); } } catch { /* blocked */ } }, [grad.graduate_id]);
@@ -574,13 +575,6 @@ export default function GuidedJourney(p: {
         </ul>
       </nav>
 
-      {/* Left-edge tab for messages */}
-      <button onClick={openInbox} aria-label={L('الرسائل', 'Messages')} className="fixed left-0 top-1/2 z-20 hidden -translate-y-1/2 flex-col items-center md:flex gap-1 rounded-r-2xl bg-brand-700 px-1.5 py-3 text-white shadow-md">
-        <Mail className="size-4" />
-        <span className="text-xs font-bold [writing-mode:vertical-rl]">{L('الرسائل', 'Messages')}</span>
-        {unread > 0 && <span className="grid min-w-5 place-items-center rounded-full bg-[#c43c3c] px-1 text-xs font-bold leading-5">{num(unread, lang)}</span>}
-      </button>
-
       {/* ---- One step: the walkthrough ---- */}
       <AnimatePresence>
         {sheet !== null && (
@@ -704,13 +698,20 @@ export default function GuidedJourney(p: {
         )}
       </AnimatePresence>
 
-      {/* Help is always one tap away: a tab pinned to the side edge, clear of the bottom bar and the next-step pill. */}
+      {/* Help and messages: two tabs on the left edge with a gap between them, near the bottom corner; drag to move. */}
       {sheet === null && !help && !mapOpen && (
-        <button onClick={() => { sfx.tick(); setHelp(true); }} aria-label={L('تحتاج مساعدة؟ اسأل المساعد', 'Need help? Ask the assistant')}
-          className="fixed left-0 top-[46%] z-30 flex w-10 flex-col items-center gap-1 rounded-r-2xl bg-brand-700 py-3 text-white shadow-lg ring-1 ring-gold-500/50">
-          <MessageCircleQuestion className="size-5" aria-hidden />
-          <span className="text-xs font-extrabold leading-tight">{L('اسأل', 'Ask')}</span>
-        </button>
+        <EdgeDock label={L('المساعدة والرسائل', 'Help and messages')}>
+          <button onClick={() => { sfx.tick(); setHelp(true); }} aria-label={L('تحتاج مساعدة؟ اسأل المساعد', 'Need help? Ask the assistant')}
+            className="flex w-11 flex-col items-center gap-1 rounded-r-2xl bg-brand-700 py-3 text-white shadow-lg ring-1 ring-gold-500/50">
+            <MessageCircleQuestion className="size-5" aria-hidden />
+            <span className="text-xs font-extrabold leading-tight">{L('اسأل', 'Ask')}</span>
+          </button>
+          <button onClick={openInbox} aria-label={L('الرسائل', 'Messages')} className="relative hidden w-11 flex-col items-center gap-1 rounded-r-2xl bg-brand-800 py-3 text-white shadow-lg md:flex">
+            <Mail className="size-5" aria-hidden />
+            <span className="text-xs font-bold leading-tight">{L('الرسائل', 'Inbox')}</span>
+            {unread > 0 && <span className="absolute -end-1 -top-1 grid min-w-5 place-items-center rounded-full bg-[#c43c3c] px-1 text-xs font-bold leading-5">{num(unread, lang)}</span>}
+          </button>
+        </EdgeDock>
       )}
 
       {/* Map sheet */}

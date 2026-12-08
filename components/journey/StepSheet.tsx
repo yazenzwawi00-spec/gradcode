@@ -229,13 +229,18 @@ function StepBody({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduce
           );
         })}
       </ol>}
-      {s.id === 'invitations' && (
+      {s.id === 'invitations' && (<>
         <button onClick={() => window.dispatchEvent(new CustomEvent('gc-open-store', { detail: 'ticket' }))} className="mt-2 flex min-h-11 w-full items-center gap-3 rounded-2xl bg-gold-100 px-3.5 py-2 text-start ring-1 ring-gold-500/40">
           <span className="text-lg" aria-hidden>🎟️</span>
-          <span className="min-w-0 flex-1 text-sm font-semibold">{L('هل تحتاج إلى تذاكر إضافية؟ يمكنك شراؤها من المتجر (بحد أقصى تذكرتين).', 'Need more tickets? Buy them in the store (up to 2).')}</span>
+          <span className="min-w-0 flex-1 text-sm font-semibold">{L('هل تحتاج إلى تذاكر إضافية؟ اشترها من المتجر: من الجامعة أو من سوق إعادة البيع (بحد أقصى تذكرتين).', 'Need more tickets? Buy them in the store: from the university or the resale market (up to 2).')}</span>
           {ar ? <ChevronLeft className="size-4 shrink-0" aria-hidden /> : <ChevronRight className="size-4 shrink-0" aria-hidden />}
         </button>
-      )}
+        <button onClick={() => window.dispatchEvent(new CustomEvent('gc-open-service', { detail: 'exchange' }))} className="mt-2 flex min-h-11 w-full items-center gap-3 rounded-2xl bg-card px-3.5 py-2 text-start ring-1 ring-black/10">
+          <span className="text-lg" aria-hidden>🔁</span>
+          <span className="min-w-0 flex-1 text-sm font-semibold">{L('بِع تذاكري: بيع سريع للجامعة، أو اعرضها في السوق بسعرك.', 'Sell my tickets: quick sale to the university, or list them at your price.')}</span>
+          {ar ? <ChevronLeft className="size-4 shrink-0" aria-hidden /> : <ChevronRight className="size-4 shrink-0" aria-hidden />}
+        </button>
+      </>)}
       {s.happens && <p className="mt-2 px-1 text-sm leading-relaxed text-ink-400">{L('بعدها: ', 'Then: ')}{tx(s.happens, lang)}</p>}
       <StepPopup p={popup} grad={grad} lang={lang} onClose={() => setPopup(null)} onMap={(pl) => { setPopup(null); onMap(pl); }} />
 
