@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { en, nameIn } from '@/lib/en';
 import { num, type Lang } from '@/lib/i18n';
 import type { Grad } from '@/lib/personalize';
-import { COLLEGE_COLOR, EMBLEM_TEAL, EMBLEM_WHITE, HILL_PHOTO, TOWER_PHOTO, WORD_TEAL, WORD_WHITE } from '@/lib/brand';
+import { COLLEGE_COLOR, EMBLEM_TEAL, EMBLEM_WHITE, HILL_PHOTO, PAINTED_ART, VISION_ART, WORD_TEAL, WORD_WHITE } from '@/lib/brand';
 
 /** KFUPM emblem. `auto` = teal in light mode, white in dark mode; `white` for green backgrounds. */
 export function UniMark({ className = 'h-9', tone = 'auto' }: { className?: string; tone?: 'auto' | 'white' }) {
@@ -22,7 +22,8 @@ export function UniWordmark({ className = 'h-7', tone = 'white' }: { className?:
 
 /** Three card designs. Each graduate gets one by chance (fixed by their ID), and can switch with the palette button. */
 const THEMES = [
-  { bg: 'from-brand-700 via-brand-800 to-brand-900', name: { ar: 'البرج والبحيرة', en: 'Tower and lake' } },
+  { bg: 'from-brand-700 via-brand-800 to-brand-900', name: { ar: 'احلم وأنجز', en: 'Dream Big & Accomplish' } },
+  { bg: 'from-[#0f5a60] via-[#0b4b51] to-[#06343a]', name: { ar: 'رؤية الجامعة', en: 'University vision' } },
   { bg: 'from-[#10474d] via-[#0a3236] to-[#051b1e]', name: { ar: 'تلة KFUPM', en: 'KFUPM hill' } },
   { bg: 'from-[#11666d] via-[#0b4b51] to-[#062f33]', name: { ar: 'نمط KFUPM يتعبّى مع جاهزيتك', en: 'KFUPM matrix, fills as you get ready' } },
 ] as const;
@@ -30,17 +31,19 @@ const pickTheme = (id: string) => [...id].reduce((h, ch) => (h * 31 + ch.charCod
 
 /**
  * Every design has the same layout: the card's details on top, and one picture strip of the same size at the bottom.
- * 0: the water tower, 1: the KFUPM hill sign with the tower, 2: the KFUPM FAST Matrix lit by readiness.
+ * 0: painted Dream Big tile, 1: the Vision-page campus cut-out, 2: the KFUPM hill sign, 3: the FAST Matrix lit by readiness.
  */
 const STRIP = 'pointer-events-none relative -mx-5 -mb-5 mt-3 block aspect-[21/5] w-[calc(100%+2.5rem)] max-w-none';
 function CardStrip({ t, pct }: { t: number; pct: number }) {
   // KFUPM FAST Matrix (brand 8.x): its lit units follow your readiness, so the pattern fills as you finish steps.
-  if (t === 2) return (
+  if (t === 0) return <img src={PAINTED_ART} alt="" aria-hidden className={`${STRIP} !aspect-[21/8] object-cover object-[50%_70%] [mask-image:linear-gradient(to_bottom,transparent,black_35%)]`} />;
+  if (t === 1) return <img src={VISION_ART} alt="" aria-hidden className={`${STRIP} !aspect-[21/7] object-cover object-bottom`} />;
+  if (t === 3) return (
     <span aria-hidden className={`${STRIP} overflow-hidden`}>
       <FastMatrix cols={34} rows={3} fill={pct / 100} on="#f0ba4f" off="rgb(255 255 255 / .16)" className="absolute inset-0 size-full" seed={7} />
     </span>
   );
-  return <img src={t === 0 ? TOWER_PHOTO : HILL_PHOTO} alt="" aria-hidden className={`${STRIP} mix-blend-screen ${t === 0 ? "object-contain object-bottom opacity-95 [mask-image:linear-gradient(to_right,transparent,black_22%,black_78%,transparent)]" : "object-cover object-bottom opacity-85 [mask-image:linear-gradient(to_bottom,transparent,black_25%)]"}`} />;
+  return <img src={HILL_PHOTO} alt="" aria-hidden className={`${STRIP} mix-blend-screen ${t === 0 ? "object-contain object-bottom opacity-95 [mask-image:linear-gradient(to_right,transparent,black_22%,black_78%,transparent)]" : "object-cover object-bottom opacity-85 [mask-image:linear-gradient(to_bottom,transparent,black_25%)]"}`} />;
 }
 
 /** Default photo until the graduate adds one: a graduate in cap and gown with a small KFUPM badge. */

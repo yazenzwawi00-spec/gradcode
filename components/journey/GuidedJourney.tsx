@@ -485,7 +485,7 @@ export default function GuidedJourney(p: {
             </button></li>}
           </ul>
         </section>}
-        {MORE_TABS.includes(tab) && tab !== 'more' && <button onClick={() => goTab('more')} className="-mt-1 mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-brand-700">{ar ? <ChevronRight className="size-4" aria-hidden /> : <ChevronLeft className="size-4" aria-hidden />}{L('المزيد', 'More')}</button>}
+        {MORE_TABS.includes(tab) && tab !== 'more' && <button onClick={() => goTab('more')} className="-mt-1 mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-brand-700">{ar ? <ChevronRight className="size-4" aria-hidden /> : <ChevronLeft className="size-4" aria-hidden />}{L('رجوع', 'Back')}</button>}
         {tab === 'services' && <section id="services" aria-labelledby="svc-h">
           <h2 id="svc-h" className="text-lg font-extrabold">{L('خدمات يوم الحفل', 'Ceremony-day services')}</h2>
           <div className="mt-3 grid grid-cols-3 gap-2.5">
