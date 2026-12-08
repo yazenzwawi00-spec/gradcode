@@ -74,7 +74,8 @@ function shrink(file: File): Promise<string> {
   return new Promise((ok, fail) => {
     const img = new Image();
     img.onload = () => {
-      const S = 240, c = document.createElement('canvas'); c.width = c.height = S;
+      // 400 px square keeps the bigger ID photo sharp on 2x screens and still small enough for localStorage.
+      const S = 400, c = document.createElement('canvas'); c.width = c.height = S;
       const m = Math.min(img.width, img.height);
       c.getContext('2d')!.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S, S);
       URL.revokeObjectURL(img.src); ok(c.toDataURL('image/jpeg', 0.82));
@@ -122,7 +123,7 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
 
       <div className="relative mt-4 flex items-center gap-4">
         <button onClick={() => file.current?.click()} aria-label={photo ? L('غيّر صورتك', 'Change your photo') : L('أضف صورتك', 'Add your photo')}
-          className="group relative size-24 shrink-0 overflow-hidden rounded-2xl bg-white/10 ring-2 ring-gold-400 sm:size-28">
+          className="group relative h-36 w-28 shrink-0 overflow-hidden rounded-2xl bg-white/10 ring-2 ring-gold-400 sm:h-44 sm:w-36">
           {photo
             ? <img src={photo} alt="" className="size-full object-cover" />
             : <GradAvatar stole={COLLEGE_COLOR[grad.college_code]} />}

@@ -53,7 +53,7 @@ import { NearbyPanel, NearbyStrip, type ServicesDoc } from './Nearby';
 import type { PlacesDoc } from '../live/LiveControl';
 import type { StadiumDoc } from '@/lib/stadium';
 import { EMPTY_LIVE, withDates } from '@/lib/live';
-import { CeremonyHero, Confetti, isCeremonyDay } from './TodayCard';
+import { CeremonyHero, Confetti, isCeremonyDay, TodayCard } from './TodayCard';
 import { buildICS, stationState, todaysStation, type JStation } from '@/lib/journey';
 import { num, tx, type Lang, type Text } from '@/lib/i18n';
 import { keyFacts, type Grad } from '@/lib/personalize';
@@ -326,6 +326,8 @@ export default function GuidedJourney(p: {
         {/* What matters now comes first: on ceremony day the gate and report time, otherwise the next task (field guide: one task in focus). */}
         {cur !== -1 && isCeremonyDay(now, ceremony) && <CeremonyHero s={stations[today.index]} grad={grad} now={now} lang={lang} ceremonyAt={ceremony} onGo={() => openNode(today.index, true)} onShare={shareFamily} />}
         <GradId grad={grad} lang={lang} done={doneCount} total={n} onCard={() => setCard(true)} />
+        {/* The button that takes you to your next step (YAZEN asked to keep it on the home page). */}
+        {cur !== -1 && !isCeremonyDay(now, ceremony) && next && <div className="mt-4"><TodayCard s={next} open={stationState(next, now) !== 'upcoming'} now={now} lang={lang} onStart={() => openNode(cur)} onRemind={remindAll} onShare={shareFamily} /></div>}
         <div className="h-4" />
         <HomeMore grad={grad} lang={lang} stadium={p.stadium} onMap={() => { setMapPlace(undefined); setMapOpen(true); }} />
         </>}

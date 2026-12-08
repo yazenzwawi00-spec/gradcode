@@ -86,6 +86,8 @@ components/portal/            home, ceremony flow, sign-up / log-in, visitor gui
 components/journey/           simple guide (GuidedJourney), the 11-step journey, all-steps panel, demo bar
 components/stadium/           Stadium3D (Three.js, loaded only when needed), Stadium2D (SVG fallback)
 components/live/              live banner, organizer panel, crowd map, find my graduate, booklet, 3D campus map
+components/motion/            MotionProvider (Lenis smooth scroll on the GSAP ticker + ScrollTrigger section reveals), Count (count-up numbers)
+components/bits/              React Bits components we use: BlurText (home title), LightRays (home hero), StarBorder (primary button)
 public/campus-3d/             the 3D campus map page (scripts/import-campus3d.mjs)
 lib/journey.ts                which step is "today", step state, calendar file (pure, unit tested)
 lib/live.ts                   live-state reducer shared by server and browser
@@ -94,6 +96,13 @@ db/migrations/                SQL: accounts, sessions, team chat, task ticks, li
 ```
 
 Decisions: Next.js (pages and API in one app, deploys to Vercel); plain SQL migrations with rules as constraints; polling every 4 s plus a browser channel for the live panel (works on serverless); Three.js loaded only on stadium steps; motion respects `prefers-reduced-motion`; a crash in a 3D view falls back to the 2D view.
+
+## Motion
+
+- `components/motion/MotionProvider.tsx` is mounted once (in `app/layout.tsx` and the preview entry). It starts Lenis and drives it from `gsap.ticker`, so Lenis and ScrollTrigger update on the same frame. It also fades in each top-level section that starts below the screen.
+- What is already on screen when a page opens never waits for an animation.
+- With `prefers-reduced-motion: reduce`, Lenis, the reveals, the count-ups and the light rays are all off, and the page looks as it does without motion.
+- The React Bits files in `components/bits/` are copied from https://github.com/DavidHDev/react-bits (MIT + Commons Clause). The only change is an `as` prop on BlurText, so the home title stays an `<h1>`.
 
 ## Brand (KFUPM Brand Guidelines v1.2)
 
