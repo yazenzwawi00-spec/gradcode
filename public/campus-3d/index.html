@@ -318,7 +318,7 @@ const BOUNDS = {x0:35, y0:140, x1:1355, y1:1575};
 const W = p=>[(p[0]-CX)*K,(p[1]-CY)*K];
 const L = o=> lang==='ar'?o.ar:(o.en||o.ar);
 const UI = {
- ar:{t1:'خريطة يوم الحفل',t2:'اسحب للتحريك، إصبعين للتدوير والتكبير، واضغط على أي مكان',in:'دخول السيارات',out:'خروج السيارات',bus:'الحافلات',all:'الكل',who:'لمن',gate:'البوابة',note:'ملاحظة',h:'الارتفاع',dest:'الوجهة',showIn:'مسار الدخول',showOut:'مسار الخروج',showBus:'مسار الحافلة',est:'الارتفاعات والمواقع تقديرية، مرسومة من خرائط المنظمين ومخطط الجامعة.',lite:'أنت على الخريطة الخفيفة (2D). تقدر تبدّل لـ 3D من الزر.',slow:'الخريطة ثقيلة على جهازك. تبي النسخة الخفيفة؟',yes:'نعم، 2D',no:'لا، خلّها',leg:'المسارات',now2:'خريطة 2D',now3:'خريطة 3D',to2:'بدّل إلى 2D',to3:'بدّل إلى 3D',src:'المصدر: خرائط لجنة الحفل ومخطط الجامعة · آخر تحديث ٧ ديسمبر ٢٠٢٦. المواقع تقريبية، والمرجع النهائي لوحات الموقع ورجال الأمن.',m:'م تقريباً',venue:'مكان الحفل',staff:'الموظفون المشاركون',search:'ابحث عن مكان…',none:'ما لقينا مكان بهذا الاسم',cVenue:'الحفل والبوابات',cGates:'بوابات الجامعة',cLots:'المواقف',cB:'المباني',sgate:'بوابة الملعب',gexit:'مخرج الخريجين',to:'إلى',route:'مسار'},
+ ar:{t1:'خريطة يوم الحفل',t2:'اسحب للتحريك، إصبعين للتدوير والتكبير، واضغط على أي مكان',in:'دخول السيارات',out:'خروج السيارات',bus:'الحافلات',all:'الكل',who:'لمن',gate:'البوابة',note:'ملاحظة',h:'الارتفاع',dest:'الوجهة',showIn:'مسار الدخول',showOut:'مسار الخروج',showBus:'مسار الحافلة',est:'الارتفاعات والمواقع تقديرية، مرسومة من خرائط المنظمين ومخطط الجامعة.',lite:'أنت على الخريطة الخفيفة (2D). تقدر تبدّل لـ 3D من الزر.',slow:'يبدو أن الخريطة ثقيلة على جهازك. هل تريد النسخة الخفيفة؟',yes:'نعم، 2D',no:'لا، أبقِها',leg:'المسارات',now2:'خريطة 2D',now3:'خريطة 3D',to2:'بدّل إلى 2D',to3:'بدّل إلى 3D',src:'المصدر: خرائط لجنة الحفل ومخطط الجامعة · آخر تحديث ٧ ديسمبر ٢٠٢٦. المواقع تقريبية، والمرجع النهائي لوحات الموقع ورجال الأمن.',m:'م تقريباً',venue:'مكان الحفل',staff:'الموظفون المشاركون',search:'ابحث عن مكان…',none:'ما لقينا مكان بهذا الاسم',cVenue:'الحفل والبوابات',cGates:'بوابات الجامعة',cLots:'المواقف',cB:'المباني',sgate:'بوابة الملعب',gexit:'مخرج الخريجين',to:'إلى',route:'مسار'},
  en:{t1:'Ceremony day map',t2:'Drag to move, two fingers to rotate and zoom, tap any place',in:'Cars in',out:'Cars out',bus:'Shuttles',all:'All',who:'For',gate:'Gate',note:'Note',h:'Height',dest:'Goes to',showIn:'Entry route',showOut:'Exit route',showBus:'Shuttle route',est:'Heights and positions are estimates traced from the organizers’ maps and the campus plan.',lite:'You are on the light 2D map. Switch to 3D with the button.',slow:'The 3D map is heavy on this device. Switch to 2D?',yes:'Yes, 2D',no:'Keep 3D',leg:'Routes',now2:'2D map',now3:'3D map',to2:'Switch to 2D',to3:'Switch to 3D',src:'Source: ceremony committee maps and the campus plan · updated 7 Dec 2026. Positions are approximate; field signs and security staff are the final reference.',m:'m (est.)',venue:'Ceremony venue',staff:'Event staff',search:'Search a place…',none:'No place with that name',cVenue:'Venue and gates',cGates:'Campus gates',cLots:'Parking',cB:'Buildings',sgate:'Stadium gate',gexit:'Graduates exit',to:'To',route:'Route'}
 };
 const u = k=>UI[lang][k];
@@ -387,7 +387,7 @@ $('#chips').onclick = e=>{const b=e.target.closest('button'); if(!b) return; if(
 $('#lang').onclick = ()=>{lang = lang==='ar'?'en':'ar'; renderRoles(); setTimeout(()=>renderSteps(false)); showMyLot(); $('#sheet').classList.remove('on'); update(false); relabel(); if($('#places').classList.contains('on')) renderPlaces();};
 $('#sx').onclick = ()=>$('#sheet').classList.remove('on');
 // ---------- 8 Dec: "who are you?" first, then only YOUR way in and out ----------
-Object.assign(UI.ar,{go:'الروحة: للحفل',back:'الرجعة: بعد الحفل',car:'طريق سيارتك',line:'خط',stn:'محطة حافلة',walk:'مشي'});
+Object.assign(UI.ar,{go:'الذهاب: إلى الحفل',back:'العودة: بعد الحفل',car:'طريق سيارتك',line:'خط',stn:'محطة حافلة',walk:'مشي'});
 Object.assign(UI.en,{go:'Going: to the ceremony',back:'Return: after it',car:'Your car route',line:'Line',stn:'Bus station',walk:'Walk'});
 const num = n => lang==='ar' ? String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]) : String(n);
 const cgP = id => CG.find(g=>g.id===id).p;
@@ -396,63 +396,63 @@ const bP = id => centroid(BUILD.find(b=>b.id===id).p);
 const busStart = g => T.routes.bus.find(r=>r.g===g).p[0];
 const busMid = g => { const p=T.routes.bus.find(r=>r.g===g).p; return p[Math.floor(p.length/2)]; };
 const ROLES = [
- {id:'out',icon:'🚗',ar:'طالب أو خريج من خارج السكن',en:'Student or graduate living off campus',sub:'تجي بسيارتك',subEn:'You drive in',car:['sgl'],bus:['sgl'],lots:['sgl'],backTo:['مواقفك','your parking']},
- {id:'res',icon:'🏠',ar:'طالب أو خريج ساكن في الجامعة',en:'Student or graduate living on campus',sub:'تمشي لمحطة ٣٠٣',subEn:'Walk to station 303',car:[],bus:['bus303'],lots:[],backTo:['محطة ٣٠٣','station 303']},
+ {id:'out',icon:'🚗',ar:'طالب أو خريج من خارج السكن',en:'Student or graduate living off campus',sub:'تصل بسيارتك',subEn:'You drive in',car:['sgl'],bus:['sgl'],lots:['sgl'],backTo:['مواقفك','your parking']},
+ {id:'res',icon:'🏠',ar:'طالب أو خريج ساكن في الجامعة',en:'Student or graduate living on campus',sub:'تسير إلى محطة ٣٠٣',subEn:'Walk to station 303',car:[],bus:['bus303'],lots:[],backTo:['محطة ٣٠٣','station 303']},
  {id:'fem',icon:'🎓',ar:'طالبة أو خريجة',en:'Female student or graduate',sub:'مواقف المدارس والحافلة الوردية',subEn:'School lot and the pink bus',car:['fem'],bus:['fem'],lots:['fem'],backTo:['مواقف المدارس','school parking']},
  {id:'fam',icon:'👨‍👩‍👧',ar:'أهالي وضيوف الخريج',en:'Families and guests',sub:'مواقف العوائل والحافلة الزرقاء',subEn:'Family lots and the blue bus',car:['fam'],bus:['fam','busemb'],lots:['fam','busemb'],backTo:['مواقفك','your parking']},
- {id:'vip',icon:'⭐',ar:'كبار الزوار (VIP)',en:'VIP guests',sub:'موقف جنب الملعب، بدون حافلة',subEn:'Parking next to the stadium, no bus',car:['vip'],bus:[],lots:['vip'],backTo:['موقفك','your parking']},
+ {id:'vip',icon:'⭐',ar:'كبار الزوار (VIP)',en:'VIP guests',sub:'موقف بجوار الملعب دون حافلة',subEn:'Parking next to the stadium, no bus',car:['vip'],bus:[],lots:['vip'],backTo:['موقفك','your parking']},
 ];
 LOTMETA.P1.g = LOTMETA.P1.g || 'fam';
 const S = (ar,en,px) => ({ar,en,px});
 const STEPS = {
  out:{go:[
    S('ادخل الجامعة من بوابة الجامعة ٢','Enter campus by Campus Gate 2',()=>cgP('cg2')),
-   S('وقف في مواقف الطلاب (١٤، ١٨، ١٩، ٢٠، ٢٣، ٢٥، ٦٣، ٦٤، ٧١، ٧٧)، وصوّر رقم موقفك','Park in a student lot and take a photo of its number',()=>lotP('20')),
+   S('اركن سيارتك في مواقف الطلاب (١٤، ١٨، ١٩، ٢٠، ٢٣، ٢٥، ٦٣، ٦٤، ٧١، ٧٧)، وصوّر رقم موقفك','Park in a student lot and take a photo of its number',()=>lotP('20')),
    S('اركب الحافلة الخضراء (خط ٣) من محطة موقفك','Take the green bus (line 3) from your lot’s station',()=>busMid('sgl')),
-   S('انزل عند نقطة الملعب ١. الخريج يمشي لمبنى ٥٤ قبل ٥:٠٠ م، والزائر يدخل الملعب','Get off at stadium stop 1. Graduates walk to Building 54 before 5:00 PM',()=>cgP('stop1')),
+   S('انزل عند نقطة الملعب ١. يسير الخريج إلى مبنى ٥٤ قبل ٥:٠٠ م، والزائر يدخل الملعب','Get off at stadium stop 1. Graduates walk to Building 54 before 5:00 PM',()=>cgP('stop1')),
   ],back:[
-   S('بعد الحفل امشِ لنقطة الملعب ١','After the ceremony walk to stadium stop 1',()=>cgP('stop1')),
+   S('بعد الحفل امشِ إلى نقطة الملعب ١','After the ceremony walk to stadium stop 1',()=>cgP('stop1')),
    S('اركب الحافلة الخضراء (خط ٣). تمر على مواقف الطلاب بالترتيب','Take the green bus (line 3). It passes the student lots in order',()=>busMid('sgl')),
    S('انزل عند محطة موقفك','Get off at your lot’s station',()=>lotP('20')),
-   S('اطلع من بوابة الجامعة ٢','Leave by Campus Gate 2',()=>cgP('cg2')),
+   S('اخرج من بوابة الجامعة ٢','Leave by Campus Gate 2',()=>cgP('cg2')),
  ]},
  res:{go:[
-   S('امشِ من سكنك لمحطة ٣٠٣','Walk from your housing to station 303',()=>busStart('bus303')),
+   S('امشِ من سكنك إلى محطة ٣٠٣','Walk from your housing to station 303',()=>busStart('bus303')),
    S('اركب الحافلة البنية (خط ٧)','Take the brown bus (line 7)',()=>busMid('bus303')),
-   S('انزل عند نقطة الملعب ٢. الخريج يمشي لمبنى ٥٤ قبل ٥:٠٠ م','Get off at stadium stop 2. Graduates walk to Building 54 before 5:00 PM',()=>cgP('stop2')),
+   S('انزل عند نقطة الملعب ٢. يسير الخريج إلى مبنى ٥٤ قبل ٥:٠٠ م','Get off at stadium stop 2. Graduates walk to Building 54 before 5:00 PM',()=>cgP('stop2')),
   ],back:[
-   S('بعد الحفل امشِ لنقطة الملعب ٢','After the ceremony walk to stadium stop 2',()=>cgP('stop2')),
-   S('اركب الحافلة البنية (خط ٧) لمحطة ٣٠٣','Take the brown bus (line 7) to station 303',()=>busMid('bus303')),
-   S('انزل في محطة ٣٠٣ وامشِ لسكنك','Get off at station 303 and walk home',()=>busStart('bus303')),
+   S('بعد الحفل امشِ إلى نقطة الملعب ٢','After the ceremony walk to stadium stop 2',()=>cgP('stop2')),
+   S('اركب الحافلة البنية (خط ٧) إلى محطة ٣٠٣','Take the brown bus (line 7) to station 303',()=>busMid('bus303')),
+   S('انزل في محطة ٣٠٣ ثم امشِ إلى سكنك','Get off at station 303 and walk home',()=>busStart('bus303')),
  ]},
  fem:{go:[
    S('ادخلي الجامعة من بوابة الجامعة ٥','Enter campus by Campus Gate 5',()=>cgP('cg5')),
-   S('وقفي في مواقف المدارس، وصوّري رقم الموقف','Park at the school lot and photograph the lot number',()=>lotP('SCH')),
+   S('اركني سيارتك في مواقف المدارس، وصوّري رقم الموقف','Park at the school lot and photograph the lot number',()=>lotP('SCH')),
    S('اركبي الحافلة الوردية (خط ٥)','Take the pink bus (line 5)',()=>busMid('fem')),
-   S('انزلي عند نقطة الملعب ٢. الخريجة تمشي لمبنى ٦٠ قبل ٥:٠٠ م','Get off at stadium stop 2. Graduates walk to Building 60 before 5:00 PM',()=>cgP('stop2')),
+   S('انزلي عند نقطة الملعب ٢. تسير الخريجة إلى مبنى ٦٠ قبل ٥:٠٠ م','Get off at stadium stop 2. Graduates walk to Building 60 before 5:00 PM',()=>cgP('stop2')),
   ],back:[
-   S('بعد الحفل امشي لنقطة الملعب ٢','After the ceremony walk to stadium stop 2',()=>cgP('stop2')),
-   S('اركبي الحافلة الوردية (خط ٥) لمواقف المدارس','Take the pink bus (line 5) to the school lot',()=>busMid('fem')),
-   S('اطلعي من بوابة الجامعة ٥','Leave by Campus Gate 5',()=>cgP('cg5')),
+   S('بعد الحفل امشي إلى نقطة الملعب ٢','After the ceremony walk to stadium stop 2',()=>cgP('stop2')),
+   S('اركبي الحافلة الوردية (خط ٥) إلى مواقف المدارس','Take the pink bus (line 5) to the school lot',()=>busMid('fem')),
+   S('اخرجي من بوابة الجامعة ٥','Leave by Campus Gate 5',()=>cgP('cg5')),
  ]},
  fam:{go:[
    S('ادخلوا الجامعة من بوابة الجامعة ١','Enter campus by Campus Gate 1',()=>cgP('cg1')),
-   S('وقفوا في مواقف العوائل (١٠، ٤٢، ٤٨، ٥٨، ٥٩، ٧٢، ٧٣، ٨١)، وصوّروا رقم الموقف','Park in a family lot and photograph its number',()=>lotP('72')),
+   S('اركنوا سيارتكم في مواقف العوائل (١٠، ٤٢، ٤٨، ٥٨، ٥٩، ٧٢، ٧٣، ٨١)، وصوّروا رقم الموقف','Park in a family lot and photograph its number',()=>lotP('72')),
    S('اركبوا الحافلة الزرقاء (خط ١ أو ٢) من محطة موقفكم','Take the blue bus (line 1 or 2) from your lot’s station',()=>busMid('fam')),
    S('انزلوا عند نقطة الملعب ١، وادخلوا الملعب لكراسيكم المحجوزة','Get off at stadium stop 1 and go to your booked seats',()=>cgP('stop1')),
-   S('لو وقفتوا في مواقف القنصلية: الحافلة البنفسجية (خط ٦) لنقطة الملعب ٢','Parked at the Consulate lot? Purple bus (line 6) to stadium stop 2',()=>lotP('P1')),
+   S('إن ركنتم في مواقف القنصلية، فاركبوا الحافلة البنفسجية (خط ٦) إلى نقطة الملعب ٢','Parked at the Consulate lot? Purple bus (line 6) to stadium stop 2',()=>lotP('P1')),
   ],back:[
-   S('قابلوا خريجكم عند حرف كليته في الساحة جنب نقطة الملعب ١','Meet your graduate at their college letter next to stadium stop 1',()=>cgP('stop1')),
+   S('قابلوا خريجكم عند حرف كليته في الساحة بجوار نقطة الملعب ١','Meet your graduate at their college letter next to stadium stop 1',()=>cgP('stop1')),
    S('اركبوا الحافلة الزرقاء. تمر على مواقف العوائل بالترتيب','Take the blue bus. It passes the family lots in order',()=>busMid('fam')),
-   S('انزلوا عند محطة موقفكم، واطلعوا للطريق السريع','Get off at your lot’s station and drive out to the expressway',()=>lotP('72')),
+   S('انزلوا عند محطة موقفكم، ثم اخرجوا إلى الطريق السريع','Get off at your lot’s station and drive out to the expressway',()=>lotP('72')),
  ]},
  vip:{go:[
    S('ادخل الجامعة من بوابة الجامعة ٣','Enter campus by Campus Gate 3',()=>cgP('cg3')),
-   S('وقف في مواقف كبار الزوار جنوب الملعب','Park in the VIP lot south of the stadium',()=>lotP('VIP')),
-   S('امشِ للملعب، تقريبًا دقيقتين','Walk to the stadium, about 2 minutes',()=>ST.c),
+   S('اركن سيارتك في مواقف كبار الزوار جنوب الملعب','Park in the VIP lot south of the stadium',()=>lotP('VIP')),
+   S('امشِ إلى الملعب، نحو دقيقتين','Walk to the stadium, about 2 minutes',()=>ST.c),
   ],back:[
-   S('بعد الحفل امشِ لموقفك جنوب الملعب','After the ceremony walk to your lot south of the stadium',()=>lotP('VIP')),
-   S('اطلع من بوابة الجامعة ٣','Leave by Campus Gate 3',()=>cgP('cg3')),
+   S('بعد الحفل امشِ إلى موقفك جنوب الملعب','After the ceremony walk to your lot south of the stadium',()=>lotP('VIP')),
+   S('اخرج من بوابة الجامعة ٣','Leave by Campus Gate 3',()=>cgP('cg3')),
  ]},
 };
 let ROLE=null, step=0;
@@ -492,9 +492,9 @@ function renderRoleChrome(){
   $('#dim').textContent = is3D?'2D':'3D';
 }
 function renderRoles(){ const box=$('#roles'); const ar=lang==='ar';
-  box.innerHTML = `<div class="rbox card"><h2 id="rh">${ar?'مين أنت؟':'Who are you?'}</h2><p>${ar?'اختر، ونوريك طريقك أنت بس: البوابة، الموقف، الحافلة، والرجعة بعد الحفل.':'Pick one and we show only your way: gate, parking, bus, and the way back.'}</p>
+  box.innerHTML = `<div class="rbox card"><h2 id="rh">${ar?'من أنت؟':'Who are you?'}</h2><p>${ar?'اختر فئتك لنعرض لك طريقك فقط: البوابة، والموقف، والحافلة، والعودة بعد الحفل.':'Pick one and we show only your way: gate, parking, bus, and the way back.'}</p>
   <div class="rlist">${ROLES.map(r=>`<button data-r="${r.id}" aria-pressed="${ROLE&&ROLE.id===r.id}"><span class="ri" aria-hidden="true">${r.icon}</span><span><b>${L(r)}</b><small>${ar?r.sub:r.subEn}</small></span></button>`).join('')}</div>
-  <button class="rall">${ar?'أبي أشوف الخريطة كاملة':'Show the whole map'}</button></div>`;
+  <button class="rall">${ar?'اعرض الخريطة كاملة':'Show the whole map'}</button></div>`;
   box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>setRole(b.dataset.r));
   box.querySelector('.rall').onclick=()=>setRole(null); }
 function openRoles(){ renderRoles(); $('#roles').classList.add('on'); setTimeout(()=>{const f=$('#roles [aria-pressed=true]')||$('#roles [data-r]'); f&&f.focus();},60); }
@@ -514,7 +514,7 @@ function renderSteps(fly){ const box=$('#steps'); document.body.classList.toggle
   box.innerHTML = `<div class="sh"><span>${u(mode)}</span><span>${ar?`الخطوة ${num(step+1)} من ${num(list.length)}`:`Step ${step+1} of ${list.length}`}</span></div>
    <div class="dots">${list.map((_,i)=>`<i class="${i<step?'done':i===step?'on':''}"></i>`).join('')}</div>
    <p class="st"><b>${num(step+1)}</b><span>${L(s)}</span></p>
-   <div class="nav"><button class="act alt" id="sp" ${step===0?'disabled':''}>${ar?'السابق':'Back'}</button><button class="act" id="sn">${step===list.length-1?(mode==='go'?(ar?'شوف الرجعة ←':'See the way back →'):(ar?'من البداية':'Start over')):(ar?'التالي':'Next')}</button></div>`;
+   <div class="nav"><button class="act alt" id="sp" ${step===0?'disabled':''}>${ar?'السابق':'Back'}</button><button class="act" id="sn">${step===list.length-1?(mode==='go'?(ar?'اعرض طريق العودة ←':'See the way back →'):(ar?'من البداية':'Start over')):(ar?'التالي':'Next')}</button></div>`;
   $('#sp').onclick=()=>{ step--; renderSteps(true); };
   $('#sn').onclick=()=>{ if(step<list.length-1){ step++; renderSteps(true); } else { mode = mode==='go'?'back':'go'; step=0; update(true); renderSteps(false); } };
   if(fly) focusPx(s.px()); }
@@ -523,8 +523,8 @@ function gmq(info){ const en=(info.en||'').replace(/^Bldg (\d+):\s*/,'Building $
 const PHOTO_CAP = {STADIUM:['الملعب ليلة حفل الدفعة ٥٥ (لقطة من بث الحفل)','The stadium on the batch 55 ceremony night (from the live stream)']};
 function renderPhoto(info){ let box=$('#sph'); if(!box){ box=document.createElement('div'); box.id='sph'; $('#sh').after(box); }
   box.textContent=''; if(info.isRoute) return; const key=info.id||info.lot; if(!key) return; const ar=lang==='ar';
-  const link=`<a class="gm" href="${gmq(info)}" target="_blank" rel="noopener">${ar?'شوفه في خرائط Google ↗':'Open in Google Maps ↗'}</a>`;
-  const none=`<div class="noph"><span aria-hidden="true">📷</span><span><b>${ar?'ما عندنا صورة حقيقية للمكان هذا بعد':'No real photo of this place yet'}</b><small>${ar?'تقدر تشوفه في خرائط Google:':'You can see it in Google Maps:'} ${link}</small></span></div>`;
+  const link=`<a class="gm" href="${gmq(info)}" target="_blank" rel="noopener">${ar?'افتحه في خرائط Google ↗':'Open in Google Maps ↗'}</a>`;
+  const none=`<div class="noph"><span aria-hidden="true">📷</span><span><b>${ar?'لا تتوفر صورة حقيقية لهذا المكان بعد':'No real photo of this place yet'}</b><small>${ar?'يمكنك مشاهدته في خرائط Google:':'You can see it in Google Maps:'} ${link}</small></span></div>`;
   const img=new Image(); img.alt=L(info); img.decoding='async';
   img.onload=()=>{ const cap=PHOTO_CAP[key]; box.innerHTML=`<figure></figure>`; const fg=box.firstChild; fg.append(img); const fc=document.createElement('figcaption'); fc.innerHTML=(cap?(ar?cap[0]:cap[1])+' · ':'')+link; fg.append(fc); };
   img.onerror=()=>{ box.innerHTML=none; };
