@@ -383,8 +383,6 @@ export default function GuidedJourney(p: {
                   <h2 className={`relative flex w-fit items-center gap-3 rounded-full px-4 py-1.5 text-base font-extrabold shadow-sm ${stg.tone}`}>
                     {ar ? stg.ar : stg.en}<span className="text-xs font-bold opacity-90">{num(got, lang)}/{num(items.length, lang)}</span>
                   </h2>
-                  {/* A real photo from a past KFUPM ceremony for each part of the journey (batch 55). */}
-                  <img src={`ceremony/${stg.id}.webp`} alt="" aria-hidden loading="lazy" className="h-20 w-14 shrink-0 rounded-xl object-cover shadow-sm ring-1 ring-black/10" />
                 </div>
               </li>,
               ...items.map(({ s, i }) => {
@@ -394,12 +392,21 @@ export default function GuidedJourney(p: {
                 const card = (
                   <button ref={(el) => { nodeRefs.current[i] = el; }} onClick={() => openNode(i)} aria-disabled={st === 'locked'}
                     aria-label={`${num(i + 1, lang)}. ${label(s)} · ${done ? L('مكتملة', 'done') : st === 'open' ? L('التالية المقترحة', 'suggested next') : st === 'todo' ? L('متاحة', 'available') : st === 'waiting' ? opensLabel(s, now, lang) : L('مقفلة', 'locked')}`}
-                    className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-start shadow-sm ring-1 transition hover:-translate-y-0.5 ${
+                    className={`flex w-full flex-col overflow-hidden rounded-2xl text-start shadow-sm ring-1 transition hover:-translate-y-0.5 ${
                       st === 'open' ? 'bg-card ring-2 ring-gold-500 shadow-md'
                       : st === 'waiting' ? 'bg-card ring-gold-500/60'
                       : done ? 'bg-brand-50 ring-brand-600/25'
                       : st === 'todo' ? 'bg-card ring-black/10'
                       : 'bg-card/60 ring-black/5 opacity-55'}`}>
+                    {/* A wide, real photo from a past KFUPM ceremony (batch 55) across the top of every step card.
+                        YAZEN 8 Dec: real photos make the page feel human, not AI-made; no small thumbnails.
+                        Files: public/step-photos/<step id>.webp (960x400). The text sits below it, so it reads in light and dark mode. */}
+                    <span className="relative block aspect-[12/5] max-h-36 w-full overflow-hidden bg-brand-900 sm:max-h-40">
+                      <img src={`step-photos/${s.id}.webp`} alt="" aria-hidden loading="lazy" decoding="async"
+                        onError={(e) => { (e.currentTarget.parentElement as HTMLElement).style.display = 'none'; }}
+                        className={`size-full object-cover ${st === 'locked' ? 'grayscale' : ''}`} />
+                    </span>
+                    <span className="flex w-full items-center gap-3 px-3 py-2.5">
                     <span className="shrink-0"><StepIcon id={s.id} emoji={s.icon} tone={st === 'open' ? 'gold' : st === 'locked' ? 'muted' : 'brand'} /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-xs font-bold text-ink-600">{L(`الخطوة ${num(i + 1, lang)}`, `Step ${i + 1}`)}</span>
@@ -410,6 +417,7 @@ export default function GuidedJourney(p: {
                         : st === 'open' ? <span className="inline-block rounded-full bg-brand-700 px-2.5 py-1 text-white">{readTicks(s.id).length ? L('متابعة', 'Continue') : L('ابدأ', 'Start')} {ar ? '←' : '→'}</span>
                         : st === 'waiting' ? <span className="text-ink-600">{opensLabel(s, now, lang)}</span>
                         : null}
+                    </span>
                     </span>
                   </button>
                 );
