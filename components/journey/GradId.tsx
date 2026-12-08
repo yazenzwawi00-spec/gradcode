@@ -1,4 +1,5 @@
 'use client';
+import Count from '../motion/Count';
 import { Camera, Palette } from 'lucide-react';
 import FastMatrix from '../ui/FastMatrix';
 import { useEffect, useRef, useState } from 'react';
@@ -142,8 +143,8 @@ export default function GradId({ grad, lang, done, total, onCard }: { grad: Grad
 
       <div className="relative mt-3.5">
         <div className="flex items-baseline justify-between text-xs">
-          <span className="font-bold">{L(`جاهزيتك للحفل ${num(pct, lang)}٪`, `Ready for the ceremony: ${pct}%`)}</span>
-          <span className="flex items-center gap-2 text-white/70">{L(`${num(done, lang)} من ${num(total, lang)} خطوات`, `${done} of ${total} steps`)}
+          <span className="font-bold">{ar ? <>جاهزيتك للحفل <Count value={pct} lang={lang} />٪</> : <>Ready for the ceremony: <Count value={pct} lang={lang} />%</>}</span>
+          <span className="flex items-center gap-2 text-white/70">{ar ? <><Count value={done} lang={lang} /> من {num(total, lang)} خطوات</> : <><Count value={done} lang={lang} /> of {total} steps</>}
             <button onClick={nextTheme} aria-label={L(`غيّر تصميم البطاقة (الحالي: ${THEMES[theme].name.ar})`, `Change card design (now: ${THEMES[theme].name.en})`)} title={L('غيّر التصميم', 'Change design')}
               className="grid size-8 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25"><Palette className="size-4" /></button>
           </span>

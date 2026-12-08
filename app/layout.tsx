@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Sans_Arabic } from 'next/font/google';
 import './globals.css';
 import RegisterSW from '@/components/ui/RegisterSW';
+import MotionProvider from '@/components/motion/MotionProvider';
 
 const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '500', '600', '700'], variable: '--font-plex-arabic', display: 'swap' });
 
@@ -25,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Apply night mode before the first paint, so there is no white flash. */}
         <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('gc-theme');if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')}catch(e){}" }} />
       </head>
-      <body className="min-h-dvh antialiased">{children}<RegisterSW /></body>
+      <body className="min-h-dvh antialiased">{children}<RegisterSW /><MotionProvider /></body>
     </html>
   );
 }

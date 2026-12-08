@@ -13,6 +13,7 @@
  * until every task is ticked; undo in the toast and "not done" in the sheet; close anytime, progress is
  * kept; the screen always shows where you are and what is next, so nothing has to be remembered.
  */
+import Count from '../motion/Count';
 import LangButton from '@/components/ui/LangButton';
 import ThemeButton from '../ui/ThemeButton';
 import DatePreview from './DatePreview';
@@ -332,7 +333,7 @@ export default function GuidedJourney(p: {
         {/* Achievement stamps: one per step, stamped when you finish it. */}
         <section aria-label={L('أختامك', 'Your stamps')} className="mt-3 rounded-2xl bg-card p-3 shadow-sm ring-1 ring-black/5">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-bold">{L('أختامك', 'Your stamps')} <span className="text-ink-600">{num(doneCount, lang)}/{num(n, lang)}</span></p>
+            <p className="text-sm font-bold">{L('أختامك', 'Your stamps')} <span className="text-ink-600"><Count value={doneCount} lang={lang} />/{num(n, lang)}</span></p>
             <button onClick={() => setCard(true)} className="inline-flex min-h-9 items-center gap-1 rounded-full bg-brand-50 px-3 text-xs font-bold text-brand-700 ring-1 ring-brand-100"><Share2 className="size-3.5" aria-hidden />{L('شارك بطاقة تخرجك', 'Share your grad card')}</button>
           </div>
           <div role="progressbar" aria-valuemin={0} aria-valuemax={n} aria-valuenow={doneCount} aria-label={L(`أنجزت ${num(doneCount, lang)} من ${num(n, lang)}`, `${doneCount} of ${n} done`)} />

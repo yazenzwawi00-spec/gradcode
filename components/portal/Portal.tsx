@@ -30,6 +30,10 @@ import GradLoader from '../ui/GradLoader';
 import type { DemoGrad, DemoPick } from '@/lib/demo';
 import DemoOnboard from './DemoOnboard';
 import type { BookletEntry } from '../live/Booklet';
+import BlurText from '../bits/BlurText';
+import LightRays from '../bits/LightRays';
+import StarBorder from '../bits/StarBorder';
+import { useReducedMotion } from 'motion/react';
 import { api, mkT, Shell, type Account, type TeamsDoc, type VisitorsDoc } from './shared';
 
 type View = 'home' | 'grad' | 'org' | 'visitor' | 'family' | 'vip' | 'journey' | 'team' | 'about' | 'map';
@@ -156,6 +160,7 @@ export default function Portal(p: PortalProps) {
 
 function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour, now, start, tryDemo, demoErr, banner }: { banner: React.ReactNode; now: Date; start: string; tryDemo: (r: 'GRAD' | 'ORGANIZER') => void; demoErr: string; openFlow: () => void; openTour: () => void; lang: Lang; setLang: (l: Lang) => void; go: (v: View) => void; me: { account: Account } | null; live: import('@/lib/live').LiveState; colleges: CollegesDoc; next: { label: string; v: View } | null }) {
   const t = mkT(lang);
+  const still = useReducedMotion();
   const doors: { v: View; icon: LucideIcon; title: string; body: string }[] = [
     { v: me?.account.role === 'GRAD' ? 'journey' : 'grad', icon: GraduationCap, title: t('أنا خريج', "I'm a graduate"), body: t('رحلتك من الرداء حتى المنصة، خطوة بخطوة', 'Your journey from gown to stage, step by step') },
     { v: 'visitor', icon: Users, title: t('أنا زائر / ولي أمر', "I'm a visitor / family"), body: t('الأهالي وضيوف الشرف: المواقف والبوابات والأجندة', 'Families and guests of honor: parking, gates, agenda') },
@@ -165,12 +170,17 @@ function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour,
     <div className="relative min-h-dvh overflow-hidden bg-brand-900 text-white">
       <div className="relative z-10">{banner}</div>
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ background: 'radial-gradient(60% 40% at 50% 0%, #177782 0%, transparent 70%), radial-gradient(40% 30% at 90% 100%, #f0ba4f55 0%, transparent 70%)' }} />
+      {/* React Bits Light Rays in KFUPM beige/sand, falling softly from the top. Off with reduced motion. */}
+      {!still && <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[75dvh] opacity-90 [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
+        <LightRays raysOrigin="top-center" raysColor="#ECE0C7" raysSpeed={0.5} lightSpread={0.9} rayLength={1.6} intensity={1} glow={0.5} haze={0.2}
+          followMouse mouseInfluence={0.05} cursorShadow={false} clickPulse={false} fadeDistance={1} saturation={0.8} />
+      </div>}
       <div className="relative mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-10 pt-6">
         <div className="flex justify-end gap-2"><ThemeButton lang={lang} onDark /><LangButton lang={lang} setLang={setLang} onDark /></div>
         <div className="mt-10 text-center">
           <motion.div initial={{ y: -30, rotate: -25, opacity: 0 }} animate={{ y: 0, rotate: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 12 }} className="mx-auto mb-5 flex justify-center"><UniWordmark className="h-10" /></motion.div>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="text-sm tracking-wide text-gold-400">{t('جامعة الملك فهد للبترول والمعادن', 'KFUPM')}</motion.p>
-          <motion.h1 initial={{ y: 10 }} animate={{ y: 0 }} transition={{ delay: 0.2 }} className="mt-1 text-4xl font-bold">{t('حفل تخرج ٥٧', 'Graduation 57')}</motion.h1>
+          <BlurText key={lang} as="h1" text={t('حفل تخرج ٥٧', 'Graduation 57')} animateBy="words" direction="top" delay={120} trigger="load" className="mt-1 justify-center text-4xl font-bold" />
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="mt-2 text-white/75">{t('الخميس ١٥ أبريل ٢٠٢٧ · ٨:٠٠ مساءً', 'Thursday 15 April 2027 · 8:00 PM')}</motion.p>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="mt-4"><LiveStatus live={live} lang={lang} colleges={colleges} now={now} start={start} /></motion.div>
         </div>
@@ -199,7 +209,8 @@ function Home({ lang, setLang, go, me, live, colleges, next, openFlow, openTour,
             <p className="font-bold">{t('هل تريد تجربة الموقع دون تسجيل؟', 'Want to look around without signing up?')}</p>
             <p className="mt-1 text-sm text-white/75">{t('ادخل بحساب تجريبي ببيانات وهمية، دون رقم جوال أو كلمة مرور.', 'Enter a demo account with fictional data. No phone or password needed.')}</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <button onClick={() => tryDemo('GRAD')} className="min-h-12 rounded-2xl bg-white text-sm font-extrabold text-brand-900">{t('جرّب كخريج', 'Try as a graduate')}</button>
+              <StarBorder onClick={() => tryDemo('GRAD')} radius={16} thickness={1.5} color="#F0BA4F" trailColor="#ECE0C7" duration={6} glow={0.5} hover="lap" clickPulse
+                backgroundColor="#ffffff" textColor="var(--color-brand-900)" borderColor="rgb(240 186 79 / .35)" className="min-h-12 !px-2 !py-0 text-sm !font-extrabold">{t('جرّب كخريج', 'Try as a graduate')}</StarBorder>
               <button onClick={() => tryDemo('ORGANIZER')} className="min-h-12 rounded-2xl bg-white text-sm font-extrabold text-brand-900">{t('جرّب كمنظم', 'Try as an organizer')}</button>
             </div>
             {demoErr && <p role="alert" className="mt-2 text-sm font-semibold text-gold-400">{demoErr}</p>}
