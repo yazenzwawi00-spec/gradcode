@@ -125,6 +125,20 @@ body.has-steps .legend{bottom:calc(150px + env(safe-area-inset-bottom))}
 @media(max-width:600px){.steps{inset-inline-start:64px}.steps .st{font-size:14.5px}}
 @media(prefers-reduced-motion:reduce){.roles.on,.rbox,.steps{animation:none}}
 
+.steps{touch-action:none;padding-top:4px}
+.steps .grab{display:block;width:100%;height:18px;border:0;background:none;cursor:pointer;padding:0}
+.steps .grab i{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 2px;background:light-dark(#C9D1DC,#3a4a66)}
+.steps.min .dots,.steps.min .more{display:none}
+.steps.min .st{margin:2px 0 0;min-height:0;font-size:14px}
+.steps.min .st .tm,.steps.min .st .gr,.steps.min .st .lv{display:none}
+.steps .st span .tm,.steps .st span .gr,.steps .st span .lv{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;margin-inline-end:6px;vertical-align:1px}
+.steps .tm{background:light-dark(#E8F1EA,#123321);color:light-dark(#1F7A3A,#8fdca6)}
+.steps .gr{background:light-dark(#FBF3DC,#3a2f10);color:light-dark(#8A6A10,#E8C766)}
+.steps .lv{background:light-dark(#E7F1FB,#10263f);color:light-dark(#1D5FA8,#8fc3f5)}
+.gnav{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 8px;padding:9px 12px;border-radius:12px;border:1.5px solid light-dark(#1A73E8,#8ab4f8);color:light-dark(#1A73E8,#8ab4f8);font-weight:700;font-size:13.5px;text-decoration:none;min-height:42px}
+.gnav svg{width:16px;height:16px}
+.sheet{touch-action:pan-x}
+.mk2{animation:mkin .35s cubic-bezier(.2,.8,.2,1)}@keyframes mkin{from{opacity:0;transform-box:fill-box}to{opacity:1}}
 </style>
 <link rel="icon" href="data:,">
 </head>
@@ -404,58 +418,92 @@ const ROLES = [
 ];
 LOTMETA.P1.g = LOTMETA.P1.g || 'fam';
 const S = (ar,en,px) => ({ar,en,px});
+let ROLE=null, step=0;
+// ---- 8 Dec: one map for everything. Steps carry times (graduates), live assigned lots, and Google Maps links ----
+// map px -> lat/lon: affine fit on 20 OpenStreetMap building centroids + Google's stadium point (about 20-40 m error)
+const GEO=[[-1.9639606117927398e-7,-0.000015853821603430718,26.320278396835658],[0.00001705013490428358,1.251446230397692e-7,50.13753888557885]];
+const LL=p=>[(GEO[0][0]*p[0]+GEO[0][1]*p[1]+GEO[0][2]).toFixed(6),(GEO[1][0]*p[0]+GEO[1][1]*p[1]+GEO[1][2]).toFixed(6)].join(',');
+// which lot each group is sent to NOW. Organizers change it live when security reports a lot full:
+// ?lot=23 (for the chosen role) or postMessage {type:'assigned-lots',lots:{sgl:'23',fam:'59',fem:'SCH',vip:'VIP'}}
+const ASSIGNED={sgl:'20',fam:'72',fem:'SCH',vip:'VIP'};
+const roleG=()=>ROLE?(ROLE.car[0]||null):null;
+const curLot=()=>{const g=roleG();return g?ASSIGNED[g]:null};
+const lotName=k=>k==='SCH'?(lang==='ar'?'مواقف المدارس':'the school lot'):k==='VIP'?(lang==='ar'?'مواقف كبار الزوار':'the VIP lot'):(lang==='ar'?'مواقف '+num(k):'lot '+k);
+const sgP=i=>{const g=SG[i],a=g.a*Math.PI/180;return [ST.c[0]+Math.cos(a)*ST.r,ST.c[1]+Math.sin(a)*ST.r]};
+const GM=(mode,to,via,from)=>'https://www.google.com/maps/dir/?api=1&travelmode='+mode+(from?'&origin='+LL(from):'')+'&destination='+LL(to)+(via?'&waypoints='+LL(via):'');
+const driveIn=gate=>()=>GM('driving',lotP(curLot()),cgP(gate));
+const driveOut=gate=>()=>GM('driving',cgP(gate),null,lotP(curLot()));
+const walk=(a,b)=>()=>GM('walking',b(),null,a());
+const T_=(ar,en)=>({ar,en});
+const Sx=(ar,en,px,o)=>Object.assign({ar,en,px},o||{});
+const DRIVE=T_('ابدأ القيادة في خرائط Google','Start driving in Google Maps'), WALK=T_('طريق المشي في خرائط Google','Walking route in Google Maps'), OUT=T_('طريق الخروج في خرائط Google','Way out in Google Maps');
+const parkTxt=(who)=>({ar:()=>`${who==='fam'?'اركنوا سيارتكم':who==='fem'?'اركني سيارتك':'اركن سيارتك'} في ${lotName(curLot())} (المفتوحة الآن)، ${who==='fam'?'وصوّروا':who==='fem'?'وصوّري':'وصوّر'} رقم الموقف`,en:()=>`Park in ${lotName(curLot())} (open now) and photograph the lot number`});
+const GRAD_M=[
+  Sx('ادخل الملعب من بوابة الاستاد ٣ مع كليتك','Enter the stadium by stadium gate 3 with your college',()=>sgP(2),{time:T_('قبل ٨:٠٠ م','before 8:00 PM'),grad:1}),
+  Sx('المسيرة: لفة كاملة حول الملعب، ثم ارجع إلى مقعدك','The march: one full lap, then back to your seat',()=>ST.c,{time:T_('٨:٠٠ م','8:00 PM'),grad:1}),
+];
 const STEPS = {
  out:{go:[
-   S('ادخل الجامعة من بوابة الجامعة ٢','Enter campus by Campus Gate 2',()=>cgP('cg2')),
-   S('اركن سيارتك في مواقف الطلاب (١٤، ١٨، ١٩، ٢٠، ٢٣، ٢٥، ٦٣، ٦٤، ٧١، ٧٧)، وصوّر رقم موقفك','Park in a student lot and take a photo of its number',()=>lotP('20')),
-   S('اركب الحافلة الخضراء (خط ٣) من محطة موقفك','Take the green bus (line 3) from your lot’s station',()=>busMid('sgl')),
-   S('انزل عند نقطة الملعب ١. يسير الخريج إلى مبنى ٥٤ قبل ٥:٠٠ م، والزائر يدخل الملعب','Get off at stadium stop 1. Graduates walk to Building 54 before 5:00 PM',()=>cgP('stop1')),
+   Sx('ادخل الجامعة من بوابة الجامعة ٢','Enter campus by Campus Gate 2',()=>cgP('cg2'),{time:T_('٣:٠٠ م','3:00 PM'),nav:[DRIVE,driveIn('cg2')]}),
+   Sx(()=>parkTxt('m').ar(),()=>parkTxt('m').en(),()=>lotP(curLot()),{nav:[DRIVE,driveIn('cg2')],live:1}),
+   Sx('اركب الحافلة الخضراء (خط ٣) من محطة موقفك','Take the green bus (line 3) from your lot’s station',()=>busMid('sgl'),{time:T_('٣:٠٠ – ٤:٣٠ م','3:00 – 4:30 PM')}),
+   Sx('انزل عند نقطة الملعب ١','Get off at stadium stop 1',()=>cgP('stop1')),
+   Sx('امشِ إلى مبنى ٥٤ للتجمّع ولبس الروب (تقريبًا ١٠ دقائق)','Walk to Building 54 to gather and gown up (about 10 min)',()=>bP('b54'),{time:T_('قبل ٥:٠٠ م','before 5:00 PM'),grad:1,nav:[WALK,walk(()=>cgP('stop1'),()=>bP('b54'))]}),
+   ...GRAD_M,
   ],back:[
-   S('بعد الحفل امشِ إلى نقطة الملعب ١','After the ceremony walk to stadium stop 1',()=>cgP('stop1')),
-   S('اركب الحافلة الخضراء (خط ٣). تمر على مواقف الطلاب بالترتيب','Take the green bus (line 3). It passes the student lots in order',()=>busMid('sgl')),
-   S('انزل عند محطة موقفك','Get off at your lot’s station',()=>lotP('20')),
-   S('اخرج من بوابة الجامعة ٢','Leave by Campus Gate 2',()=>cgP('cg2')),
+   Sx('بعد الحفل اخرج مع موجة كليتك وامشِ إلى نقطة الملعب ١','After the ceremony leave with your college’s wave and walk to stadium stop 1',()=>cgP('stop1')),
+   Sx('اركب الحافلة الخضراء (خط ٣). تمر على مواقف الطلاب بالترتيب','Take the green bus (line 3). It passes the student lots in order',()=>busMid('sgl')),
+   Sx(()=>'انزل عند محطة '+lotName(curLot()),()=>'Get off at the station for '+lotName(curLot()),()=>lotP(curLot())),
+   Sx('اخرج من بوابة الجامعة ٢','Leave by Campus Gate 2',()=>cgP('cg2'),{nav:[OUT,driveOut('cg2')]}),
  ]},
  res:{go:[
-   S('امشِ من سكنك إلى محطة ٣٠٣','Walk from your housing to station 303',()=>busStart('bus303')),
-   S('اركب الحافلة البنية (خط ٧)','Take the brown bus (line 7)',()=>busMid('bus303')),
-   S('انزل عند نقطة الملعب ٢. يسير الخريج إلى مبنى ٥٤ قبل ٥:٠٠ م','Get off at stadium stop 2. Graduates walk to Building 54 before 5:00 PM',()=>cgP('stop2')),
+   Sx('امشِ من سكنك إلى محطة ٣٠٣','Walk from your housing to station 303',()=>busStart('bus303'),{time:T_('٣:٠٠ م','3:00 PM'),nav:[WALK,()=>GM('walking',busStart('bus303'))]}),
+   Sx('اركب الحافلة البنية (خط ٧)','Take the brown bus (line 7)',()=>busMid('bus303'),{time:T_('٣:٠٠ – ٤:٣٠ م','3:00 – 4:30 PM')}),
+   Sx('انزل عند نقطة الملعب ٢','Get off at stadium stop 2',()=>cgP('stop2')),
+   Sx('امشِ إلى مبنى ٥٤ للتجمّع ولبس الروب','Walk to Building 54 to gather and gown up',()=>bP('b54'),{time:T_('قبل ٥:٠٠ م','before 5:00 PM'),grad:1,nav:[WALK,walk(()=>cgP('stop2'),()=>bP('b54'))]}),
+   ...GRAD_M,
   ],back:[
-   S('بعد الحفل امشِ إلى نقطة الملعب ٢','After the ceremony walk to stadium stop 2',()=>cgP('stop2')),
-   S('اركب الحافلة البنية (خط ٧) إلى محطة ٣٠٣','Take the brown bus (line 7) to station 303',()=>busMid('bus303')),
-   S('انزل في محطة ٣٠٣ ثم امشِ إلى سكنك','Get off at station 303 and walk home',()=>busStart('bus303')),
+   Sx('بعد الحفل امشِ إلى نقطة الملعب ٢','After the ceremony walk to stadium stop 2',()=>cgP('stop2')),
+   Sx('اركب الحافلة البنية (خط ٧) إلى محطة ٣٠٣','Take the brown bus (line 7) to station 303',()=>busMid('bus303')),
+   Sx('انزل في محطة ٣٠٣ ثم امشِ إلى سكنك','Get off at station 303 and walk home',()=>busStart('bus303')),
  ]},
  fem:{go:[
-   S('ادخلي الجامعة من بوابة الجامعة ٥','Enter campus by Campus Gate 5',()=>cgP('cg5')),
-   S('اركني سيارتك في مواقف المدارس، وصوّري رقم الموقف','Park at the school lot and photograph the lot number',()=>lotP('SCH')),
-   S('اركبي الحافلة الوردية (خط ٥)','Take the pink bus (line 5)',()=>busMid('fem')),
-   S('انزلي عند نقطة الملعب ٢. تسير الخريجة إلى مبنى ٦٠ قبل ٥:٠٠ م','Get off at stadium stop 2. Graduates walk to Building 60 before 5:00 PM',()=>cgP('stop2')),
+   Sx('ادخلي الجامعة من بوابة الجامعة ٥','Enter campus by Campus Gate 5',()=>cgP('cg5'),{time:T_('٣:٠٠ م','3:00 PM'),nav:[DRIVE,driveIn('cg5')]}),
+   Sx(()=>parkTxt('fem').ar(),()=>parkTxt('fem').en(),()=>lotP(curLot()),{nav:[DRIVE,driveIn('cg5')],live:1}),
+   Sx('اركبي الحافلة الوردية (خط ٥)','Take the pink bus (line 5)',()=>busMid('fem'),{time:T_('٣:٠٠ – ٤:٣٠ م','3:00 – 4:30 PM')}),
+   Sx('انزلي عند نقطة الملعب ٢','Get off at stadium stop 2',()=>cgP('stop2')),
+   Sx('امشي إلى مبنى ٦٠ للتجمّع ولبس الروب (دقيقتان)','Walk to Building 60 to gather and gown up (2 min)',()=>bP('b60'),{time:T_('قبل ٥:٠٠ م','before 5:00 PM'),grad:1,nav:[WALK,walk(()=>cgP('stop2'),()=>bP('b60'))]}),
+   Sx('ادخلي الملعب مع كليتك','Enter the stadium with your college',()=>sgP(2),{time:T_('قبل ٨:٠٠ م','before 8:00 PM'),grad:1}),
+   Sx('المسيرة: لفة كاملة حول الملعب، ثم ارجعي إلى مقعدك','The march: one full lap, then back to your seat',()=>ST.c,{time:T_('٨:٠٠ م','8:00 PM'),grad:1}),
   ],back:[
-   S('بعد الحفل امشي إلى نقطة الملعب ٢','After the ceremony walk to stadium stop 2',()=>cgP('stop2')),
-   S('اركبي الحافلة الوردية (خط ٥) إلى مواقف المدارس','Take the pink bus (line 5) to the school lot',()=>busMid('fem')),
-   S('اخرجي من بوابة الجامعة ٥','Leave by Campus Gate 5',()=>cgP('cg5')),
+   Sx('بعد الحفل اخرجي مع موجة كليتك وامشي إلى نقطة الملعب ٢','After the ceremony leave with your wave and walk to stadium stop 2',()=>cgP('stop2')),
+   Sx('اركبي الحافلة الوردية (خط ٥) إلى مواقف المدارس','Take the pink bus (line 5) to the school lot',()=>busMid('fem')),
+   Sx('اخرجي من بوابة الجامعة ٥','Leave by Campus Gate 5',()=>cgP('cg5'),{nav:[OUT,driveOut('cg5')]}),
  ]},
  fam:{go:[
-   S('ادخلوا الجامعة من بوابة الجامعة ١','Enter campus by Campus Gate 1',()=>cgP('cg1')),
-   S('اركنوا سيارتكم في مواقف العوائل (١٠، ٤٢، ٤٨، ٥٨، ٥٩، ٧٢، ٧٣، ٨١)، وصوّروا رقم الموقف','Park in a family lot and photograph its number',()=>lotP('72')),
-   S('اركبوا الحافلة الزرقاء (خط ١ أو ٢) من محطة موقفكم','Take the blue bus (line 1 or 2) from your lot’s station',()=>busMid('fam')),
-   S('انزلوا عند نقطة الملعب ١، وادخلوا الملعب لكراسيكم المحجوزة','Get off at stadium stop 1 and go to your booked seats',()=>cgP('stop1')),
-   S('إن ركنتم في مواقف القنصلية، فاركبوا الحافلة البنفسجية (خط ٦) إلى نقطة الملعب ٢','Parked at the Consulate lot? Purple bus (line 6) to stadium stop 2',()=>lotP('P1')),
+   Sx('ادخلوا الجامعة من بوابة الجامعة ١','Enter campus by Campus Gate 1',()=>cgP('cg1'),{time:T_('من ٦:٠٠ م','from 6:00 PM'),nav:[DRIVE,driveIn('cg1')]}),
+   Sx(()=>parkTxt('fam').ar(),()=>parkTxt('fam').en(),()=>lotP(curLot()),{nav:[DRIVE,driveIn('cg1')],live:1}),
+   Sx('اركبوا الحافلة الزرقاء (خط ١ أو ٢) من محطة موقفكم','Take the blue bus (line 1 or 2) from your lot’s station',()=>busMid('fam')),
+   Sx('انزلوا عند نقطة الملعب ١، وادخلوا الملعب إلى كراسيكم المحجوزة','Get off at stadium stop 1 and go to your booked seats',()=>cgP('stop1'),{time:T_('قبل ٧:٣٠ م','before 7:30 PM'),nav:[WALK,walk(()=>cgP('stop1'),()=>ST.c)]}),
+   Sx('إن ركنتم في مواقف القنصلية، فاركبوا الحافلة البنفسجية (خط ٦) إلى نقطة الملعب ٢','Parked at the Consulate lot? Purple bus (line 6) to stadium stop 2',()=>lotP('P1')),
   ],back:[
-   S('قابلوا خريجكم عند حرف كليته في الساحة بجوار نقطة الملعب ١','Meet your graduate at their college letter next to stadium stop 1',()=>cgP('stop1')),
-   S('اركبوا الحافلة الزرقاء. تمر على مواقف العوائل بالترتيب','Take the blue bus. It passes the family lots in order',()=>busMid('fam')),
-   S('انزلوا عند محطة موقفكم، ثم اخرجوا إلى الطريق السريع','Get off at your lot’s station and drive out to the expressway',()=>lotP('72')),
+   Sx('قابلوا خريجكم عند حرف كليته في الساحة بجوار نقطة الملعب ١','Meet your graduate at their college letter next to stadium stop 1',()=>cgP('stop1')),
+   Sx('اركبوا الحافلة الزرقاء. تمر على مواقف العوائل بالترتيب','Take the blue bus. It passes the family lots in order',()=>busMid('fam')),
+   Sx(()=>'انزلوا عند محطة '+lotName(curLot())+'، ثم اخرجوا إلى الطريق السريع',()=>'Get off at '+lotName(curLot())+' and drive out to the expressway',()=>lotP(curLot()),{nav:[OUT,()=>GM('driving',cgP('cg1'),null,lotP(curLot()))]}),
  ]},
  vip:{go:[
-   S('ادخل الجامعة من بوابة الجامعة ٣','Enter campus by Campus Gate 3',()=>cgP('cg3')),
-   S('اركن سيارتك في مواقف كبار الزوار جنوب الملعب','Park in the VIP lot south of the stadium',()=>lotP('VIP')),
-   S('امشِ إلى الملعب، نحو دقيقتين','Walk to the stadium, about 2 minutes',()=>ST.c),
+   Sx('ادخل الجامعة من بوابة الجامعة ٣','Enter campus by Campus Gate 3',()=>cgP('cg3'),{nav:[DRIVE,driveIn('cg3')]}),
+   Sx('اركن سيارتك في مواقف كبار الزوار جنوب الملعب','Park in the VIP lot south of the stadium',()=>lotP('VIP'),{nav:[DRIVE,driveIn('cg3')]}),
+   Sx('امشِ إلى الملعب، نحو دقيقتين','Walk to the stadium, about 2 minutes',()=>ST.c,{nav:[WALK,walk(()=>lotP('VIP'),()=>ST.c)]}),
   ],back:[
-   S('بعد الحفل امشِ إلى موقفك جنوب الملعب','After the ceremony walk to your lot south of the stadium',()=>lotP('VIP')),
-   S('اخرج من بوابة الجامعة ٣','Leave by Campus Gate 3',()=>cgP('cg3')),
+   Sx('بعد الحفل امشِ إلى موقفك جنوب الملعب','After the ceremony walk to your lot south of the stadium',()=>lotP('VIP')),
+   Sx('اخرج من بوابة الجامعة ٣','Leave by Campus Gate 3',()=>cgP('cg3'),{nav:[OUT,driveOut('cg3')]}),
  ]},
 };
-let ROLE=null, step=0;
+const txtOf=s=>{const v=lang==='ar'?s.ar:s.en;return typeof v==='function'?v():v};
+{ const q=qs.get('lot'); if(q && T.lots[q]) qs._lot=q; }
+addEventListener('message',e=>{const d=e.data; if(!d||d.type!=='assigned-lots'||!d.lots) return; for(const g in d.lots) if(T.lots[d.lots[g]]) ASSIGNED[g]=d.lots[g]; if(ROLE) renderSteps(false);});
+
 function roleRoutes(ph){ const out=[]; if(!ROLE) return out;
   for(const r of T.routes[ph==='go'?'in':'out']) if(ROLE.car.includes(r.g)) out.push({...r,kind:'car'});
   T.routes.bus.forEach((r,i)=>{ if(!ROLE.bus.includes(r.g)) return; const back=ph==='back';
@@ -508,16 +556,32 @@ function startRoles(){ const q=qs.get('role'); let saved=null; try{saved=localSt
   if(saved && ROLES.some(r=>r.id===saved)) return setRole(saved);
   openRoles(); }
 function focusPx(px){ if(is3D&&three) three.focus(px,320); else if(svg2d) svg2d.focus(px); }
-function renderSteps(fly){ const box=$('#steps'); document.body.classList.toggle('has-steps',!!ROLE); if(!ROLE){ box.style.display='none'; return; }
+let stepsMin=false;
+function renderSteps(fly){ const box=$('#steps'); document.body.classList.toggle('has-steps',!!ROLE); if(!ROLE){ box.style.display='none'; if(three) three.mark(null); if(svg2d) svg2d.mark(null); return; }
+  if(qs._lot && roleG()){ ASSIGNED[roleG()]=qs._lot; qs._lot=null; }
   const list=STEPS[ROLE.id][mode]; step=Math.max(0,Math.min(step,list.length-1)); const s=list[step], ar=lang==='ar';
-  box.style.display='block';
-  box.innerHTML = `<div class="sh"><span>${u(mode)}</span><span>${ar?`الخطوة ${num(step+1)} من ${num(list.length)}`:`Step ${step+1} of ${list.length}`}</span></div>
+  box.style.display='block'; box.classList.toggle('min',stepsMin);
+  const nav = s.nav ? `<a class="gnav" href="${s.nav[1]()}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 19-7-4-7 4z" fill="currentColor"/></svg>${L(s.nav[0])}</a>` : '';
+  const time = s.time ? `<span class="tm">${L(s.time)}</span>` : '';
+  const tag = s.grad ? `<span class="gr">${ar?'للخريج':'Graduates'}</span>` : s.live ? `<span class="lv">${ar?'محدَّث مباشرة':'Live'}</span>` : '';
+  box.innerHTML = `<button class="grab" id="sgrab" aria-label="${stepsMin?(ar?'افتح الخطوات':'Open steps'):(ar?'صغّر الخطوات':'Minimise steps')}" aria-expanded="${!stepsMin}"><i></i></button>
+   <div class="sh"><span>${u(mode)}</span><span>${ar?`الخطوة ${num(step+1)} من ${num(list.length)}`:`Step ${step+1} of ${list.length}`}</span></div>
    <div class="dots">${list.map((_,i)=>`<i class="${i<step?'done':i===step?'on':''}"></i>`).join('')}</div>
-   <p class="st"><b>${num(step+1)}</b><span>${L(s)}</span></p>
-   <div class="nav"><button class="act alt" id="sp" ${step===0?'disabled':''}>${ar?'السابق':'Back'}</button><button class="act" id="sn">${step===list.length-1?(mode==='go'?(ar?'اعرض طريق العودة ←':'See the way back →'):(ar?'من البداية':'Start over')):(ar?'التالي':'Next')}</button></div>`;
+   <p class="st"><b>${num(step+1)}</b><span>${time}${tag}${txtOf(s)}</span></p>
+   <div class="more">${nav}<div class="nav"><button class="act alt" id="sp" ${step===0?'disabled':''}>${ar?'السابق':'Back'}</button><button class="act" id="sn">${step===list.length-1?(mode==='go'?(ar?'اعرض طريق العودة ←':'See the way back →'):(ar?'من البداية':'Start over')):(ar?'التالي':'Next')}</button></div></div>`;
   $('#sp').onclick=()=>{ step--; renderSteps(true); };
   $('#sn').onclick=()=>{ if(step<list.length-1){ step++; renderSteps(true); } else { mode = mode==='go'?'back':'go'; step=0; update(true); renderSteps(false); } };
-  if(fly) focusPx(s.px()); }
+  $('#sgrab').onclick=()=>{ stepsMin=!stepsMin; renderSteps(false); };
+  const mp=s.px(); if(three) three.mark(ROLE?mp:null, num(step+1)+' · '+(lang==='ar'?'هنا':'here')); if(svg2d) svg2d.mark(ROLE?mp:null, num(step+1));
+  if(fly) focusPx(mp); }
+// swipe the steps card down to tuck it away, up to bring it back; swipe the info sheet down to close it
+function swipeable(el,onDown,onUp){ let y0=null,x0=0,dy=0;
+  el.addEventListener('pointerdown',e=>{ if(e.target.closest('a,button:not(.grab)')) return; y0=e.clientY; x0=e.clientX; dy=0; el.style.transition='none'; });
+  el.addEventListener('pointermove',e=>{ if(y0===null) return; dy=e.clientY-y0; if(Math.abs(e.clientX-x0)>Math.abs(dy)) return; el.style.transform=`translateY(${Math.max(-30,Math.min(160,dy))}px)`; });
+  const end=()=>{ if(y0===null) return; el.style.transition=''; el.style.transform=''; if(dy>50) onDown(); else if(dy<-30) onUp&&onUp(); y0=null; };
+  el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end); el.addEventListener('pointerleave',end); }
+swipeable($('#steps'),()=>{ if(!stepsMin){stepsMin=true;renderSteps(false);} },()=>{ if(stepsMin){stepsMin=false;renderSteps(false);} });
+swipeable($('#sheet'),()=>$('#sheet').classList.remove('on'));
 // a real photo when we have one (drop photos/<id>.jpg), otherwise say so honestly and open the place in Google Maps
 function gmq(info){ const en=(info.en||'').replace(/^Bldg (\d+):\s*/,'Building $1 ').replace(/\(.*?\)/g,''); return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('KFUPM '+(info.lot&&info.lot!=='STADIUM'?'parking '+info.lot.replace(/\D/g,''):info.lot==='STADIUM'?'stadium':en)); }
 const PHOTO_CAP = {STADIUM:['الملعب ليلة حفل الدفعة ٥٥ (لقطة من بث الحفل)','The stadium on the batch 55 ceremony night (from the live stream)']};
@@ -599,7 +663,7 @@ function init2D(){
   const pts=p=>p.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ');
   const el=(n,a,parent)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(parent||s).append(e);return e;};
   const txt=(x,y,t,a,parent)=>{const e=el('text',Object.assign({x,y,'text-anchor':'middle',fill:'#053d22',stroke:'#fff','stroke-width':3.5,'paint-order':'stroke','pointer-events':'none','font-weight':700},a),parent); e.textContent=t; return e;};
-  let lotEls={}, routeG, labelG;
+  let lotEls={}, routeG, labelG, markG;
   let moved=false;
   const tap=(e,f)=>{ e.addEventListener('click',ev=>{ if(!moved) f(); }); };
   function build(){
@@ -614,6 +678,8 @@ function init2D(){
     for(const g of CG){ const c=el('circle',{cx:g.p[0],cy:g.p[1],r:9,fill:'#fff',stroke:G[g.g].color,'stroke-width':3}); tap(c,()=>openSheet({...g,kindText:L(G[g.g])})); txt(g.p[0],g.p[1]-14,L(g),{'font-size':15,fill:G[g.g].color}); }
     for(const k in T.lots){ if(NOLABEL.includes(k)) continue; const c=centroid(T.lots[k]); txt(c[0],c[1]+6,shortName(k),{'font-size':17}); }
     txt(ST.c[0],ST.c[1]+6,lang==='ar'?'الملعب':'Stadium',{'font-size':18});
+    for(const id of ['b54','b60','b38']){ const b=BUILD.find(x=>x.id===id); const c=centroid(b.p); txt(c[0],c[1]+5,lang==='ar'?'مبنى '+num(id.slice(1)):'Bldg '+id.slice(1),{'font-size':14,fill:'#6B4F1D'}); }
+    markG=el('g',{});
     apply();
   }
   function apply(doFit){
@@ -647,9 +713,10 @@ function init2D(){
   wrap.addEventListener('dblclick',()=>zoom(.6));
   function clamp(){ const cx=vb[0]+vb[2]/2, cy=vb[1]+vb[3]/2; const nx=Math.min(vb0[0]+vb0[2],Math.max(vb0[0],cx)), ny=Math.min(vb0[1]+vb0[3],Math.max(vb0[1],cy)); vb[0]+=nx-cx; vb[1]+=ny-cy; }
   function zoom(f){const nw=Math.min(vb0[2]*1.3,Math.max(140,vb[2]*f)); const k=nw/vb[2]; const cx=vb[0]+vb[2]/2, cy=vb[1]+vb[3]/2; vb=[cx-vb[2]*k/2,cy-vb[3]*k/2,vb[2]*k,vb[3]*k]; clamp(); fit();}
-  function focus(px){ const w=Math.min(vb[2],420), h=w*vb[3]/vb[2]; vb=[px[0]-w/2,px[1]-h/2+h*.12,w,h]; clamp(); fit(); }
+  function focus(px){ const w=document.body.classList.contains("has-steps")?640:Math.min(vb[2],420), h=w*vb[3]/vb[2]; const sh=document.body.classList.contains('has-steps')&&innerWidth<600?.18:.06; vb=[px[0]-w/2,px[1]-h/2+h*sh,w,h]; clamp(); fit(); }
+  function mark(px,t){ if(!markG) return; markG.textContent=''; if(!px) return; const g=el('g',{transform:`translate(${px[0]} ${px[1]})`,class:'mk2'},markG); el('circle',{r:22,fill:'#053d22','fill-opacity':.12},g); el('path',{d:'M0 0 C-9 -12 -13 -18 -13 -25 A13 13 0 1 1 13 -25 C13 -18 9 -12 0 0Z',fill:'#053d22',stroke:'#fff','stroke-width':2.5},g); txt(0,-20,t,{'font-size':13,fill:'#fff',stroke:'none'},g); }
   fit(); build();
-  return {apply,build,zoom,focus};
+  return {apply,build,zoom,focus,mark};
 }
 function routeInfo(r){ return {ar:r.name,en:r.en,g:r.g,toAr:r.toAr,toEn:r.toEn,isRoute:1,kindText:L(G[r.g])+' · '+u(mode)}; }
 
@@ -881,6 +948,7 @@ async function init3D(){
     apply(fit){ buildRoutes(); if(fit) fitRoutes(); },
     relabel(){ relabel(); },
     pause(p){ paused=p; },
+    mark(px,t){ if(window._mk){ window._mk.el.remove(); const i=labels.indexOf(window._mk); if(i>=0) labels.splice(i,1); window._mk=null; } if(!px) return; const [x,z]=W(px); const l={k:'end',p:new THREE.Vector3(x,40,z),pri:12,txt:()=>t,style:'--c:#053d22;font-size:14px;padding:4px 10px'}; addLabel(l); window._mk=l; },
     zoom(f){ flyTo(ctl.target.clone(),null,f); },
     focus(px,dist){ const [x,z]=W(px); const sh=$('#sheet').classList.contains('on')?$('#sheet'):$('#steps'); const sheetH=innerWidth<600?((sh&&sh.offsetHeight)||260)+20:0; const c=new THREE.Vector3(x,0,z); const r=dist&&dist>200?dist/2:60;
       fitPoints([c.clone().add(new THREE.Vector3(-r,0,-r)),c.clone().add(new THREE.Vector3(r,0,r)),c.clone().add(new THREE.Vector3(-r,0,r)),c.clone().add(new THREE.Vector3(r,0,-r))],sheetH); }

@@ -30,7 +30,7 @@ import News from './News';
 import OfflinePack from './OfflinePack';
 type Tab = 'home' | 'path' | 'ticket' | 'more' | 'news' | 'services' | 'nearby' | 'stats' | 'post' | 'photos';
 const MORE_TABS: Tab[] = ['more', 'news', 'services', 'nearby', 'stats', 'post', 'photos'];
-import { DressCode, ExitVideo, GradRoute, OfficialPhoto, StepIcon, isFemale } from './RouteMedia';
+import { DressCode, ExitVideo, OfficialPhoto, StepIcon, isFemale } from './RouteMedia';
 import SeatPicker from '../tickets/SeatPicker';
 import Service, { ticketWallet, type ServiceId } from '../services/Services';
 import TaskForm from './TaskForm';
@@ -112,7 +112,6 @@ export default function GuidedJourney(p: {
   const [help, setHelp] = useState(false);
   const [mapOpen, setMapOpenRaw] = useState(false);
   const setMapOpen = (v: Parameters<typeof setMapOpenRaw>[0]) => smooth(() => setMapOpenRaw(v)); // full-screen pages open and close smoothly
-  const [mapTab, setMapTab] = useState<'route' | 'campus'>('route');
   const [tab, setTab] = useState<Tab>('home');
   // First visit to the path tab: a one-time overview of the whole road (replayable from the tab).
   const [pathIntro, setPathIntro] = useState(false);
@@ -679,10 +678,8 @@ export default function GuidedJourney(p: {
             <button autoFocus onClick={() => setMapOpen(false)} aria-label={L('إغلاق', 'Close')} className="grid size-10 place-items-center rounded-full hover:bg-card"><X className="size-5" /></button>
           </div>
           <div className="flex-1 overflow-y-auto p-3">
-            <div className="mb-3 grid grid-cols-2 gap-1 rounded-2xl bg-card p-1 ring-1 ring-black/5">
-              {(['route', 'campus'] as const).map((w) => <button key={w} onClick={() => setMapTab(w)} aria-pressed={mapTab === w} className={`h-10 rounded-xl text-sm font-semibold ${mapTab === w ? 'bg-brand-700 text-white' : 'text-ink-600'}`}>{w === 'route' ? L('طريقي يوم الحفل', 'My route on the day') : L('خريطة الجامعة', 'Campus map')}</button>)}
-            </div>
-            {mapTab === 'route' ? <GradRoute female={isFemale(grad)} lang={lang} tall /> : <CampusMap lang={lang} role={isFemale(grad) ? 'fem' : undefined} />}
+            {/* One map for the day (YAZEN 8 Dec): routes, steps, going/return and its own 2D/3D switch live inside it. */}
+            <CampusMap lang={lang} role={isFemale(grad) ? 'fem' : undefined} />
           </div>
         </div>
       )}
@@ -882,7 +879,7 @@ function StepBody({ s, i, n, grad, lang, now, st, wasDone, closure, next, reduce
                   <figcaption className="p-2.5 text-sm text-ink-600">{L('الخريطة المعتمدة من المنظمين. اضغطها تكبر.', 'The organizers’ approved map. Tap to enlarge.')}</figcaption>
                 </figure>
               )}
-              {form === k && task.act?.type === 'route' && <GradRoute female={isFemale(grad)} lang={lang} />}
+              {form === k && task.act?.type === 'route' && <CampusMap lang={lang} role={isFemale(grad) ? 'fem' : undefined} compact />}
               {form === k && task.act?.type === 'video' && <ExitVideo lang={lang} />}
               {form === k && task.act?.type === 'dress' && <DressCode female={isFemale(grad)} lang={lang} />}
               {form === k && task.act?.type === 'photo' && <OfficialPhoto grad={grad} lang={lang} />}
