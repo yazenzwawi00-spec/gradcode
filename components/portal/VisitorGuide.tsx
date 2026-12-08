@@ -144,7 +144,7 @@ function Maps(p: { lang: Lang; live: LiveState; places: PlacesDoc; stadium: Stad
             {w === 'campus' ? t('الجامعة والمواقف', 'Campus & parking') : w === 'inside' ? t('داخل الاستاد', 'Inside the stadium') : t('الزحام مباشر', 'Live crowds')}</button>
         ))}
       </div>
-      {which === 'inside' ? <StadiumMap lang={p.lang} who={p.type === 'family' ? 'fam' : undefined} wave={p.live.exit_wave ?? 0} /> : which === 'campus' ? <CampusMap lang={p.lang} group={p.type === 'vip' ? 'vip' : p.type === 'family' ? 'fam' : undefined} /> : <CrowdMap lang={p.lang} live={p.live} places={p.places} stadium={p.stadium} />}
+      {which === 'inside' ? <StadiumMap lang={p.lang} who={p.type === 'family' ? 'fam' : undefined} wave={p.live.exit_wave ?? 0} /> : which === 'campus' ? <CampusMap lang={p.lang} group={p.type === 'vip' ? 'vip' : p.type === 'family' ? 'fam' : undefined} role={p.type === 'vip' ? 'vip' : p.type === 'family' ? 'fam' : undefined} /> : <CrowdMap lang={p.lang} live={p.live} places={p.places} stadium={p.stadium} />}
     </div>
   );
 }

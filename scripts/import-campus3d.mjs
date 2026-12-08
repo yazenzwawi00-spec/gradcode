@@ -7,18 +7,21 @@
  * Usage: node scripts/import-campus3d.mjs [/path/to/campus-3d]
  */
 import { build } from 'esbuild';
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const src = process.argv[2] ?? '/mnt/project-files/campus-3d';
 const out = 'public/campus-3d';
 mkdirSync(out, { recursive: true });
 for (const f of ['campus-data.js', 'base.jpg']) copyFileSync(join(src, f), join(out, f));
+// Place photos (photos/<id>.jpg), shown when a place is tapped.
+if (existsSync(join(src, 'photos'))) cpSync(join(src, 'photos'), join(out, 'photos'), { recursive: true });
 // Campus road gates are "بوابة الجامعة N" everywhere, so they never get mixed up with the stadium gates.
 writeFileSync(join(out, 'campus-data.js'), readFileSync(join(out, 'campus-data.js'), 'utf8').replace(/"بوابة ([١-٥])/g, '"بوابة الجامعة $1').replace(/"Gate ([1-5])/g, '"Campus gate $1'));
 
 let html = readFileSync(join(src, 'index.html'), 'utf8');
-const swap = (from, to) => { if (!html.includes(from)) throw new Error(`campus map changed, cannot find: ${from.slice(0, 60)}`); html = html.replace(from, to); };
+// A patch the maps thread has already applied upstream is skipped with a note, instead of stopping the import.
+const swap = (from, to) => { if (!html.includes(from)) { console.warn('skip (already changed upstream):', from.slice(0, 70).replace(/\n/g, ' ')); return; } html = html.replace(from, to); };
 html = html.replace(/<script type="importmap">[\s\S]*?<\/script>/, '<script type="importmap">{"imports":{"three":"./three-map.js","three/addons/controls/MapControls.js":"./map-controls.js"}}</script>');
 swap("let lang = 'ar', mode = 'in', group = 'all', is3D = true;", "let lang = qs.get('lang') === 'en' ? 'en' : 'ar', mode = 'in', group = 'all', is3D = true;");
 swap('// ---------- start ----------', `// ---------- GradCode site bridge ----------
@@ -38,6 +41,13 @@ for (const [n, [a, e]] of Object.entries(SGN)) {
 }
 for (const n of [1, 2, 3, 5]) html = html.replace(`{ar:'بوابة ${AR[n]}',en:'Gate ${n}',`, `{ar:'بوابة الجامعة ${AR[n]}',en:'Campus gate ${n}',`);
 html = html.replaceAll('مع البوابة الجنوبية ٤ للملعب', 'قرب بوابة الاستاد ٤ (الجنوبية)');
+// Newer map (8 Dec) calls them "مدخل الملعب N (جهة)": map them to the site's one source of names.
+const SHORTDIR = { 1: 'غرب', 2: 'شمال', 3: 'شرق', 4: 'جنوب' };
+for (const [n, [a, e]] of Object.entries(SGN)) {
+  html = html.replaceAll(`مدخل الملعب ${AR[n]} (${SHORTDIR[n]})`, `بوابة الاستاد ${AR[n]} (${a})`);
+  html = html.replace(new RegExp(`Stadium entrance ${n} \\((?:${e}|${e[0]})\\)`, 'g'), `Stadium gate ${n} (${e})`);
+}
+html = html.replaceAll('مدخل الملعب', 'بوابة الاستاد').replaceAll('Stadium entrance', 'Stadium gate');
 // Search: one row per name (two traced parts of the same lot showed twice).
 swap('  return P;\n}', "  const seen=new Set(); return P.filter(p=>{const k=p.cat+'|'+p.ar; if(seen.has(k)) return false; seen.add(k); return true;});\n}");
 // Filter chips wrap onto a second line instead of being cut off.
@@ -55,10 +65,12 @@ swap("  $('#dim').textContent = is3D?'2D':'3D';\n", "  $('#dim').textContent = i
 // Arabic chip label for the consulate lot used a raw key in English mode: keep names translated.
 // Open on one exact place: ?place=b68 (building id), a lot key, or part of a name ("بوابة الاستاد ١").
 // Buttons inside a step use this so "go to the pickup place" shows that building, not the whole campus.
-swap("  renderChrome(); $('#load').classList.add('off'); showMyLot();\n", "  renderChrome(); $('#load').classList.add('off'); showMyLot();\n  { const pk = qs.get('place'); const f = gcFindPlace(pk); if (f) { document.body.classList.add('gc-place'); setTimeout(() => { if (is3D && three) three.focus(f.px, f.z); else if (svg2d) svg2d.focus(f.px); }, 300); } }\n");
+swap("  renderChrome(); $('#load').classList.add('off'); showMyLot(); startRoles();\n", "  renderChrome(); $('#load').classList.add('off'); showMyLot(); startRoles();\n  { const pk = qs.get('place'); const f = gcFindPlace(pk); if (f) { document.body.classList.add('gc-place'); setTimeout(() => { if (is3D && three) three.focus(f.px, f.z); else if (svg2d) svg2d.focus(f.px); }, 300); } }\n");
 swap('// ---------- start ----------', `function gcFindPlace(key){ if(!key) return null; const all=placeList(); const byId=all.find(p=>{const i=p.info(); return i.id===key || i.lot===key;}); if(byId) return byId; const nk=norm(key); return all.find(p=>norm(p.ar).includes(nk) || norm(p.en).includes(nk)) || null; }
 addEventListener('message', (e) => { const d = e.data; if (d && d.type === 'gc-place') { const f = gcFindPlace(d.id); if (f) focusPlace(f); } });
 // ---------- start ----------`);
+// The map's own role memory must not share the site's 'gc-role' key (same origin): give it its own key.
+html = html.replaceAll("localStorage.setItem('gc-role'", "localStorage.setItem('gc-map-role'").replaceAll("localStorage.getItem('gc-role')", "localStorage.getItem('gc-map-role')");
 writeFileSync(join(out, 'index.html'), html);
 
 writeFileSync('/tmp/three-entry.js', "export * from 'three';\nexport { MapControls } from 'three/examples/jsm/controls/MapControls.js';\n");

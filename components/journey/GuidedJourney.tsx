@@ -682,7 +682,7 @@ export default function GuidedJourney(p: {
             <div className="mb-3 grid grid-cols-2 gap-1 rounded-2xl bg-card p-1 ring-1 ring-black/5">
               {(['route', 'campus'] as const).map((w) => <button key={w} onClick={() => setMapTab(w)} aria-pressed={mapTab === w} className={`h-10 rounded-xl text-sm font-semibold ${mapTab === w ? 'bg-brand-700 text-white' : 'text-ink-600'}`}>{w === 'route' ? L('طريقي يوم الحفل', 'My route on the day') : L('خريطة الجامعة', 'Campus map')}</button>)}
             </div>
-            {mapTab === 'route' ? <GradRoute female={isFemale(grad)} lang={lang} tall /> : <CampusMap lang={lang} />}
+            {mapTab === 'route' ? <GradRoute female={isFemale(grad)} lang={lang} tall /> : <CampusMap lang={lang} role={isFemale(grad) ? 'fem' : undefined} />}
           </div>
         </div>
       )}
