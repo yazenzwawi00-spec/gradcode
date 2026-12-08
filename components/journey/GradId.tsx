@@ -45,7 +45,8 @@ function CardStrip({ t, pct }: { t: number; pct: number }) {
       <FastMatrix cols={34} rows={3} fill={pct / 100} on="#f0ba4f" off="rgb(255 255 255 / .16)" className="absolute inset-0 size-full" seed={7} />
     </span>
   );
-  return <img src={HILL_PHOTO} alt="" aria-hidden className={`${STRIP} mix-blend-screen ${t === 0 ? "object-contain object-bottom opacity-95 [mask-image:linear-gradient(to_right,transparent,black_22%,black_78%,transparent)]" : "object-cover object-bottom opacity-85 [mask-image:linear-gradient(to_bottom,transparent,black_25%)]"}`} />;
+  // Full-colour photo like every other photo on the site; only its top edge fades into the card.
+  return <img src={HILL_PHOTO} alt="" aria-hidden className={`${STRIP} object-cover object-bottom [mask-image:linear-gradient(to_bottom,transparent,black_30%)]`} />;
 }
 
 /** Default photo until the graduate adds one: a graduate in cap and gown with a small KFUPM badge. */

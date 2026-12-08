@@ -48,7 +48,7 @@ export function TodayCard({ s, open, now, lang, onStart, onRemind, onShare }: {
           </p>
         </div>
         <button onClick={onStart} className="flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-brand-700 px-3.5 text-sm font-extrabold text-white shadow-sm hover:bg-brand-800">
-          {L('ابدأ', 'Start')}{ar ? <ChevronLeft className="size-4" /> : <ChevronRight className="size-4" />}
+          {L('ابدأ هنا', 'Start here')}{ar ? <ChevronLeft className="size-4" /> : <ChevronRight className="size-4" />}
         </button>
       </div>
       <div className="mt-2.5 flex justify-center gap-6 border-t border-black/5 pt-2 text-xs font-bold text-brand-700">

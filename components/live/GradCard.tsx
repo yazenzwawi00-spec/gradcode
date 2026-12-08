@@ -46,7 +46,7 @@ export default function GradCard({ grad, lang, onClose, congrats }: { grad: Grad
         const cols = 34, rows = 4, cw = W / cols, ch = sh / rows;
         for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) { const on = ((k * 7 + r * 13) % 10) < 6; g.fillStyle = on ? '#f0ba4f' : 'rgba(255,255,255,.14)'; g.fillRect(k * cw + 3, sy + r * ch + 4, cw * (0.35 + ((k * 3 + r) % 5) / 8), ch - 8); }
       } else {
-        g.save(); if (theme === 2) { g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.85; }
+        g.save();
         cover(art[theme === 0 ? 0 : theme === 1 ? 1 : 2], 0, sy, W, sh, theme === 0 ? 0.7 : 1); g.restore();
       }
       const fade = g.createLinearGradient(0, sy, 0, sy + 160); fade.addColorStop(0, th.stops[2]); fade.addColorStop(1, 'rgba(0,0,0,0)');
